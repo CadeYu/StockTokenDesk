@@ -1,0 +1,37 @@
+package dev.stocktokendesk.market.quote;
+
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+public final class QuoteRoutesService {
+    private final boolean localFork;
+    private final boolean mainnetExecution;
+
+    public QuoteRoutesService(boolean localFork, boolean mainnetExecution) {
+        this.localFork = localFork;
+        this.mainnetExecution = mainnetExecution;
+    }
+
+    record Route(String protocol, String poolId, int feePips, String quoter) {}
+    record Routes(boolean localFork, boolean mainnetExecution, int chainId, QuoteTerms.Asset stock,
+                  QuoteTerms.Asset settlement, List<Route> routes) {
+        Routes(boolean localFork, int chainId, QuoteTerms.Asset stock, QuoteTerms.Asset settlement, List<Route> routes) {
+            this(localFork, false, chainId, stock, settlement, routes);
+        }
+    }
+
+    Routes routes(int chainId, String address) {
+        if (chainId <= 0 || !address.matches("0x[0-9a-fA-F]{40}")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
+        }
+        var matches = VerifiedRoutes.REGISTRY.forStock(chainId, address);
+        if (!matches.isEmpty()) {
+            var first = matches.getFirst();
+            return new Routes(localFork,
+                    mainnetExecution, chainId, first.stock(), first.settlement(),
+                    matches.stream().map(r -> new Route(r.protocol().wireName(), r.poolId(), r.feePips(), r.quoter())).toList());
+        }
+        return new Routes(localFork, chainId, null, null, List.of());
+    }
+}

@@ -1,0 +1,188 @@
+package dev.stocktokendesk.market.execution;
+
+import dev.stocktokendesk.market.quote.QuoteTerms;
+import dev.stocktokendesk.market.quote.V3QuoteService;
+import dev.stocktokendesk.market.quote.V3Quoter;
+import dev.stocktokendesk.market.quote.V3QuoterTest;
+import dev.stocktokendesk.market.quote.V4QuoteService;
+import dev.stocktokendesk.market.quote.V4Quoter;
+import dev.stocktokendesk.market.rpc.MarketRpc;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.time.ZoneOffset;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.web.server.ResponseStatusException;
+
+class MainnetExecutionControllerTest {
+    static final String ACCOUNT = "0x" + "ab".repeat(20);
+    static final long START = 1000;
+    static final int TTL = 10;
+    final AtomicLong now = new AtomicLong(START);
+    final AtomicLong checks = new AtomicLong();
+    final MainnetExecutionService.Wallet wallet = new MainnetExecutionService.Wallet(4663, ACCOUNT);
+    final ExecutionPlans.Request request = new ExecutionPlans.Request("v3", V3Quoter.POOL, QuoteTerms.Direction.BUY,
+            "100000000", 50, ACCOUNT);
+    final ObjectNode decision = MarketRpc.JSON.createObjectNode().put("chainId", 4663).put("account", ACCOUNT)
+            .put("eligible", true).put("expiresAt", START + TTL);
+    HttpServer server;
+    MainnetExecutionController api;
+    volatile long headLag;
+    volatile long headTime = START;
+    volatile boolean reorg;
+
+    @BeforeEach void setup() throws IOException {
+        JsonNode sample = MarketRpc.JSON.readTree(Path.of("../docs/project/snapshots/2026-12-07-rblx-usdg-routes.json").toFile());
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", exchange -> {
+            try (exchange) {
+                var req = MarketRpc.JSON.readTree(exchange.getRequestBody());
+                var reply = MarketRpc.JSON.createObjectNode().put("jsonrpc", "2.0");
+                reply.set("id", req.get("id"));
+                V3QuoterTest.recordedResponse(sample, req, reply);
+                if (req.path("method").asText().equals("eth_getBlockByNumber")) {
+                    boolean latest = req.at("/params/0").asText().equals("latest");
+                    var result = reply.putObject("result");
+                    result.put("timestamp", "0x" + Long.toHexString(latest ? headTime : START));
+                    result.put("number", "0x" + Long.toHexString(sample.get("blockNumber").longValue() + (latest ? headLag : 0)));
+                    result.put("hash", reorg ? "0x" + "12".repeat(32) : sample.get("blockHash").asText());
+                }
+                byte[] data = MarketRpc.JSON.writeValueAsBytes(reply);
+                exchange.sendResponseHeaders(200, data.length);
+                exchange.getResponseBody().write(data);
+            }
+        });
+        server.start();
+        var uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
+        var clock = ((InstantSource) () -> Instant.ofEpochSecond(now.get())).withZone(ZoneOffset.UTC);
+        api = new MainnetExecutionController(new MainnetExecutionService(new V3QuoteService(new V3Quoter(uri)), new V4QuoteService(new V4Quoter(uri)),
+                new MainnetExecutionService.Policy(TTL, 2), new MarketRpc(uri), (account, deadline) -> {
+                    checks.incrementAndGet();
+                    AccountEligibility.validate(decision, account, deadline);
+                }, clock));
+    }
+
+    @AfterEach void stop() { server.stop(0); }
+
+    @Test void browserGetsFlatPlanAndMustRecheckQualificationAfterEachApproval() {
+        var response = api.issue(request);
+        var issued = response.getBody();
+        var json = MarketRpc.JSON.copy().findAndRegisterModules().valueToTree(issued);
+        assertEquals("V3_EXACT_INPUT_PREVIEW", json.at("/quote/kind").asText());
+        assertEquals(4663, json.path("signingChainId").asInt());
+        assertEquals("0x1237", json.at("/transaction/chainId").asText());
+        assertEquals(ACCOUNT, json.at("/transaction/from").asText());
+        assertEquals(START + TTL, json.path("deadline").asLong());
+        assertEquals("no-store", response.getHeaders().getCacheControl());
+        assertEquals(204, api.recheck(issued.planId(), wallet).getStatusCode().value());
+        decision.put("eligible", false);
+        status(403, () -> api.recheck(issued.planId(), wallet));
+        status(403, () -> api.issue(request));
+        assertEquals(4, checks.get());
+    }
+
+    @Test void recheckBindsWalletChainCanonicalBlockAndInclusiveLagLimit() {
+        String id = api.issue(request).getBody().planId();
+        status(409, () -> api.recheck("unknown", wallet));
+        status(409, () -> api.recheck(id, new MainnetExecutionService.Wallet(31337, ACCOUNT)));
+        status(409, () -> api.recheck(id, new MainnetExecutionService.Wallet(4663, V3Quoter.POOL)));
+        headLag = 2;
+        assertEquals(204, api.recheck(id, wallet).getStatusCode().value());
+        headLag++;
+        status(409, () -> api.recheck(id, wallet));
+        headLag = 0;
+        reorg = true;
+        status(409, () -> api.recheck(id, wallet));
+    }
+
+    @Test void serverClockBlocksStalledHeadsFutureHeadsAndExactExpiry() {
+        String id = api.issue(request).getBody().planId();
+        headTime = START + 1;
+        status(409, () -> api.recheck(id, wallet));
+        headTime = START;
+        now.set(START + TTL - 1);
+        assertEquals(204, api.recheck(id, wallet).getStatusCode().value());
+        now.incrementAndGet();
+        status(409, () -> api.recheck(id, wallet));
+        status(409, () -> api.issue(request));
+        now.incrementAndGet();
+        status(409, () -> api.issue(request));
+    }
+
+    @Test void eligibilityMustCoverEntirePlanAndMatchWalletAndChainExactly() {
+        String id = api.issue(request).getBody().planId();
+        decision.put("expiresAt", START + TTL - 1);
+        status(503, () -> api.recheck(id, wallet));
+        status(503, () -> api.issue(request));
+        decision.put("expiresAt", START + TTL).put("account", V3Quoter.POOL);
+        status(503, () -> api.issue(request));
+        decision.put("account", ACCOUNT).put("chainId", 31337);
+        status(503, () -> api.issue(request));
+        decision.put("chainId", 4663).put("eligible", "true");
+        status(503, () -> api.issue(request));
+        decision.remove("eligible");
+        status(503, () -> api.issue(request));
+    }
+
+    @Test void defaultAndForkProfilesNeverExposeMainnetAndMissingPolicyFailsClosed() {
+        for (String[] profiles : new String[][]{{}, {"local-fork"}, {"local-fork", "mainnet-execution"}}) {
+            try (var context = new AnnotationConfigApplicationContext()) {
+                context.getEnvironment().setActiveProfiles(profiles);
+                context.register(MainnetExecutionController.class);
+                context.refresh();
+                assertTrue(context.getBeansOfType(MainnetExecutionController.class).isEmpty());
+            }
+        }
+        var env = new StandardEnvironment();
+        env.getPropertySources().addFirst(new MapPropertySource("test", Map.of("ROBINHOOD_RPC_URL", "https://example.invalid",
+                "MAINNET_ELIGIBILITY_URL", "https://example.invalid", "MAINNET_QUOTE_MAX_BLOCK_LAG", "0", "MAINNET_QUOTE_TTL_SECONDS", "")));
+        var disabled = new MainnetExecutionController(new MarketTradingConfiguration().mainnetExecutionService(null, null, env));
+        status(503, () -> disabled.issue(request));
+        env.getPropertySources().addFirst(new MapPropertySource("insecure", Map.of("MAINNET_ELIGIBILITY_URL", "http://example.invalid")));
+        assertNull(AccountEligibility.configured(env));
+    }
+
+    @Test void externalServiceReceivesOnlyTheWalletBindingAndIsQueriedAgainBeforeSigning() throws IOException {
+        var calls = new AtomicLong();
+        server.createContext("/eligibility", exchange -> {
+            try (exchange) {
+                long count = calls.incrementAndGet();
+                var binding = MarketRpc.JSON.readTree(exchange.getRequestBody());
+                var expected = MarketRpc.JSON.createObjectNode().put("account", ACCOUNT).put("chainId", 4663);
+                if (!"POST".equals(exchange.getRequestMethod()) || !expected.equals(binding)) {
+                    exchange.sendResponseHeaders(400, -1);
+                    return;
+                }
+                byte[] body = MarketRpc.JSON.writeValueAsBytes(decision.deepCopy().put("eligible", count == 1));
+                exchange.sendResponseHeaders(count <= 2 ? 200 : 502, body.length);
+                exchange.getResponseBody().write(body);
+            }
+        });
+        var service = AccountEligibility.remote(URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/eligibility"));
+        service.require(ACCOUNT, START + TTL);
+        status(403, () -> service.require(ACCOUNT, START + TTL));
+        assertThrows(IOException.class, () -> service.require(ACCOUNT, START + TTL));
+        assertEquals(3, calls.get());
+    }
+
+    private static void status(int expected, Executable action) {
+        assertEquals(expected, assertThrows(ResponseStatusException.class, action).getStatusCode().value());
+    }
+}

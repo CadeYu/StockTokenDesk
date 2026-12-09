@@ -1,0 +1,52 @@
+[
+  {
+    "chainId": 4663,
+    "stock": {
+      "address": "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8",
+      "symbol": "RBLX",
+      "decimals": 18
+    },
+    "settlement": {
+      "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "symbol": "USDG",
+      "decimals": 6
+    },
+    "feePips": 10000,
+    "protocol": "v3",
+    "poolId": "0x2ef5945cd5664876b6481fdacfaa2942995a4da8"
+  },
+  {
+    "chainId": 4663,
+    "stock": {
+      "address": "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8",
+      "symbol": "RBLX",
+      "decimals": 18
+    },
+    "settlement": {
+      "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "symbol": "USDG",
+      "decimals": 6
+    },
+    "feePips": 10000,
+    "protocol": "v4",
+    "poolId": "0x8e0915e4860ad0426dd2f740f44cf6f4f675ae8c9f6a0ad42e323aba809a6149",
+    "tickSpacing": 100,
+    "hooks": "0x0000000000000000000000000000000000000000"
+  },
+  {
+    "chainId": 4663,
+    "protocol": "v3",
+    "poolId": "0xd9ab4b7fae6dc2f7020134ec744a8f53ef3e5e24",
+    "feePips": 3000,
+    "stock": {
+      "address": "0x5e81213613b6b86eab4c6c50d718d34359459786",
+      "symbol": "TTWO",
+      "decimals": 18
+    },
+    "settlement": {
+      "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "symbol": "USDG",
+      "decimals": 6
+    }
+  }
+]

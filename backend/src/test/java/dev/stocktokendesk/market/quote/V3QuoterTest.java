@@ -1,0 +1,138 @@
+package dev.stocktokendesk.market.quote;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.math.BigInteger;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.nio.file.Path;
+import java.util.function.BiConsumer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class V3QuoterTest {
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private HttpServer server;
+    private JsonNode sample;
+    private V3Quoter quoter;
+    private volatile BiConsumer<JsonNode, ObjectNode> edit = (request, reply) -> {};
+
+    @BeforeEach
+    void start() throws IOException {
+        sample = JSON.readTree(Path.of("../docs/project/snapshots/2026-12-07-rblx-usdg-routes.json").toFile());
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", exchange -> {
+            try (exchange) {
+                var request = JSON.readTree(exchange.getRequestBody());
+                var reply = JSON.createObjectNode().put("jsonrpc", "2.0");
+                reply.set("id", request.get("id"));
+                recordedResponse(sample, request, reply);
+                edit.accept(request, reply);
+                byte[] body = JSON.writeValueAsBytes(reply);
+                exchange.sendResponseHeaders(200, body.length);
+                exchange.getResponseBody().write(body);
+            }
+        });
+        server.start();
+        quoter = new V3Quoter(URI.create("http://127.0.0.1:" + server.getAddress().getPort()));
+    }
+
+    public static void recordedResponse(JsonNode sample, JsonNode request, ObjectNode reply) {
+        var params = request.get("params");
+        switch (request.path("method").asText()) {
+            case "eth_chainId" -> reply.put("result", "0x1237");
+            case "eth_getBlockByNumber" -> {
+                if (params.equals(JSON.createArrayNode().add("latest").add(false))) {
+                    reply.putObject("result").put("number", "0x" + Long.toHexString(sample.path("blockNumber").asLong()))
+                            .set("hash", sample.get("blockHash"));
+                }
+            }
+            case "eth_call" -> {
+                var pin = JSON.createObjectNode().put("requireCanonical", true).set("blockHash", sample.get("blockHash"));
+                if (!pin.equals(params.get(1))) return;
+                String to = params.at("/0/to").asText();
+                String data = params.at("/0/data").asText();
+                if (to.equalsIgnoreCase("0x1f7d7550b1b028f7571e69a784071f0205fd2efa") && data.equals("0x1698ee82"
+                        + "0000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168"
+                        + "000000000000000000000000f0c4bf4c582cb3836e98394b1d4e7b7281101be8" + "0".repeat(60) + "2710")) {
+                    reply.put("result", "0x" + "0".repeat(24) + "2ef5945cd5664876b6481fdacfaa2942995a4da8");
+                }
+                for (var call : sample.path("calls")) {
+                    if (to.equalsIgnoreCase(call.path("to").asText()) && data.equals(call.path("data").asText())) {
+                        reply.set("result", call.get("result"));
+                    }
+                }
+            }
+        }
+    }
+
+    @AfterEach
+    void stop() { server.stop(0); }
+
+    @Test
+    void replaysBothHistoricalQuotes() throws IOException {
+        for (var row : sample.path("rows")) {
+            if (!row.path("protocol").asText().equals("v3")) continue;
+            var expected = new V3Quoter.Observation(sample.path("blockNumber").asLong(), sample.path("blockHash").asText(),
+                    new BigInteger(row.path("amountOut").asText()));
+            assertEquals(expected, quoter.quote(row.path("direction").asText().equals("buy"), new BigInteger(row.path("amountIn").asText())));
+        }
+    }
+
+    @Test
+    void rejectsAmbiguousConsumptionInBothDirectionsAndZeroOutput() {
+        for (boolean buy : new boolean[]{true, false}) {
+            BigInteger limit = new BigInteger(buy ? "4295128740" : "1461446703485210103287273052203988822378723970341");
+            onQuoter(reply -> {
+                String tuple = reply.path("result").asText();
+                reply.put("result", tuple.substring(0, 66) + "%064x".formatted(limit) + tuple.substring(130));
+            });
+            assertThrows(V3Quoter.QuoteUnavailable.class, () -> quoter.quote(buy, buy ? BigInteger.valueOf(100000000) : BigInteger.TEN.pow(18)));
+        }
+        onQuoter(reply -> reply.put("result", "0x" + "0".repeat(64) + reply.path("result").asText().substring(66)));
+        assertThrows(V3Quoter.QuoteUnavailable.class, this::buy);
+    }
+
+    @Test
+    void distinguishesRevertFromProviderFaultAndMalformedTuple() {
+        onQuoter(reply -> error(reply, 3, "execution reverted"));
+        assertThrows(V3Quoter.QuoteUnavailable.class, this::buy);
+        onQuoter(reply -> error(reply, -32000, "block not canonical"));
+        assertThrowsExactly(IOException.class, this::buy);
+        onQuoter(reply -> reply.put("result", "0x01"));
+        assertThrowsExactly(IOException.class, this::buy);
+    }
+
+    @Test
+    void verifiesDeploymentAndInput() {
+        edit = (request, reply) -> {
+            if (request.path("method").asText().equals("eth_chainId")) reply.put("result", "0x1");
+        };
+        assertThrowsExactly(IOException.class, this::buy);
+        edit = (request, reply) -> {
+            if (request.at("/params/0/data").asText().startsWith("0x1698ee82")) reply.put("result", "0x" + "0".repeat(64));
+        };
+        assertThrowsExactly(IOException.class, this::buy);
+        assertThrows(IllegalArgumentException.class, () -> quoter.quote(true, BigInteger.ZERO));
+        assertThrows(IllegalArgumentException.class, () -> quoter.quote(false, BigInteger.ONE.shiftLeft(255)));
+    }
+
+    private void buy() throws IOException { quoter.quote(true, BigInteger.valueOf(100000000)); }
+
+    private void onQuoter(java.util.function.Consumer<ObjectNode> change) {
+        edit = (request, reply) -> {
+            if (request.at("/params/0/to").asText().equalsIgnoreCase(V3Quoter.QUOTER)) change.accept(reply);
+        };
+    }
+
+    private static void error(ObjectNode reply, int code, String message) {
+        reply.remove("result");
+        reply.putObject("error").put("code", code).put("message", message);
+    }
+}

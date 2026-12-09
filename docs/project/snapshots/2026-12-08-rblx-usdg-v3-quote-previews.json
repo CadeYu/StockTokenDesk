@@ -1,0 +1,54 @@
+[
+  {
+    "kind": "V3_EXACT_INPUT_PREVIEW",
+    "chainId": 4663,
+    "pool": "0x2ef5945cd5664876b6481fdacfaa2942995a4da8",
+    "feePips": 10000,
+    "quoter": "0x33e885ed0ec9bf04ecfb19341582aadcb4c8a9e7",
+    "direction": "BUY",
+    "tokenIn": {
+      "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "symbol": "USDG",
+      "decimals": 6
+    },
+    "tokenOut": {
+      "address": "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8",
+      "symbol": "RBLX",
+      "decimals": 18
+    },
+    "amountInRaw": "100000000",
+    "expectedOutRaw": "1533777760798379946",
+    "slippageBps": 50,
+    "minimumOutRaw": "1526108871994388046",
+    "blockNumber": 132899651,
+    "blockHash": "0x3b73324f97291d3fbbc52ad8628e12e545b4ede97bdb3aa28c939ba1a26b767f",
+    "observedAt": "2026-12-08T07:28:13.845256Z",
+    "executable": false
+  },
+  {
+    "kind": "V3_EXACT_INPUT_PREVIEW",
+    "chainId": 4663,
+    "pool": "0x2ef5945cd5664876b6481fdacfaa2942995a4da8",
+    "feePips": 10000,
+    "quoter": "0x33e885ed0ec9bf04ecfb19341582aadcb4c8a9e7",
+    "direction": "SELL",
+    "tokenIn": {
+      "address": "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8",
+      "symbol": "RBLX",
+      "decimals": 18
+    },
+    "tokenOut": {
+      "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "symbol": "USDG",
+      "decimals": 6
+    },
+    "amountInRaw": "1000000000000000000",
+    "expectedOutRaw": "63792303",
+    "slippageBps": 50,
+    "minimumOutRaw": "63473341",
+    "blockNumber": 132899665,
+    "blockHash": "0xbf78dde389e7032c4f67a4604379f2ff79faf8249bcfebeb12e3c6bae5f82e46",
+    "observedAt": "2026-12-08T07:28:15.264607Z",
+    "executable": false
+  }
+]

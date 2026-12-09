@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.stocktokendesk.market.range.RangeAnalysisMapper">
+  <select id="snapshot" resultType="dev.stocktokendesk.market.range.RangeAnalysisMapper$Row">
+    SELECT state.pending, b.height, s.transaction_hash, s.log_index, s.amount0, s.amount1
+    FROM (SELECT EXISTS (SELECT 1 FROM v3_pool_reconciliation WHERE chain_id = #{pool.chainId}
+                         AND pool_address = #{pool.address} AND pending) AS pending) state
+    LEFT JOIN v3_pool_block b ON NOT state.pending AND b.chain_id = #{pool.chainId}
+         AND b.pool_address = #{pool.address} AND b.height BETWEEN #{from} AND #{to}
+    LEFT JOIN v3_pool_swap s ON s.chain_id = b.chain_id AND s.pool_address = b.pool_address AND s.height = b.height
+    ORDER BY b.height, s.log_index LIMIT #{limit}
+  </select>
+</mapper>

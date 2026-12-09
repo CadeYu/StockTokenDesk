@@ -1,0 +1,55 @@
+[
+  {
+    "direction": "BUY",
+    "amountInRaw": "100000000",
+    "slippageBps": 50,
+    "httpStatus": 422,
+    "response": {
+      "type": "about:blank",
+      "title": "Unprocessable Entity",
+      "status": 422,
+      "detail": "INSUFFICIENT_LIQUIDITY",
+      "instance": "/api/chains/4663/v4/pools/0x8e0915e4860ad0426dd2f740f44cf6f4f675ae8c9f6a0ad42e323aba809a6149/quote",
+      "reason": "INSUFFICIENT_LIQUIDITY"
+    }
+  },
+  {
+    "direction": "SELL",
+    "amountInRaw": "1000000000000000000",
+    "slippageBps": 50,
+    "httpStatus": 200,
+    "response": {
+      "kind": "V4_EXACT_INPUT_PREVIEW",
+      "chainId": 4663,
+      "poolId": "0x8e0915e4860ad0426dd2f740f44cf6f4f675ae8c9f6a0ad42e323aba809a6149",
+      "poolManager": "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+      "poolKey": {
+        "currency0": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+        "currency1": "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8",
+        "feePips": 10000,
+        "tickSpacing": 100,
+        "hooks": "0x0000000000000000000000000000000000000000"
+      },
+      "quoter": "0x8dc178efb8111bb0973dd9d722ebeff267c98f94",
+      "direction": "SELL",
+      "tokenIn": {
+        "address": "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8",
+        "symbol": "RBLX",
+        "decimals": 18
+      },
+      "tokenOut": {
+        "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+        "symbol": "USDG",
+        "decimals": 6
+      },
+      "amountInRaw": "1000000000000000000",
+      "expectedOutRaw": "50041252",
+      "slippageBps": 50,
+      "minimumOutRaw": "49791045",
+      "blockNumber": 132902602,
+      "blockHash": "0x5f28070ba15b81dacbb60ca7d88a901c0dd2c0bbfcfa507cfac9ff60db88c3f4",
+      "observedAt": "2026-12-08T07:33:26.298114Z",
+      "executable": false
+    }
+  }
+]

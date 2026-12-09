@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.stocktokendesk.catalog.CatalogMapper">
+    <select id="publishedId" resultType="long">
+        SELECT id FROM catalog_snapshot WHERE fingerprint = #{fingerprint} FOR SHARE
+    </select>
+
+    <insert id="insertEntries">
+        INSERT INTO catalog_snapshot_entry
+        (snapshot_id, entry_index, chain_id, contract_address, rhj_uid, ticker, token_name)
+        VALUES
+        <foreach collection="tokens" item="token" index="i" separator=",">
+            (#{id}, #{offset} + #{i}, #{token.chainId}, #{token.contractAddress},
+            #{token.rhjUid}, #{token.ticker}, #{token.tokenName})
+        </foreach>
+    </insert>
+
+    <!-- Filters belong in the join so an unmatched lookup retains its snapshot date. -->
+    <sql id="currentEntries">
+        SELECT s.observed_date, e.chain_id, e.contract_address, e.rhj_uid, e.ticker, e.token_name
+        FROM (SELECT id, observed_date FROM catalog_snapshot ORDER BY id DESC LIMIT 1) s
+        LEFT JOIN catalog_snapshot_entry e ON e.snapshot_id = s.id
+    </sql>
+    <sql id="directoryOrder">
+        LOWER(e.ticker), LOWER(e.token_name), e.contract_address
+    </sql>
+
+    <select id="latest" resultType="dev.stocktokendesk.catalog.CatalogMapper$Row">
+        <include refid="currentEntries"/>
+        ORDER BY e.entry_index
+    </select>
+    <select id="directory" resultType="dev.stocktokendesk.catalog.CatalogMapper$Row">
+        <include refid="currentEntries"/>
+        ORDER BY
+        <include refid="directoryOrder"/>
+    </select>
+    <select id="search" resultType="dev.stocktokendesk.catalog.CatalogMapper$Row">
+        <include refid="currentEntries"/>
+        AND (LOCATE(#{term}, LOWER(e.ticker)) > 0 OR LOCATE(#{term}, LOWER(e.token_name)) > 0)
+        ORDER BY CASE WHEN LOWER(e.ticker) = #{term} THEN 0 ELSE 1 END,
+        <include refid="directoryOrder"/>
+        LIMIT #{limit}
+    </select>
+    <select id="token" resultType="dev.stocktokendesk.catalog.CatalogMapper$Row">
+        <include refid="currentEntries"/>
+        AND e.chain_id = #{chainId} AND e.contract_address = #{address}
+    </select>
+</mapper>

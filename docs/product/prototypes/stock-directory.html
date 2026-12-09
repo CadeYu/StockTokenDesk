@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock directory | StockTokenDesk</title>
+<style>
+:root {color-scheme:dark;--bg:#101315;--panel:#191d20;--line:#303639;--muted:#a3abad;--ice:#a5e4f3;font:16px Geist,system-ui,sans-serif;background:var(--bg);color:#f0f3f1}
+* {box-sizing:border-box} body {margin:0} [hidden] {display:none!important}
+header {border-bottom:1px solid var(--line)} nav,main {width:min(1120px,90%);margin:auto} nav {display:flex;align-items:center;justify-content:space-between;min-height:70px} strong {letter-spacing:-.045em;font-size:20px} .mark {display:inline-block;width:19px;height:16px;margin-right:10px;transform:skew(-18deg);background:repeating-linear-gradient(90deg,#e4e9e7 0 4px,transparent 4px 7px)}
+small,.meta,.labels,kbd {font:12px 'IBM Plex Mono',ui-monospace,monospace;color:var(--muted)} main {padding:clamp(36px,6vw,78px) 0} h1 {font-size:clamp(40px,5.5vw,72px);letter-spacing:-.065em;font-weight:540;line-height:1.03;margin:12px 0 30px} .field {display:flex;align-items:center;gap:12px;padding:0 16px;border:1px solid #454e52;background:var(--panel);border-radius:7px;height:52px}.field:focus-within {border-color:var(--ice)} input {font:inherit;color:inherit;background:none;border:0;outline:0;min-width:0;flex:1} kbd {border:1px solid var(--line);padding:3px 7px;border-radius:4px}.caption {display:flex;justify-content:space-between;margin:30px 0 12px}.grid {display:grid;align-items:center;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.7fr) 18px;gap:12px;padding:0 12px}.labels {min-height:38px;border-block:1px solid var(--line)}.row {min-height:75px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}.row:hover,.row:focus-visible {background:var(--panel)} a:focus-visible {outline:2px solid var(--ice);outline-offset:-2px} .ticker,.price {font-family:'IBM Plex Mono',ui-monospace,monospace}.ticker {font-weight:650}.sub {display:block;color:var(--muted);font-size:13px;margin-top:5px}.arrow {color:var(--muted)}.market {font-size:14px}a {color:var(--ice)}.detail {padding-top:28px;line-height:1.65}
+@media(max-width:600px){.grid {grid-template-columns:minmax(0,1fr) auto 10px;padding-inline:3px}.labels .reference {display:none}.row {padding-block:14px;row-gap:6px}.row .reference {grid-row:2;grid-column:1/-1;font-size:13px}.reference .sub {display:inline;margin-left:8px}.market {grid-column:2;grid-row:1}.arrow {grid-column:3;grid-row:1}nav small {font-size:10px}.caption {margin-top:22px}}
+</style>
+<header><nav><strong><i class="mark"></i>StockTokenDesk</strong><small>Robinhood Chain</small></nav></header>
+<main><section id="directory"><small>MARKETS / EQUITIES</small><h1>Stock directory</h1>
+<label class="field"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search securities" placeholder="Search ticker or company name"><kbd>/</kbd></label>
+<div class="caption meta"><span id="count" aria-live="polite"></span><span>Illustrative data</span></div>
+<div class="grid labels"><span>Security</span><span class="reference">Underlying reference</span><span>On-chain market</span></div><div id="rows"></div><p id="empty" hidden>No matching securities. Try another ticker or company name.</p></section>
+<section id="detail" hidden><a id="back" href="#">← Stock directory</a><div class="detail"><small>MARKET PREVIEW / ILLUSTRATIVE DATA</small><h1 id="symbol" tabindex="-1"></h1><p id="company"></p><p id="summary"></p></div></section></main>
+<script>
+const securities = [
+  ['demo-01','AAPL','Apple Inc.','NASDAQ','219.40','Previous close',2],
+  ['demo-02','AMD','Advanced Micro Devices, Inc.','NASDAQ','128.16','Delayed · 15 min',1],
+  ['demo-03','NVDA','NVIDIA Corporation','NASDAQ','124.80','Previous close',3],
+  ['demo-04','RBLX','Roblox Corporation','NYSE','65.72','Delayed · 15 min',1],
+  ['demo-05','TSLA','Tesla, Inc.','NASDAQ','312.44','Previous close',2],
+  ['demo-06','TTWO','Take-Two Interactive Software, Inc.','NASDAQ',null,'Reference unavailable',0]
+];
+const get = id => document.getElementById(id);
+const input = get('search');
+let returnY = 0;
+let returnId = '';
+function pools(n) {return n === 0 ? 'No pool' : `${n} ${n === 1 ? 'pool' : 'pools'}`;}
+function draw() {
+  const query = input.value.trim().toLowerCase();
+  const matches = securities.filter(([,ticker,name]) => `${ticker} ${name}`.toLowerCase().includes(query));
+  matches.sort((a,b) => Number(b[1].toLowerCase() === query) - Number(a[1].toLowerCase() === query));
+  get('count').textContent = `${matches.length} ${matches.length === 1 ? 'security' : 'securities'}`;
+  get('empty').hidden = matches.length > 0;
+  get('rows').innerHTML = matches.map(([id,ticker,name,exchange,price,term,n]) => `
+    <a class="row grid" id="${id}" href="#market/${id}">
+      <span><span class="ticker">${ticker}</span><span class="sub">${name} · ${exchange}</span></span>
+      <span class="reference"><span class="price">${price ? 'USD '+price : '—'}</span><span class="sub">${term}</span></span>
+      <span class="market">${pools(n)}</span><span class="arrow" aria-hidden="true">›</span></a>`).join('');
+}
+function route() {
+  const item = securities.find(([id]) => location.hash === `#market/${id}`);
+  get('detail').hidden = !item;
+  get('directory').hidden = Boolean(item);
+  if (item) {
+    returnId = item[0];
+    get('symbol').textContent = item[1];
+    get('company').textContent = `${item[2]} · ${item[3]}`;
+    get('summary').textContent = `Underlying reference: ${item[4] ? 'USD '+item[4]+' · ' : ''}${item[5]} | On-chain market: ${pools(item[6])}`;
+    get('symbol').focus();
+    window.scrollTo(0,0);
+  } else if (returnId) {
+    get(returnId)?.focus({preventScroll:true});
+    window.scrollTo(0,returnY);
+  }
+}
+get('rows').addEventListener('click',() => {returnY = window.scrollY;});
+input.addEventListener('input',draw);
+document.addEventListener('keydown',event => {
+  if (get('directory').hidden || event.metaKey || event.ctrlKey || event.altKey) return;
+  const links = Array.from(document.querySelectorAll('.row'));
+  const index = links.indexOf(document.activeElement);
+  if (event.key === '/' && document.activeElement !== input) {event.preventDefault();input.focus();}
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    links[Math.max(0,Math.min(links.length-1,index+(event.key === 'ArrowDown' ? 1 : -1)))]?.focus();
+  }
+  if (event.key === 'Enter' && document.activeElement === input) links[0]?.click();
+});
+window.addEventListener('hashchange',route);
+draw();
+route();
+</script>
+</html>

@@ -1,0 +1,32 @@
+# Maven and JVM outputs
+target/
+*.class
+*.log
+hs_err_pid*
+replay_pid*
+.flattened-pom.xml
+dependency-reduced-pom.xml
+
+# Local tools, caches and browser test output
+.idea/
+*.iml
+.vscode/
+.DS_Store
+node_modules/
+__pycache__/
+.venv/
+playwright-report/
+test-results/
+
+# Machine-specific configuration and credentials
+.env
+.env.*
+!.env.example
+settings-local.xml
+*.p12
+*.jks
+*.key
+*.pem
+
+# Full research capture; focused fixtures live in backend/src/test/resources.
+/docs/project/snapshots/2026-12-07-pool-evidence/creation-events.jsonl.gz

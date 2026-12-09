@@ -1,0 +1,151 @@
+package dev.stocktokendesk.market.quote;
+
+import dev.stocktokendesk.market.rpc.MarketRpc;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.math.BigInteger;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.nio.file.Path;
+import java.util.function.BiConsumer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class V4QuoterTest {
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private HttpServer server;
+    private JsonNode sample;
+    private V4Quoter quoter;
+    private volatile BiConsumer<JsonNode, ObjectNode> edit = (request, reply) -> {};
+
+    @BeforeEach
+    void start() throws IOException {
+        sample = JSON.readTree(Path.of("../docs/project/snapshots/2026-12-07-rblx-usdg-routes.json").toFile());
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", exchange -> {
+            try (exchange) {
+                var request = JSON.readTree(exchange.getRequestBody());
+                var reply = JSON.createObjectNode().put("jsonrpc", "2.0");
+                reply.set("id", request.get("id"));
+                recordedResponse(request, reply);
+                edit.accept(request, reply);
+                byte[] body = JSON.writeValueAsBytes(reply);
+                exchange.sendResponseHeaders(200, body.length);
+                exchange.getResponseBody().write(body);
+            }
+        });
+        server.start();
+        quoter = new V4Quoter(URI.create("http://127.0.0.1:" + server.getAddress().getPort()));
+    }
+
+    private void recordedResponse(JsonNode request, ObjectNode reply) throws IOException {
+        var params = request.get("params");
+        switch (request.path("method").asText()) {
+            case "eth_chainId" -> reply.put("result", "0x1237");
+            case "eth_getBlockByNumber" -> {
+                if (params.equals(JSON.createArrayNode().add("latest").add(false))) {
+                    reply.putObject("result").put("number", "0x" + Long.toHexString(sample.path("blockNumber").asLong()))
+                            .set("hash", sample.get("blockHash"));
+                }
+            }
+            case "eth_call" -> {
+                var pin = JSON.createObjectNode().put("requireCanonical", true).set("blockHash", sample.get("blockHash"));
+                if (!pin.equals(params.get(1))) return;
+                String to = params.at("/0/to").asText();
+                String data = params.at("/0/data").asText();
+                if (!to.equalsIgnoreCase("0x8Dc178eFB8111BB0973Dd9d722ebeFF267c98F94")) return;
+                if (data.equals("0xdc4c90d3")) {
+                    reply.put("result", "0x0000000000000000000000008366a39cc670b4001a1121b8f6a443a643e40951");
+                    return;
+                }
+                for (var call : sample.path("calls")) {
+                    if (!to.equalsIgnoreCase(call.path("to").asText()) || !data.equals(call.path("data").asText())) continue;
+                    if (call.has("result")) reply.set("result", call.get("result"));
+                    else reply.set("error", JSON.readTree(call.get("error").asText()));
+                    return;
+                }
+            }
+        }
+    }
+
+    @AfterEach
+    void stop() { server.stop(0); }
+
+    @Test
+    void replaysBothPinnedQuotesFromFrozenCalldata() throws IOException {
+        assertEquals(new V4Quoter.Observation(sample.path("blockNumber").asLong(), sample.path("blockHash").asText(),
+                BigInteger.valueOf(50_041_252)), quoter.quote(false, BigInteger.TEN.pow(18)));
+        assertEquals("INSUFFICIENT_LIQUIDITY", assertThrows(V4Quoter.QuoteUnavailable.class, this::buy).reason());
+    }
+
+    @Test
+    void matchesSupportedKeyToPoolManagerInitializeEvent() throws IOException {
+        var log = JSON.readTree(Path.of("src/test/resources/market/rblx-usdg-v4-initialize.json").toFile());
+        assertEquals(V4Quoter.POOL_MANAGER, log.path("address").asText());
+        assertEquals(V4Quoter.POOL_ID, log.at("/topics/1").asText());
+        assertEquals("0x" + "0".repeat(24) + V3Quoter.USDG.substring(2), log.at("/topics/2").asText());
+        assertEquals("0x" + "0".repeat(24) + V3Quoter.RBLX.substring(2), log.at("/topics/3").asText());
+        assertEquals("0x%064x%064x%s%s".formatted(V4Quoter.FEE, V4Quoter.TICK_SPACING,
+                "0".repeat(24), V4Quoter.HOOKS.substring(2)), log.path("data").asText().substring(0, 194));
+    }
+
+    @Test
+    void rejectsOtherPoolsSelectorsMalformedWrappersAndProviderErrors() {
+        for (var mutate : java.util.List.<java.util.function.UnaryOperator<String>>of(
+                data -> data.replace("8e0915e4", "8e0915e5"), data -> data.replace("7a5ed734", "7a5ed735"),
+                data -> data.replace("6190b2b0", "6190b2b1"), data -> data.substring(0, data.length() - 2),
+                data -> data + "00", data -> "provider secret " + data)) {
+            edit = (request, reply) -> {
+                if (reply.get("error") instanceof ObjectNode error) error.put("data", mutate.apply(error.path("data").asText()));
+            };
+            var error = assertThrowsExactly(MarketRpc.ExecutionReverted.class, this::buy);
+            assertFalse(error.toString().contains("provider secret"));
+        }
+        edit = (request, reply) -> {
+            if (reply.get("error") instanceof ObjectNode error) error.put("code", -32000).put("message", "block not canonical");
+        };
+        assertThrowsExactly(IOException.class, this::buy);
+    }
+
+    @Test
+    void verifiesManagerChainAndOutputShape() {
+        edit = (request, reply) -> {
+            if (request.path("method").asText().equals("eth_chainId")) reply.put("result", "0x1");
+        };
+        assertThrowsExactly(IOException.class, this::buy);
+        edit = (request, reply) -> {
+            if (request.at("/params/0/data").asText().equals("0xdc4c90d3")) reply.put("result", "0x" + "0".repeat(64));
+        };
+        assertThrowsExactly(IOException.class, this::buy);
+        for (String invalid : new String[]{"0x01", "0x" + "0".repeat(128)}) {
+            edit = (request, reply) -> {
+                if (request.at("/params/0/data").asText().startsWith("0xaa9d21cb")) reply.put("result", invalid);
+            };
+            assertThrowsExactly(IOException.class, () -> quoter.quote(false, BigInteger.TEN.pow(18)));
+        }
+    }
+
+    @Test
+    void acceptsFullUint128AndRejectsOutOfRangeInputs() throws IOException {
+        BigInteger limit = BigInteger.ONE.shiftLeft(128);
+        for (var invalid : new BigInteger[]{null, BigInteger.ZERO, BigInteger.ONE.negate(), limit}) {
+            assertThrows(IllegalArgumentException.class, () -> quoter.quote(false, invalid));
+        }
+        var sell = sample.path("calls").findValues("data").stream().map(JsonNode::asText)
+                .filter(data -> data.startsWith("0xaa9d21cb") && data.contains("0de0b6b3a7640000")).findFirst().orElseThrow();
+        var maxInput = sell.replace("0".repeat(48) + "0de0b6b3a7640000", "0".repeat(32) + "f".repeat(32));
+        edit = (request, reply) -> {
+            if (request.at("/params/0/data").asText().equals(maxInput)) reply.put("result", "0x" + "%064x%064x".formatted(1, 1));
+        };
+        assertEquals(BigInteger.ONE, quoter.quote(false, limit.subtract(BigInteger.ONE)).amountOut());
+    }
+
+    private void buy() throws IOException { quoter.quote(true, BigInteger.valueOf(100_000_000)); }
+}

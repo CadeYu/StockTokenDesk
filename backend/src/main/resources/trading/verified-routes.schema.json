@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "address",
+        "symbol",
+        "decimals"
+      ],
+      "properties": {
+        "address": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$",
+          "not": {
+            "const": "0x0000000000000000000000000000000000000000"
+          }
+        },
+        "symbol": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        }
+      }
+    }
+  },
+  "type": "array",
+  "items": {
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "chainId",
+          "stock",
+          "settlement",
+          "feePips",
+          "protocol",
+          "poolId"
+        ],
+        "properties": {
+          "chainId": {
+            "const": 4663
+          },
+          "stock": {
+            "$ref": "#/$defs/asset"
+          },
+          "settlement": {
+            "$ref": "#/$defs/asset"
+          },
+          "feePips": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "protocol": {
+            "const": "v3"
+          },
+          "poolId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$",
+            "not": {
+              "const": "0x0000000000000000000000000000000000000000"
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "chainId",
+          "stock",
+          "settlement",
+          "feePips",
+          "protocol",
+          "poolId",
+          "tickSpacing",
+          "hooks"
+        ],
+        "properties": {
+          "chainId": {
+            "const": 4663
+          },
+          "stock": {
+            "$ref": "#/$defs/asset"
+          },
+          "settlement": {
+            "$ref": "#/$defs/asset"
+          },
+          "feePips": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "protocol": {
+            "const": "v4"
+          },
+          "poolId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "tickSpacing": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32767
+          },
+          "hooks": {
+            "const": "0x0000000000000000000000000000000000000000"
+          }
+        }
+      }
+    ]
+  }
+}

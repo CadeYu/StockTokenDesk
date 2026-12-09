@@ -1,0 +1,43 @@
+{
+  "chainId": 4663,
+  "blockNumber": 132063868,
+  "blockHash": "0x059f2343cbe56d5cd189ba0a2eda3b222c22de5c46b4fffdd3d2570a058ec73a",
+  "rhjUid": "0x0000000000000000000000000000000032d0504fcc1a48ff8ac9b29185578559",
+  "creation": {
+    "protocol": "v3",
+    "ticker": "TTWO",
+    "currency0": "0x5e81213613b6b86eab4c6c50d718d34359459786",
+    "currency1": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+    "feeRaw": 3000,
+    "tickSpacing": 60,
+    "poolAddress": "0xd9ab4b7fae6dc2f7020134ec744a8f53ef3e5e24",
+    "blockNumber": 48444301,
+    "blockHash": "0x88c0f644a9a64e3c11e308759215c6fdb16f25efc20b4eea2ea6017f580cedaf",
+    "transactionHash": "0xa0635537b5f32681ee3706bb5dcdb79f5edbcf6edaef5fa7f41a69a3dc5e523c",
+    "logIndex": 39
+  },
+  "assets": [
+    {
+      "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "symbol": "USDG",
+      "name": "Global Dollar",
+      "decimals": 6
+    },
+    {
+      "address": "0x5e81213613b6B86EaB4c6c50d718d34359459786",
+      "symbol": "TTWO",
+      "decimals": 18
+    }
+  ],
+  "rows": [
+    {
+      "protocol": "v3",
+      "direction": "buy",
+      "pool": "0xd9ab4b7fae6dc2f7020134ec744a8f53ef3e5e24",
+      "fee": 3000,
+      "amountIn": "1000000",
+      "amountOut": "4322193673692784",
+      "fundingAccount": "0x2ddd7b38f91ca6e5957777ced8dd3bad6295af90"
+    }
+  ]
+}

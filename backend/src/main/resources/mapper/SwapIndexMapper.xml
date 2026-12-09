@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.stocktokendesk.swapindex.SwapIndexMapper">
+    <sql id="poolScope">
+        chain_id = #{pool.chainId} AND pool_address = #{pool.address}
+    </sql>
+    <select id="observe" resultType="dev.stocktokendesk.swapindex.SwapIndexMapper$Observation">
+        SELECT EXISTS (SELECT 1 FROM v3_pool_reconciliation WHERE
+        <include refid="poolScope"/>
+        AND pending) AS reorgPending,
+        (SELECT MAX(height) FROM v3_pool_block WHERE<include refid="poolScope"/>) AS tip,
+        EXISTS (SELECT 1 FROM v3_pool_block b JOIN v3_pool_swap s USING (chain_id, pool_address, height)
+        WHERE
+        <include refid="poolScope"/>
+        AND height = #{height}
+        AND LOWER(b.block_hash) = LOWER(#{blockHash})
+        AND LOWER(s.transaction_hash) = LOWER(#{txHash})) AS matched
+    </select>
+</mapper>

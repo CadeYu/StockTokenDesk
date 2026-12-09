@@ -1,0 +1,88 @@
+package dev.stocktokendesk.market.quote;
+
+import dev.stocktokendesk.market.rpc.MarketRpc;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.io.IOException;
+import java.math.BigInteger;
+import java.net.URI;
+
+import static dev.stocktokendesk.market.rpc.MarketRpc.JSON;
+import static dev.stocktokendesk.market.rpc.MarketRpc.require;
+
+public final class V3Quoter {
+    private static final String GET_POOL_SELECTOR = "0x1698ee82";
+    private static final String QUOTE_EXACT_INPUT_SINGLE_SELECTOR = "0xc6a5026a";
+
+    public static final String USDG = "0x5fc5360d0400a0fd4f2af552add042d716f1d168";
+    public static final String RBLX = "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8";
+    public static final String QUOTER = "0x33e885ed0ec9bf04ecfb19341582aadcb4c8a9e7";
+    public static final String POOL = "0x2ef5945cd5664876b6481fdacfaa2942995a4da8";
+    public static final int CHAIN_ID = dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
+    public static final int FEE = 10_000;
+    private static final String FACTORY = "0x1f7d7550b1b028f7571e69a784071f0205fd2efa";
+    private static final BigInteger LOWER_LIMIT = new BigInteger("4295128740");
+    private static final BigInteger UPPER_LIMIT = new BigInteger("1461446703485210103287273052203988822378723970341");
+    static final int MAX_INPUT_BITS = 255; // v3 core casts the exact input to int256.
+    private final MarketRpc rpc;
+
+    public record Observation(long blockNumber, String blockHash, BigInteger amountOut) {}
+
+    public static final class QuoteUnavailable extends IOException {
+        public QuoteUnavailable(String message) { super(message); }
+        private QuoteUnavailable(String message, Exception cause) { super(message, cause); }
+    }
+
+    public V3Quoter(MarketRpc rpc) { this.rpc = rpc; }
+
+    public V3Quoter(URI endpoint) {
+        rpc = new MarketRpc(endpoint);
+    }
+
+    public Observation quote(boolean buy, BigInteger amountIn) throws IOException {
+        return quote(VerifiedRoutes.REGISTRY.forPool(dev.stocktokendesk.RobinhoodChain.MAINNET_ID, UniswapProtocol.V3, POOL), buy, amountIn);
+    }
+
+    Observation quote(VerifiedRoute route, boolean buy, BigInteger amountIn) throws IOException {
+        if (amountIn == null || amountIn.signum() <= 0 || amountIn.bitLength() > MAX_INPUT_BITS) {
+            throw new IllegalArgumentException("amountIn must be a positive int256");
+        }
+        rpc.verifyChain();
+        var head = rpc.call("eth_getBlockByNumber", JSON.createArrayNode().add("latest").add(false));
+        long number = MarketRpc.quantity(head, "number", 63);
+        String hash = MarketRpc.hash(head, "hash");
+        var block = JSON.createObjectNode().put("blockHash", hash).put("requireCanonical", true);
+        String fee = word(BigInteger.valueOf(route.feePips()));
+        String pool = call(FACTORY, GET_POOL_SELECTOR + addressWord(route.currency0()) + addressWord(route.currency1()) + fee, block, 1);
+        require(pool.equalsIgnoreCase(addressWord(route.poolId())), "unexpected factory pool mapping");
+
+        String tokenIn = route.input(buy).address();
+        String tokenOut = route.output(buy).address();
+        String data = QUOTE_EXACT_INPUT_SINGLE_SELECTOR + addressWord(tokenIn) + addressWord(tokenOut) + word(amountIn) + fee + word(BigInteger.ZERO);
+        String result;
+        try {
+            result = call(QUOTER, data, block, 4);
+        } catch (MarketRpc.ExecutionReverted e) {
+            throw new QuoteUnavailable("QuoterV2 execution reverted", e);
+        }
+        var amountOut = new BigInteger(result.substring(0, 64), 16);
+        var priceAfter = new BigInteger(result.substring(64, 128), 16);
+        require(priceAfter.compareTo(LOWER_LIMIT) >= 0 && priceAfter.compareTo(UPPER_LIMIT) <= 0
+                && new BigInteger(result.substring(128, 192), 16).bitLength() <= 32, "invalid QuoterV2 tuple");
+        // The pool loop can exit with unspent input at its directional price limit.
+        // QuoterV2 reports only output and the terminal price, so equality is ambiguous.
+        if (priceAfter.equals(route.zeroForOne(buy) ? LOWER_LIMIT : UPPER_LIMIT)) throw new QuoteUnavailable("full input consumption unconfirmed");
+        if (amountOut.signum() == 0) throw new QuoteUnavailable("zero output");
+        return new Observation(number, hash, amountOut);
+    }
+
+    private String call(String to, String data, JsonNode block, int words) throws IOException {
+        var transaction = JSON.createObjectNode().put("to", to).put("data", data);
+        String result = rpc.call("eth_call", JSON.createArrayNode().add(transaction).add(block)).asText();
+        require(result.length() == 2 + 64 * words && result.matches("0x[0-9a-fA-F]+"), "invalid ABI response");
+        return result.substring(2);
+    }
+
+    private static String addressWord(String address) { return "0".repeat(24) + address.substring(2); }
+    private static String word(BigInteger value) { return "%064x".formatted(value); }
+}

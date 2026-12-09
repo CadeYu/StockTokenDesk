@@ -1,0 +1,34 @@
+package dev.stocktokendesk.swapindex;
+
+import dev.stocktokendesk.market.poolindex.IndexedPool;
+import dev.stocktokendesk.market.quote.UniswapProtocol;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
+import org.springframework.stereotype.Service;
+
+@Service
+final class SwapIndexService {
+    private static final Logger LOG = LoggerFactory.getLogger(SwapIndexService.class);
+    private final SwapIndexMapper mapper;
+
+    SwapIndexService(SwapIndexMapper mapper) {
+        this.mapper = mapper;
+    }
+
+    SwapIndexStatus lookup(int chainId, String protocol, String address, long height, String blockHash, String txHash) {
+        if (!UniswapProtocol.V3.wireName().equals(protocol)) return SwapIndexStatus.UNKNOWN;
+        var pool = IndexedPool.verified(chainId, address);
+        if (pool.isEmpty()) return SwapIndexStatus.UNKNOWN;
+        try {
+            var observation = mapper.observe(pool.get(), height, blockHash, txHash);
+            if (observation.reorgPending()) return SwapIndexStatus.UNKNOWN;
+            if (observation.matched()) return SwapIndexStatus.INDEXED;
+            if (observation.tip() != null && observation.tip() < height) return SwapIndexStatus.AWAITING_INDEX;
+            return SwapIndexStatus.UNKNOWN;
+        } catch (DataAccessException failure) {
+            LOG.warn("Receipt index read failed for chain {} at height {} ({})", chainId, height, failure.getClass().getSimpleName());
+            return SwapIndexStatus.UNKNOWN;
+        }
+    }
+}

@@ -1,0 +1,87 @@
+import json, time, urllib.request, urllib.error, os, sys
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from threading import Lock
+
+URL='https://robinhood.rpc.pinax.network'
+HEAD=None
+DEPLOYMENTS={
+  'v3': {'address':'0x1f7d7550b1b028f7571e69a784071f0205fd2efa','topic':'0x783cca1c0412dd0d695e784568c96da2e9c22ff989357a2e8b1d9b2b4e6b7118','from':0x22e2},
+  'v4': {'address':'0x8366a39cc670b4001a1121b8f6a443a643e40951','topic':'0xdd466e674ea557f56295e2d0218a125ea4b4f0f6f3307b95f85e6110838d6438','from':0x236e},
+}
+CHUNK=1_000_000
+MAX_DEPTH=5
+lock=Lock(); attempts=0; done=0
+
+def rpc(method, params, timeout=60):
+    global attempts
+    payload=json.dumps({'jsonrpc':'2.0','id':1,'method':method,'params':params}).encode()
+    req=urllib.request.Request(URL,data=payload,headers={'Content-Type':'application/json','User-Agent':'StockTokenDesk-internal-research/0.1'})
+    t=time.monotonic()
+    try:
+      with urllib.request.urlopen(req,timeout=timeout) as r:
+        return r.status,time.monotonic()-t,json.loads(r.read())
+    except Exception as e:
+      return None,time.monotonic()-t,{'error':f'{type(e).__name__}: {e}'}
+
+def fetch(proto, start, end, depth=0):
+    global attempts, done
+    cfg=DEPLOYMENTS[proto]
+    filt={'address':cfg['address'],'fromBlock':hex(start),'toBlock':hex(end),'topics':[cfg['topic']]}
+    for retry in range(3):
+      with lock: attempts += 1
+      status,elapsed,res=rpc('eth_getLogs',[filt],timeout=70)
+      if status==200 and isinstance(res.get('result'),list):
+        logs=res['result']
+        with lock:
+          done += 1
+          if done % 20 == 0: print(f'progress completed={done} requests={attempts}', flush=True)
+        return {'proto':proto,'from':start,'to':end,'status':'ok','elapsed':elapsed,'logs':logs,'attempts':retry+1}
+      if retry < 2: time.sleep(0.8*(retry+1))
+    if end > start and depth < MAX_DEPTH:
+      mid=(start+end)//2
+      left=fetch(proto,start,mid,depth+1)
+      right=fetch(proto,mid+1,end,depth+1)
+      return {'proto':proto,'from':start,'to':end,'status':'split','elapsed':left.get('elapsed',0)+right.get('elapsed',0),'parts':[left,right]}
+    return {'proto':proto,'from':start,'to':end,'status':'error','elapsed':elapsed,'error':res.get('error'),'lastStatus':status}
+
+def flatten(result):
+  if result['status']=='split':
+    out=[]
+    for x in result['parts']: out += flatten(x)
+    return out
+  return [result]
+
+st,dt,resp=rpc('eth_blockNumber',[])
+print('head',st,dt,resp,flush=True)
+if st != 200 or not resp.get('result'): sys.exit(2)
+HEAD=int(resp['result'],16)
+all_results=[]
+tasks=[]
+with ThreadPoolExecutor(max_workers=4) as ex:
+  for proto,cfg in DEPLOYMENTS.items():
+    start=cfg['from']
+    while start <= HEAD:
+      end=min(HEAD,start+CHUNK-1)
+      tasks.append(ex.submit(fetch,proto,start,end))
+      start=end+1
+  for fut in as_completed(tasks):
+    all_results.append(fut.result())
+    if len(all_results)%10==0: print('top-level finished',len(all_results),'/',len(tasks),flush=True)
+
+leaves=[]
+for r in all_results: leaves += flatten(r)
+leaves.sort(key=lambda x:(x['proto'],x['from']))
+logs=[]; errors=[]
+for leaf in leaves:
+  if leaf['status']=='ok': logs += [{'proto':leaf['proto'],'blockRange':[leaf['from'],leaf['to']],'log':x} for x in leaf['logs']]
+  else: errors.append(leaf)
+# dedup by proto, tx hash, log index
+seen=set(); dedup=[]
+for x in logs:
+  l=x['log']; key=(x['proto'],l.get('transactionHash'),l.get('logIndex'))
+  if key not in seen: seen.add(key); dedup.append(x)
+by={}
+for x in dedup: by[x['proto']]=by.get(x['proto'],0)+1
+out={'endpoint':URL,'headBlock':HEAD,'chunkSize':CHUNK,'deploymentStartBlocks':{k:v['from'] for k,v in DEPLOYMENTS.items()},'leafRanges':leaves,'errors':errors,'logCounts':by,'logs':dedup}
+path='/tmp/uniswap-pool-creation-scan.json'; json.dump(out,open(path,'w'),indent=2)
+print('DONE path',path,'requests',attempts,'top',len(tasks),'leaf',len(leaves),'errors',len(errors),'counts',by,flush=True)

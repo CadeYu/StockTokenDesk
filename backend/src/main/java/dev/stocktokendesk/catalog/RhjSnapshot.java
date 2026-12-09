@@ -1,0 +1,76 @@
+package dev.stocktokendesk.catalog;
+
+import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** Local reader for the versioned address reconciliation research fixture. */
+public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
+    public record Token(int chainId, String contractAddress, String rhjUid, String ticker, String tokenName) {}
+
+    public RhjSnapshot {
+        tokens = List.copyOf(tokens);
+    }
+
+    static RhjSnapshot read(Path file) throws IOException {
+        var mapper = JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY,
+                DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
+        JsonNode root = mapper.readTree(file.toFile());
+        require(root != null && root.isObject(), "Expected a reconciliation snapshot");
+        require(integer(root, "schemaVersion") == 1, "Unsupported reconciliation schema");
+        int chain = integer(root, "chainId");
+        require(chain == MAINNET_ID, "Unexpected snapshot chain");
+        var date = LocalDate.parse(text(root, "snapshotDate"));
+        var tokens = new ArrayList<Token>();
+        var addresses = new HashSet<String>();
+        for (String group : List.of("presentInBoth", "rhjDirectoryOnly")) {
+            var rows = root.path("sets").path(group);
+            require(rows.isArray(), "Missing group: " + group);
+            for (var row : rows) {
+                require(integer(row, "chainId") == chain, "Unexpected token chain");
+                String address = hex(row, "contractAddress", 40);
+                require(addresses.add(address), "Duplicate token address: " + address);
+                tokens.add(new Token(chain, address, hex(row, "rhjUid", 64), text(row, "ticker"), text(row, "tokenName")));
+            }
+        }
+        require(tokens.size() == integer(root.path("counts"), "rhjDirectory"), "RHJ record count mismatch");
+        return new RhjSnapshot(date, tokens);
+    }
+
+    private static String hex(JsonNode row, String name, int length) {
+        String value = text(row, name);
+        require(value.matches("0x[0-9a-fA-F]{" + length + "}"), "Invalid " + name);
+        return value.toLowerCase(Locale.ROOT);
+    }
+
+    private static int integer(JsonNode row, String name) {
+        var field = row.path(name);
+        require(field.isIntegralNumber() && field.canConvertToInt(), "Invalid " + name);
+        return field.intValue();
+    }
+
+    private static String text(JsonNode row, String name) {
+        var field = row.path(name);
+        require(field.isTextual() && !field.textValue().isBlank(), "Missing " + name);
+        return field.textValue();
+    }
+
+    private static void require(boolean valid, String message) {
+        if (!valid) throw new IllegalArgumentException(message);
+    }
+
+    public static void main(String[] args) throws IOException {
+        require(args.length == 1, "Usage: RhjSnapshot <reconciliation.json>");
+        var snapshot = read(Path.of(args[0]));
+        System.out.printf("RHJ discovery snapshot %s: %d tokens%n", snapshot.observedDate(), snapshot.tokens().size());
+    }
+}

@@ -1,0 +1,64 @@
+package dev.stocktokendesk.market.poolindex;
+
+import java.io.IOException;
+import java.sql.SQLException;
+
+public final class PoolScanner {
+    private final PoolChain chain;
+    private final PoolLedger ledger;
+
+    public PoolScanner(PoolChain chain, PoolLedger ledger) {
+        this.chain = chain;
+        this.ledger = ledger;
+    }
+
+    public void scan(long from, long to) throws SQLException, IOException {
+        requireWindow(from, to);
+        try (var session = ledger.open()) {
+            var tip = session.tip();
+            if (tip != null && ((from <= tip.height() && session.at(from) == null) || from > tip.height() + 1)) {
+                throw new IllegalArgumentException("Requested start is outside the contiguous scan window");
+            }
+            if (tip != null && !chain.header(tip.height()).hash().equals(tip.hash())) {
+                session.beginReorg();
+                long keepThrough = commonAncestor(session, tip);
+                session.rewind(keepThrough);
+                tip = session.tip();
+                session.finishReorg();
+                // The shared parent may precede the first locally stored header.
+                if (tip == null) from = keepThrough + 1;
+            } else if (session.reorgPending()) {
+                session.finishReorg();
+            }
+            long next = tip == null ? from : tip.height() + 1;
+            var previous = tip;
+            for (long height = next; height <= to; height++) {
+                var block = chain.header(height);
+                if (previous != null && !block.parentHash().equals(previous.hash())) {
+                    session.beginReorg();
+                    throw new IOException("Chain changed before block " + height + "; resume the scan");
+                }
+                var swaps = chain.swaps(block);
+                if (!chain.header(height).hash().equals(block.hash())) {
+                    throw new IOException("Chain changed while reading block " + height + "; resume the scan");
+                }
+                session.append(block, swaps);
+                previous = block;
+            }
+        }
+    }
+
+    private long commonAncestor(PoolLedger.Session session, PoolChain.Header stored) throws IOException, SQLException {
+        while (stored != null) {
+            var current = chain.header(stored.height());
+            if (stored.hash().equals(current.hash())) return stored.height();
+            if (stored.parentHash().equals(current.parentHash())) return stored.height() - 1;
+            stored = session.at(stored.height() - 1);
+        }
+        throw new IOException("Fork predates coverage; rebuild from a trusted block in a fresh index database");
+    }
+
+    static void requireWindow(long from, long to) {
+        if (from < 0 || from > to || to == Long.MAX_VALUE) throw new IllegalArgumentException("Invalid block range");
+    }
+}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stock directory | StockTokenDesk</title>
+  <link rel="stylesheet" href="/catalog.css">
+  <link rel="stylesheet" href="/trade.css">
+  <link rel="stylesheet" href="/wallet.css">
+  <script defer src="/wallet.js"></script>
+  <script defer src="/token-amount.js"></script>
+  <script defer src="/lp-analysis.js"></script>
+  <script defer src="/trade.js"></script>
+  <script defer src="/catalog.js"></script>
+  <script type="module" src="/wallet-recovery.js"></script>
+</head>
+<body>
+  <header><nav><strong><i class="mark"></i>StockTokenDesk</strong><small>RHJ Stock Tokens</small></nav></header>
+  <main>
+    <section id="directory">
+      <small>MARKETS / STOCK TOKENS</small>
+      <h1>Stock directory</h1>
+      <label class="field"><span aria-hidden="true">&#9906;</span><input id="search" type="search" aria-label="Search ticker or token name" placeholder="Search ticker or token name"><kbd>/</kbd></label>
+      <div class="caption meta"><span id="count"></span><span id="observed"></span></div>
+      <div class="grid labels"><span>Token candidate</span><span class="reference">Underlying reference</span><span>On-chain market</span></div>
+      <div id="rows"></div>
+    </section>
+    <section id="detail" hidden>
+      <a href="/" id="back">&larr; Stock directory</a>
+      <div class="detail">
+        <small>MARKETS / TOKEN DETAIL</small>
+        <h1 id="symbol" tabindex="-1">Token detail</h1>
+        <div id="facts"></div>
+        <section id="trade-panel" aria-label="Pool quote previews"></section>
+        <section id="lp-panel" aria-labelledby="lp-title" hidden>
+          <h2 id="lp-title">Read-only LP analysis</h2>
+          <form id="lp-form" hidden>
+            <label>Verified V3 pool<select id="lp-pool" required></select></label>
+            <fieldset id="lp-events">
+              <legend>Market event</legend>
+              <label>SEC EDGAR filing<select id="lp-event" disabled><option value="">Custom window</option></select></label>
+              <p id="lp-events-status" role="status"></p>
+              <button id="lp-events-retry" type="button" hidden>Retry events</button>
+              <div id="lp-event-details" hidden>
+                <p>Confirmed acceptance time (UTC) <time id="lp-event-time"></time> &middot; <a id="lp-event-source" target="_blank" rel="noopener noreferrer">SEC EDGAR filing</a></p>
+                <label>Observation window<select id="lp-event-window">
+                  <option value="before">5 minutes before acceptance</option>
+                  <option value="after">5 minutes after (including acceptance)</option>
+                </select></label>
+              </div>
+            </fieldset>
+            <label>Start date and time<input id="lp-from-time" type="datetime-local" step="1" required></label>
+            <label>End date and time<input id="lp-to-time" type="datetime-local" step="1" required></label>
+            <label>Time zone<select id="lp-timezone" required>
+              <option value="UTC">UTC</option>
+              <option value="America/New_York" selected>America/New_York</option>
+              <option value="Asia/Kuala_Lumpur">Asia/Kuala_Lumpur</option>
+            </select></label>
+            <div id="lp-presets" role="group" aria-label="Window ending now">Last
+              <button type="button" data-hours="1">1h</button><button type="button" data-hours="4">4h</button>
+              <button type="button" data-hours="24">1d</button><button type="button" data-hours="168">7d</button>
+            </div>
+            <label>Lower price <span class="lp-unit"></span><input id="lp-lower" aria-describedby="lp-price-help" required inputmode="decimal"></label>
+            <label>Upper price <span class="lp-unit"></span><input id="lp-upper" aria-describedby="lp-price-help" required inputmode="decimal"></label>
+            <p id="lp-price-help">These bounds classify swap execution prices as inside or outside your research range.</p>
+            <button id="lp-submit" type="submit">Analyze range</button>
+            <button id="lp-compare" type="submit" hidden>Compare before and after</button>
+          </form>
+          <div id="lp-time-summary" class="lp-time-summary" aria-live="polite"></div>
+          <div class="lp-table-scroll">
+            <table id="lp-comparison" hidden>
+              <caption>Event window comparison</caption>
+              <thead><tr>
+                <th scope="col">Window</th><th scope="col">Start (UTC)</th><th scope="col">End (UTC)</th>
+                <th scope="col">Coverage</th><th scope="col">Total</th><th scope="col">Inside</th>
+                <th scope="col">Outside</th><th scope="col">Unclassified</th>
+                <th scope="col">Gross stock traded</th><th scope="col">Gross settlement traded</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="lp-result" role="region" aria-label="Range analysis results"><p role="status"></p><p id="lp-event-sample" aria-live="polite" hidden></p><div id="lp-swaps"></div></div>
+        </section>
+      </div>
+    </section>
+    <p id="notice" role="status"></p>
+    <button id="retry" type="button" hidden>Retry</button>
+    <noscript>Enable JavaScript to load the stock directory.</noscript>
+    <details id="wallet-history"><summary>Recover last wallet transaction</summary>
+      <button type="button">Check last submission</button>
+      <label hidden>Wallet transaction hash <input spellcheck="false" autocomplete="off"></label>
+      <p role="status"></p>
+    </details>
+  </main>
+</body>
+</html>
