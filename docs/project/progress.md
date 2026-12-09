@@ -21,6 +21,8 @@
 
 ## 已确认的产品和架构决策
 
+- Java 后端的链上 JSON-RPC 和交易资格 HTTP 请求已迁移至两个声明式 HTTP Service Client 接口，底层使用 Spring `WebClient`。MVC 与索引 CLI 共用传输实现。RHJ 目录及 SEC 事件仍从文件导入。配置见[组件选型](../architecture/mvp-component-selection.md)。
+
 - **资产范围：** 仅纳入 Robinhood Assets (Jersey) Limited（RHJ）发行的 Stock Tokens。按官方目录发现资产，以 `(chainId, contractAddress)` 标识 Token，并用链上 `uid()` 核对目录身份。其他发行方的同标的 Token 不纳入。
 - 首页以已发现的 Robinhood 代币化美股目录为入口，支持按 ticker 或公司名称搜索，并按底层证券组织市场页。
 - 产品同时服务交易者和 Uniswap LP。交易由用户在自己的钱包中确认；平台不保管私钥或代用户签名。LP 功能首版为只读分析，不自动操作仓位或推算无仓位依据的个人收益。

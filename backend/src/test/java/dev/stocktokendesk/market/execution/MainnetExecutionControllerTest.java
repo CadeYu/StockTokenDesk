@@ -1,5 +1,8 @@
 package dev.stocktokendesk.market.execution;
 
+import java.time.Clock;
+import org.springframework.http.ResponseEntity;
+
 import dev.stocktokendesk.market.quote.QuoteTerms;
 import dev.stocktokendesk.market.quote.V3QuoteService;
 import dev.stocktokendesk.market.quote.V3Quoter;
@@ -21,6 +24,8 @@ import java.time.Instant;
 import java.time.InstantSource;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.Optional;
+import org.springframework.web.reactive.function.client.WebClient;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,13 +58,17 @@ class MainnetExecutionControllerTest {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", exchange -> {
             try (exchange) {
-                var req = MarketRpc.JSON.readTree(exchange.getRequestBody());
-                var reply = MarketRpc.JSON.createObjectNode().put("jsonrpc", "2.0");
+                if (exchange.getRequestHeaders().containsKey("Cache-Control")) {
+                    exchange.sendResponseHeaders(400, -1);
+                    return;
+                }
+                JsonNode req = MarketRpc.JSON.readTree(exchange.getRequestBody());
+                ObjectNode reply = MarketRpc.JSON.createObjectNode().put("jsonrpc", "2.0");
                 reply.set("id", req.get("id"));
                 V3QuoterTest.recordedResponse(sample, req, reply);
                 if (req.path("method").asText().equals("eth_getBlockByNumber")) {
                     boolean latest = req.at("/params/0").asText().equals("latest");
-                    var result = reply.putObject("result");
+                    ObjectNode result = reply.putObject("result");
                     result.put("timestamp", "0x" + Long.toHexString(latest ? headTime : START));
                     result.put("number", "0x" + Long.toHexString(sample.get("blockNumber").longValue() + (latest ? headLag : 0)));
                     result.put("hash", reorg ? "0x" + "12".repeat(32) : sample.get("blockHash").asText());
@@ -70,8 +79,8 @@ class MainnetExecutionControllerTest {
             }
         });
         server.start();
-        var uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
-        var clock = ((InstantSource) () -> Instant.ofEpochSecond(now.get())).withZone(ZoneOffset.UTC);
+        URI uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
+        Clock clock = ((InstantSource) () -> Instant.ofEpochSecond(now.get())).withZone(ZoneOffset.UTC);
         api = new MainnetExecutionController(new MainnetExecutionService(new V3QuoteService(new V3Quoter(uri)), new V4QuoteService(new V4Quoter(uri)),
                 new MainnetExecutionService.Policy(TTL, 2), new MarketRpc(uri), (account, deadline) -> {
                     checks.incrementAndGet();
@@ -82,9 +91,9 @@ class MainnetExecutionControllerTest {
     @AfterEach void stop() { server.stop(0); }
 
     @Test void browserGetsFlatPlanAndMustRecheckQualificationAfterEachApproval() {
-        var response = api.issue(request);
-        var issued = response.getBody();
-        var json = MarketRpc.JSON.copy().findAndRegisterModules().valueToTree(issued);
+        ResponseEntity<MainnetExecutionService.Issued> response = api.issue(request);
+        MainnetExecutionService.Issued issued = response.getBody();
+        JsonNode json = MarketRpc.JSON.copy().findAndRegisterModules().valueToTree(issued);
         assertEquals("V3_EXACT_INPUT_PREVIEW", json.at("/quote/kind").asText());
         assertEquals(4663, json.path("signingChainId").asInt());
         assertEquals("0x1237", json.at("/transaction/chainId").asText());
@@ -143,39 +152,47 @@ class MainnetExecutionControllerTest {
 
     @Test void defaultAndForkProfilesNeverExposeMainnetAndMissingPolicyFailsClosed() {
         for (String[] profiles : new String[][]{{}, {"local-fork"}, {"local-fork", "mainnet-execution"}}) {
-            try (var context = new AnnotationConfigApplicationContext()) {
+            try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
                 context.getEnvironment().setActiveProfiles(profiles);
                 context.register(MainnetExecutionController.class);
                 context.refresh();
                 assertTrue(context.getBeansOfType(MainnetExecutionController.class).isEmpty());
             }
         }
-        var env = new StandardEnvironment();
+        StandardEnvironment env = new StandardEnvironment();
         env.getPropertySources().addFirst(new MapPropertySource("test", Map.of("ROBINHOOD_RPC_URL", "https://example.invalid",
                 "MAINNET_ELIGIBILITY_URL", "https://example.invalid", "MAINNET_QUOTE_MAX_BLOCK_LAG", "0", "MAINNET_QUOTE_TTL_SECONDS", "")));
-        var disabled = new MainnetExecutionController(new MarketTradingConfiguration().mainnetExecutionService(null, null, env));
+        WebClient.Builder builder = WebClient.builder();
+        MarketTradingConfiguration config = new MarketTradingConfiguration();
+        MainnetExecutionController disabled = new MainnetExecutionController(config.mainnetExecutionService(null, null, env,
+                Optional.of(config.marketRpc(env, builder)), builder));
         status(503, () -> disabled.issue(request));
         env.getPropertySources().addFirst(new MapPropertySource("insecure", Map.of("MAINNET_ELIGIBILITY_URL", "http://example.invalid")));
-        assertNull(AccountEligibility.configured(env));
+        assertNull(AccountEligibility.configured(env, builder));
     }
 
     @Test void externalServiceReceivesOnlyTheWalletBindingAndIsQueriedAgainBeforeSigning() throws IOException {
-        var calls = new AtomicLong();
+        AtomicLong calls = new AtomicLong();
         server.createContext("/eligibility", exchange -> {
             try (exchange) {
                 long count = calls.incrementAndGet();
-                var binding = MarketRpc.JSON.readTree(exchange.getRequestBody());
-                var expected = MarketRpc.JSON.createObjectNode().put("account", ACCOUNT).put("chainId", 4663);
-                if (!"POST".equals(exchange.getRequestMethod()) || !expected.equals(binding)) {
+                JsonNode binding = MarketRpc.JSON.readTree(exchange.getRequestBody());
+                ObjectNode expected = MarketRpc.JSON.createObjectNode().put("account", ACCOUNT).put("chainId", 4663);
+                if (!"POST".equals(exchange.getRequestMethod()) || !expected.equals(binding)
+                        || !"no-store".equals(exchange.getRequestHeaders().getFirst("Cache-Control"))
+                        || !"inherited".equals(exchange.getRequestHeaders().getFirst("X-Test-Client"))) {
                     exchange.sendResponseHeaders(400, -1);
                     return;
                 }
                 byte[] body = MarketRpc.JSON.writeValueAsBytes(decision.deepCopy().put("eligible", count == 1));
-                exchange.sendResponseHeaders(count <= 2 ? 200 : 502, body.length);
+                exchange.sendResponseHeaders(count <= 2 ? 200 : 201, body.length);
                 exchange.getResponseBody().write(body);
             }
         });
-        var service = AccountEligibility.remote(URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/eligibility"));
+        URI endpoint = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
+        WebClient.Builder builder = WebClient.builder().defaultHeader("X-Test-Client", "inherited");
+        AccountEligibility service = AccountEligibility.remote(endpoint.resolve("/eligibility"), builder);
+        new MarketRpc(builder, endpoint, 4663).verifyChain();
         service.require(ACCOUNT, START + TTL);
         status(403, () -> service.require(ACCOUNT, START + TTL));
         assertThrows(IOException.class, () -> service.require(ACCOUNT, START + TTL));

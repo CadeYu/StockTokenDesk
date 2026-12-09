@@ -1,28 +1,25 @@
 package dev.stocktokendesk.market.execution;
 
-import dev.stocktokendesk.market.rpc.MarketRpc;
-
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import dev.stocktokendesk.http.ProviderHttp;
+import dev.stocktokendesk.market.rpc.MarketRpc;
 import java.io.IOException;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
 
 @FunctionalInterface
 interface AccountEligibility {
     void require(String account, long deadline) throws IOException;
 
-    static AccountEligibility configured(Environment env) {
+    static AccountEligibility configured(Environment env, WebClient.Builder builder) {
         URI uri;
         try {
             uri = URI.create(env.getProperty("MAINNET_ELIGIBILITY_URL", ""));
@@ -31,27 +28,19 @@ interface AccountEligibility {
         }
         if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null
                 || uri.getFragment() != null) return null;
-        return remote(uri);
+        return remote(uri, builder);
     }
 
-    static AccountEligibility remote(URI uri) {
-        var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+    static AccountEligibility remote(URI uri, WebClient.Builder builder) {
+        EligibilityHttpClient client = ProviderHttp.create(EligibilityHttpClient.class, builder,
+                Duration.ofSeconds(3), 64 * 1024);
         return (account, deadline) -> {
-            var payload = MarketRpc.JSON.createObjectNode().put("chainId", MAINNET_ID).put("account", account);
-            var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(5)).header("Content-Type", "application/json")
-                    .header("Cache-Control", "no-store").POST(HttpRequest.BodyPublishers.ofString(payload.toString())).build();
-            var pending = client.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray());
+            ObjectNode payload = MarketRpc.JSON.createObjectNode().put("chainId", MAINNET_ID).put("account", account);
+            byte[] response = ProviderHttp.await(client.check(uri, payload.toString()), Duration.ofSeconds(5));
             try {
-                var response = pending.get(5, TimeUnit.SECONDS);
-                if (response.statusCode() != 200) throw new IOException("Eligibility service unavailable");
-                validate(MarketRpc.JSON.readTree(response.body()), account, deadline);
-            } catch (InterruptedException interrupted) {
-                pending.cancel(true);
-                Thread.currentThread().interrupt();
-                throw new IOException("Eligibility request interrupted", interrupted);
-            } catch (ExecutionException | TimeoutException failure) {
-                pending.cancel(true);
-                throw new IOException("Eligibility request failed", failure);
+                validate(MarketRpc.JSON.readTree(response), account, deadline);
+            } catch (JsonProcessingException malformed) {
+                throw new IOException("Invalid eligibility response");
             }
         };
     }

@@ -39,6 +39,7 @@ StockTokenDesk 以底层证券组织 Robinhood Assets (Jersey) Limited（RHJ）�
 - **行为测试**。优先断言用户或调用方可观察到的结果，不绑定无关内部实现。覆盖重要边界和状态转换，包括报价恰好到期、授权期间报价过期、重复索引投递及重组后的成交与覆盖状态。
 - **金额精度**。链上数量在计算和存储中保留最小单位整数。项目 JSON API 用十进制字符串传递原始数量，另带资产身份与精度。交易参数从原始值构造。接口往返用 `9007199254740993` 验证每一位均保留。[RFC 8259 §6](https://www.rfc-editor.org/rfc/rfc8259#section-6)
 - **时间边界**。报价有效期和行情新鲜度的判定显式接收当前时刻。测试用固定时钟分别覆盖截止前一刻、恰好到期和到期后，按各自的业务规则断言结果。美股时段计算显式传入市场时区与日历。[Java Clock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html)
+- **第三方 HTTP 契约**。Java API 和 Worker 的供应商请求使用 Spring HTTP Service Clients。按供应商协议声明带 `@HttpExchange` 或 `@PostExchange` 等注解的接口，经 `ProviderHttp` 创建基于 `WebClient` 的代理。业务适配器负责解释供应商响应。
 - **远程调用与重试**。RPC 和行情请求设置端到端截止时间。对可重试的临时错误，由一层调用方在剩余时间内做有限次数的退避重试并加入随机抖动，计入 SDK 自带的重试。交易提交超时时先核对钱包记录，有哈希则查询回执。再次发起新交易需要用户确认。[AWS Builders’ Library](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
 - **索引恢复**。原始日志写入与扫描 checkpoint 在同一事务提交，派生结果维护自己的完成进度。变更索引逻辑时，覆盖同一块段重复投递，以及原始日志提交后、派生完成前进程退出两种情况。恢复后的成交数与成交额应与一次完整处理一致。[索引与历史覆盖规则](docs/data/data-source-and-quality.md)
 - **交互状态**。目录组件从当前查询结果派生可见行和计数。钱包授权与签名由用户操作触发。报价异步返回时，只有与当前金额、方向、链和相关账户参数匹配的结果才能进入确认步骤。验证先请求 A 再请求 B、但 A 最晚返回时，确认页仍展示 B。[React 交互与 Effect 指南](https://react.dev/learn/you-might-not-need-an-effect)

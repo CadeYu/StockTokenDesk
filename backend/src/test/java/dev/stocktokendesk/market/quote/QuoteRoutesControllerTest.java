@@ -1,5 +1,11 @@
 package dev.stocktokendesk.market.quote;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.HashMap;
+import java.util.Map;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.web.reactive.function.client.WebClient;
+
 import dev.stocktokendesk.market.execution.ForkExecutionController;
 import dev.stocktokendesk.market.execution.MainnetExecutionController;
 import dev.stocktokendesk.market.execution.MarketTradingConfiguration;
@@ -10,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class QuoteRoutesControllerTest {
     @Test void browserCapabilityRequiresSupportedRouteProfileAndEveryProductionSetting() {
-        var valid = java.util.Map.<String, Object>of("ROBINHOOD_RPC_URL", "https://rpc.invalid",
+        Map<String,Object> valid = java.util.Map.<String, Object>of("ROBINHOOD_RPC_URL", "https://rpc.invalid",
                 "MAINNET_ELIGIBILITY_URL", "https://eligibility.invalid", "MAINNET_QUOTE_TTL_SECONDS", "30",
                 "MAINNET_QUOTE_MAX_BLOCK_LAG", "0");
         assertTrue(capability(valid, "mainnet-execution"));
@@ -18,7 +24,7 @@ class QuoteRoutesControllerTest {
         assertFalse(capability(valid, "local-fork"));
         assertFalse(capability(valid, "mainnet-execution", "local-fork"));
         for (String key : valid.keySet()) {
-            var missing = new java.util.HashMap<>(valid);
+            HashMap<String,Object> missing = new java.util.HashMap<>(valid);
             missing.put(key, "");
             assertFalse(capability(missing, "mainnet-execution"), key);
             missing.put(key, "invalid");
@@ -27,29 +33,30 @@ class QuoteRoutesControllerTest {
     }
 
     private static boolean capability(java.util.Map<String, Object> config, String... profiles) {
-        try (var ctx = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {
+        try (AnnotationConfigApplicationContext ctx = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {
             ctx.getEnvironment().setActiveProfiles(profiles);
             ctx.getEnvironment().getPropertySources().addFirst(new org.springframework.core.env.MapPropertySource("test", config));
             ctx.getEnvironment().getPropertySources().addLast(new org.springframework.core.env.MapPropertySource("fork", java.util.Map.of(
                     "FORK_RPC_URL", "http://127.0.0.1:8545", "FORK_QUOTE_TTL_SECONDS", "30", "FORK_QUOTE_MAX_BLOCK_LAG", "0")));
+            ctx.registerBean(WebClient.Builder.class, WebClient::builder);
             ctx.register(MarketTradingConfiguration.class, MainnetExecutionController.class, ForkExecutionController.class, QuoteRoutesController.class);
             ctx.refresh();
             boolean fork = java.util.Arrays.asList(profiles).contains("local-fork");
             assertEquals(fork, !ctx.getBeansOfType(ForkExecutionController.class).isEmpty());
             assertEquals(!fork && java.util.Arrays.asList(profiles).contains("mainnet-execution"),
                     !ctx.getBeansOfType(MainnetExecutionController.class).isEmpty());
-            var routes = ctx.getBean(QuoteRoutesController.class);
+            QuoteRoutesController routes = ctx.getBean(QuoteRoutesController.class);
             assertEquals(fork, routes.routes(V3Quoter.CHAIN_ID, V3Quoter.RBLX).localFork());
             assertFalse(routes.routes(1, V3Quoter.RBLX).mainnetExecution());
-            var book = MarketRpc.JSON.valueToTree(routes.routes(V3Quoter.CHAIN_ID, V3Quoter.RBLX));
+            JsonNode book = MarketRpc.JSON.valueToTree(routes.routes(V3Quoter.CHAIN_ID, V3Quoter.RBLX));
             assertTrue(book.path("mainnetExecution").isBoolean());
             return book.get("mainnetExecution").booleanValue();
         }
     }
 
     @Test void offersOnlyIntegratedPoolsForTheExactTokenIdentity() {
-        var routes = new QuoteRoutesController(new QuoteRoutesService(false, false));
-        var supported = routes.routes(V3Quoter.CHAIN_ID, V3Quoter.RBLX);
+        QuoteRoutesController routes = new QuoteRoutesController(new QuoteRoutesService(false, false));
+        QuoteRoutesService.Routes supported = routes.routes(V3Quoter.CHAIN_ID, V3Quoter.RBLX);
         assertEquals(V3Quoter.POOL, supported.routes().getFirst().poolId());
         assertEquals(V4Quoter.POOL_ID, supported.routes().getLast().poolId());
         assertEquals(2, supported.routes().size());

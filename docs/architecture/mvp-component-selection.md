@@ -18,7 +18,7 @@
 | 用途 | 建议组件 | 在本项目中的用法 |
 | --- | --- | --- |
 | 入站 API | Spring MVC、`@RestController`、Jakarta Bean Validation、`ProblemDetail` | 校验分页、时间窗口、金额及滑点。错误体区分无效输入和供应商故障。正常业务结果可表达无池、过期及无路由 |
-| 第三方 REST | Spring `RestClient.Builder`、Apache HttpClient 5、Jackson | 发行方目录、行情与公司行动分别配置 base URL、认证、连接池及超时。API 和 Worker 分配独立并发额度。当前流程使用同步 MVC/JDBC，持续订阅或流式源落地时再评估 `WebClient` |
+| 第三方 HTTP | Spring HTTP Service Clients、`WebClient.Builder`、Reactor Netty、Jackson | `JsonRpcHttpClient` 和 `EligibilityHttpClient` 声明出站契约。`HttpServiceProxyFactory` 通过 `WebClientAdapter` 创建代理。MVC 服务注入 Boot 配置的 builder。链上 JSON-RPC 与账户资格服务分别复用客户端，独立设置连接超时、响应大小和请求截止时间。同步等待集中在 `ProviderHttp`；RPC 信封与资格判定由各适配器校验。 |
 | 超时与退避 | HTTP 连接和响应超时、Resilience4j Retry、单调时钟计算请求剩余预算 | 每次请求在剩余预算内执行。仅对可安全重试的临时失败退避，识别供应商限流。检查底层客户端重试以控制总尝试次数。报价排队耗尽预算时返回不可用原因 |
 | 链上 RPC | web3j `HttpService`、`ethGetLogs`、`ethCall`、区块与回执读取 | Worker 按范围扫描，报价服务按指定块调用已核验合约。两者独立计量 RPC 用量。ABI 和分环境部署清单由 Java 与浏览器共用 |
 | 交易报价 | Java 协议适配器、web3j ABI 编解码、`BigInteger` | API 通过统一交易意图选择 v3 或 v4 适配器。v3 负责 Quoter、path 和 Router，v4 负责 PoolManager、PoolKey、hooks 与 unlock/settle/take 调用。适配器返回协议专属执行计划，前端按协议 ABI 解码核对 |
@@ -80,9 +80,10 @@ flowchart LR
 | Uniswap 部署与用户资格 | 按链分别冻结 v3 Factory、Quoter、Router，以及 v4 PoolManager、Router、Quoter、hooks 支持范围、spender、ABI、币对和方向。用同一笔交易意图分别比对报价、模拟与钱包调用 | 可执行交易入口；研究页面按各自证据开放。v3 通过不代表 v4 hooks 可用 |
 | 协议执行计划 | Java API 生成带协议标签的 `ExecutionPlan`，前端使用对应 ABI 解码器 | 共享用户审阅语义，隔离 v3 path 与 v4 PoolKey、命令序列和结算参数 |
 
-首个纵向验收从发行方样本经过 `RestClient`、Flyway 管理的 MySQL、Spring MVC 和类型化 Web 客户端，到首页可搜索的一条记录。第二个验收贯通真实池的扫描、去重、覆盖区间和 ECharts。交易验收随后贯通 web3j 报价编码、viem 审阅核对和钱包回执。版本兼容性、RPC 预算和供应商授权依据随各自验收记录归档。
+首个纵向验收从本地发行方目录快照导入，经Flyway 管理的 MySQL、Spring MVC 和类型化 Web 客户端，到首页可搜索的一条记录。第二个验收贯通真实池的扫描、去重、覆盖区间和 ECharts。交易验收随后贯通 web3j 报价编码、viem 审阅核对和钱包回执。版本兼容性、RPC 预算和供应商授权依据随各自验收记录归档。
 
 ## 组件参考
 
+- [Spring Boot WebClient 配置](https://docs.spring.io/spring-boot/3.5/reference/io/rest-client.html)与[WebClient 构造与资源管理](https://docs.spring.io/spring-framework/reference/6.2/web/webflux-webclient/client-builder.html)
 - [Spring HTTP 客户端](https://docs.spring.io/spring-framework/reference/integration/rest-clients.html)与[Spring JDBC](https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html)
 - [viem 调用解码](https://viem.sh/docs/contract/decodeFunctionData)与[ECharts 散点图](https://echarts.apache.org/handbook/en/how-to/chart-types/scatter/basic-scatter/)
