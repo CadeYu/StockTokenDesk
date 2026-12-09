@@ -1,16 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="dev.stocktokendesk.market.range.TimeRangeMapper">
-  <sql id="scope">chain_id = #{pool.chainId} AND pool_address = #{pool.address}</sql>
-  <select id="guards" resultType="dev.stocktokendesk.market.range.TimeRangeMapper$Guards">
-    SELECT EXISTS (SELECT 1 FROM v3_pool_reconciliation WHERE <include refid="scope"/> AND pending) AS pending,
-           (SELECT height FROM v3_pool_block WHERE <include refid="scope"/> AND block_timestamp &lt; #{from}
-            ORDER BY block_timestamp DESC, height DESC LIMIT 1) AS beforeHeight,
-           (SELECT height FROM v3_pool_block WHERE <include refid="scope"/> AND block_timestamp &gt; #{to}
-            ORDER BY block_timestamp, height LIMIT 1) AS afterHeight
-  </select>
-  <select id="matchingBlocks" resultType="int">
-    SELECT COUNT(*) FROM v3_pool_block WHERE <include refid="scope"/> AND height BETWEEN #{first} AND #{last}
-      AND block_timestamp BETWEEN #{from} AND #{to}
-  </select>
+    <sql id="scope">
+        chain_id = #{pool.chainId} AND pool_address = #{pool.address}
+    </sql>
+    <select id="guards" resultType="dev.stocktokendesk.market.range.TimeRangeMapper$Guards">
+        SELECT EXISTS (SELECT 1 FROM v3_pool_reconciliation WHERE
+        <include refid="scope"/>
+        AND pending) AS pending,
+        (SELECT height FROM v3_pool_block WHERE
+        <include refid="scope"/>
+        AND block_timestamp &lt; #{from}
+        ORDER BY block_timestamp DESC, height DESC LIMIT 1) AS beforeHeight,
+        (SELECT height FROM v3_pool_block WHERE
+        <include refid="scope"/>
+        AND block_timestamp &gt; #{to}
+        ORDER BY block_timestamp, height LIMIT 1) AS afterHeight
+    </select>
+    <select id="matchingBlocks" resultType="int">
+        SELECT COUNT(*) FROM v3_pool_block WHERE
+        <include refid="scope"/>
+        AND height BETWEEN #{first} AND #{last}
+        AND block_timestamp BETWEEN #{from} AND #{to}
+    </select>
 </mapper>

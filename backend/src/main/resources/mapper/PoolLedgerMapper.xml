@@ -1,43 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="dev.stocktokendesk.market.poolindex.PoolLedgerMapper">
-  <sql id="scope">chain_id = #{pool.chainId} AND pool_address = #{pool.address}</sql>
+    <sql id="scope">
+        chain_id = #{pool.chainId} AND pool_address = #{pool.address}
+    </sql>
 
-  <select id="lockName" resultType="string">
-    SELECT SHA2(CONCAT(DATABASE(), '/v3-ledger/', #{pool.chainId}, '/', #{pool.address}), 256)
-  </select>
-  <select id="acquireLock" resultType="int">SELECT GET_LOCK(#{name}, 0)</select>
-  <select id="releaseLock" resultType="int">SELECT RELEASE_LOCK(#{name})</select>
+    <select id="lockName" resultType="string">
+        SELECT SHA2(CONCAT(DATABASE(), '/v3-ledger/', #{pool.chainId}, '/', #{pool.address}), 256)
+    </select>
+    <select id="acquireLock" resultType="int">
+        SELECT GET_LOCK(#{name}, 0)
+    </select>
+    <select id="releaseLock" resultType="int">
+        SELECT RELEASE_LOCK(#{name})
+    </select>
 
-  <select id="tip" resultType="dev.stocktokendesk.market.poolindex.PoolChain$Header">
-    SELECT height, block_hash AS hash, parent_hash AS parentHash, block_timestamp AS timestamp FROM v3_pool_block
-    WHERE <include refid="scope"/> ORDER BY height DESC LIMIT 1
-  </select>
-  <select id="at" resultType="dev.stocktokendesk.market.poolindex.PoolChain$Header">
-    SELECT height, block_hash AS hash, parent_hash AS parentHash, block_timestamp AS timestamp FROM v3_pool_block
-    WHERE <include refid="scope"/> AND height = #{height}
-  </select>
-  <insert id="insertBlock">
-    INSERT INTO v3_pool_block (chain_id, pool_address, height, block_hash, parent_hash, block_timestamp)
-    VALUES (#{pool.chainId}, #{pool.address}, #{block.height}, #{block.hash}, #{block.parentHash}, #{block.timestamp})
-  </insert>
-  <insert id="insertSwap">
-    INSERT INTO v3_pool_swap (chain_id, pool_address, height, log_index, transaction_hash, raw_log, amount0, amount1)
-    VALUES (#{pool.chainId}, #{pool.address}, #{swap.height}, #{swap.logIndex}, #{swap.transactionHash}, #{swap.rawLog},
-            #{swap.amount0}, #{swap.amount1})
-  </insert>
-  <delete id="rewind">DELETE FROM v3_pool_block WHERE <include refid="scope"/> AND height > #{height}</delete>
-  <insert id="setReorgPending">
-    INSERT INTO v3_pool_reconciliation (chain_id, pool_address, pending) VALUES (#{pool.chainId}, #{pool.address}, #{pending})
-    ON DUPLICATE KEY UPDATE pending = #{pending}
-  </insert>
-  <select id="reorgPending" resultType="boolean">
-    SELECT pending FROM v3_pool_reconciliation WHERE <include refid="scope"/>
-  </select>
-  <select id="reportRows" resultType="dev.stocktokendesk.market.poolindex.PoolLedgerMapper$BlockSwapRow">
-    SELECT height, block_hash AS blockHash, transaction_hash AS transactionHash, log_index AS logIndex,
-           raw_log AS rawLog, amount0, amount1
-    FROM v3_pool_block LEFT JOIN v3_pool_swap USING (chain_id, pool_address, height)
-    WHERE <include refid="scope"/> AND height BETWEEN #{from} AND #{to} ORDER BY height, log_index
-  </select>
+    <select id="tip" resultType="dev.stocktokendesk.market.poolindex.PoolChain$Header">
+        SELECT height, block_hash AS hash, parent_hash AS parentHash, block_timestamp AS timestamp FROM v3_pool_block
+        WHERE
+        <include refid="scope"/>
+        ORDER BY height DESC LIMIT 1
+    </select>
+    <select id="at" resultType="dev.stocktokendesk.market.poolindex.PoolChain$Header">
+        SELECT height, block_hash AS hash, parent_hash AS parentHash, block_timestamp AS timestamp FROM v3_pool_block
+        WHERE
+        <include refid="scope"/>
+        AND height = #{height}
+    </select>
+    <insert id="insertBlock">
+        INSERT INTO v3_pool_block (chain_id, pool_address, height, block_hash, parent_hash, block_timestamp)
+        VALUES (#{pool.chainId}, #{pool.address}, #{block.height}, #{block.hash}, #{block.parentHash},
+        #{block.timestamp})
+    </insert>
+    <insert id="insertSwap">
+        INSERT INTO v3_pool_swap (chain_id, pool_address, height, log_index, transaction_hash, raw_log, amount0,
+        amount1)
+        VALUES (#{pool.chainId}, #{pool.address}, #{swap.height}, #{swap.logIndex}, #{swap.transactionHash},
+        #{swap.rawLog},
+        #{swap.amount0}, #{swap.amount1})
+    </insert>
+    <delete id="rewind">
+        DELETE FROM v3_pool_block WHERE
+        <include refid="scope"/>
+        AND height > #{height}
+    </delete>
+    <insert id="setReorgPending">
+        INSERT INTO v3_pool_reconciliation (chain_id, pool_address, pending) VALUES (#{pool.chainId}, #{pool.address},
+        #{pending})
+        ON DUPLICATE KEY UPDATE pending = #{pending}
+    </insert>
+    <select id="reorgPending" resultType="boolean">
+        SELECT pending FROM v3_pool_reconciliation WHERE
+        <include refid="scope"/>
+    </select>
+    <select id="reportRows" resultType="dev.stocktokendesk.market.poolindex.PoolLedgerMapper$BlockSwapRow">
+        SELECT height, block_hash AS blockHash, transaction_hash AS transactionHash, log_index AS logIndex,
+        raw_log AS rawLog, amount0, amount1
+        FROM v3_pool_block LEFT JOIN v3_pool_swap USING (chain_id, pool_address, height)
+        WHERE
+        <include refid="scope"/>
+        AND height BETWEEN #{from} AND #{to} ORDER BY height, log_index
+    </select>
 </mapper>
