@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.quote;
 
+import java.math.BigInteger;
+
 import static dev.stocktokendesk.market.quote.QuoteTerms.*;
 
 import java.io.IOException;
@@ -23,17 +25,17 @@ public final class V3QuoteService {
                         long blockNumber, String blockHash, Instant observedAt, boolean executable) implements QuoteAnchor {}
 
     Quote quote(int chainId, String pool, Direction direction, String amountInRaw, int slippageBps) {
-        var route = VerifiedRoutes.REGISTRY.forPool(chainId, UniswapProtocol.V3, pool);
+        VerifiedRoute route = VerifiedRoutes.REGISTRY.forPool(chainId, UniswapProtocol.V3, pool);
         return quote(route, direction, amountInRaw, slippageBps);
     }
 
     public Quote quote(VerifiedRoute route, Direction direction, String amountInRaw, int slippageBps) {
-        var amount = QuoteTerms.input(amountInRaw, V3Quoter.MAX_INPUT_BITS, slippageBps);
+        BigInteger amount = QuoteTerms.input(amountInRaw, V3Quoter.MAX_INPUT_BITS, slippageBps);
         if (quoter == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Quote RPC is not configured");
         boolean buy = direction == Direction.BUY;
         try {
-            var observation = quoter.quote(route, buy, amount);
-            var minimum = minimumOutput(observation.amountOut(), slippageBps);
+            V3Quoter.Observation observation = quoter.quote(route, buy, amount);
+            BigInteger minimum = minimumOutput(observation.amountOut(), slippageBps);
             if (minimum.signum() == 0) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Minimum output rounds to zero");
             return new Quote(PreviewKind.V3_EXACT_INPUT_PREVIEW, route.chainId(), route.poolId(), route.feePips(), route.quoter(),
                     direction, route.input(buy), route.output(buy), amountInRaw, observation.amountOut().toString(),

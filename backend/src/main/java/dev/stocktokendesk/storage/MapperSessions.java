@@ -11,9 +11,9 @@ public final class MapperSessions {
     private MapperSessions() {}
 
     public static SqlSessionFactory factory(DataSource db) {
-        var config = new MybatisConfiguration();
+        MybatisConfiguration config = new MybatisConfiguration();
         config.setLocalCacheScope(LocalCacheScope.STATEMENT);
-        var factory = new MybatisSqlSessionFactoryBean();
+        MybatisSqlSessionFactoryBean factory = new MybatisSqlSessionFactoryBean();
         factory.setDataSource(db);
         factory.setConfiguration(config);
         try {

@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.poolindex;
 
+import dev.stocktokendesk.market.quote.VerifiedRoute;
+
 import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.V3Quoter;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
@@ -23,7 +25,7 @@ public record IndexedPool(int chainId, String address) {
 
     public static Optional<IndexedPool> verified(int chainId, String address) {
         try {
-            var route = VerifiedRoutes.REGISTRY.forPool(chainId, UniswapProtocol.V3, address);
+            VerifiedRoute route = VerifiedRoutes.REGISTRY.forPool(chainId, UniswapProtocol.V3, address);
             return Optional.of(new IndexedPool(route.chainId(), route.poolId()));
         } catch (ResponseStatusException failure) {
             if (!HttpStatus.NOT_FOUND.equals(failure.getStatusCode())) throw failure;

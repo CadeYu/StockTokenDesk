@@ -17,7 +17,7 @@ public final class QuoteTerms {
         if (raw.length() > BigInteger.ONE.shiftLeft(maxBits).toString().length() || !raw.matches("[1-9][0-9]*")) {
             throw invalid("Expected a positive decimal amount in base units");
         }
-        var amount = new BigInteger(raw);
+        BigInteger amount = new BigInteger(raw);
         if (amount.bitLength() > maxBits) throw invalid("Amount exceeds protocol exact input range");
         return amount;
     }

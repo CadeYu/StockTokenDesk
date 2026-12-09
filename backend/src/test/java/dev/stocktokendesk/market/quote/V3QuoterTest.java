@@ -29,8 +29,8 @@ public class V3QuoterTest {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", exchange -> {
             try (exchange) {
-                var request = JSON.readTree(exchange.getRequestBody());
-                var reply = JSON.createObjectNode().put("jsonrpc", "2.0");
+                JsonNode request = JSON.readTree(exchange.getRequestBody());
+                ObjectNode reply = JSON.createObjectNode().put("jsonrpc", "2.0");
                 reply.set("id", request.get("id"));
                 recordedResponse(sample, request, reply);
                 edit.accept(request, reply);
@@ -44,7 +44,7 @@ public class V3QuoterTest {
     }
 
     public static void recordedResponse(JsonNode sample, JsonNode request, ObjectNode reply) {
-        var params = request.get("params");
+        JsonNode params = request.get("params");
         switch (request.path("method").asText()) {
             case "eth_chainId" -> reply.put("result", "0x1237");
             case "eth_getBlockByNumber" -> {
@@ -54,7 +54,7 @@ public class V3QuoterTest {
                 }
             }
             case "eth_call" -> {
-                var pin = JSON.createObjectNode().put("requireCanonical", true).set("blockHash", sample.get("blockHash"));
+                JsonNode pin = JSON.createObjectNode().put("requireCanonical", true).set("blockHash", sample.get("blockHash"));
                 if (!pin.equals(params.get(1))) return;
                 String to = params.at("/0/to").asText();
                 String data = params.at("/0/data").asText();
@@ -63,7 +63,7 @@ public class V3QuoterTest {
                         + "000000000000000000000000f0c4bf4c582cb3836e98394b1d4e7b7281101be8" + "0".repeat(60) + "2710")) {
                     reply.put("result", "0x" + "0".repeat(24) + "2ef5945cd5664876b6481fdacfaa2942995a4da8");
                 }
-                for (var call : sample.path("calls")) {
+                for (JsonNode call : sample.path("calls")) {
                     if (to.equalsIgnoreCase(call.path("to").asText()) && data.equals(call.path("data").asText())) {
                         reply.set("result", call.get("result"));
                     }
@@ -77,9 +77,9 @@ public class V3QuoterTest {
 
     @Test
     void replaysBothHistoricalQuotes() throws IOException {
-        for (var row : sample.path("rows")) {
+        for (JsonNode row : sample.path("rows")) {
             if (!row.path("protocol").asText().equals("v3")) continue;
-            var expected = new V3Quoter.Observation(sample.path("blockNumber").asLong(), sample.path("blockHash").asText(),
+            V3Quoter.Observation expected = new V3Quoter.Observation(sample.path("blockNumber").asLong(), sample.path("blockHash").asText(),
                     new BigInteger(row.path("amountOut").asText()));
             assertEquals(expected, quoter.quote(row.path("direction").asText().equals("buy"), new BigInteger(row.path("amountIn").asText())));
         }

@@ -37,9 +37,9 @@ public final class CatalogService {
 
     private static CatalogSearch.Result candidates(List<CatalogMapper.Row> rows) {
         if (rows.isEmpty()) return new CatalogSearch.Result(null, CatalogSearch.Status.NO_SNAPSHOT, List.of());
-        var first = rows.getFirst();
+        CatalogMapper.Row first = rows.getFirst();
         if (first.contractAddress() == null) return CatalogSearch.Result.noMatch(first.observedDate());
-        var candidates = rows.stream().map(row -> new CatalogSearch.Candidate(row.chainId(), row.contractAddress(),
+        List<CatalogSearch.Candidate> candidates = rows.stream().map(row -> new CatalogSearch.Candidate(row.chainId(), row.contractAddress(),
                 row.rhjUid(), row.ticker(), row.tokenName(), CatalogSearch.MappingStatus.REVIEW_REQUIRED)).toList();
         return new CatalogSearch.Result(first.observedDate(), CatalogSearch.Status.FOUND, candidates);
     }

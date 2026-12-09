@@ -1,5 +1,8 @@
 package dev.stocktokendesk.market.event;
 
+import dev.stocktokendesk.catalog.CatalogSearch;
+import java.io.InputStream;
+
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import dev.stocktokendesk.catalog.CatalogSearch.Candidate;
 import dev.stocktokendesk.catalog.CatalogService;
@@ -29,12 +32,12 @@ final class MarketEventService {
 
     MarketEventService(CatalogService catalog) throws IOException {
         this.catalog = catalog;
-        var mapper = JsonMapper.builder().findAndAddModules().build();
-        var bindings = new HashMap<Binding, List<Event>>();
-        try (var input = Objects.requireNonNull(getClass().getResourceAsStream("/events/sec-quarterly-filings.json"))) {
-            for (var issuer : mapper.readValue(input, Issuer[].class)) {
-                var key = new Binding(issuer.chainId(), issuer.address(), issuer.rhjUid());
-                var events = issuer.filings().stream().map(filing -> acceptance(issuer.cik(), filing))
+        JsonMapper mapper = JsonMapper.builder().findAndAddModules().build();
+        HashMap<Binding,List<Event>> bindings = new HashMap<Binding, List<Event>>();
+        try (InputStream input = Objects.requireNonNull(getClass().getResourceAsStream("/events/sec-quarterly-filings.json"))) {
+            for (Issuer issuer : mapper.readValue(input, Issuer[].class)) {
+                Binding key = new Binding(issuer.chainId(), issuer.address(), issuer.rhjUid());
+                List<Event> events = issuer.filings().stream().map(filing -> acceptance(issuer.cik(), filing))
                         .sorted(Comparator.comparing(Event::occurredAt).reversed()).toList();
                 if (bindings.putIfAbsent(key, events) != null) throw new IllegalArgumentException("Duplicate token binding");
             }
@@ -44,7 +47,7 @@ final class MarketEventService {
 
     List<Event> find(int chainId, String address) {
         try {
-            var result = catalog.token(chainId, address);
+            CatalogSearch.Result result = catalog.token(chainId, address);
             return switch (result.status()) {
                 case FOUND -> forToken(result.candidates().getFirst());
                 case NO_MATCH -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown token");

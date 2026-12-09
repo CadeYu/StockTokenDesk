@@ -38,8 +38,8 @@ final class RouterCall {
     }
 
     private static String byteArray(String... values) {
-        var offsets = new StringBuilder();
-        var payload = new StringBuilder();
+        StringBuilder offsets = new StringBuilder();
+        StringBuilder payload = new StringBuilder();
         for (String value : values) {
             offsets.append(word(values.length * 32L + payload.length() / 2));
             payload.append(bytes(value));

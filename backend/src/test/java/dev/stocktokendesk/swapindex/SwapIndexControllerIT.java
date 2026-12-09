@@ -1,5 +1,9 @@
 package dev.stocktokendesk.swapindex;
 
+import java.sql.Connection;
+import java.sql.Statement;
+import org.springframework.http.ResponseEntity;
+
 import com.mysql.cj.jdbc.MysqlDataSource;
 import dev.stocktokendesk.market.poolindex.IndexedPool;
 import dev.stocktokendesk.market.poolindex.PoolChain.Header;
@@ -24,12 +28,12 @@ class SwapIndexControllerIT {
     @Test void followsCommittedEvidenceAcrossLagAndReorg() throws Exception {
         String server = System.getenv("CATALOG_TEST_SERVER_URL");
         assertNotNull(server, "Set CATALOG_TEST_SERVER_URL to an isolated MySQL instance");
-        var db = new MysqlDataSource();
+        MysqlDataSource db = new MysqlDataSource();
         db.setURL(server);
         db.setUser(System.getenv("CATALOG_TEST_USER"));
         db.setPassword(System.getenv("CATALOG_TEST_PASSWORD"));
         String schema = "f09_test_" + UUID.randomUUID().toString().replace("-", "");
-        try (var admin = db.getConnection(); var ddl = admin.createStatement()) {
+        try (Connection admin = db.getConnection(); Statement ddl = admin.createStatement()) {
             ddl.execute("CREATE DATABASE " + schema);
             try {
                 db.setURL(server + schema);
@@ -42,22 +46,22 @@ class SwapIndexControllerIT {
     }
 
     private void checkEvidence(MysqlDataSource db) throws Exception {
-        var ledger = new PoolLedger(db);
-        var api = new SwapIndexController(new SwapIndexService(new org.mybatis.spring.SqlSessionTemplate(
+        PoolLedger ledger = new PoolLedger(db);
+        SwapIndexController api = new SwapIndexController(new SwapIndexService(new org.mybatis.spring.SqlSessionTemplate(
                 dev.stocktokendesk.storage.MapperSessions.factory(db)).getMapper(SwapIndexMapper.class)));
         assertEquals(UNKNOWN, status(api, 100, BLOCK, TX));
-        try (var session = ledger.open()) {
+        try (PoolLedger.Session session = ledger.open()) {
             session.append(new Header(100, BLOCK, OTHER, 100L), List.of(
                     new Swap(TX, 0, "{}", BigInteger.ONE, BigInteger.TEN.negate())));
             assertEquals(INDEXED, status(api, 100, BLOCK, TX));
             assertEquals(AWAITING_INDEX, status(api, 101, BLOCK, TX));
         }
-        var response = api.evidence(4663, "v3", POOL, 100, BLOCK, TX);
+        ResponseEntity<SwapIndexController.Evidence> response = api.evidence(4663, "v3", POOL, 100, BLOCK, TX);
         assertEquals("no-store", response.getHeaders().getCacheControl());
         assertEquals(INDEXED, response.getBody().status());
-        var ttwo = IndexedPool.verified(4663, "0xd9ab4b7fae6dc2f7020134ec744a8f53ef3e5e24").orElseThrow();
+        IndexedPool ttwo = IndexedPool.verified(4663, "0xd9ab4b7fae6dc2f7020134ec744a8f53ef3e5e24").orElseThrow();
         assertEquals(UNKNOWN, api.evidence(4663, "v3", ttwo.address(), 100, BLOCK, TX).getBody().status());
-        try (var other = new PoolLedger(db, ttwo).open()) {
+        try (PoolLedger.Session other = new PoolLedger(db, ttwo).open()) {
             other.append(new Header(100, BLOCK, OTHER, 100L), List.of(
                     new Swap(OTHER, 0, "{}", BigInteger.TEN, BigInteger.ONE.negate())));
         }
@@ -71,7 +75,7 @@ class SwapIndexControllerIT {
         assertEquals(UNKNOWN, api.evidence(4663, "v4", POOL, 100, BLOCK, TX).getBody().status());
         assertEquals(UNKNOWN, api.evidence(1, "v3", POOL, 100, BLOCK, TX).getBody().status());
         assertThrows(ResponseStatusException.class, () -> status(api, 100, "0x1", TX));
-        try (var session = ledger.open()) {
+        try (PoolLedger.Session session = ledger.open()) {
             session.beginReorg();
         }
         assertEquals(UNKNOWN, status(api, 100, BLOCK, TX));

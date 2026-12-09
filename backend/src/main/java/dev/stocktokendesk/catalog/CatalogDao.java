@@ -1,5 +1,7 @@
 package dev.stocktokendesk.catalog;
 
+import javax.sql.DataSource;
+
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
@@ -19,12 +21,12 @@ final class CatalogDao {
 
     CatalogDao(SqlSessionFactory factory) {
         mapper = new SqlSessionTemplate(factory).getMapper(CatalogMapper.class);
-        var dataSource = factory.getConfiguration().getEnvironment().getDataSource();
+        DataSource dataSource = factory.getConfiguration().getEnvironment().getDataSource();
         transactions = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
     }
 
     long publish(RhjSnapshot snapshot, byte[] fingerprint) throws SQLException {
-        var header = new CatalogMapper.Header(snapshot.observedDate(), fingerprint);
+        CatalogMapper.Header header = new CatalogMapper.Header(snapshot.observedDate(), fingerprint);
         return database(() -> transactions.execute(status -> {
             try {
                 mapper.insert(header);
@@ -34,7 +36,7 @@ final class CatalogDao {
                 if (existing == null) throw duplicate;
                 return existing;
             }
-            var tokens = snapshot.tokens();
+            List<RhjSnapshot.Token> tokens = snapshot.tokens();
             for (int start = 0; start < tokens.size(); start += INSERT_BATCH_SIZE) {
                 mapper.insertEntries(header.id, start, tokens.subList(start, Math.min(start + INSERT_BATCH_SIZE, tokens.size())));
             }
@@ -55,9 +57,9 @@ final class CatalogDao {
     }
 
     Optional<RhjSnapshot> latest() throws SQLException {
-        var rows = database(mapper::latest);
+        List<CatalogMapper.Row> rows = database(mapper::latest);
         if (rows.isEmpty()) return Optional.empty();
-        var tokens = rows.stream().filter(row -> row.contractAddress() != null)
+        List<RhjSnapshot.Token> tokens = rows.stream().filter(row -> row.contractAddress() != null)
                 .map(row -> new RhjSnapshot.Token(row.chainId(), row.contractAddress(), row.rhjUid(),
                         row.ticker(), row.tokenName())).toList();
         return Optional.of(new RhjSnapshot(rows.getFirst().observedDate(), tokens));

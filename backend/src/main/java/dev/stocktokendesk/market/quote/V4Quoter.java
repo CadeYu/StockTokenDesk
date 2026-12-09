@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.quote;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import dev.stocktokendesk.market.rpc.MarketRpc;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -46,10 +48,10 @@ public final class V4Quoter {
             throw new IllegalArgumentException("amount must be a positive uint128");
         }
         rpc.verifyChain();
-        var head = rpc.call("eth_getBlockByNumber", JSON.createArrayNode().add("latest").add(false));
+        JsonNode head = rpc.call("eth_getBlockByNumber", JSON.createArrayNode().add("latest").add(false));
         long number = MarketRpc.quantity(head, "number", 63);
         String hash = MarketRpc.hash(head, "hash");
-        var pin = JSON.createObjectNode().put("blockHash", hash).put("requireCanonical", true);
+        ObjectNode pin = JSON.createObjectNode().put("blockHash", hash).put("requireCanonical", true);
         require(("0x" + addressWord(POOL_MANAGER)).equalsIgnoreCase(call(POOL_MANAGER_SELECTOR, pin)), "unexpected v4 pool manager");
 
         // The dynamic tuple starts at byte 32; its empty hookData starts at tuple byte 256.
@@ -67,13 +69,13 @@ public final class V4Quoter {
             throw e;
         }
         require(result != null && result.matches("0x[0-9a-fA-F]{128}"), "invalid v4 quote tuple");
-        var amountOut = new BigInteger(result.substring(2, 66), 16);
+        BigInteger amountOut = new BigInteger(result.substring(2, 66), 16);
         require(amountOut.signum() > 0, "zero v4 quote output");
         return new Observation(number, hash, amountOut);
     }
 
     private String call(String data, JsonNode block) throws IOException {
-        var tx = JSON.createObjectNode().put("to", QUOTER).put("data", data);
+        ObjectNode tx = JSON.createObjectNode().put("to", QUOTER).put("data", data);
         return rpc.call("eth_call", JSON.createArrayNode().add(tx).add(block)).textValue();
     }
 

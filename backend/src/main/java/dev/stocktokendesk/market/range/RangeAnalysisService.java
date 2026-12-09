@@ -46,24 +46,24 @@ class RangeAnalysisService {
                       Long resolvedFromBlock, Long resolvedToBlock, Report analysis) {}
 
     Report analyze(int chainId, String pool, long from, long to, String lower, String upper) {
-        var route = route(chainId, pool);
+        VerifiedRoute route = route(chainId, pool);
         validateBlockRange(from, to);
-        var bounds = prices(lower, upper);
+        BigDecimal[] bounds = prices(lower, upper);
         return analyzeResolved(route, from, to, lower, upper, bounds[0], bounds[1]);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public TimeReport analyzeTime(int chainId, String pool, String fromText, String toText, String lower, String upper) {
-        var route = route(chainId, pool);
-        var from = parseTime(fromText, "fromTime");
-        var to = parseTime(toText, "toTime");
+        VerifiedRoute route = route(chainId, pool);
+        Instant from = parseTime(fromText, "fromTime");
+        Instant to = parseTime(toText, "toTime");
         if (from.isAfter(to)) throw bad("Expected fromTime <= toTime");
-        var bounds = prices(lower, upper);
+        BigDecimal[] bounds = prices(lower, upper);
         if (Duration.between(from, to).compareTo(Duration.ofDays(7)) > 0) throw bad("Maximum time window is seven days");
-        var resolution = timeResolver.resolve(new IndexedPool(chainId, route.poolId()), from, to);
+        TimeRangeResolver.Resolution resolution = timeResolver.resolve(new IndexedPool(chainId, route.poolId()), from, to);
         Report report;
         if (resolution.fromBlock() == null) {
-            var coverage = resolution.coverage();
+            Coverage coverage = resolution.coverage();
             Integer count = coverage == Coverage.COMPLETE ? Integer.valueOf(0) : null;
             report = new Report(chainId, route.poolId(), route.stock(), route.settlement(), null, null, lower, upper,
                     coverage, List.of(), count, count, count, List.of());
@@ -75,26 +75,26 @@ class RangeAnalysisService {
 
     private Report analyzeResolved(VerifiedRoute route, long from, long to, String lower, String upper,
                                    BigDecimal low, BigDecimal high) {
-        var rows = mapper.snapshot(new IndexedPool(route.chainId(), route.poolId()), from, to, MAX_ROWS + 1);
+        List<RangeAnalysisMapper.Row> rows = mapper.snapshot(new IndexedPool(route.chainId(), route.poolId()), from, to, MAX_ROWS + 1);
         if (rows.size() > MAX_ROWS) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Window has too many rows; narrow the block range");
         }
-        var gaps = new ArrayList<Gap>();
-        var swaps = new ArrayList<Swap>();
+        ArrayList<Gap> gaps = new ArrayList<Gap>();
+        ArrayList<Swap> swaps = new ArrayList<Swap>();
         long last = from - 1;
         int inside = 0, outside = 0;
-        for (var row : rows) {
+        for (RangeAnalysisMapper.Row row : rows) {
             if (row.height() == null) continue;
             if (last < row.height() - 1) gaps.add(new Gap(last + 1, row.height() - 1));
             last = row.height();
             if (row.transactionHash() == null) continue;
-            var swap = classify(row, route, low, high);
+            Swap swap = classify(row, route, low, high);
             swaps.add(swap);
             if (Boolean.TRUE.equals(swap.inRange())) inside++;
             if (Boolean.FALSE.equals(swap.inRange())) outside++;
         }
         if (last < to) gaps.add(new Gap(last + 1, to));
-        var coverage = rows.getFirst().pending() ? Coverage.REORG_PENDING : gaps.isEmpty() ? Coverage.COMPLETE : Coverage.PARTIAL;
+        Coverage coverage = rows.getFirst().pending() ? Coverage.REORG_PENDING : gaps.isEmpty() ? Coverage.COMPLETE : Coverage.PARTIAL;
         boolean complete = coverage == Coverage.COMPLETE;
         return new Report(route.chainId(), route.poolId(), route.stock(), route.settlement(), from, to, lower, upper,
                 coverage, gaps, complete ? inside : null, complete ? outside : null,
@@ -112,8 +112,8 @@ class RangeAnalysisService {
     }
 
     private static BigDecimal[] prices(String lower, String upper) {
-        var low = price(lower);
-        var high = price(upper);
+        BigDecimal low = price(lower);
+        BigDecimal high = price(upper);
         if (low.signum() <= 0 || low.compareTo(high) >= 0) throw bad("Expected 0 < lower < upper");
         return new BigDecimal[]{low, high};
     }
@@ -121,7 +121,7 @@ class RangeAnalysisService {
     private static Instant parseTime(String text, String parameter) {
         if (text == null) throw bad("Missing " + parameter);
         try {
-            var instant = OffsetDateTime.parse(text).toInstant();
+            Instant instant = OffsetDateTime.parse(text).toInstant();
             if (instant.getNano() != 0) throw bad("Expected whole-second " + parameter);
             return instant;
         } catch (DateTimeParseException failure) {
@@ -142,8 +142,8 @@ class RangeAnalysisService {
         boolean stockFirst = route.zeroForOne(false);
         String stockRaw = stockFirst ? row.amount0() : row.amount1();
         String settlementRaw = stockFirst ? row.amount1() : row.amount0();
-        var stock = new BigDecimal(stockRaw).movePointLeft(route.stock().decimals());
-        var settlement = new BigDecimal(settlementRaw).movePointLeft(route.settlement().decimals());
+        BigDecimal stock = new BigDecimal(stockRaw).movePointLeft(route.stock().decimals());
+        BigDecimal settlement = new BigDecimal(settlementRaw).movePointLeft(route.settlement().decimals());
         if (stock.signum() * settlement.signum() != -1) {
             return new Swap(row.height(), row.transactionHash(), row.logIndex(), stockRaw, settlementRaw, null, null);
         }

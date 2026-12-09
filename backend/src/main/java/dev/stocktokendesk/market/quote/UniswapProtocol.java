@@ -26,7 +26,7 @@ public enum UniswapProtocol {
 
     @JsonCreator
     static UniswapProtocol parse(String name) {
-        for (var protocol : values()) {
+        for (UniswapProtocol protocol : values()) {
             if (protocol.wireName.equals(name)) return protocol;
         }
         throw new IllegalArgumentException("Unsupported protocol");

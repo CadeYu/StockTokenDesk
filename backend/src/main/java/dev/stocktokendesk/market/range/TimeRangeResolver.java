@@ -18,7 +18,7 @@ final class TimeRangeResolver {
 
     Resolution resolve(IndexedPool pool, Instant from, Instant to) {
         long start = from.getEpochSecond(), end = to.getEpochSecond();
-        var guards = mapper.guards(pool, start, end);
+        TimeRangeMapper.Guards guards = mapper.guards(pool, start, end);
         if (guards.pending()) return new Resolution(Coverage.REORG_PENDING, null, null);
         if (guards.beforeHeight() == null || guards.afterHeight() == null || guards.beforeHeight() >= guards.afterHeight()) {
             return new Resolution(Coverage.TIME_COVERAGE_UNKNOWN, null, null);

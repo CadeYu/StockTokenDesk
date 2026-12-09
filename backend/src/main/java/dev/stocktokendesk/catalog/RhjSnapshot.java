@@ -22,20 +22,20 @@ public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
     }
 
     static RhjSnapshot read(Path file) throws IOException {
-        var mapper = JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY,
+        JsonMapper mapper = JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY,
                 DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
         JsonNode root = mapper.readTree(file.toFile());
         require(root != null && root.isObject(), "Expected a reconciliation snapshot");
         require(integer(root, "schemaVersion") == 1, "Unsupported reconciliation schema");
         int chain = integer(root, "chainId");
         require(chain == MAINNET_ID, "Unexpected snapshot chain");
-        var date = LocalDate.parse(text(root, "snapshotDate"));
-        var tokens = new ArrayList<Token>();
-        var addresses = new HashSet<String>();
+        LocalDate date = LocalDate.parse(text(root, "snapshotDate"));
+        ArrayList<Token> tokens = new ArrayList<Token>();
+        HashSet<String> addresses = new HashSet<String>();
         for (String group : List.of("presentInBoth", "rhjDirectoryOnly")) {
-            var rows = root.path("sets").path(group);
+            JsonNode rows = root.path("sets").path(group);
             require(rows.isArray(), "Missing group: " + group);
-            for (var row : rows) {
+            for (JsonNode row : rows) {
                 require(integer(row, "chainId") == chain, "Unexpected token chain");
                 String address = hex(row, "contractAddress", 40);
                 require(addresses.add(address), "Duplicate token address: " + address);
@@ -53,13 +53,13 @@ public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
     }
 
     private static int integer(JsonNode row, String name) {
-        var field = row.path(name);
+        JsonNode field = row.path(name);
         require(field.isIntegralNumber() && field.canConvertToInt(), "Invalid " + name);
         return field.intValue();
     }
 
     private static String text(JsonNode row, String name) {
-        var field = row.path(name);
+        JsonNode field = row.path(name);
         require(field.isTextual() && !field.textValue().isBlank(), "Missing " + name);
         return field.textValue();
     }
@@ -70,7 +70,7 @@ public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
 
     public static void main(String[] args) throws IOException {
         require(args.length == 1, "Usage: RhjSnapshot <reconciliation.json>");
-        var snapshot = read(Path.of(args[0]));
+        RhjSnapshot snapshot = read(Path.of(args[0]));
         System.out.printf("RHJ discovery snapshot %s: %d tokens%n", snapshot.observedDate(), snapshot.tokens().size());
     }
 }

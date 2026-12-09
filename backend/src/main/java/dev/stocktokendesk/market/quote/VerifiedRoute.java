@@ -30,7 +30,7 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
                 throw new IllegalArgumentException("Unsupported v4 spacing or hooks");
             }
             String key = encodeKey(stock.address(), settlement.address(), feePips, tickSpacing, hooks);
-            var hex = HexFormat.of();
+            HexFormat hex = HexFormat.of();
             String expected = "0x" + hex.formatHex(new Keccak.Digest256().digest(hex.parseHex(key)));
             if (!expected.equals(poolId)) throw new IllegalArgumentException("PoolId does not match v4 PoolKey");
         }

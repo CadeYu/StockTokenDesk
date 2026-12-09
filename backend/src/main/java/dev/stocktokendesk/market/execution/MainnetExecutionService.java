@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.execution;
 
+import com.fasterxml.jackson.databind.JsonNode;
+
 import dev.stocktokendesk.market.quote.V3QuoteService;
 import dev.stocktokendesk.market.quote.V4QuoteService;
 import dev.stocktokendesk.market.rpc.MarketRpc;
@@ -47,8 +49,8 @@ final class MainnetExecutionService {
     Issued issue(ExecutionPlans.Request request) {
         configured();
         try {
-            var plan = ExecutionPlans.build(request, v3, v4, rpc, MAINNET_ID, policy.ttlSeconds(), policy.maxBlockLag());
-            var anchor = new Active(plan.account(), plan.deadline(), plan.quote().blockNumber(), plan.quote().blockHash());
+            ExecutionPlans.Plan plan = ExecutionPlans.build(request, v3, v4, rpc, MAINNET_ID, policy.ttlSeconds(), policy.maxBlockLag());
+            Active anchor = new Active(plan.account(), plan.deadline(), plan.quote().blockNumber(), plan.quote().blockHash());
             check(anchor);
             String id = UUID.randomUUID().toString();
             synchronized (active) {
@@ -79,9 +81,9 @@ final class MainnetExecutionService {
         if (clock.instant().getEpochSecond() >= anchor.deadline()) throw conflict();
         eligibility.require(anchor.account(), anchor.deadline());
         rpc.verifyChain();
-        var block = block("0x" + Long.toHexString(anchor.height()));
+        JsonNode block = block("0x" + Long.toHexString(anchor.height()));
         if (!anchor.hash().equalsIgnoreCase(MarketRpc.hash(block, "hash")) || anchor.height() != MarketRpc.quantity(block, "number", 63)) throw conflict();
-        var head = block("latest");
+        JsonNode head = block("latest");
         long height = MarketRpc.quantity(head, "number", 63);
         long timestamp = MarketRpc.quantity(head, "timestamp", 63);
         long now = clock.instant().getEpochSecond();

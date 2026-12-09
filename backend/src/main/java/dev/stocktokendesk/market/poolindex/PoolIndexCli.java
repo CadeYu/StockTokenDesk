@@ -15,15 +15,15 @@ public final class PoolIndexCli {
         long to = Long.parseLong(args[2]);
         PoolScanner.requireWindow(from, to);
         String address = args.length == 3 ? IndexedPool.RBLX_USDG_V3.address() : args[3];
-        var pool = IndexedPool.verified(MAINNET_ID, address)
+        IndexedPool pool = IndexedPool.verified(MAINNET_ID, address)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown verified v3 pool"));
-        var ledger = new PoolLedger(ProjectDatabase.fromEnvironment(), pool);
+        PoolLedger ledger = new PoolLedger(ProjectDatabase.fromEnvironment(), pool);
         if (args[0].equals("scan")) {
             String endpoint = System.getenv("ROBINHOOD_RPC_URL");
             if (endpoint == null) throw new IllegalArgumentException("Missing ROBINHOOD_RPC_URL");
             new PoolScanner(new UniswapV3PoolRpc(URI.create(endpoint), pool), ledger).scan(from, to);
         }
-        try (var session = ledger.open()) {
+        try (PoolLedger.Session session = ledger.open()) {
             System.out.println(new ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(session.report(from, to)));
         }
     }

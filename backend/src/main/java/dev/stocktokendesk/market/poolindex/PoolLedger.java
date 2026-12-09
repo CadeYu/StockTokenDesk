@@ -1,5 +1,9 @@
 package dev.stocktokendesk.market.poolindex;
 
+import org.apache.ibatis.cursor.Cursor;
+import org.apache.ibatis.executor.Executor;
+import org.apache.ibatis.session.Configuration;
+
 import dev.stocktokendesk.market.poolindex.PoolChain.Header;
 import dev.stocktokendesk.market.poolindex.PoolChain.Swap;
 import dev.stocktokendesk.storage.MapperSessions;
@@ -48,10 +52,10 @@ public final class PoolLedger {
     }
 
     private <T> T mapped(Connection connection, MapperCall<T> call) throws SQLException {
-        var config = factory.getConfiguration();
+        Configuration config = factory.getConfiguration();
         // The ledger owns this connection and its transaction across mapper calls.
-        var executor = config.newExecutor(new ManagedTransaction(connection, false), ExecutorType.BATCH);
-        try (var session = new DefaultSqlSession(config, executor, false)) {
+        Executor executor = config.newExecutor(new ManagedTransaction(connection, false), ExecutorType.BATCH);
+        try (DefaultSqlSession session = new DefaultSqlSession(config, executor, false)) {
             T result = call.run(session.getMapper(PoolLedgerMapper.class));
             session.flushStatements();
             return result;
@@ -61,7 +65,7 @@ public final class PoolLedger {
     }
 
     public Session open() throws SQLException {
-        var connection = factory.getConfiguration().getEnvironment().getDataSource().getConnection();
+        Connection connection = factory.getConfiguration().getEnvironment().getDataSource().getConnection();
         try {
             connection.setAutoCommit(false);
             String lock = mapped(connection, mapper -> {
@@ -98,11 +102,11 @@ public final class PoolLedger {
         public void append(Header block, List<Swap> swaps) throws SQLException {
             if (block.height() < 0) throw new IllegalArgumentException("Negative block height");
             if (block.timestamp() == null || block.timestamp() < 0) throw new IllegalArgumentException("Expected block timestamp");
-            var tip = tip();
+            Header tip = tip();
             if (tip != null && block.height() <= tip.height()) {
                 if (!block.equals(at(block.height()))) throw new SQLException("Conflicting block replay");
-                var stored = committedReport(block.height(), block.height()).swaps();
-                var replay = swaps.stream().sorted(Comparator.comparingInt(Swap::logIndex))
+                List<CanonicalSwap> stored = committedReport(block.height(), block.height()).swaps();
+                List<CanonicalSwap> replay = swaps.stream().sorted(Comparator.comparingInt(Swap::logIndex))
                         .map(s -> canonical(block, s)).toList();
                 if (!stored.equals(replay)) throw new SQLException("Conflicting swap replay");
                 return;
@@ -115,7 +119,7 @@ public final class PoolLedger {
             }
             write(mapper -> {
                 mapper.insertBlock(pool, block);
-                for (var swap : swaps) mapper.insertSwap(pool, canonical(block, swap));
+                for (Swap swap : swaps) mapper.insertSwap(pool, canonical(block, swap));
             });
         }
 
@@ -177,7 +181,7 @@ public final class PoolLedger {
 
         private Report committedReport(long from, long to) throws SQLException {
             return mapped(connection, mapper -> {
-                try (var rows = mapper.reportRows(pool, from, to)) {
+                try (Cursor<PoolLedgerMapper.BlockSwapRow> rows = mapper.reportRows(pool, from, to)) {
                     return summarize(from, to, rows);
                 } catch (IOException failure) {
                     throw new SQLException("Cannot close the pool report cursor", failure);
@@ -186,16 +190,16 @@ public final class PoolLedger {
         }
 
         private Report summarize(long from, long to, Iterable<PoolLedgerMapper.BlockSwapRow> rows) {
-            var swaps = new ArrayList<CanonicalSwap>();
-            var gaps = new ArrayList<Gap>();
+            ArrayList<CanonicalSwap> swaps = new ArrayList<CanonicalSwap>();
+            ArrayList<Gap> gaps = new ArrayList<Gap>();
             BigInteger gross0 = BigInteger.ZERO, gross1 = BigInteger.ZERO;
             long last = from - 1;
-            for (var row : rows) {
+            for (PoolLedgerMapper.BlockSwapRow row : rows) {
                 long height = row.height();
                 if (last < height - 1) gaps.add(new Gap(last + 1, height - 1));
                 last = height;
                 if (row.transactionHash() == null) continue;
-                var swap = new CanonicalSwap(height, row.blockHash(), row.transactionHash(), row.logIndex(),
+                CanonicalSwap swap = new CanonicalSwap(height, row.blockHash(), row.transactionHash(), row.logIndex(),
                         row.rawLog(), row.amount0(), row.amount1());
                 swaps.add(swap);
                 gross0 = gross0.add(new BigInteger(swap.amount0()).abs());

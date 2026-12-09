@@ -26,7 +26,7 @@ final class SwapIndexController {
         if (height < 0 || !HASH.matcher(blockHash).matches() || !HASH.matcher(transactionHash).matches()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid receipt anchor");
         }
-        var status = service.lookup(chainId, protocol, pool, height, blockHash, transactionHash);
+        SwapIndexStatus status = service.lookup(chainId, protocol, pool, height, blockHash, transactionHash);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Evidence(status));
     }
 }

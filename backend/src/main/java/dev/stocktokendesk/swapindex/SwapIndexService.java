@@ -1,5 +1,7 @@
 package dev.stocktokendesk.swapindex;
 
+import java.util.Optional;
+
 import dev.stocktokendesk.market.poolindex.IndexedPool;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
 import org.slf4j.Logger;
@@ -18,10 +20,10 @@ final class SwapIndexService {
 
     SwapIndexStatus lookup(int chainId, String protocol, String address, long height, String blockHash, String txHash) {
         if (!UniswapProtocol.V3.wireName().equals(protocol)) return SwapIndexStatus.UNKNOWN;
-        var pool = IndexedPool.verified(chainId, address);
+        Optional<IndexedPool> pool = IndexedPool.verified(chainId, address);
         if (pool.isEmpty()) return SwapIndexStatus.UNKNOWN;
         try {
-            var observation = mapper.observe(pool.get(), height, blockHash, txHash);
+            SwapIndexMapper.Observation observation = mapper.observe(pool.get(), height, blockHash, txHash);
             if (observation.reorgPending()) return SwapIndexStatus.UNKNOWN;
             if (observation.matched()) return SwapIndexStatus.INDEXED;
             if (observation.tip() != null && observation.tip() < height) return SwapIndexStatus.AWAITING_INDEX;

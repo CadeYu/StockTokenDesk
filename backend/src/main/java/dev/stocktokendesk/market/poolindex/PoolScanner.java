@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.poolindex;
 
+import java.util.List;
+
 import java.io.IOException;
 import java.sql.SQLException;
 
@@ -14,8 +16,8 @@ public final class PoolScanner {
 
     public void scan(long from, long to) throws SQLException, IOException {
         requireWindow(from, to);
-        try (var session = ledger.open()) {
-            var tip = session.tip();
+        try (PoolLedger.Session session = ledger.open()) {
+            PoolChain.Header tip = session.tip();
             if (tip != null && ((from <= tip.height() && session.at(from) == null) || from > tip.height() + 1)) {
                 throw new IllegalArgumentException("Requested start is outside the contiguous scan window");
             }
@@ -31,14 +33,14 @@ public final class PoolScanner {
                 session.finishReorg();
             }
             long next = tip == null ? from : tip.height() + 1;
-            var previous = tip;
+            PoolChain.Header previous = tip;
             for (long height = next; height <= to; height++) {
-                var block = chain.header(height);
+                PoolChain.Header block = chain.header(height);
                 if (previous != null && !block.parentHash().equals(previous.hash())) {
                     session.beginReorg();
                     throw new IOException("Chain changed before block " + height + "; resume the scan");
                 }
-                var swaps = chain.swaps(block);
+                List<PoolChain.Swap> swaps = chain.swaps(block);
                 if (!chain.header(height).hash().equals(block.hash())) {
                     throw new IOException("Chain changed while reading block " + height + "; resume the scan");
                 }
@@ -50,7 +52,7 @@ public final class PoolScanner {
 
     private long commonAncestor(PoolLedger.Session session, PoolChain.Header stored) throws IOException, SQLException {
         while (stored != null) {
-            var current = chain.header(stored.height());
+            PoolChain.Header current = chain.header(stored.height());
             if (stored.hash().equals(current.hash())) return stored.height();
             if (stored.parentHash().equals(current.parentHash())) return stored.height() - 1;
             stored = session.at(stored.height() - 1);

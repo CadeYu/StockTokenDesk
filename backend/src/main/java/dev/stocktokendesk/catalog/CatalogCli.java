@@ -1,5 +1,7 @@
 package dev.stocktokendesk.catalog;
 
+import java.util.Optional;
+
 import dev.stocktokendesk.storage.MapperSessions;
 import dev.stocktokendesk.storage.ProjectDatabase;
 
@@ -9,11 +11,11 @@ import org.flywaydb.core.Flyway;
 public final class CatalogCli {
     public static void main(String[] args) throws Exception {
         if (args.length == 2 && args[0].equals("import")) {
-            var snapshot = RhjSnapshot.read(Path.of(args[1]));
+            RhjSnapshot snapshot = RhjSnapshot.read(Path.of(args[1]));
             long version = service().publish(snapshot);
             System.out.printf("Snapshot %d: %s, %d tokens%n", version, snapshot.observedDate(), snapshot.tokens().size());
         } else if (args.length == 1 && args[0].equals("latest")) {
-            var latest = service().latest();
+            Optional<RhjSnapshot> latest = service().latest();
             System.out.println(latest.map(s -> "Latest snapshot: " + s.observedDate() + ", " + s.tokens().size() + " tokens")
                     .orElse("No published snapshot"));
         } else if (args.length == 1 && args[0].equals("migrate")) {

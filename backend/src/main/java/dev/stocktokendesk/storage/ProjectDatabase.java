@@ -4,7 +4,7 @@ import com.mysql.cj.jdbc.MysqlDataSource;
 
 public final class ProjectDatabase {
     public static MysqlDataSource fromEnvironment() {
-        var db = new MysqlDataSource();
+        MysqlDataSource db = new MysqlDataSource();
         db.setURL(required("CATALOG_DB_URL"));
         db.setUser(required("CATALOG_DB_USER"));
         db.setPassword(required("CATALOG_DB_PASSWORD"));
@@ -12,7 +12,7 @@ public final class ProjectDatabase {
     }
 
     private static String required(String name) {
-        var value = System.getenv(name);
+        String value = System.getenv(name);
         if (value == null) throw new IllegalArgumentException("Missing environment variable " + name);
         return value;
     }

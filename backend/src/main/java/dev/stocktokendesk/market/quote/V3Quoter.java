@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.quote;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import dev.stocktokendesk.market.rpc.MarketRpc;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -48,10 +50,10 @@ public final class V3Quoter {
             throw new IllegalArgumentException("amountIn must be a positive int256");
         }
         rpc.verifyChain();
-        var head = rpc.call("eth_getBlockByNumber", JSON.createArrayNode().add("latest").add(false));
+        JsonNode head = rpc.call("eth_getBlockByNumber", JSON.createArrayNode().add("latest").add(false));
         long number = MarketRpc.quantity(head, "number", 63);
         String hash = MarketRpc.hash(head, "hash");
-        var block = JSON.createObjectNode().put("blockHash", hash).put("requireCanonical", true);
+        ObjectNode block = JSON.createObjectNode().put("blockHash", hash).put("requireCanonical", true);
         String fee = word(BigInteger.valueOf(route.feePips()));
         String pool = call(FACTORY, GET_POOL_SELECTOR + addressWord(route.currency0()) + addressWord(route.currency1()) + fee, block, 1);
         require(pool.equalsIgnoreCase(addressWord(route.poolId())), "unexpected factory pool mapping");
@@ -65,8 +67,8 @@ public final class V3Quoter {
         } catch (MarketRpc.ExecutionReverted e) {
             throw new QuoteUnavailable("QuoterV2 execution reverted", e);
         }
-        var amountOut = new BigInteger(result.substring(0, 64), 16);
-        var priceAfter = new BigInteger(result.substring(64, 128), 16);
+        BigInteger amountOut = new BigInteger(result.substring(0, 64), 16);
+        BigInteger priceAfter = new BigInteger(result.substring(64, 128), 16);
         require(priceAfter.compareTo(LOWER_LIMIT) >= 0 && priceAfter.compareTo(UPPER_LIMIT) <= 0
                 && new BigInteger(result.substring(128, 192), 16).bitLength() <= 32, "invalid QuoterV2 tuple");
         // The pool loop can exit with unspent input at its directional price limit.
@@ -77,7 +79,7 @@ public final class V3Quoter {
     }
 
     private String call(String to, String data, JsonNode block, int words) throws IOException {
-        var transaction = JSON.createObjectNode().put("to", to).put("data", data);
+        ObjectNode transaction = JSON.createObjectNode().put("to", to).put("data", data);
         String result = rpc.call("eth_call", JSON.createArrayNode().add(transaction).add(block)).asText();
         require(result.length() == 2 + 64 * words && result.matches("0x[0-9a-fA-F]+"), "invalid ABI response");
         return result.substring(2);
