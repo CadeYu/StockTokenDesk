@@ -113,7 +113,7 @@ window.LpAnalysis = (() => {
 
   function unavailable() {
     get('panel').hidden = false;
-    status.textContent = 'No verified V3 pool for this token.';
+    status.textContent = 'No V3 pool is configured for LP analysis for this token.';
   }
 
   function wallTime(milliseconds, zone) {

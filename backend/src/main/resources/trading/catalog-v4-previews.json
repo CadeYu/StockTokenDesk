@@ -1,0 +1,38 @@
+[
+  {
+    "chainId": 4663,
+    "protocol": "v4",
+    "poolId": "0xd66a3783119c5b4b9ba0cc3c9e0ea934272a06cce745ce98bc6fc0bd43c64bb3",
+    "feePips": 1000,
+    "tickSpacing": 10,
+    "hooks": "0x0000000000000000000000000000000000000000",
+    "stock": {
+      "address": "0xb0992820e760d836549ba69bc7598b4af75dee03",
+      "symbol": "ORCL",
+      "decimals": 18
+    },
+    "settlement": {
+      "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "symbol": "USDG",
+      "decimals": 6
+    }
+  },
+  {
+    "chainId": 4663,
+    "protocol": "v4",
+    "poolId": "0xbedb289c2a908170ee9faaaec2d1287250164820ead4a8a1687cefc530add138",
+    "feePips": 3000,
+    "tickSpacing": 30,
+    "hooks": "0x0000000000000000000000000000000000000000",
+    "stock": {
+      "address": "0xbdfa7a06458aa26b8e736e0fc87ad37c3bb8ac2e",
+      "symbol": "GDX",
+      "decimals": 18
+    },
+    "settlement": {
+      "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "symbol": "USDG",
+      "decimals": 6
+    }
+  }
+]

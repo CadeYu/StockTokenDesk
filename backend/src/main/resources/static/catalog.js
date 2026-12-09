@@ -30,11 +30,39 @@ function rowFor(candidate) {
   reference.append(element('span', 'Underlying reference', 'sub'));
   const arrow = element('span', '\u203a', 'arrow');
   arrow.ariaHidden = 'true';
-  link.append(identity, reference, element('span', 'Pools unverified', 'market'), arrow);
+  link.append(identity, reference, element('span', 'View market detail', 'market'), arrow);
   return link;
 }
 
-function showDetail(candidate, observedDate) {
+async function showHistoricalPools(candidate, status, signal) {
+  try {
+    const response = await fetch('/historical-pools.json', {
+      signal,
+      integrity: 'sha256-VGJbzTyt6H9rOsxmDXnaeqG4CmWDcQ1PrmSNhT1msJw='
+    });
+    if (!response.ok) throw new Error('Discovery snapshot unavailable');
+    const snapshot = await response.json();
+    if (signal.aborted) return;
+    const record = snapshot.tokens[candidate.contractAddress.toLowerCase()];
+    if (snapshot.chainId !== candidate.chainId || !record || record.uid !== candidate.rhjUid.toLowerCase()) {
+      status.textContent = 'No matching historical discovery record for this token.';
+      return;
+    }
+    const counts = document.createElement('dl');
+    for (const [label, count] of [['Uniswap V3 pools created', record.v3], ['Uniswap V4 pools initialized', record.v4]]) {
+      if (!Number.isSafeInteger(count) || count < 0) throw new Error('Invalid historical count');
+      counts.append(element('dt', label), element('dd', String(count)));
+    }
+    const cutoff = new Date(snapshot.cutoffTime).toISOString().replace('T', ' ').replace('.000Z', ' UTC');
+    status.replaceChildren(counts,
+      element('p', `Frozen research snapshot through block ${snapshot.cutoffBlock} (${cutoff}).`),
+      element('p', 'Counts cover events returned for the scanned V3 factory and V4 pool manager. Current liquidity, quote availability and trading support require separate checks.'));
+  } catch {
+    if (!signal.aborted) status.textContent = 'Historical discovery data unavailable.';
+  }
+}
+
+function showDetail(candidate, observedDate, signal) {
   byId('symbol').textContent = candidate.ticker;
   document.title = `${candidate.ticker} | StockTokenDesk`;
   const facts = document.createElement('dl');
@@ -44,7 +72,15 @@ function showDetail(candidate, observedDate) {
     ['Security mapping', candidate.mappingStatus.replaceAll('_', ' ').toLowerCase()],
     ['Underlying reference price', 'Unavailable']
   ]) facts.append(element('dt', label), element('dd', value));
-  byId('facts').replaceChildren(element('p', candidate.tokenName), facts);
+  const discovery = document.createElement('section');
+  const title = element('h2', 'Historical pool discovery');
+  title.id = 'discovery-title';
+  discovery.setAttribute('aria-labelledby', title.id);
+  const status = element('div', 'Loading historical pool counts...');
+  status.setAttribute('role', 'status');
+  discovery.append(title, status);
+  byId('facts').replaceChildren(element('p', candidate.tokenName), facts, discovery);
+  void showHistoricalPools(candidate, status, signal);
   TradePanel.show(candidate);
 }
 
@@ -102,7 +138,7 @@ async function load(restore = false) {
       if (data.candidates.length !== 1 || marketHash(data.candidates[0]) !== hash.toLowerCase()) {
         throw new Error('Detail identity mismatch');
       }
-      showDetail(data.candidates[0], data.observedDate);
+      showDetail(data.candidates[0], data.observedDate, request.signal);
       notice.textContent = '';
       return;
     }

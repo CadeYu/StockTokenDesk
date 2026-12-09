@@ -1,5 +1,8 @@
 package dev.stocktokendesk.market.execution;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import dev.stocktokendesk.market.quote.VerifiedRoute;
+
 import dev.stocktokendesk.market.quote.QuoteAnchor;
 import dev.stocktokendesk.market.quote.QuoteTerms;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
@@ -22,14 +25,14 @@ final class ExecutionPlans {
     static Plan build(Request r, V3QuoteService v3, V4QuoteService v4, MarketRpc rpc,
                       int signingChain, int ttlSeconds, int maxBlockLag) throws IOException {
         validate(r);
-        var route = VerifiedRoutes.REGISTRY.forPool(dev.stocktokendesk.RobinhoodChain.MAINNET_ID, r.protocol, r.pool);
+        VerifiedRoute route = VerifiedRoutes.EXECUTION.forPool(dev.stocktokendesk.RobinhoodChain.MAINNET_ID, r.protocol, r.pool);
         boolean isV3 = route.protocol() == UniswapProtocol.V3;
         QuoteAnchor quote = isV3 ? v3.quote(route, r.direction, r.amountInRaw, r.slippageBps)
                 : v4.quote(route, r.direction, r.amountInRaw, r.slippageBps);
-        var block = rpc.call("eth_getBlockByNumber", MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(quote.blockNumber())).add(false));
+        JsonNode block = rpc.call("eth_getBlockByNumber", MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(quote.blockNumber())).add(false));
         if (!quote.blockHash().equalsIgnoreCase(MarketRpc.hash(block, "hash"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "Quote block changed");
         long deadline = Math.addExact(MarketRpc.quantity(block, "timestamp", 63), ttlSeconds);
-        var tx = RouterCall.swap(signingChain, route, r.direction == QuoteTerms.Direction.BUY, r.account, r.amountInRaw, quote.minimumOutRaw(), deadline);
+        RouterCall.Transaction tx = RouterCall.swap(signingChain, route, r.direction == QuoteTerms.Direction.BUY, r.account, r.amountInRaw, quote.minimumOutRaw(), deadline);
         return new Plan(signingChain, r.account, r.account,
                 quote, deadline, maxBlockLag, ttlSeconds, isV3 ? tx.to() : RouterCall.PERMIT2, tx);
     }

@@ -25,11 +25,12 @@ public final class QuoteRoutesService {
         if (chainId <= 0 || !address.matches("0x[0-9a-fA-F]{40}")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
         }
-        var matches = VerifiedRoutes.REGISTRY.forStock(chainId, address);
+        List<VerifiedRoute> matches = VerifiedRoutes.REGISTRY.forStock(chainId, address);
         if (!matches.isEmpty()) {
-            var first = matches.getFirst();
-            return new Routes(localFork,
-                    mainnetExecution, chainId, first.stock(), first.settlement(),
+            VerifiedRoute first = matches.getFirst();
+            boolean reviewed = !VerifiedRoutes.EXECUTION.forStock(chainId, address).isEmpty();
+            return new Routes(localFork && reviewed,
+                    mainnetExecution && reviewed, chainId, first.stock(), first.settlement(),
                     matches.stream().map(r -> new Route(r.protocol().wireName(), r.poolId(), r.feePips(), r.quoter())).toList());
         }
         return new Routes(localFork, chainId, null, null, List.of());
