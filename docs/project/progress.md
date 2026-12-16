@@ -1,11 +1,16 @@
 # 项目进度
 
-**更新日期：2026-12-09**  
-**当前阶段：M4 LP 研究。M3 的 F09 钱包授权与回执已完成工程验收。主网默认只读，生产发布条件见 F09。多资产路线与 v3 按池历史已验收，第二只 RHJ Token 为 TTWO。F10 和 F10.1 已通过本地市场页验收，LP 研究支持按时间查询。F11 已接入有来源的 SEC 申报窗口，F11.1 已回填 RBLX 十月申报前后的真实成交。F11.2 支持一次比较事件前后两个窗口，F11.3 增加了每窗的股票 Token 成交量和结算币成交额。**
+**更新日期：2026-12-16**
+**当前阶段：F13 独立前端已完成现有 MVP 迁移和本地验收。用户从端口 3000 完成目录搜索、报价与钱包审阅、LP 回放和事件对照。生产主网交易仍按 F09 条件独立发布。**
 
 本文件追踪项目阶段、已确认决策、待解决事项和下一里程碑。产品行为、领域规则和组件细节仍以各自的规格文档为准。完成里程碑、确认重要决策或发现阻塞时更新本文件，不记录日常琐事。
 
+
 ## 当前状态
+
+2026-12-16，独立前端通过类型检查、生产构建和 Playwright 回归。205 个目录资产的路线已逐项读取。Chrome 在独立市场页完成 TTWO v3 买入、RBLX v3 买卖和 RBLX v4 卖出的本地分叉交易。RBLX v4 买入在无有效流动性时停在审阅前。十月 SEC 样本经 Java 和 MySQL 返回，申报前五分钟 1 笔、后五分钟 27 笔。旧 Java 静态工作台已退役。详见[前端架构与验收](../architecture/frontend.md)。
+
+2026-12-09 完成 API 请求编号、脱敏访问日志、报价和资格错误码及 CLI 失败诊断。本地回环 API 已验证 v3 报价超时、RPC 响应编号错配及 v4 流动性错误兼容。复验步骤见[API 异常与日志排查](../architecture/api-diagnostics.md)。
 
 | 领域 | 状态 | 说明 |
 | --- | --- | --- |
@@ -140,6 +145,9 @@ RHJ API 快照含 205 个地址，源文件修改时间为 2026-12-07 11:08:27�
 | M4 | F11.2 事件前后成交对照 | 本地验收通过，2026-12-09 | 同池同价格带双窗对比，逐窗标明覆盖和样本数 |
 | M4 | F11.3 事件前后成交量 | 本地验收通过，2026-12-09 | 双窗显示按资产计量的总成交量，覆盖未知时隐藏汇总 |
 | M5 全量市场页 | F12 RHJ 目录报价预览 | 本地验收通过，2026-12-09 | 205 个 Token 均有历史池发现及 USDG 预览路线，执行与历史覆盖按证据开放 |
+| 前端工程化 | F13 独立 MVP 前端 | 本地验收通过，2026-12-16 | 3000 端口承载目录、历史发现、池报价、钱包、LP 历史与事件对照；见[架构与复验步骤](../architecture/frontend.md) |
+
+历史复验命令中的 `18645`、`18647`、`18648` 为各验收库的 Java API 端口。使用该组数据时，以对应的 `JAVA_API_ORIGIN` 启动前端，再将浏览器脚本的 `STOCKDESK_URL` 指向前端。
 
 F01 使用 2026-12-07 地址对账研究文件的 v1 格式，输出带快照日期的发现记录。证券映射与链上核验状态由后续数据证据提供。从项目根目录复核：
 
@@ -175,7 +183,7 @@ mvn -q -f backend/pom.xml -Dtest=RhjSnapshotTest,CatalogPublicationIT,CatalogSea
 
 ### F04 本地首页与市场入口
 
-按 F02 设置 `CATALOG_DB_URL`、`CATALOG_DB_USER`、`CATALOG_DB_PASSWORD`，执行迁移和导入。HTTP 进程只读取目录。默认在本机 `127.0.0.1:8080` 提供首页，可以通过 `SERVER_PORT` 更改端口。从项目根目录启动：
+按 F02 设置 `CATALOG_DB_URL`、`CATALOG_DB_USER`、`CATALOG_DB_PASSWORD`，执行迁移和导入。HTTP 进程只读取目录。默认在本机 `127.0.0.1:8080` 提供目录 API，首页由 `3000` 提供，可以通过 `SERVER_PORT` 更改端口。从项目根目录启动：
 
 ```sh
 mvn -f backend/pom.xml compile exec:java -Dexec.mainClass=dev.stocktokendesk.catalog.CatalogApplication
@@ -243,7 +251,7 @@ mvn -f backend/pom.xml -Dtest=V4QuoterTest,V4QuoteControllerTest test
 
 使用 F04 的目录库和 F06 的 RPC 配置启动 HTTP 服务。从首页搜索 `RBLX` 并进入详情，选择卖出、输入 `1` RBLX 和 `50` bps，询价后手动选一个池并查看最低到账量。刷新报价或修改金额，检查旧审阅关闭。`GET /api/chains/{chainId}/tokens/{address}/quote-routes` 返回这个 Token 已接入的报价路径。空列表表示当前没有接入询价路径。两条 RBLX 路径分别调用 F06 和 F07 的接口。[交互与验收](../product/mvp-functional-requirements.md#f08-只读审阅)
 
-浏览器回归脚本使用 Chrome 和 Playwright。在可解析 `playwright` 的 Node 环境下，从项目根目录执行以下命令。第一条使用留档报价控制失败与乱序，第二条通过应用访问真实 RPC。`STOCKDESK_URL` 可覆盖默认本地端口 `8080`。
+浏览器回归脚本使用 Chrome 和 Playwright。在可解析 `playwright` 的 Node 环境下，从项目根目录执行以下命令。第一条使用留档报价控制失败与乱序，第二条通过应用访问真实 RPC。`STOCKDESK_URL` 指向独立前端，默认本地端口为 `3000`。
 
 ```sh
 node scripts/verify/pool-review.cjs
@@ -281,7 +289,7 @@ RBLX 市场页选 v3 池，输入区块 `132880161` 至 `132880163`、价格 `60
 node scripts/verify/lp-time-replay.cjs
 ROBINHOOD_RPC_URL=http://127.0.0.1:18646 java -cp "$CLASSPATH" dev.stocktokendesk.market.poolindex.PoolIndexCli scan 132880144 132880180
 java -cp "$CLASSPATH" dev.stocktokendesk.catalog.CatalogApplication --server.port=18645
-STOCKDESK_URL=http://127.0.0.1:18645 node scripts/verify/lp-range.cjs
+STOCKDESK_URL=http://127.0.0.1:3000 node scripts/verify/lp-range.cjs
 ```
 
 重组验收仅在独立库将该池 `v3_pool_reconciliation.pending` 临时设为 1，运行同一脚本并追加 `--reorg`，随后恢复为 0。
@@ -331,8 +339,8 @@ node scripts/verify/wallet-review.cjs
 在 F10.1 验收库上启动当前 API。Chrome 从目录进入 RBLX，选择报告期为 2026-09-30 的申报，核对 SEC 链接、接收时刻以及两次实际请求的 UTC 窗口。该验收库仅有 12 月块头，10 月前后窗均显示覆盖未知并隐藏样本量。切换 TTWO 显示事件列表为空。验收脚本另检查快捷时间解除事件关联。F10.1 浏览器回归与 41 项 Java 测试通过。生产事件同步、更多事件类型以及这些申报前后的历史回填仍待推进。
 
 ```sh
-STOCKDESK_URL=http://127.0.0.1:18647 node scripts/verify/lp-events.cjs
-STOCKDESK_URL=http://127.0.0.1:18647 node scripts/verify/lp-range.cjs
+STOCKDESK_URL=http://127.0.0.1:3000 node scripts/verify/lp-events.cjs
+STOCKDESK_URL=http://127.0.0.1:3000 node scripts/verify/lp-range.cjs
 ```
 
 ### F11.1 事件窗口历史回填验收（2026-12-09）
@@ -345,7 +353,7 @@ STOCKDESK_URL=http://127.0.0.1:18647 node scripts/verify/lp-range.cjs
 REPLAY_PORT=18649 node scripts/verify/lp-time-replay.cjs backend/src/test/resources/market/rblx-october-filing.json.gz
 ROBINHOOD_RPC_URL=http://127.0.0.1:18649 java -cp "$CLASSPATH" dev.stocktokendesk.market.poolindex.PoolIndexCli scan 101170938 101176742
 java -cp "$CLASSPATH" dev.stocktokendesk.catalog.CatalogApplication --server.port=18648
-STOCKDESK_URL=http://127.0.0.1:18648 node scripts/verify/lp-events.cjs --covered
+STOCKDESK_URL=http://127.0.0.1:3000 node scripts/verify/lp-events.cjs --covered
 ```
 
 ### F11.2 事件前后成交对照验收（2026-12-09）

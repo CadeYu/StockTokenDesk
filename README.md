@@ -2,6 +2,8 @@
 
 面向 RHJ Stock Tokens 的市场工作台。以股票为入口，提供资产搜索、Uniswap 池报价及历史成交分析。
 
+本地开发运行两个进程：IDEA 启动 `CatalogApplication` 提供 Java API（8080），再在 `frontend/` 下执行 `npm ci` 和 `npm run dev` 打开独立前端（3000）。搜索资产后，报价、钱包、LP 分析与 SEC 事件对照都在同一个市场页中。[前端架构、环境配置与浏览器验收](docs/architecture/frontend.md)
+
 使用 Java 21 和 Maven，从仓库根目录运行单元测试：
 
 ```sh

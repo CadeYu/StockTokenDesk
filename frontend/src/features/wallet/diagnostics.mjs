@@ -55,4 +55,3 @@ export async function receipt(rpc, id, owner) {
   if (result.status === '0x0') return 'Receipt failed.';
   return 'Receipt status unknown.';
 }
-

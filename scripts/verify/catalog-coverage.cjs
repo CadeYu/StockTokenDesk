@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
-const {chromium} = require('playwright');
-const url = process.env.STOCKDESK_URL || 'http://127.0.0.1:18651';
+const {chromium} = require(require.resolve('playwright', {paths: [__dirname + '/../../frontend']}));
+const url = process.env.STOCKDESK_URL || 'http://127.0.0.1:3000';
 async function json(path) {
   const response = await fetch(url + path);
   assert.equal(response.status, 200);
@@ -24,9 +24,9 @@ async function json(path) {
     const page = await browser.newPage();
     for (const symbol of ['NVDA', 'ORCL']) {
       const token = directory.candidates.find(t => t.ticker === symbol);
-      await page.goto(`${url}/#market/${token.chainId}/${token.contractAddress}`);
+      await page.goto(`${url}/market/${token.chainId}/${token.contractAddress}`);
       await page.getByText('Uniswap V3 pools created').waitFor();
-      await page.locator('#trade-panel form').waitFor();
+      await page.locator('#trade form').waitFor();
     }
   } finally { await browser.close(); }
   console.log('Verified catalog route books and market pages', counts);

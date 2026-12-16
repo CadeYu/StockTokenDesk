@@ -4,6 +4,8 @@
 
 下文的组件与部署方式为实施设计。v3 与 v4 的具体执行合约、报价方向、资格来源、报价与确认阈值仍须结合接入证据确定。领域对象见[领域模型](../domain/rwa-equity-domain-model.md)，页面状态见[功能与交互流程](../product/mvp-functional-requirements.md)。
 
+F13 将目录、报价审阅、钱包与 LP 研究放在同一独立前端。浏览器入口、同源 API 转发和本地验收步骤见[前端工程](frontend.md)。
+
 ## 系统架构图
 
 ```mermaid
@@ -31,7 +33,7 @@ API 与 Worker 共享 Java 构建产物，通过启动角色选择入口。本�
 
 | 位置 | 首选 | 使用范围 |
 | --- | --- | --- |
-| Web | Next.js、React、TypeScript | 目录和股票市场页；浏览器中的钱包交互用 wagmi 与 viem，查询状态用 TanStack Query |
+| Web | Next.js、React、TypeScript | 目录和股票市场页；浏览器通过注入钱包连接账户和提交经核对的交易，目录查询用 TanStack Query |
 | API 与 Worker | Java 21、Spring Boot、Maven、web3j | HTTP 查询与报价、调度和只读 RPC；首版运行一个索引写入实例 |
 | 存储 | MySQL、Flyway | 原始记录与派生状态用事务提交；版本化迁移随应用维护 |
 | 验证 | JUnit、真实 MySQL 测试实例或 Testcontainers、Anvil、浏览器流程测试 | 分别验证领域规则、恢复过程、合约调用和用户可见结果 |
