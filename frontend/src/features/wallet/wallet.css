@@ -1,0 +1,5 @@
+[data-wallet-panel] { margin-block: 1rem; overflow-wrap: anywhere; }
+[data-wallet-panel] :is(h4, h5) { margin-block: 1rem .4rem; }
+[data-wallet-panel] label { display: grid; gap: .35rem; margin-block: .5rem; }
+[data-wallet-panel] input { min-width: 0; }
+[data-wallet-allowance], [data-wallet-panel] pre { white-space: pre-wrap; }

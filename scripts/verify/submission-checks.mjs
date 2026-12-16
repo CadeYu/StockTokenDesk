@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createSubmissionJournal} from '../../backend/src/main/resources/static/wallet-submission.js';
+import {createSubmissionJournal} from '../../frontend/src/features/wallet/submission.mjs';
 
 const account = '0x' + '11'.repeat(20);
 const router = '0x' + '22'.repeat(20);
