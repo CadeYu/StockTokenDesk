@@ -1,0 +1,9 @@
+#lp-panel { margin-block: 2rem; }
+#lp-form label { display: block; margin-block: .7rem; }
+#lp-form select { display: block; max-width: 100%; padding: .55rem; font: inherit; }
+#lp-form fieldset { min-width: 0; margin-block: 1rem; }
+#lp-presets button { margin-inline-start: .4rem; }
+.lp-scroll { max-width: 100%; overflow: auto; }
+#lp-comparison { border-collapse: collapse; }
+#lp-comparison :is(th, td) { text-align: left; padding: .5rem; border-bottom: 1px solid #374b44; }
+#lp-swaps dl { display: grid; grid-template-columns: minmax(7rem, 1fr) 3fr; gap: .4rem; padding-block: .8rem; border-top: 1px solid #374b44; }

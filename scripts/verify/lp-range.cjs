@@ -1,16 +1,16 @@
 // Requires the RBLX fixture at heights 132880144..132880180 and an unindexed TTWO pool.
-const { chromium } = require('playwright');
+const { chromium } = require(require.resolve('@playwright/test', {paths: [require('node:path').resolve(__dirname, '../../frontend')]}));
 const assert = require('node:assert/strict');
 const sample = require('../../backend/src/test/resources/market/rblx-usdg-v3-receipt.json');
-const url = process.env.STOCKDESK_URL || 'http://127.0.0.1:8080';
+const url = process.env.STOCKDESK_URL || 'http://127.0.0.1:3000';
 const T = 0x6b17a971;
 const iso = delta => new Date((T + delta) * 1000).toISOString();
 const isAnalysis = response => new URL(response.url()).pathname.endsWith('/range-analysis/time');
 
 async function openMarket(page, symbol) {
-  await page.goto(url);
-  await page.locator('#search').fill(symbol);
-  await page.locator('#rows .row').filter({hasText: symbol}).first().click();
+  await page.goto(`${url}/?q=${symbol}`);
+  await page.getByRole('link', {name: new RegExp(`^${symbol} `)}).first().click();
+  await page.waitForURL('**/market/4663/**');
   await page.locator('#lp-pool').waitFor();
 }
 

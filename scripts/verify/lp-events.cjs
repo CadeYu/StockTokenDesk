@@ -1,7 +1,7 @@
 // Default: F10.1 December database. With --covered: indexed October filing fixture.
-const { chromium } = require('playwright');
+const { chromium } = require(require.resolve('@playwright/test', {paths: [require('node:path').resolve(__dirname, '../../frontend')]}));
 const assert = require('node:assert/strict');
-const url = process.env.STOCKDESK_URL || 'http://127.0.0.1:18647';
+const url = process.env.STOCKDESK_URL || 'http://127.0.0.1:3000';
 const { readFileSync } = require('node:fs');
 const { gunzipSync } = require('node:zlib');
 const lower = 60n, upper = 70n;
@@ -63,9 +63,9 @@ async function verifyCovered(page, result, capture, from, to) {
   await page.locator('#lp-event-sample').filter({hasText: `Event window sample size: ${swaps.length} swaps.`}).waitFor();
 }
 async function openMarket(page, symbol) {
-  await page.goto(url);
-  await page.locator('#search').fill(symbol);
-  await page.locator('#rows .row').filter({hasText: symbol}).first().click();
+  await page.goto(`${url}/?q=${symbol}`);
+  await page.getByRole('link', {name: new RegExp(`^${symbol} `)}).first().click();
+  await page.waitForURL('**/market/4663/**');
 }
 (async () => {
   const capture = process.argv.includes('--covered') ? loadCapture() : null;
