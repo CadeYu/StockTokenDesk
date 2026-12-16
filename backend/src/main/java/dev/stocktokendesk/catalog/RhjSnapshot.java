@@ -1,5 +1,6 @@
 package dev.stocktokendesk.catalog;
 
+import dev.stocktokendesk.cli.CliDiagnostics;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -70,7 +71,9 @@ public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
 
     public static void main(String[] args) throws IOException {
         require(args.length == 1, "Usage: RhjSnapshot <reconciliation.json>");
-        RhjSnapshot snapshot = read(Path.of(args[0]));
-        System.out.printf("RHJ discovery snapshot %s: %d tokens%n", snapshot.observedDate(), snapshot.tokens().size());
+        CliDiagnostics.run("snapshot read", () -> {
+            RhjSnapshot snapshot = read(Path.of(args[0]));
+            System.out.printf("RHJ discovery snapshot %s: %d tokens%n", snapshot.observedDate(), snapshot.tokens().size());
+        });
     }
 }

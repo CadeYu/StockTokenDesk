@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.poolindex;
 
+import dev.stocktokendesk.cli.CliDiagnostics;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.stocktokendesk.storage.ProjectDatabase;
 import java.net.URI;
@@ -11,6 +12,10 @@ public final class PoolIndexCli {
         if ((args.length != 3 && args.length != 4) || !(args[0].equals("scan") || args[0].equals("report"))) {
             throw new IllegalArgumentException("Usage: PoolIndexCli scan|report <fromBlock> <toBlock> [verifiedV3PoolAddress]");
         }
+        CliDiagnostics.run("pool " + args[0], () -> execute(args));
+    }
+
+    private static void execute(String[] args) throws Exception {
         long from = Long.parseLong(args[1]);
         long to = Long.parseLong(args[2]);
         PoolScanner.requireWindow(from, to);
