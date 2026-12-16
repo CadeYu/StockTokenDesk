@@ -1,6 +1,8 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.api.ApiFailure;
 import com.fasterxml.jackson.databind.JsonNode;
+import dev.stocktokendesk.api.TradeLogFields;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 
 import dev.stocktokendesk.market.quote.QuoteAnchor;
@@ -18,20 +20,27 @@ import org.springframework.web.server.ResponseStatusException;
 final class ExecutionPlans {
     private ExecutionPlans() {}
 
-    record Request(String protocol, String pool, QuoteTerms.Direction direction, String amountInRaw, int slippageBps, String account) {}
+    record Request(String protocol, String pool, QuoteTerms.Direction direction, String amountInRaw, int slippageBps, String account) implements TradeLogFields {}
     record Plan(int signingChainId, String account, String recipient, QuoteAnchor quote, long deadline, int maxBlockLag,
                 int ttlSeconds, String spender, RouterCall.Transaction transaction) {}
 
     static Plan build(Request r, V3QuoteService v3, V4QuoteService v4, MarketRpc rpc,
-                      int signingChain, int ttlSeconds, int maxBlockLag) throws IOException {
+                      int signingChain, int ttlSeconds, int maxBlockLag) {
         validate(r);
         VerifiedRoute route = VerifiedRoutes.EXECUTION.forPool(dev.stocktokendesk.RobinhoodChain.MAINNET_ID, r.protocol, r.pool);
         boolean isV3 = route.protocol() == UniswapProtocol.V3;
         QuoteAnchor quote = isV3 ? v3.quote(route, r.direction, r.amountInRaw, r.slippageBps)
                 : v4.quote(route, r.direction, r.amountInRaw, r.slippageBps);
-        JsonNode block = rpc.call("eth_getBlockByNumber", MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(quote.blockNumber())).add(false));
-        if (!quote.blockHash().equalsIgnoreCase(MarketRpc.hash(block, "hash"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "Quote block changed");
-        long deadline = Math.addExact(MarketRpc.quantity(block, "timestamp", 63), ttlSeconds);
+        long deadline;
+        try {
+            JsonNode block = rpc.call("eth_getBlockByNumber", MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(quote.blockNumber())).add(false));
+            if (!quote.blockHash().equalsIgnoreCase(MarketRpc.hash(block, "hash"))) throw new ApiFailure(HttpStatus.CONFLICT, "QUOTE_BLOCK_CHANGED", "Quote block changed", "execution.anchor.hash_mismatch", null);
+            deadline = Math.addExact(MarketRpc.quantity(block, "timestamp", 63), ttlSeconds);
+        } catch (IOException failure) {
+            throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "EXECUTION_UNAVAILABLE",
+                    signingChain == dev.stocktokendesk.RobinhoodChain.MAINNET_ID ? "Mainnet execution checks unavailable" : "Fork execution checks unavailable",
+                    "execution.plan_anchor." + MarketRpc.reason(failure), failure);
+        }
         RouterCall.Transaction tx = RouterCall.swap(signingChain, route, r.direction == QuoteTerms.Direction.BUY, r.account, r.amountInRaw, quote.minimumOutRaw(), deadline);
         return new Plan(signingChain, r.account, r.account,
                 quote, deadline, maxBlockLag, ttlSeconds, isV3 ? tx.to() : RouterCall.PERMIT2, tx);
@@ -42,5 +51,5 @@ final class ExecutionPlans {
                 r.pool == null || r.direction == null || r.amountInRaw == null) throw invalid();
     }
 
-    private static ResponseStatusException invalid() { return new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid execution plan request"); }
+    private static ResponseStatusException invalid() { return new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_EXECUTION_REQUEST", "Invalid execution plan request", "execution.request.invalid", null); }
 }

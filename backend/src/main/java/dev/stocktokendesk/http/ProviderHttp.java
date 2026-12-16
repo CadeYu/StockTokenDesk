@@ -25,37 +25,51 @@ public final class ProviderHttp {
 
         WebClient client = builder.clone().clientConnector(new ReactorClientHttpConnector(transport))
                 .defaultStatusHandler(status -> status.value() != HttpStatus.OK.value(),
-                        reply -> Mono.just(new ProviderResponseException("Provider HTTP status " + reply.statusCode().value())))
+                        reply -> Mono.just(statusFailure(reply.statusCode().value())))
                 .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(maxBytes)).build();
 
         return HttpServiceProxyFactory.builderFor(WebClientAdapter.create(client)).build().createClient(contract);
     }
 
+    private static Failure statusFailure(int status) {
+        String reason = switch (status) {
+            case 401, 403 -> "http_access_denied";
+            case 429 -> "http_rate_limited";
+            default -> status >= 500 ? "http_server_error" : "http_status";
+        };
+        return new Failure(reason, "Provider HTTP status " + status);
+    }
+
     public static byte[] await(Mono<byte[]> exchange, Duration deadline) throws IOException {
         CompletableFuture<byte[]> response = exchange
-                .switchIfEmpty(Mono.error(new ProviderResponseException("Empty provider response")))
+                .switchIfEmpty(Mono.error(new Failure("empty_response", "Empty provider response")))
                 .toFuture();
         try {
             return response.get(deadline.toNanos(), TimeUnit.NANOSECONDS);
         } catch (InterruptedException interrupted) {
             response.cancel(true);
             Thread.currentThread().interrupt();
-            throw new IOException("Provider request interrupted");
+            throw new Failure("interrupted", "Provider request interrupted");
         } catch (TimeoutException timeout) {
             response.cancel(true);
-            throw new IOException("Provider request timed out");
+            throw new Failure("timeout", "Provider request timed out");
         } catch (ExecutionException failed) {
             Throwable cause = failed.getCause();
-            if (cause instanceof ProviderResponseException providerFailure) throw providerFailure;
-            if (cause instanceof DataBufferLimitException || cause.getCause() instanceof DataBufferLimitException) throw new IOException("Provider response exceeds size limit");
+            if (cause instanceof Failure providerFailure) throw providerFailure;
+            if (cause instanceof DataBufferLimitException || cause.getCause() instanceof DataBufferLimitException) throw new Failure("response_too_large", "Provider response exceeds size limit");
             // Transport exceptions can contain credential-bearing provider URLs.
-            throw new IOException("Provider transport failure: " + cause.getClass().getSimpleName());
+            throw new Failure("transport", "Provider transport failure");
         }
     }
 
-    private static final class ProviderResponseException extends IOException {
-        private ProviderResponseException(String message) {
+    public static final class Failure extends IOException {
+        private final String reason;
+
+        public String reason() { return reason; }
+
+        private Failure(String reason, String message) {
             super(message);
+            this.reason = reason;
         }
     }
 }

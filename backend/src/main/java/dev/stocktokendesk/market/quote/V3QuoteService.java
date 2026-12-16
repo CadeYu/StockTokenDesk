@@ -1,18 +1,15 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.api.ApiFailure;
 import java.math.BigInteger;
 
 import static dev.stocktokendesk.market.quote.QuoteTerms.*;
 
 import java.io.IOException;
 import java.time.Instant;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 public final class V3QuoteService {
-    private static final Logger LOG = LoggerFactory.getLogger(V3QuoteService.class);
     private final V3Quoter quoter;
 
     public V3QuoteService(V3Quoter quoter) {
@@ -31,20 +28,20 @@ public final class V3QuoteService {
 
     public Quote quote(VerifiedRoute route, Direction direction, String amountInRaw, int slippageBps) {
         BigInteger amount = QuoteTerms.input(amountInRaw, V3Quoter.MAX_INPUT_BITS, slippageBps);
-        if (quoter == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Quote RPC is not configured");
+        if (quoter == null) throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "QUOTE_RPC_NOT_CONFIGURED", "Quote RPC is not configured", "v3.rpc.not_configured", null);
         boolean buy = direction == Direction.BUY;
         try {
             V3Quoter.Observation observation = quoter.quote(route, buy, amount);
             BigInteger minimum = minimumOutput(observation.amountOut(), slippageBps);
-            if (minimum.signum() == 0) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Minimum output rounds to zero");
+            if (minimum.signum() == 0) throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, "MINIMUM_OUTPUT_ROUNDS_TO_ZERO", "Minimum output rounds to zero", "v3.minimum_output.rounded_zero", null);
             return new Quote(PreviewKind.V3_EXACT_INPUT_PREVIEW, route.chainId(), route.poolId(), route.feePips(), route.quoter(),
                     direction, route.input(buy), route.output(buy), amountInRaw, observation.amountOut().toString(),
                     slippageBps, minimum.toString(), observation.blockNumber(), observation.blockHash(), Instant.now(), false);
         } catch (V3Quoter.QuoteUnavailable unavailable) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "No full exact-input quote for this amount");
+            throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, "QUOTE_UNAVAILABLE_FOR_AMOUNT", "No full exact-input quote for this amount", "v3.quoter." + unavailable.reason, unavailable);
         } catch (IOException failure) {
-            LOG.warn("V3 quote source unavailable ({})", failure.getClass().getSimpleName());
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Quote source unavailable");
+            throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "QUOTE_SOURCE_UNAVAILABLE", "Quote source unavailable",
+                    "v3." + SourceFailure.diagnostic(failure), failure);
         }
     }
 

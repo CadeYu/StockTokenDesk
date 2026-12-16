@@ -1,18 +1,15 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.api.ApiFailure;
 import java.math.BigInteger;
 
 import static dev.stocktokendesk.market.quote.QuoteTerms.*;
 
 import java.io.IOException;
 import java.time.Instant;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 public final class V4QuoteService {
-    private static final Logger LOG = LoggerFactory.getLogger(V4QuoteService.class);
     private final V4Quoter quoter;
 
     public V4QuoteService(V4Quoter quoter) {
@@ -33,23 +30,24 @@ public final class V4QuoteService {
 
     public Quote quote(VerifiedRoute route, Direction direction, String amountInRaw, int slippageBps) {
         BigInteger amount = QuoteTerms.input(amountInRaw, V4Quoter.MAX_INPUT_BITS, slippageBps);
-        if (quoter == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Quote RPC is not configured");
+        if (quoter == null) throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "QUOTE_RPC_NOT_CONFIGURED", "Quote RPC is not configured", "v4.rpc.not_configured", null);
         boolean buy = direction == Direction.BUY;
         try {
             V4Quoter.Observation observation = quoter.quote(route, buy, amount);
             BigInteger minimum = minimumOutput(observation.amountOut(), slippageBps);
-            if (minimum.signum() == 0) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Minimum output rounds to zero");
+            if (minimum.signum() == 0) throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, "MINIMUM_OUTPUT_ROUNDS_TO_ZERO", "Minimum output rounds to zero", "v4.minimum_output.rounded_zero", null);
             return new Quote(PreviewKind.V4_EXACT_INPUT_PREVIEW, route.chainId(), route.poolId(), V4Quoter.POOL_MANAGER,
                     new PoolKey(route.currency0(), route.currency1(), route.feePips(), route.tickSpacing(), route.hooks()), route.quoter(),
                     direction, route.input(buy), route.output(buy), amountInRaw, observation.amountOut().toString(),
                     slippageBps, minimum.toString(), observation.blockNumber(), observation.blockHash(), Instant.now(), false);
         } catch (V4Quoter.QuoteUnavailable unavailable) {
-            ResponseStatusException error = new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, unavailable.reason());
+            ApiFailure error = new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, "INSUFFICIENT_LIQUIDITY", unavailable.reason(),
+                    "v4.quoter.insufficient_liquidity", unavailable);
             error.getBody().setProperty("reason", unavailable.reason());
             throw error;
         } catch (IOException failure) {
-            LOG.warn("V4 quote source unavailable ({})", failure.getClass().getSimpleName());
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Quote source unavailable");
+            throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "QUOTE_SOURCE_UNAVAILABLE", "Quote source unavailable",
+                    "v4." + SourceFailure.diagnostic(failure), failure);
         }
     }
 

@@ -48,7 +48,9 @@ public final class MarketRpc {
     }
 
     public void verifyChain() throws IOException {
-        require(("0x" + Integer.toHexString(expectedChainId)).equalsIgnoreCase(call("eth_chainId", JSON.createArrayNode()).textValue()), "unexpected chain ID");
+        if (!("0x" + Integer.toHexString(expectedChainId)).equalsIgnoreCase(call("eth_chainId", JSON.createArrayNode()).textValue())) {
+            throw new Failure("wrong_chain");
+        }
     }
 
     public JsonNode call(String method, ArrayNode params) throws IOException {
@@ -60,25 +62,45 @@ public final class MarketRpc {
         try {
             reply = JSON.readTree(response);
         } catch (JsonProcessingException malformed) {
-            throw new IOException(method + " invalid JSON response");
+            throw new Failure("invalid_json");
         }
-        require(reply != null && "2.0".equals(reply.path("jsonrpc").textValue())
-                && reply.path("id").isIntegralNumber() && reply.get("id").canConvertToLong()
-                && reply.get("id").longValue() == id, method + " invalid response envelope");
+        requireRpc(reply != null && "2.0".equals(reply.path("jsonrpc").textValue())
+                && reply.path("id").isIntegralNumber() && reply.get("id").canConvertToLong(), "invalid_envelope");
+        requireRpc(reply.get("id").longValue() == id, "response_id_mismatch");
         if (reply.has("error")) {
             JsonNode error = reply.path("error");
-            require(!reply.has("result") && error.path("code").isIntegralNumber()
-                    && error.path("code").canConvertToInt() && error.path("message").isTextual(), method + " malformed error");
+            requireRpc(!reply.has("result") && error.path("code").isIntegralNumber()
+                    && error.path("code").canConvertToInt() && error.path("message").isTextual(), "malformed_rpc_error");
             int code = error.get("code").intValue();
             String message = error.get("message").textValue();
             if (method.equals("eth_call") && (code == 3 || (code == -32000 || code == -32015)
                     && (message.equals("execution reverted") || message.startsWith("execution reverted:")))) {
                 throw new ExecutionReverted(error.path("data").textValue());
             }
-            throw new IOException(method + " RPC error " + code);
+            throw new Failure("rpc_error");
         }
-        require(reply.hasNonNull("result"), method + " absent result");
+        requireRpc(reply.hasNonNull("result"), "missing_result");
         return reply.get("result");
+    }
+
+    public static final class Failure extends IOException {
+        private final String reason;
+
+        private Failure(String reason) {
+            this(reason, reason);
+        }
+
+        private Failure(String reason, String message) {
+            super(message);
+            this.reason = reason;
+        }
+    }
+
+    public static String reason(IOException failure) {
+        if (failure instanceof ProviderHttp.Failure provider) return provider.reason();
+        if (failure instanceof ExecutionReverted) return "execution_reverted";
+        if (failure instanceof Failure rpcFailure) return rpcFailure.reason;
+        return "io_failure";
     }
 
     public static final class ExecutionReverted extends IOException {
@@ -107,7 +129,11 @@ public final class MarketRpc {
         return text.toLowerCase(Locale.ROOT);
     }
 
+    private static void requireRpc(boolean valid, String reason) throws Failure {
+        if (!valid) throw new Failure(reason);
+    }
+
     public static void require(boolean valid, String message) throws IOException {
-        if (!valid) throw new IOException(message);
+        if (!valid) throw new Failure("invalid_result", message);
     }
 }

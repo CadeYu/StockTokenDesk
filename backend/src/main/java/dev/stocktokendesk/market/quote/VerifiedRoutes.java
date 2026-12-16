@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.api.ApiFailure;
 import java.util.ArrayList;
 
 import com.fasterxml.jackson.core.JsonParser;
@@ -12,7 +13,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 public final class VerifiedRoutes {
     public static final VerifiedRoutes EXECUTION = fromClasspath("verified-routes.json");
@@ -75,16 +75,16 @@ public final class VerifiedRoutes {
         try {
             version = UniswapProtocol.parse(protocol);
         } catch (IllegalArgumentException invalid) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported protocol");
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, "UNSUPPORTED_PROTOCOL", "Unsupported protocol", "route.protocol.unsupported", null);
         }
         return forPool(chainId, version, pool);
     }
 
     public VerifiedRoute forPool(int chainId, UniswapProtocol protocol, String pool) {
         if (!protocol.accepts(pool)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid pool identity");
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_POOL", "Invalid pool identity", "route.pool.invalid", null);
         }
         return routes.stream().filter(r -> r.chainId() == chainId && r.protocol() == protocol && r.poolId().equalsIgnoreCase(pool))
-                .findFirst().orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported pool"));
+                .findFirst().orElseThrow(() -> new ApiFailure(HttpStatus.NOT_FOUND, "UNSUPPORTED_POOL", "Unsupported pool", "route.pool.unsupported", null));
     }
 }

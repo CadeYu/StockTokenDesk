@@ -1,8 +1,8 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.api.ApiFailure;
 import java.util.List;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 public final class QuoteRoutesService {
     private final boolean localFork;
@@ -23,7 +23,7 @@ public final class QuoteRoutesService {
 
     Routes routes(int chainId, String address) {
         if (chainId <= 0 || !address.matches("0x[0-9a-fA-F]{40}")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_TOKEN", "Invalid token identity", "route.token.invalid", null);
         }
         List<VerifiedRoute> matches = VerifiedRoutes.REGISTRY.forStock(chainId, address);
         if (!matches.isEmpty()) {

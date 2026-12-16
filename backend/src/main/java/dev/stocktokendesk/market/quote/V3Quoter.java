@@ -31,8 +31,13 @@ public final class V3Quoter {
     public record Observation(long blockNumber, String blockHash, BigInteger amountOut) {}
 
     public static final class QuoteUnavailable extends IOException {
-        public QuoteUnavailable(String message) { super(message); }
-        private QuoteUnavailable(String message, Exception cause) { super(message, cause); }
+        final String reason;
+
+        public QuoteUnavailable(String message) { this(message, "unavailable", null); }
+        private QuoteUnavailable(String message, String reason, Exception cause) {
+            super(message, cause);
+            this.reason = reason;
+        }
     }
 
     public V3Quoter(MarketRpc rpc) { this.rpc = rpc; }
@@ -49,14 +54,15 @@ public final class V3Quoter {
         if (amountIn == null || amountIn.signum() <= 0 || amountIn.bitLength() > MAX_INPUT_BITS) {
             throw new IllegalArgumentException("amountIn must be a positive int256");
         }
-        rpc.verifyChain();
-        JsonNode head = rpc.call("eth_getBlockByNumber", JSON.createArrayNode().add("latest").add(false));
-        long number = MarketRpc.quantity(head, "number", 63);
-        String hash = MarketRpc.hash(head, "hash");
-        ObjectNode block = JSON.createObjectNode().put("blockHash", hash).put("requireCanonical", true);
+        QuoteBlock head = QuoteBlock.latest(rpc);
+        ObjectNode block = head.pin();
         String fee = word(BigInteger.valueOf(route.feePips()));
-        String pool = call(FACTORY, GET_POOL_SELECTOR + addressWord(route.currency0()) + addressWord(route.currency1()) + fee, block, 1);
-        require(pool.equalsIgnoreCase(addressWord(route.poolId())), "unexpected factory pool mapping");
+        try {
+            String pool = call(FACTORY, GET_POOL_SELECTOR + addressWord(route.currency0()) + addressWord(route.currency1()) + fee, block, 1);
+            require(pool.equalsIgnoreCase(addressWord(route.poolId())), "unexpected factory pool mapping");
+        } catch (IOException failure) {
+            throw new SourceFailure("factory", failure);
+        }
 
         String tokenIn = route.input(buy).address();
         String tokenOut = route.output(buy).address();
@@ -65,7 +71,7 @@ public final class V3Quoter {
         try {
             result = call(QUOTER, data, block, 4);
         } catch (MarketRpc.ExecutionReverted e) {
-            throw new QuoteUnavailable("QuoterV2 execution reverted", e);
+            throw new QuoteUnavailable("QuoterV2 execution reverted", "execution_reverted", e);
         }
         BigInteger amountOut = new BigInteger(result.substring(0, 64), 16);
         BigInteger priceAfter = new BigInteger(result.substring(64, 128), 16);
@@ -73,9 +79,9 @@ public final class V3Quoter {
                 && new BigInteger(result.substring(128, 192), 16).bitLength() <= 32, "invalid QuoterV2 tuple");
         // The pool loop can exit with unspent input at its directional price limit.
         // QuoterV2 reports only output and the terminal price, so equality is ambiguous.
-        if (priceAfter.equals(route.zeroForOne(buy) ? LOWER_LIMIT : UPPER_LIMIT)) throw new QuoteUnavailable("full input consumption unconfirmed");
-        if (amountOut.signum() == 0) throw new QuoteUnavailable("zero output");
-        return new Observation(number, hash, amountOut);
+        if (priceAfter.equals(route.zeroForOne(buy) ? LOWER_LIMIT : UPPER_LIMIT)) throw new QuoteUnavailable("full input consumption unconfirmed", "partial_input", null);
+        if (amountOut.signum() == 0) throw new QuoteUnavailable("zero output", "zero_output", null);
+        return new Observation(head.number(), head.hash(), amountOut);
     }
 
     private String call(String to, String data, JsonNode block, int words) throws IOException {

@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.api.ApiFailure;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -75,6 +76,11 @@ public class V3QuoterTest {
     @AfterEach
     void stop() { server.stop(0); }
 
+    private ApiFailure buyFailure() {
+        return assertThrows(ApiFailure.class, () -> new V3QuoteService(quoter).quote(
+                V3Quoter.CHAIN_ID, V3Quoter.POOL, QuoteTerms.Direction.BUY, "100000000", 50));
+    }
+
     @Test
     void replaysBothHistoricalQuotes() throws IOException {
         for (JsonNode row : sample.path("rows")) {
@@ -104,9 +110,9 @@ public class V3QuoterTest {
         onQuoter(reply -> error(reply, 3, "execution reverted"));
         assertThrows(V3Quoter.QuoteUnavailable.class, this::buy);
         onQuoter(reply -> error(reply, -32000, "block not canonical"));
-        assertThrowsExactly(IOException.class, this::buy);
+        assertThrows(IOException.class, this::buy);
         onQuoter(reply -> reply.put("result", "0x01"));
-        assertThrowsExactly(IOException.class, this::buy);
+        assertThrows(IOException.class, this::buy);
     }
 
     @Test
@@ -114,13 +120,38 @@ public class V3QuoterTest {
         edit = (request, reply) -> {
             if (request.path("method").asText().equals("eth_chainId")) reply.put("result", "0x1");
         };
-        assertThrowsExactly(IOException.class, this::buy);
+        assertThrows(IOException.class, this::buy);
         edit = (request, reply) -> {
             if (request.at("/params/0/data").asText().startsWith("0x1698ee82")) reply.put("result", "0x" + "0".repeat(64));
         };
-        assertThrowsExactly(IOException.class, this::buy);
+        assertThrows(IOException.class, this::buy);
         assertThrows(IllegalArgumentException.class, () -> quoter.quote(true, BigInteger.ZERO));
         assertThrows(IllegalArgumentException.class, () -> quoter.quote(false, BigInteger.ONE.shiftLeft(255)));
+    }
+
+    @Test
+    void distinguishesFactoryAndQuoterRevertsWithoutExposingProviderText() {
+        edit = (request, reply) -> {
+            if (request.at("/params/0/data").asText().startsWith("0x1698ee82")) error(reply, 3, "provider secret");
+        };
+        ApiFailure factory = buyFailure();
+        assertEquals(503, factory.getStatusCode().value());
+        assertEquals("QUOTE_SOURCE_UNAVAILABLE", factory.code());
+        assertEquals("v3.factory.execution_reverted", factory.diagnostic());
+        onQuoter(reply -> error(reply, 3, "provider secret"));
+        ApiFailure quoterFailure = buyFailure();
+        assertEquals(422, quoterFailure.getStatusCode().value());
+        assertEquals("QUOTE_UNAVAILABLE_FOR_AMOUNT", quoterFailure.code());
+        assertEquals("v3.quoter.execution_reverted", quoterFailure.diagnostic());
+    }
+
+    @Test
+    void distinguishesRoundedMinimumFromUnavailableLiquidity() {
+        onQuoter(reply -> reply.put("result", "0x" + "%064x".formatted(1) + reply.path("result").asText().substring(66)));
+        ApiFailure rounded = buyFailure();
+        assertEquals(422, rounded.getStatusCode().value());
+        assertEquals("MINIMUM_OUTPUT_ROUNDS_TO_ZERO", rounded.code());
+        assertEquals("v3.minimum_output.rounded_zero", rounded.diagnostic());
     }
 
     private void buy() throws IOException { quoter.quote(true, BigInteger.valueOf(100000000)); }

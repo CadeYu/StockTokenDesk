@@ -6,6 +6,7 @@ import dev.stocktokendesk.market.poolindex.IndexedPool;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +30,8 @@ final class SwapIndexService {
             if (observation.tip() != null && observation.tip() < height) return SwapIndexStatus.AWAITING_INDEX;
             return SwapIndexStatus.UNKNOWN;
         } catch (DataAccessException failure) {
-            LOG.warn("Receipt index read failed for chain {} at height {} ({})", chainId, height, failure.getClass().getSimpleName());
+            LOG.warn("Receipt index read failed requestId={} chainId={} height={} error={}",
+                    MDC.get("requestId"), chainId, height, failure.getClass().getSimpleName());
             return SwapIndexStatus.UNKNOWN;
         }
     }

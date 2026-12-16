@@ -4,6 +4,7 @@ import java.util.function.UnaryOperator;
 
 import dev.stocktokendesk.market.rpc.MarketRpc;
 
+import dev.stocktokendesk.api.ApiFailure;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -80,6 +81,11 @@ class V4QuoterTest {
     @AfterEach
     void stop() { server.stop(0); }
 
+    private ApiFailure buyFailure() {
+        return assertThrows(ApiFailure.class, () -> new V4QuoteService(quoter).quote(
+                V3Quoter.CHAIN_ID, V4Quoter.POOL_ID, QuoteTerms.Direction.BUY, "100000000", 50));
+    }
+
     @Test
     void replaysBothPinnedQuotesFromFrozenCalldata() throws IOException {
         assertEquals(new V4Quoter.Observation(sample.path("blockNumber").asLong(), sample.path("blockHash").asText(),
@@ -100,6 +106,9 @@ class V4QuoterTest {
 
     @Test
     void rejectsOtherPoolsSelectorsMalformedWrappersAndProviderErrors() {
+        ApiFailure liquidity = buyFailure();
+        assertEquals("INSUFFICIENT_LIQUIDITY", liquidity.code());
+        assertEquals("INSUFFICIENT_LIQUIDITY", liquidity.getBody().getProperties().get("reason"));
         for (UnaryOperator<String> mutate : java.util.List.<java.util.function.UnaryOperator<String>>of(
                 data -> data.replace("8e0915e4", "8e0915e5"), data -> data.replace("7a5ed734", "7a5ed735"),
                 data -> data.replace("6190b2b0", "6190b2b1"), data -> data.substring(0, data.length() - 2),
@@ -109,11 +118,15 @@ class V4QuoterTest {
             };
             MarketRpc.ExecutionReverted error = assertThrowsExactly(MarketRpc.ExecutionReverted.class, this::buy);
             assertFalse(error.toString().contains("provider secret"));
+            ApiFailure unknown = buyFailure();
+            assertEquals(503, unknown.getStatusCode().value());
+            assertEquals("QUOTE_SOURCE_UNAVAILABLE", unknown.code());
+            assertEquals("v4.quoter.execution_reverted", unknown.diagnostic());
         }
         edit = (request, reply) -> {
             if (reply.get("error") instanceof ObjectNode error) error.put("code", -32000).put("message", "block not canonical");
         };
-        assertThrowsExactly(IOException.class, this::buy);
+        assertThrows(IOException.class, this::buy);
     }
 
     @Test
@@ -121,16 +134,16 @@ class V4QuoterTest {
         edit = (request, reply) -> {
             if (request.path("method").asText().equals("eth_chainId")) reply.put("result", "0x1");
         };
-        assertThrowsExactly(IOException.class, this::buy);
+        assertThrows(IOException.class, this::buy);
         edit = (request, reply) -> {
             if (request.at("/params/0/data").asText().equals("0xdc4c90d3")) reply.put("result", "0x" + "0".repeat(64));
         };
-        assertThrowsExactly(IOException.class, this::buy);
+        assertThrows(IOException.class, this::buy);
         for (String invalid : new String[]{"0x01", "0x" + "0".repeat(128)}) {
             edit = (request, reply) -> {
                 if (request.at("/params/0/data").asText().startsWith("0xaa9d21cb")) reply.put("result", invalid);
             };
-            assertThrowsExactly(IOException.class, () -> quoter.quote(false, BigInteger.TEN.pow(18)));
+            assertThrows(IOException.class, () -> quoter.quote(false, BigInteger.TEN.pow(18)));
         }
     }
 

@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.api.ApiFailure;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -13,7 +14,6 @@ import java.time.Duration;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.server.ResponseStatusException;
 
 @FunctionalInterface
 interface AccountEligibility {
@@ -40,21 +40,27 @@ interface AccountEligibility {
             try {
                 validate(MarketRpc.JSON.readTree(response), account, deadline);
             } catch (JsonProcessingException malformed) {
-                throw new IOException("Invalid eligibility response");
+                throw unavailable("invalid_json");
             }
         };
     }
 
     static void validate(JsonNode decision, String account, long deadline) throws IOException {
-        if (decision == null || !account.equalsIgnoreCase(decision.path("account").textValue())
+        if (decision == null || !decision.path("account").isTextual()
                 || !decision.path("chainId").isIntegralNumber() || !decision.path("chainId").canConvertToInt()
-                || decision.path("chainId").intValue() != MAINNET_ID || !decision.path("eligible").isBoolean()
-                || !decision.path("expiresAt").isIntegralNumber() || !decision.path("expiresAt").canConvertToLong()) {
-            throw new IOException("Invalid eligibility response");
+                || !decision.path("eligible").isBoolean() || !decision.path("expiresAt").isIntegralNumber()
+                || !decision.path("expiresAt").canConvertToLong()) {
+            throw unavailable("invalid_response");
         }
+        if (!account.equalsIgnoreCase(decision.get("account").textValue())) throw unavailable("account_mismatch");
+        if (decision.get("chainId").intValue() != MAINNET_ID) throw unavailable("chain_mismatch");
         if (!decision.get("eligible").booleanValue()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account is ineligible");
+            throw new ApiFailure(HttpStatus.FORBIDDEN, "ACCOUNT_INELIGIBLE", "Account is ineligible", "eligibility.decision.denied", null);
         }
-        if (decision.get("expiresAt").longValue() < deadline) throw new IOException("Eligibility does not cover plan deadline");
+        if (decision.get("expiresAt").longValue() < deadline) throw unavailable("insufficient_validity");
+    }
+    private static ApiFailure unavailable(String reason) {
+        return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "ELIGIBILITY_UNAVAILABLE", "Mainnet execution checks unavailable",
+                "eligibility.decision." + reason, null);
     }
 }

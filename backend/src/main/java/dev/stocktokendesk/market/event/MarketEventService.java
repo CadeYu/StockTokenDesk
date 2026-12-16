@@ -45,17 +45,13 @@ final class MarketEventService {
         byToken = Map.copyOf(bindings);
     }
 
-    List<Event> find(int chainId, String address) {
-        try {
-            CatalogSearch.Result result = catalog.token(chainId, address);
-            return switch (result.status()) {
-                case FOUND -> forToken(result.candidates().getFirst());
-                case NO_MATCH -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown token");
-                case NO_SNAPSHOT -> throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Catalog snapshot unavailable");
-            };
-        } catch (SQLException failure) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Catalog unavailable", failure);
-        }
+    List<Event> find(int chainId, String address) throws SQLException {
+        CatalogSearch.Result result = catalog.token(chainId, address);
+        return switch (result.status()) {
+            case FOUND -> forToken(result.candidates().getFirst());
+            case NO_MATCH -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown token");
+            case NO_SNAPSHOT -> throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Catalog snapshot unavailable");
+        };
     }
 
     private List<Event> forToken(Candidate token) {

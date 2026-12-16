@@ -17,6 +17,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
+import dev.stocktokendesk.api.ApiFailure;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.file.Path;
@@ -197,6 +198,19 @@ class MainnetExecutionControllerTest {
         status(403, () -> service.require(ACCOUNT, START + TTL));
         assertThrows(IOException.class, () -> service.require(ACCOUNT, START + TTL));
         assertEquals(3, calls.get());
+    }
+
+    @Test void recordsBoundedEligibilityAndExecutionCauses() {
+        String id = api.issue(request).getBody().planId();
+        decision.put("account", "provider secret");
+        ApiFailure eligibility = assertThrows(ApiFailure.class, () -> api.recheck(id, wallet));
+        assertEquals("ELIGIBILITY_UNAVAILABLE", eligibility.code());
+        assertEquals("eligibility.decision.account_mismatch", eligibility.diagnostic());
+        decision.put("account", ACCOUNT);
+        reorg = true;
+        ApiFailure conflict = assertThrows(ApiFailure.class, () -> api.recheck(id, wallet));
+        assertEquals("MAINNET_PLAN_CONFLICT", conflict.code());
+        assertEquals("execution.recheck.anchor_changed", conflict.diagnostic());
     }
 
     private static void status(int expected, Executable action) {

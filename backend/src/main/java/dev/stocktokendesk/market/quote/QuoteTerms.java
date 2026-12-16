@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.api.ApiFailure;
 import java.math.BigInteger;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -13,12 +14,12 @@ public final class QuoteTerms {
     static final Asset RBLX = new Asset(V3Quoter.RBLX, "RBLX", 18);
 
     static BigInteger input(String raw, int maxBits, int slippageBps) {
-        if (slippageBps < 0 || slippageBps >= BASIS_POINTS_PER_UNIT) throw invalid("Invalid slippage in basis points");
+        if (slippageBps < 0 || slippageBps >= BASIS_POINTS_PER_UNIT) throw invalid("INVALID_SLIPPAGE", "Invalid slippage in basis points", "quote.slippage.invalid");
         if (raw.length() > BigInteger.ONE.shiftLeft(maxBits).toString().length() || !raw.matches("[1-9][0-9]*")) {
-            throw invalid("Expected a positive decimal amount in base units");
+            throw invalid("INVALID_AMOUNT", "Expected a positive decimal amount in base units", "quote.amount.invalid");
         }
         BigInteger amount = new BigInteger(raw);
-        if (amount.bitLength() > maxBits) throw invalid("Amount exceeds protocol exact input range");
+        if (amount.bitLength() > maxBits) throw invalid("INVALID_AMOUNT", "Amount exceeds protocol exact input range", "quote.amount.out_of_range");
         return amount;
     }
 
@@ -27,7 +28,7 @@ public final class QuoteTerms {
                 .divide(BigInteger.valueOf(BASIS_POINTS_PER_UNIT));
     }
 
-    private static ResponseStatusException invalid(String reason) {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST, reason);
+    private static ResponseStatusException invalid(String code, String detail, String diagnostic) {
+        return new ApiFailure(HttpStatus.BAD_REQUEST, code, detail, diagnostic, null);
     }
 }

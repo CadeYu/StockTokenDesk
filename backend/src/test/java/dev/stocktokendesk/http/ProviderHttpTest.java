@@ -25,6 +25,18 @@ class ProviderHttpTest {
     private static final URI ENDPOINT = URI.create("https://example.invalid/private");
 
     @Test
+    void classifiesRateLimitsWithoutRetainingProviderBodyOrUrl() {
+        WebClient.Builder builder = WebClient.builder().exchangeFunction(request -> Mono.just(
+                ClientResponse.create(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS).body("provider secret").build()));
+        TestClient client = ProviderHttp.create(TestClient.class, builder, DEADLINE, 512);
+        ProviderHttp.Failure failure = assertThrows(ProviderHttp.Failure.class,
+                () -> ProviderHttp.await(client.post(ENDPOINT), DEADLINE));
+        assertEquals("http_rate_limited", failure.reason());
+        assertEquals("Provider HTTP status 429", failure.getMessage());
+        assertNull(failure.getCause());
+    }
+
+    @Test
     void rejectsOversizedBodyBeforeReturningItToAdapter() throws IOException {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", exchange -> {

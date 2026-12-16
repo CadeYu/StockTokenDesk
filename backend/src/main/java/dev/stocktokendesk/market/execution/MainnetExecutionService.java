@@ -14,7 +14,7 @@ import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
+import dev.stocktokendesk.api.ApiFailure;
 
 final class MainnetExecutionService {
     private static final int MAX_ACTIVE_PLANS = 8192;
@@ -48,50 +48,59 @@ final class MainnetExecutionService {
 
     Issued issue(ExecutionPlans.Request request) {
         configured();
-        try {
-            ExecutionPlans.Plan plan = ExecutionPlans.build(request, v3, v4, rpc, MAINNET_ID, policy.ttlSeconds(), policy.maxBlockLag());
-            Active anchor = new Active(plan.account(), plan.deadline(), plan.quote().blockNumber(), plan.quote().blockHash());
-            check(anchor);
-            String id = UUID.randomUUID().toString();
-            synchronized (active) {
-                if (active.size() >= MAX_ACTIVE_PLANS) active.pollFirstEntry();
-                active.put(id, anchor);
-            }
-            return new Issued(id, plan);
-        } catch (IOException failure) {
-            throw unavailable();
+        ExecutionPlans.Plan plan = ExecutionPlans.build(request, v3, v4, rpc, MAINNET_ID, policy.ttlSeconds(), policy.maxBlockLag());
+        Active anchor = new Active(plan.account(), plan.deadline(), plan.quote().blockNumber(), plan.quote().blockHash());
+        check(anchor);
+        String id = UUID.randomUUID().toString();
+        synchronized (active) {
+            if (active.size() >= MAX_ACTIVE_PLANS) active.pollFirstEntry();
+            active.put(id, anchor);
         }
+        return new Issued(id, plan);
     }
 
     void recheck(String planId, Wallet wallet) {
         configured();
         Active anchor;
         synchronized (active) { anchor = active.get(planId); }
-        if (anchor == null || !Integer.valueOf(MAINNET_ID).equals(wallet.chainId()) || !anchor.account().equalsIgnoreCase(wallet.account())) {
-            throw conflict();
-        }
-        try {
-            check(anchor);
-        } catch (IOException failure) {
-            throw unavailable();
-        }
+        if (anchor == null) throw conflict("unknown_plan");
+        if (!Integer.valueOf(MAINNET_ID).equals(wallet.chainId())) throw conflict("wrong_chain");
+        if (!anchor.account().equalsIgnoreCase(wallet.account())) throw conflict("account_mismatch");
+        check(anchor);
     }
 
-    private void check(Active anchor) throws IOException {
-        if (clock.instant().getEpochSecond() >= anchor.deadline()) throw conflict();
-        eligibility.require(anchor.account(), anchor.deadline());
-        rpc.verifyChain();
-        JsonNode block = block("0x" + Long.toHexString(anchor.height()));
-        if (!anchor.hash().equalsIgnoreCase(MarketRpc.hash(block, "hash")) || anchor.height() != MarketRpc.quantity(block, "number", 63)) throw conflict();
-        JsonNode head = block("latest");
-        long height = MarketRpc.quantity(head, "number", 63);
-        long timestamp = MarketRpc.quantity(head, "timestamp", 63);
-        long now = clock.instant().getEpochSecond();
-        long quoteTime = anchor.deadline() - policy.ttlSeconds();
-        if (height < anchor.height() || height - anchor.height() > policy.maxBlockLag()
-                || (height == anchor.height() && !anchor.hash().equalsIgnoreCase(MarketRpc.hash(head, "hash")))
-                || timestamp < quoteTime || timestamp > now || now - timestamp >= policy.ttlSeconds()
-                || now >= anchor.deadline()) throw conflict();
+    private void check(Active anchor) {
+        if (clock.instant().getEpochSecond() >= anchor.deadline()) throw conflict("expired");
+        try {
+            eligibility.require(anchor.account(), anchor.deadline());
+        } catch (IOException failure) {
+            throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "ELIGIBILITY_UNAVAILABLE", "Mainnet execution checks unavailable",
+                    "eligibility.request." + MarketRpc.reason(failure), failure);
+        }
+        try {
+            rpc.verifyChain();
+        } catch (IOException failure) {
+            throw unavailable("execution.chain." + MarketRpc.reason(failure), failure);
+        }
+        try {
+            JsonNode block = block("0x" + Long.toHexString(anchor.height()));
+            if (!anchor.hash().equalsIgnoreCase(MarketRpc.hash(block, "hash")) || anchor.height() != MarketRpc.quantity(block, "number", 63)) throw conflict("anchor_changed");
+        } catch (IOException failure) {
+            throw unavailable("execution.anchor." + MarketRpc.reason(failure), failure);
+        }
+        try {
+            JsonNode head = block("latest");
+            long height = MarketRpc.quantity(head, "number", 63);
+            long timestamp = MarketRpc.quantity(head, "timestamp", 63);
+            long now = clock.instant().getEpochSecond();
+            long quoteTime = anchor.deadline() - policy.ttlSeconds();
+            if (height < anchor.height() || height - anchor.height() > policy.maxBlockLag()) throw conflict("block_lag");
+            if (height == anchor.height() && !anchor.hash().equalsIgnoreCase(MarketRpc.hash(head, "hash"))) throw conflict("head_changed");
+            if (timestamp < quoteTime || timestamp > now || now - timestamp >= policy.ttlSeconds()) throw conflict("head_time");
+            if (now >= anchor.deadline()) throw conflict("expired");
+        } catch (IOException failure) {
+            throw unavailable("execution.head." + MarketRpc.reason(failure), failure);
+        }
     }
 
     private com.fasterxml.jackson.databind.JsonNode block(String tag) throws IOException {
@@ -103,12 +112,12 @@ final class MainnetExecutionService {
     }
 
     private void configured() {
-        if (!available()) throw unavailable();
+        if (!available()) throw unavailable("execution.policy.not_configured", null);
     }
-    private static ResponseStatusException conflict() {
-        return new ResponseStatusException(HttpStatus.CONFLICT, "Request a new mainnet plan");
+    private static ApiFailure conflict(String reason) {
+        return new ApiFailure(HttpStatus.CONFLICT, "MAINNET_PLAN_CONFLICT", "Request a new mainnet plan", "execution.recheck." + reason, null);
     }
-    private static ResponseStatusException unavailable() {
-        return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Mainnet execution checks unavailable");
+    private static ApiFailure unavailable(String diagnostic, IOException cause) {
+        return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "EXECUTION_UNAVAILABLE", "Mainnet execution checks unavailable", diagnostic, cause);
     }
 }

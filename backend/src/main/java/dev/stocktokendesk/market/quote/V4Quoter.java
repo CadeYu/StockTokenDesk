@@ -47,12 +47,13 @@ public final class V4Quoter {
         if (amount == null || amount.signum() <= 0 || amount.bitLength() > MAX_INPUT_BITS) {
             throw new IllegalArgumentException("amount must be a positive uint128");
         }
-        rpc.verifyChain();
-        JsonNode head = rpc.call("eth_getBlockByNumber", JSON.createArrayNode().add("latest").add(false));
-        long number = MarketRpc.quantity(head, "number", 63);
-        String hash = MarketRpc.hash(head, "hash");
-        ObjectNode pin = JSON.createObjectNode().put("blockHash", hash).put("requireCanonical", true);
-        require(("0x" + addressWord(POOL_MANAGER)).equalsIgnoreCase(call(POOL_MANAGER_SELECTOR, pin)), "unexpected v4 pool manager");
+        QuoteBlock head = QuoteBlock.latest(rpc);
+        ObjectNode pin = head.pin();
+        try {
+            require(("0x" + addressWord(POOL_MANAGER)).equalsIgnoreCase(call(POOL_MANAGER_SELECTOR, pin)), "unexpected v4 pool manager");
+        } catch (IOException failure) {
+            throw new SourceFailure("pool_manager", failure);
+        }
 
         // The dynamic tuple starts at byte 32; its empty hookData starts at tuple byte 256.
         String data = QUOTE_EXACT_INPUT_SINGLE_SELECTOR + word(32) + route.encodedKey() + word(route.zeroForOne(buy) ? 1 : 0) + "%064x".formatted(amount)
@@ -71,7 +72,7 @@ public final class V4Quoter {
         require(result != null && result.matches("0x[0-9a-fA-F]{128}"), "invalid v4 quote tuple");
         BigInteger amountOut = new BigInteger(result.substring(2, 66), 16);
         require(amountOut.signum() > 0, "zero v4 quote output");
-        return new Observation(number, hash, amountOut);
+        return new Observation(head.number(), head.hash(), amountOut);
     }
 
     private String call(String data, JsonNode block) throws IOException {

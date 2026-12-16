@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.event;
 
+import java.sql.SQLException;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,7 +17,7 @@ final class MarketEventController {
     }
 
     @GetMapping("/api/chains/{chainId}/tokens/{address}/events")
-    List<MarketEventService.Event> events(@PathVariable("chainId") int chainId, @PathVariable("address") String address) {
+    List<MarketEventService.Event> events(@PathVariable("chainId") int chainId, @PathVariable("address") String address) throws SQLException {
         if (chainId <= 0 || !address.matches("0x[0-9a-fA-F]{40}")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
         }
