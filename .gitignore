@@ -30,3 +30,7 @@ settings-local.xml
 
 # Full research capture; focused fixtures live in backend/src/test/resources.
 /docs/project/snapshots/2026-12-07-pool-evidence/creation-events.jsonl.gz
+
+# Next.js build and TypeScript caches
+.next/
+*.tsbuildinfo

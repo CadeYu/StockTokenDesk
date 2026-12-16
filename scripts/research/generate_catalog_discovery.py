@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'docs/project/snapshots/2026-12-07-rhj-uniswap-pool-discovery.json'
 SOURCE_SHA256 = '48399cf769e129e5217bfe8ca273534c2e7aadf4ae84a88f85ce24813137b4e0'
-OUTPUT = ROOT / 'backend/src/main/resources/static/historical-pools.json'
+OUTPUT = ROOT / 'frontend/public/historical-pools.json'
 
 
 def render():
