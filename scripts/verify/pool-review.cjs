@@ -1,11 +1,11 @@
 // Requires a running F08 service with the RHJ snapshot imported, and Playwright with Chrome.
-const { chromium } = require('playwright');
+const { chromium } = require('node:module').createRequire(require.resolve('../../frontend/package.json'))('@playwright/test');
 const assert = require('node:assert/strict');
 const samples = require('../../docs/project/snapshots/2026-12-08-rblx-usdg-v3-quote-previews.json');
 const v4 = require('../../docs/project/snapshots/2026-12-08-rblx-usdg-v4-quote-previews.json');
 
 async function verify(page, live) {
-  const url = process.env.STOCKDESK_URL || 'http://127.0.0.1:8080';
+  const url = process.env.STOCKDESK_URL || 'http://127.0.0.1:3000';
   let failing = false;
   let differentBlocks = false;
   let delayed;
@@ -23,9 +23,7 @@ async function verify(page, live) {
     }
     await route.fulfill({json: body}).catch(() => {});
   });
-  await page.goto(url);
-  await page.locator('#search').fill('RBLX');
-  await page.locator('#rows .row:only-child').click();
+  await page.goto(`${url}/market/${samples[1].chainId}/${samples[1].tokenIn.address}`);
   await page.locator('#trade-direction').selectOption('SELL');
   await page.locator('#trade-amount').fill('1');
   await page.locator('#trade-slippage').fill('50');

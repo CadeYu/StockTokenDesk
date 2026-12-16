@@ -1,5 +1,5 @@
 // Browser acceptance with a controlled EIP-1193 provider and archived quote responses.
-const { chromium } = require('playwright');
+const { chromium } = require('node:module').createRequire(require.resolve('../../frontend/package.json'))('@playwright/test');
 const assert = require('node:assert/strict');
 const sell = require('../../docs/project/snapshots/2026-12-08-rblx-usdg-v4-quote-previews.json')[1].response;
 const v3 = require('../../docs/project/snapshots/2026-12-08-rblx-usdg-v3-quote-previews.json')[1];
@@ -30,8 +30,13 @@ async function verify(page) {
       }
     };
   });
+  await page.route('**/quote-routes', async route => {
+    const response = await route.fetch();
+    assert(response.ok(), 'Expected a route book from the local API');
+    await route.fulfill({json: {...await response.json(), localFork: false, mainnetExecution: false}});
+  });
   await page.route('**/pools/*/quote?**', route => route.fulfill({json: route.request().url().includes('/v4/') ? sell : v3}));
-  await page.goto((process.env.STOCKDESK_URL || 'http://127.0.0.1:8080') + '/#market/4663/' + sell.tokenIn.address);
+  await page.goto((process.env.STOCKDESK_URL || 'http://127.0.0.1:3000') + '/market/4663/' + sell.tokenIn.address);
   await page.locator('#trade-direction').selectOption('SELL');
   await page.locator('#trade-amount').fill('1'); await page.locator('#trade-slippage').fill('50');
   await page.locator('#trade-refresh').click(); await page.locator('[id^=trade-pool-v4]').check();

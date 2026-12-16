@@ -4,15 +4,14 @@
 
 ## 复现
 
-本机已有 Node 22、ethers 6.17.0 和 Anvil 1.7.1。从项目根目录执行：
+从项目根目录准备前端依赖和 Anvil 1.7.1。`ANVIL_BIN` 默认为 `anvil`，可以设置为本机二进制路径。合约验证会自动创建只读上游代理与一次性 IPC 分叉。
 
 ```sh
-export NODE_PATH=/tmp/rblx-study.dXv5pG/node_modules
-export ANVIL_BIN="$NODE_PATH/@foundry-rs/anvil-darwin-arm64/bin/anvil"
+npm ci --prefix frontend
 node scripts/verify/wallet-fork.cjs
 ```
 
-其他环境可安装相同版本，将 `NODE_PATH` 指向 ethers 所在的 `node_modules`，将 `ANVIL_BIN` 指向 Anvil。`FORK_RPC_URL` 可覆盖样本归档端点。公共 Pinax 端点曾返回 HTTP 429，脚本串行读取并有限退避。官方公共 RPC 能读取区块头，但本轮查询该高度的池账户时返回历史状态不可用。
+`FORK_RPC_URL` 在此命令中可覆盖样本归档端点。代理串行读取数据，对限流做有限退避。
 
 ## 2026-12-08 本地回执
 
@@ -31,7 +30,20 @@ v4 卖出先完成 RBLX 对 Permit2 的授权 `0xfabe1eafb8e159d96172c72bf79bebd
 
 ## 市场页验收
 
-准备一次性 Anvil，链 ID 为 `31337`，分叉到上述固定块。按项目进度配置已导入目录的 MySQL。以下配置仅用于本地验收。
+从项目根目录分别启动以下进程。先启动只读归档代理，复制其打印的本地 URL。
+
+```sh
+node scripts/verify/wallet-fork.cjs --archive-proxy
+```
+
+用打印的地址替换 `PORT`。专用 Anvil 只绑定回环地址，每条浏览器用例结束时都会恢复分叉快照。
+
+```sh
+anvil --host 127.0.0.1 --port 8545 --chain-id 31337 \
+  --fork-block-number 132063868 --fork-url http://127.0.0.1:PORT
+```
+
+为 Java 配置已导入 RHJ 目录的 MySQL，然后启动 `local-fork` 配置。以下 TTL 与块差为本地值。
 
 ```sh
 export SPRING_PROFILES_ACTIVE=local-fork
@@ -41,11 +53,40 @@ export FORK_QUOTE_MAX_BLOCK_LAG=6
 mvn -f backend/pom.xml compile exec:java -Dexec.mainClass=dev.stocktokendesk.catalog.CatalogApplication
 ```
 
-在另一个终端使用能加载 Playwright、Chrome 和 ethers 6.17.0 的环境。验收脚本给分叉测试账户准备代币，然后通过市场页选池、授权、重新审阅和提交，最后检查钱包余额。每条路径结束后恢复测试快照，请使用专用分叉。
+启动独立前端。开发期间热更新可能清除正在审阅的报价，验收期间保持源码稳定。
 
 ```sh
-FORK_RPC_URL=http://127.0.0.1:8545 STOCKDESK_URL=http://127.0.0.1:8080 node scripts/verify/fork-market.cjs
+JAVA_API_ORIGIN=http://127.0.0.1:8080 npm --prefix frontend run dev
 ```
+
+使用本机 Chrome 验证，所有脚本均从项目根目录执行。`fork-market.cjs` 打开独立市场页，核对 Anvil 身份、链 ID 与历史块哈希，逐笔检查重新报价次数、回执、余额差，以及刷新后的钱包记录。浏览器钱包仅接受该本机市场页面的请求。
+
+```sh
+export STOCKDESK_URL=http://127.0.0.1:3000
+FORK_RPC_URL=http://127.0.0.1:8545 node scripts/verify/fork-market.cjs
+```
+
+其余三条命令使用模拟数据。主网格式用例全部拦截 API 并注入内存钱包，验证资格拒绝、复核冲突、拒签，以及已确认回执遇到索引故障时的展示。只读钱包和选池用例从本地 Java 获取市场元数据，报价来自固定样本。
+
+```sh
+node scripts/verify/mainnet-wallet-review.cjs
+node scripts/verify/wallet-review.cjs
+node scripts/verify/pool-review.cjs
+```
+
+### 2026-12-16 独立前端验收记录
+
+Chrome 在 `/market/4663/<address>` 连接本机 Anvil 31337。下表的到账量为钱包最小单位余额差，授权后重新取得的计划计入总数。成交用例刷新页面后，从钱包记录恢复到相同的到账量与成功回执。
+
+| 路径 | 计划数 | 钱包结果 |
+| --- | ---: | --- |
+| TTWO v3 买 | 2 | 收到 `4322193673692784` raw TTWO |
+| RBLX v3 买 | 2 | 收到 `1643513297310971270` raw RBLX |
+| RBLX v3 卖 | 2 | 收到 `59471825` raw USDG |
+| RBLX v4 买 | 0 | `INSUFFICIENT_LIQUIDITY`，选池与审阅均禁用 |
+| RBLX v4 卖 | 3 | 收到 `50041252` raw USDG |
+
+### 旧市场页历史记录
 
 2026-12-08 验收中，每次卖出 1 RBLX。v3 收到 59.471825 USDG，v4 收到 50.041252 USDG。市场页使用受控 EIP-1193 钱包连接真实 Anvil RPC，记录的两次和三次计划响应分别对应 v3 一层和 v4 两层授权。浏览器 ABI 编码取自项目内随附的 ethers 6.17.0 ESM 发布文件，许可证位于同目录。
 

@@ -3,7 +3,8 @@ const fs = require('node:fs');
 const { createServer } = require('node:http');
 const { spawn } = require('node:child_process');
 const { setTimeout: delay } = require('node:timers/promises');
-const { AbiCoder, Interface, IpcSocketProvider, ZeroAddress, toQuantity, id } = require('ethers');
+const frontend = require('node:module').createRequire(require.resolve('../../frontend/package.json'));
+const { AbiCoder, Interface, IpcSocketProvider, ZeroAddress, toQuantity, id } = frontend('ethers');
 const sample = require('../../docs/project/snapshots/2026-12-07-rblx-usdg-routes.json');
 const deployments = require('../../docs/project/snapshots/2026-12-07-pool-evidence/official-deployments.json');
 const address = name => deployments.data.records.find(r => r.chainId === sample.chainId && r.contract === name).address;
@@ -152,6 +153,11 @@ async function archiveProxy() {
 }
 
 async function main() {
+  if (process.argv.includes('--archive-proxy')) {
+    const proxy = await archiveProxy();
+    console.log(`http://127.0.0.1:${proxy.address().port}`);
+    return;
+  }
   const dir = fs.mkdtempSync('/tmp/wallet-fork-');
   const socket = `${dir}/rpc`;
   const proxy = await archiveProxy();

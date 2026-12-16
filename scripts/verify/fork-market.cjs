@@ -1,11 +1,19 @@
 // Drive the normal market page against a disposable local Anvil fork and the local-fork API.
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
-const { Interface, JsonRpcProvider, formatUnits, toQuantity } = require('ethers');
+const frontend = require('node:module').createRequire(require.resolve('../../frontend/package.json'));
+const { chromium } = frontend('@playwright/test');
+const { Interface, JsonRpcProvider, formatUnits, toQuantity } = frontend('ethers');
 const rblx = require('../../docs/project/snapshots/2026-12-07-rblx-usdg-routes.json');
 const ttwo = require('../../docs/project/snapshots/2026-12-08-ttwo-usdg-route.json');
 const endpoint = new URL(process.env.FORK_RPC_URL);
-assert.equal(endpoint.hostname, '127.0.0.1');
+const site = new URL(process.env.STOCKDESK_URL || 'http://127.0.0.1:3000');
+for (const url of [endpoint, site]) {
+  assert.equal(url.protocol, 'http:');
+  assert.equal(url.hostname, '127.0.0.1');
+}
+const walletMethods = new Set(['eth_accounts', 'eth_chainId', 'eth_getBlockByNumber', 'eth_call',
+  'eth_getBalance', 'eth_estimateGas', 'eth_gasPrice', 'eth_getTransactionCount',
+  'eth_getTransactionByHash', 'eth_getTransactionReceipt', 'eth_sendTransaction']);
 const provider = new JsonRpcProvider(endpoint.href);
 const rpc = (method, params = []) => provider.send(method, params);
 const pause = require('node:timers/promises').setTimeout;
@@ -13,29 +21,41 @@ const erc = new Interface(['function transfer(address,uint256)', 'function balan
 async function run() {
   assert.equal(await rpc('eth_chainId'), '0x7a69');
   assert.match(await rpc('web3_clientVersion'), /anvil/i);
+  assert.equal((await rpc('eth_getBlockByNumber', ['latest', false])).hash, rblx.blockHash);
   const [owner] = await rpc('eth_accounts');
   const browser = await chromium.launch({channel: 'chrome'});
   try {
     for (const {sample, row} of [ttwo, rblx].flatMap(sample => sample.rows.map(row => ({sample, row})))) {
       const snapshot = await rpc('evm_snapshot');
-      const page = await browser.newPage();
+      const page = await browser.newPage({serviceWorkers: 'block'});
       page.setDefaultTimeout(90000);
       try {
         const [usd, stock] = sample.assets.map(a => a.address);
         const buy = row.direction === 'buy';
         const input = buy ? usd : stock;
         const output = buy ? stock : usd;
-        await page.exposeFunction('walletRpc', ({method, params}) => rpc(method === 'eth_requestAccounts' ? 'eth_accounts' : method, params));
+        const market = new URL(`/market/${sample.chainId}/${stock.toLowerCase()}`, site);
+        await page.route('**/*', route => new URL(route.request().url()).origin === site.origin ? route.continue() : route.abort());
+        await page.exposeBinding('walletRpc', async ({frame}, {method, params}) => {
+          assert.equal(frame, page.mainFrame());
+          assert.equal(frame.url(), market.href);
+          if (method === 'eth_requestAccounts') return [owner];
+          assert(walletMethods.has(method), `Unexpected browser RPC: ${method}`);
+          if (method === 'eth_sendTransaction') {
+            assert.equal(await rpc('eth_chainId'), '0x7a69');
+            assert.equal(params[0].from.toLowerCase(), owner.toLowerCase());
+            assert.equal(BigInt(params[0].chainId), 31337n);
+          }
+          return rpc(method, params);
+        });
         await page.addInitScript(() => { window.ethereum = {request: window.walletRpc}; });
-        await page.goto(process.env.STOCKDESK_URL);
-        await page.locator('#search').fill(sample.assets[1].symbol);
-        await page.locator(`a[href$="/${stock.toLowerCase()}" i]`).click();
+        await page.goto(market.href);
         await page.locator('#trade-direction').selectOption(row.direction.toUpperCase());
         await page.locator('#trade-amount').fill(formatUnits(row.amountIn, sample.assets[buy ? 0 : 1].decimals)); await page.locator('#trade-slippage').fill('50');
         await page.locator('#trade-refresh').click();
         const pool = page.locator(`#trade-pool-${row.protocol}-${row.pool.toLowerCase()}`);
         if (row.quoteError) {
-          await page.getByText('INSUFFICIENT_LIQUIDITY (HTTP 422)', {exact: true}).waitFor();
+          await page.getByText(/INSUFFICIENT_LIQUIDITY/).waitFor();
           assert.equal(await pool.isDisabled(), true);
           assert.equal(await page.locator('#trade-review-button').isDisabled(), true);
           console.log(row.protocol, row.direction, 'insufficient liquidity, review disabled');
@@ -86,7 +106,7 @@ async function run() {
         assert.match(await history.innerText(), /Gas: \d+ wei/);
         console.log(sample.assets[1].symbol, row.protocol, row.direction, planCount, 'plans, received', row.amountOut, 'raw', sample.assets[buy ? 1 : 0].symbol);
       } catch (e) { console.error((await page.locator('#trade-panel').innerText().catch(() => '')).slice(-1700)); throw e; }
-      finally { await page.close(); await rpc('evm_revert', [snapshot]); }
+      finally { await page.close(); assert.equal(await rpc('evm_revert', [snapshot]), true); }
     }
   } finally { await browser.close(); provider.destroy(); }
 }
