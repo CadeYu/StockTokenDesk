@@ -20,6 +20,10 @@ function formatPeriod(value: string | null): string {
   return value ?? "—";
 }
 
+function assetHomepagePath(asset: FinancialCoverageAsset): string {
+  return `/market/${asset.chainId}/${asset.contractAddress}`;
+}
+
 function isVisible(asset: FinancialCoverageAsset, query: string, status: "ALL" | FinancialCoverageStatus): boolean {
   const normalizedQuery = query.trim().toLowerCase();
   return (status === "ALL" || asset.status === status)
@@ -101,15 +105,16 @@ export function FinancialCoverageConsole() {
             </div>
             <div className="coverage-table-wrap">
               <table>
-                <thead><tr><th>Ticker</th><th>Coverage status</th><th>Metrics</th><th>Latest period</th><th>Security</th><th>Fund identity</th></tr></thead>
+                <thead><tr><th>Ticker</th><th>Coverage status</th><th>Metrics</th><th>Latest period</th><th>Security</th><th>Fund identity</th><th>Homepage</th></tr></thead>
                 <tbody>
                   {visibleAssets.map(asset => <tr key={`${asset.chainId}:${asset.contractAddress}`}>
-                    <td><strong>{asset.ticker}</strong><small>{asset.tokenName}</small></td>
+                    <td><a className="coverage-ticker-link" href={assetHomepagePath(asset)}>{asset.ticker}</a><small>{asset.tokenName}</small></td>
                     <td><span className={`coverage-status coverage-status-${asset.status.toLowerCase()}`}>{formatStatus(asset.status)}</span></td>
                     <td>{asset.verifiedMetricCount}</td>
                     <td>{formatPeriod(asset.latestPeriodEnd)}</td>
                     <td>{asset.securityStatus}</td>
                     <td>{asset.fundQualityStatus}</td>
+                    <td><a className="coverage-homepage-link" href={assetHomepagePath(asset)}>Open asset page ↗</a></td>
                   </tr>)}
                 </tbody>
               </table>
