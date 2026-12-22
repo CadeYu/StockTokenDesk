@@ -1,0 +1,20 @@
+.coverage-console { min-height: 100vh; padding: 48px clamp(20px, 5vw, 80px); color: #edf5ff; background: radial-gradient(circle at 82% 0%, #263a65 0, #0a0f1c 44%, #070b12 100%); }
+.coverage-header, .coverage-credentials, .coverage-toolbar { display: flex; align-items: center; }
+.coverage-header { justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+.coverage-kicker { margin: 0 0 8px; color: #7dd3fc; font-size: 11px; letter-spacing: .18em; font-weight: 700; }
+.coverage-header h1 { margin: 0; font-size: clamp(32px, 5vw, 56px); letter-spacing: -.04em; }
+.coverage-header p:not(.coverage-kicker) { color: #9eb1c8; }
+.coverage-badge { border: 1px solid rgba(125, 211, 252, .28); border-radius: 999px; padding: 6px 10px; color: #b9d7f7; font-size: 11px; letter-spacing: .08em; font-weight: 700; white-space: nowrap; }
+.coverage-credentials { gap: 14px; flex-wrap: wrap; padding: 18px; border: 1px solid rgba(184, 216, 255, .16); border-radius: 18px; background: rgba(15, 27, 46, .72); margin-bottom: 18px; }
+.coverage-credentials label, .coverage-toolbar label { display: grid; gap: 7px; color: #9eb1c8; font-size: 12px; }
+.coverage-credentials input, .coverage-toolbar input, .coverage-toolbar select { border: 1px solid rgba(184, 216, 255, .22); border-radius: 10px; background: #0d1626; color: #edf5ff; padding: 10px 12px; }
+.coverage-credentials button { align-self: end; border: 0; border-radius: 10px; padding: 11px 15px; color: #07111d; background: #a9f0d0; font-weight: 800; cursor: pointer; }
+.coverage-credentials button:disabled { opacity: .5; cursor: not-allowed; }
+.coverage-error { padding: 12px 14px; border: 1px solid #fb7185; border-radius: 10px; color: #fecdd3; background: rgba(127, 29, 55, .28); }
+.coverage-summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.coverage-summary article, .coverage-table-panel { border: 1px solid rgba(184, 216, 255, .16); border-radius: 18px; background: rgba(15, 27, 46, .72); }
+.coverage-summary article { display: grid; gap: 8px; padding: 18px; }
+.coverage-summary strong { font-size: 34px; letter-spacing: -.05em; }.coverage-summary span { color: #9eb1c8; font-size: 12px; }.coverage-summary .is-ready strong { color: #a9f0d0; }.coverage-summary .is-missing strong { color: #fde68a; }.coverage-summary .is-review strong { color: #fda4af; }.coverage-summary .is-fund strong { color: #c4b5fd; }
+.coverage-table-panel { overflow: hidden; }.coverage-toolbar { justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 18px; border-bottom: 1px solid rgba(184, 216, 255, .12); }.coverage-toolbar > span { margin-left: auto; color: #9eb1c8; font-size: 12px; }.coverage-table-wrap { overflow-x: auto; }
+.coverage-table-wrap table { width: 100%; min-width: 850px; border-collapse: collapse; }.coverage-table-wrap th, .coverage-table-wrap td { padding: 14px 18px; border-bottom: 1px solid rgba(184, 216, 255, .1); text-align: left; white-space: nowrap; }.coverage-table-wrap th { color: #9eb1c8; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }.coverage-table-wrap td:first-child { display: grid; gap: 4px; }.coverage-table-wrap td small { color: #9eb1c8; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }.coverage-status { border: 1px solid currentColor; border-radius: 999px; padding: 5px 8px; font-size: 10px; font-weight: 700; letter-spacing: .04em; }.coverage-status-financial_ready { color: #a9f0d0; }.coverage-status-no_financial_observation { color: #fde68a; }.coverage-status-security_review_required { color: #fda4af; }.coverage-status-fund_review_required { color: #c4b5fd; }.coverage-empty { padding: 28px; color: #9eb1c8; }
+@media (max-width: 900px) { .coverage-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }.coverage-header { align-items: flex-start; flex-direction: column; } }

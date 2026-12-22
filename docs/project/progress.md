@@ -1,10 +1,11 @@
 # 项目进度
 
-**更新日期：2026-12-16**
-**当前阶段：F13 独立前端已完成现有 MVP 迁移和本地验收。用户从端口 3000 完成目录搜索、报价与钱包审阅、LP 回放和事件对照。生产主网交易仍按 F09 条件独立发布。**
+**更新日期：2026-12-21**
+**当前阶段：F16.6 不可变审核事件历史与运营审核界面已完成。资产主题、公司资料和财务指标均由后端按 Token 身份提供，只有通过展示审核的资料才进入公开首页；财务数据供应商与生产主网交易仍按各自授权和 F09 条件独立发布。**
 
 本文件追踪项目阶段、已确认决策、待解决事项和下一里程碑。产品行为、领域规则和组件细节仍以各自的规格文档为准。完成里程碑、确认重要决策或发现阻塞时更新本文件，不记录日常琐事。
 
+已确认但尚未排期的产品方向见[后续功能清单](../product/feature-backlog.md)。
 
 ## 当前状态
 
@@ -14,9 +15,9 @@
 
 | 领域 | 状态 | 说明 |
 | --- | --- | --- |
-| 产品范围 | 发行方边界已确认 | MVP 只收录 RHJ 发行的 Stock Tokens；目录覆盖、股票市场页、钱包交易和只读 LP 分析仍按各自规格推进 |
+| 产品范围 | 发行方边界已确认 | MVP 只收录 RHJ 发行的 Stock Tokens；目录覆盖、资产信息首页、钱包交易和池发现仍按各自规格推进 |
 | 领域与数据 | 已形成规格 | 证券与 Token 身份、价格语义、数据来源、质量和降级行为已有文档 |
-| 交互与视觉 | 已形成可评审稿 | 首页有深色目录交互样稿；交易和 LP 流程已有验收场景 |
+| 交互与视觉 | 已形成可评审稿 | 首页有深色目录交互样稿；市场页已有资产主题、交易和池发现验收场景 |
 | 系统架构 | 讨论稿 | Java 后端、API 与 Worker 职责、索引恢复及交易签名路径已有架构图和时序图 |
 | 组件选型 | 候选方案 | Web、Java、数据库、链上客户端、测试、部署和观测组件已列出；外部部署和依赖版本未全部冻结 |
 | 地址级目录对账 | 已完成只读快照 | 2026-12-07 对账：RHJ 205 条、Uniswap Stocks 245 个地址；双方都有 185 个、仅 RHJ 有 20 个、仅 Uniswap 分类有 60 个。后续池事件发现见下行 |
@@ -30,7 +31,7 @@
 
 - **资产范围：** 仅纳入 Robinhood Assets (Jersey) Limited（RHJ）发行的 Stock Tokens。按官方目录发现资产，以 `(chainId, contractAddress)` 标识 Token，并用链上 `uid()` 核对目录身份。其他发行方的同标的 Token 不纳入。
 - 首页以已发现的 Robinhood 代币化美股目录为入口，支持按 ticker 或公司名称搜索，并按底层证券组织市场页。
-- 产品同时服务交易者和 Uniswap LP。交易由用户在自己的钱包中确认；平台不保管私钥或代用户签名。LP 功能首版为只读分析，不自动操作仓位或推算无仓位依据的个人收益。
+- 产品同时服务交易者和 Uniswap LP。交易由用户在自己的钱包中确认；平台不保管私钥或代用户签名。旧版只读 LP 区间分析已从当前市场页移除；后续 LP 功能不自动操作仓位，也不推算无仓位依据的个人收益。
 - 后端采用 Java。Java API 根据用户的交易意图询价并生成待审阅的调用。前端核对调用参数与报价。用户钱包负责签名和广播，已核验的 Uniswap 合约在链上执行兑换。
 - 链上事实、派生成交、扫描覆盖和交易回执分开处理。数据缺失或过期时明确显示状态，不用估算值填空。
 
@@ -39,7 +40,7 @@
 - 产品愿景和交易者、LP 用户画像与使用场景。
 - RWA 股票领域模型，覆盖证券、Stock Token、价格观测、报价、池、Swap、分析区间和公司行动。
 - 数据来源与质量规则，覆盖同步、新鲜度、失败降级、索引重组和功能开放条件。
-- MVP 功能与交互流程，包含目录搜索、交易签名、LP 分析及验收场景。
+- MVP 功能与交互流程，包含目录搜索、交易签名、池发现及验收场景。
 - 首页交互样稿，包含搜索、键盘操作、详情预览和窄屏布局。
 - MVP 系统架构图、组件职责、目录发现、索引恢复、交易询价与签名流程图。
 - 项目 `AGENTS.md` 中的领域命名、模块边界、复用、错误处理、副作用、数据库、测试和注释约定。
@@ -146,6 +147,8 @@ RHJ API 快照含 205 个地址，源文件修改时间为 2026-12-07 11:08:27�
 | M4 | F11.3 事件前后成交量 | 本地验收通过，2026-12-09 | 双窗显示按资产计量的总成交量，覆盖未知时隐藏汇总 |
 | M5 全量市场页 | F12 RHJ 目录报价预览 | 本地验收通过，2026-12-09 | 205 个 Token 均有历史池发现及 USDG 预览路线，执行与历史覆盖按证据开放 |
 | 前端工程化 | F13 独立 MVP 前端 | 本地验收通过，2026-12-16 | 3000 端口承载目录、历史发现、池报价、钱包、LP 历史与事件对照；见[架构与复验步骤](../architecture/frontend.md) |
+| M5 全量市场页 | F14 全目录 USDG 池成交带 | 本地验收通过，2026-12-21 | 205 个资产共 11,272 个池；截至 02:00 UTC 的 24 小时有 286 个池发生成交；Trade / LP 共用时间轴，逐池选择；见[覆盖与操作口径](../data/usdg-pool-tape.md) |
+| M5 资产首页运营验收 | F16.7A-8 财报覆盖报告接入运营审核页面 | 本地验收通过，2026-12-22 | 内部只读页面通过 `X-Asset-Review-Token` 加载 205 个资产的财报覆盖状态、指标数量和最新报告期，支持 ticker 搜索与状态筛选 |
 
 历史复验命令中的 `18645`、`18647`、`18648` 为各验收库的 Java API 端口。使用该组数据时，以对应的 `JAVA_API_ORIGIN` 启动前端，再将浏览器脚本的 `STOCKDESK_URL` 指向前端。
 
@@ -364,6 +367,23 @@ Chrome 在十月研究库选择 RBLX 申报后，一次提交两个窗口。60 �
 
 Chrome 在十月验收库核对了两个窗口。独立解码冻结的 Swap 日志得到前窗 2.22874340043754688 RBLX 和 111.272399 USDG，后窗 381.676799725922803046 RBLX 和 18560.69548 USDG。两行显示与链上样本一致。十二月验收库的未知窗口保持无成交量。复验命令沿用 F11.2。
 
+
+### F15 资产品牌主题与资产信息首页（2026-12-21）
+
+正式市场页已从单纯的 Token 字段页改造成资产信息首页。页面现在按目录返回的 ticker 解析受控的 `AssetVisual` 配置，同一份配置同时决定公司上下文、主题色、背景 motif 和 logo 资源，避免出现“资产内容与其他公司主题混用”。已接入 AAPL、RBLX、TTWO 三套视觉主题；没有配置的资产使用通用市场主题。
+
+页面结构为：资产身份 → 现实公司上下文 → 最新财报占位状态 → Underlying 与 RHJ Token 身份桥接 → Uniswap 交易与池发现。财报卡片明确标注数据源尚未接入，不展示伪造的收入、涨跌幅或申报日期。此前已移除的 `Read-only LP analysis` 导航和区域不再恢复，LP 功能另行设计。
+
+本阶段新增 `frontend/src/features/catalog/asset-theme.ts`、`asset-overview.tsx` 和 `asset-overview.css`，并将 AAPL 原型素材复制到前端公共资源目录。验证范围包括 TypeScript、生产构建、AAPL 页面视觉回归、LP analysis 缺失断言和窄屏无横向溢出。后续 F15.1 再接入经过授权的公司资料与财报数据，不能把当前前端 registry 当作供应商事实源。
+
+### F15.1 最近财报卡片（2026-12-21）
+
+资产首页现在消费现有市场事件接口 `/api/chains/{chainId}/tokens/{address}/events`。页面按 Token 身份查询已确认的 SEC filing 事件，显示最新申报标题、UTC 接收时间和 SEC 原始链接。事件 JSON 在前端边界解析为 `MarketFiling`，非法 URL、时间或字段会进入错误状态，不会渲染为公司事实。
+
+四种状态分别展示：加载中、已有最新申报、没有已确认申报、接口不可用并可重试。当前阶段只接入 filing 元数据，不推导收入、EPS、涨跌幅或财报结论。AAPL、TTWO 等没有事件记录的资产会明确显示无已确认申报，而不是显示空白卡片或演示数据。
+
+验证包括 RBLX mock filing 的标题、时间和 SEC 链接，空数组的无数据状态，TypeScript、生产构建和两个聚焦 Playwright 用例。完整 E2E 仍需要启动 Java API 和本地 MySQL；前端隔离用例可在不启动后端时通过路由 mock 验证。
+
 ### F12 全量目录路线覆盖（2026-12-09）
 
 对 205 个活跃 RHJ 主网 Token 的合约逐一读取 UID 和 decimals，与本次 `/rhj/assets` 记录核对。固定区块 `133580834`（`0xaaab6e3fe77de094cd0fc3cdeb3e5b22c50cad1db09a7de3d9b1256178e0a80d`）核对 v3 Factory 的 USDG 配对。先查询 10000 费率档，其余按 3000、500、100 查询。共 203 个资产在这些费率档命中，既有执行审阅资产沿用原路线。ORCL 和 GDX 通过冻结的 v4 Initialize 事件、主网回执以及 PoolId 重算接入静态费率无 hook 的 USDG 预览。该选择覆盖一条可请求路线，成交能力需按金额、方向和报价区块判断。
@@ -384,3 +404,489 @@ Chrome 在十月验收库核对了两个窗口。独立解码冻结的 Swap 日�
 | LP 与事件 | 12 月库验证同秒多块、时区与夏令时、零成交和未知覆盖。10 月库验证 SEC 前后窗的 1 笔与 27 笔、分类及两种代币成交量 |
 
 测试入口见 `scripts/verify/`；新增 `catalog-navigation.cjs` 覆盖目录交互。验收交付物为当前工作区，正式版本还需固定提交。正股参考价/Oracle 时段对照、生产负载、浏览器兼容性及真实主网回执均在本轮验证范围之外。
+
+### F15.2 后端驱动的资产首页展示上下文（2026-12-21）
+
+资产首页新增 `GET /api/catalog/{chainId}/{address}/presentation`。后端按 `(chainId, contractAddress)` 返回公司显示上下文、主题色、背景 motif、Logo 资源、财报占位文案和 `qualityStatus`。AAPL、RBLX、TTWO 的受控配置已通过 Flyway V5 写入 MySQL 的 `asset_presentation` 表。目录中尚未配置的 Token 返回通用 `FALLBACK` 展示模型，不虚构公司事实。
+
+React 页面删除运行时的 ticker 主题注册表，改为请求并校验 presentation API。接口失败时仍显示 Token 身份和明确的降级提示。此阶段只改变展示配置的所有权，不代表公司资料、品牌素材授权或财报财务指标已经接入。验证包括 Maven compile、前端 typecheck、生产构建和 presentation 成功/失败的 Playwright 行为测试。
+
+### F15.3 资产首页展示配置持久化（2026-12-21）
+
+展示配置已从后端资源文件进一步迁移到 MySQL。Flyway V5 创建 `asset_presentation` 表，并以 `(chain_id, contract_address)` 作为唯一业务身份。AAPL、RBLX、TTWO 的初始展示配置随迁移导入，后端通过 `AssetPresentationMapper` 查询，`AssetPresentationService` 负责把存储模型转换成 API 模型。没有配置的已核验 Token 继续返回通用 `FALLBACK`，不会生成公司事实。
+
+`theme_json` 使用 JSON 列保存主题令牌，避免把视觉配置拆成多个与页面强耦合的字段。新增集成测试验证数据库迁移、按 Token 身份读取已配置主题，以及未配置 Token 的安全降级。完整 Java 测试、前端 typecheck、生产构建和四个资产首页 Playwright 行为测试通过。
+
+剩余的资产首页工作不再是把更多 ticker 写进代码，而是接入经过授权的公司资料、Logo 素材和财务指标来源，并确定运营编辑、审核、下架与缓存策略。
+
+## F15.4 · 公司基本信息模型与资产首页接入
+
+**状态：已完成后端模型、持久化和页面接入。**
+
+资产首页不再把公司事实全部混在视觉 `AssetPresentation` 中。新增 `CompanyProfileObservation` 领域模型和 `company_profile_observation` 表，按 `(chain_id, contract_address)` 识别 Token 对应的公司资料。
+
+已交付：
+
+- Flyway V6 创建公司资料观察表；
+- 保存展示名、法定名称、ticker、交易所、行业、来源、来源链接、观测时间和质量状态；
+- 提供 `GET /api/catalog/{chainId}/{address}/company-profile`；
+- AAPL、RBLX、TTWO 使用 `PROJECT_CURATED` / `CURATED` 资料；
+- 未配置资料返回 `UNAVAILABLE`，不生成虚构公司事实；
+- 前端事实卡片消费公司资料 API，并展示来源和质量状态；
+- 视觉主题仍由 `AssetPresentation` 独立提供；
+- 增加 MySQL 持久化测试。
+
+验证：
+
+```text
+mvn -q -f backend/pom.xml -DskipTests compile
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER=root CATALOG_TEST_PASSWORD='<local-password>' mvn -q -f backend/pom.xml -Dtest=CompanyProfilePersistenceTest test
+cd frontend && npm run typecheck && npm run build
+npx playwright test tests/catalog.spec.ts -g 'asset context|backend-provided|latest confirmed filing|explicit filing state'
+```
+
+当前限制：资料仍是项目维护的 `CURATED` 快照，不代表已经接入证券主数据供应商，也不代表外部展示和再分发许可已确认。下一步应先定义财务指标观察值，再决定是否接入真实收入、EPS、净利润和利润率。
+
+## F15.5 · 财务指标观察值契约与明确空状态
+
+**状态：已完成数据契约、迁移、API 和首页空状态。**
+
+已交付：
+
+- Flyway V7 创建 `financial_metric_observation` 表；
+- 指标值以十进制字符串保存，避免 JSON number 精度丢失；
+- 指标枚举为 Revenue、Net income、EPS、Operating margin；
+- 每条记录要求报告期结束日、单位、来源、观测时间和质量状态；
+- 提供 `GET /api/catalog/{chainId}/{address}/financial-metrics`；
+- 资产首页新增 Financial metrics 卡片；
+- 没有已确认来源时显示明确空状态，不展示原型中的虚构数字；
+- 增加空集合持久化测试。
+
+F15.5 阶段的限制是尚未接入证券主数据或财务数据供应商。F15.9 已增加受控的 SEC Company Facts 适配，但正式证券主数据、数据授权和全量扩展仍未完成。
+
+### F15.5.1 资产首页真实联调与回归验收（2026-12-21）
+
+F15.5 已完成运行时验收，不再只依赖前端路由 mock。后端配置了标准 `spring-boot-maven-plugin`，可以使用 `mvn -f backend/pom.xml spring-boot:run` 启动 Java API；API 使用本机 `stocktokendesk` schema 读取目录、展示上下文、公司资料和财务指标。
+
+本轮实际核对：
+
+- `GET /api/catalog?q=AAPL` 返回 AAPL 的 RHJ Token 身份；
+- AAPL presentation 返回 `apple-graphite` 主题、Apple motif 和 Logo 资源；
+- AAPL company profile 返回 `PROJECT_CURATED` / `CURATED` 资料；
+- AAPL financial metrics 返回空集合，页面显示明确的未接入状态；
+- 未知 Token 的 presentation 返回 404 和结构化错误；
+- 前端生产构建、TypeScript 检查和真实 API 代理均正常。
+
+完整验证结果：
+
+```text
+Java: 53 tests passed with MySQL 9.7.
+Frontend: 21 Playwright tests passed with Java API and Next.js running.
+```
+
+旧的 `lp.spec.ts` 只覆盖已经移除的 Read-only LP analysis 表单，已删除；当前池成交 tape、池发现和 LP 相关的只读研究入口仍由 `pool-tape.spec.ts` 与目录回归覆盖。
+
+这意味着**资产首页当前已完成 F15.5 的实现和验收**，但不意味着所有 205 个资产都已经拥有经过授权的品牌资料或真实财务指标。
+
+### F15.6 全量资产资料覆盖统计（2026-12-21）
+
+**状态：已完成只读统计 API、数据库聚合查询和最新快照行为测试。**
+
+新增接口：
+
+```text
+GET /api/catalog/coverage
+```
+
+接口只统计当前最新的 RHJ 目录快照，并返回：
+
+```text
+totalTokens
+themedAssets
+curatedCompanyProfiles
+verifiedFinancialMetricAssets
+fallbackAssets
+```
+
+统计口径固定为：
+
+- `totalTokens`：最新目录快照中的 Token 数；
+- `themedAssets`：在最新快照中存在 `asset_presentation` 且 `quality_status = VERIFIED` 的 Token 数；
+- `curatedCompanyProfiles`：在最新快照中存在 `company_profile_observation` 且 `quality_status = CURATED` 的 Token 数；
+- `verifiedFinancialMetricAssets`：在最新快照中至少有一条 `financial_metric_observation.quality_status = VERIFIED` 的 Token 数；
+- `fallbackAssets`：`totalTokens - themedAssets`。
+
+历史快照中的资料不会污染当前覆盖率。没有目录快照时接口返回目录不可用状态，而不是返回全零。
+
+当前开发库的统计预期为：
+
+```text
+205 total RHJ tokens
+3 themed assets
+3 curated company profiles
+0 verified financial metric assets
+202 fallback assets
+```
+
+验证：
+
+```text
+AssetCoveragePersistenceTest: passed
+Java full test suite: pending final regression after this feature
+```
+
+### F15.7 资料治理模型（尚未开始）
+
+下一步定义资料的来源、审核、发布、暂停和版本语义，再决定是否需要运营 UI。不要在没有权限和审计模型的情况下直接制作数据库编辑器。
+
+## F15.8 · 财务数据来源调研与 SEC 适配方案（2026-12-21）
+
+**状态：调研完成，尚未接入生产财务数据。**
+
+本轮完成：
+
+- 核查 SEC Submissions API 与 Company Facts API 的职责边界；
+- 对 AAPL、RBLX、TTWO 做真实 Company Facts 读取，确认 Revenue、Net income、EPS、Operating income 在三个样本中均存在可用于标准化的事实；
+- 确认 Operating margin 首版应由 Operating income / Revenue 派生，并标记为 `DERIVED`；
+- 调研 `edgartools`、`sec-edgar-downloader`、`sec-parser` 以及 Financial Modeling Prep、Polygon/Massive、Alpha Vantage、Financial Datasets、SimFin、Tiingo、Finnhub、Intrinio 等候选；
+- 明确商业供应商的缓存、公开展示、派生和再分发权限不能从“API 可调用”推断；
+- 将 SEC 事实、标准化指标和派生指标分成独立边界，保持当前 `FinancialMetricObservation` 契约不被供应商响应污染。
+
+当前结论：SEC 官方数据的离线适配原型已完成，并已验证 AAPL、RBLX、TTWO。正式生产同步仍需要失败恢复、资料治理和授权审查。
+
+下一步 feature：补充失败恢复和受控扩展。
+
+## F15.9 · SEC Company Facts 离线标准化原型（2026-12-21）
+
+**状态：已完成 AAPL、RBLX、TTWO 的真实同步和资产首页展示。**
+
+已交付：
+
+- Flyway V8 创建 `security_master`，保存 Token、CIK、法定名称和映射证据；
+- 扩展 `financial_metric_observation`，保存 `sourceType`、原始 XBRL fact 名称和 accession number；
+- 通过 Spring HTTP Service Client、`ProviderHttp` 和 `WebClient` 请求 SEC Company Facts；
+- 标准化 Revenue、Net income、diluted EPS；
+- 由 operating income / revenue 派生 Operating margin，并标记为 `DERIVED`；
+- 增加幂等写入和重复同步测试；
+- `CatalogCli financial-sync` 支持受控离线同步；
+- 资产首页只展示最新报告期，并保留来源和数据类型；
+- 对 AAPL、RBLX、TTWO 做真实 SEC 请求，成功写入 12 条观察值；
+- Java 完整测试通过，前端 TypeScript 检查通过。
+
+验证命令：
+
+```text
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_PASSWORD='<local-password>' mvn -q -f backend/pom.xml test
+cd frontend && npm run typecheck
+CATALOG_DB_URL='jdbc:mysql://127.0.0.1:3306/stocktokendesk' CATALOG_DB_USER='root' CATALOG_DB_PASSWORD='<local-password>' SEC_USER_AGENT='StockTokenDesk/0.1 (contact=<contact-email>)' mvn -f backend/pom.xml -Dexec.mainClass=dev.stocktokendesk.catalog.CatalogCli -Dexec.args='financial-sync' exec:java
+```
+
+当前限制：同步仍是手动运维入口，只有三个受控证券映射，数据授权和资料审核流程尚未完成。
+
+### F16.1 全量资产首页统一契约
+
+状态：已完成首个实现闭环。
+
+已完成：
+
+- 新增 `GET /api/catalog/{chainId}/{address}/homepage`；
+- 后端统一聚合 Token 身份、资产主题、公司资料、财务指标和状态摘要；
+- 明确区分 `VERIFIED`、`CURATED`、`FALLBACK`、`AVAILABLE`、`UNAVAILABLE`、`REVIEW_REQUIRED` 和 `STALE`；
+- 前端资产首页改为消费聚合响应，不再为主题、公司资料和财务指标分别请求接口；
+- 未配置资产继续可进入市场页，但页面显示资料缺失和交易前置条件；
+- 池发现状态只表示入口可用，不把池发现误报成可执行流动性；
+- 交易入口在报价、池、用户资格和实时流动性检查完成前保持 `REVIEW_REQUIRED`。
+
+验证：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+cd frontend && npm run typecheck && npm run build
+BASE_URL=http://127.0.0.1:8080 node scripts/verify/asset-homepage-coverage.cjs
+cd frontend && npm run test:e2e
+```
+
+2026-12-21 实测结果：205/205 个目录资产的 `homepage` 响应返回成功，Java 测试通过，前端类型检查和生产构建通过，Playwright 21 个场景通过。全量验证脚本限制并发为 8，避免一次性打开 205 个数据库连接。
+
+后续：
+
+- 使用最新 205 条目录快照逐个调用 `homepage`，补充全量契约回归脚本；
+- 把真实证券主数据审核结果接入 `underlyingSecurity`；
+- 将财报来源授权、运营审核和主题资料覆盖扩展到受控资产集合。
+
+### F16.3 全量首页契约回归门禁
+
+状态：已完成。
+
+已交付：
+
+- 扩展 `scripts/verify/asset-homepage-coverage.cjs`；
+- 从当前目录快照发现资产，不维护手写地址清单；
+- 校验每个首页响应的 Token 身份、主题、公司资料、财务观察值、状态块和总体质量；
+- 把失败资产的 ticker、地址、HTTP 状态和具体契约错误写入 JSON 输出；
+- 将并发限制为 8，避免验证过程耗尽 MySQL 连接。
+
+实测：
+
+```text
+205 total
+205 passed
+0 failed
+HTTP 200: 205
+```
+
+执行：
+
+```sh
+BASE_URL=http://127.0.0.1:8080 node scripts/verify/asset-homepage-coverage.cjs
+```
+
+下一步：F16.4 通用视觉 fallback。未配置品牌资料的资产需要稳定的视觉主题和明确的 `FALLBACK` 状态，但不能根据 ticker 推断官方品牌色或公司图案。
+
+### F16.4 通用视觉 fallback（2026-12-21）
+
+已完成。未配置公司展示资料的 RHJ Token 现在由后端根据规范化 `(chainId, contractAddress)` 的 SHA-256 稳定摘要，从六套通用深色主题中确定性选择视觉主题。前端离线降级也使用稳定的 Token 身份选择同一语义的通用色板，避免所有未配置资产都显示成同一种普通页面。
+
+fallback 仍严格返回 `GENERIC_MARKET`、空 `logoSrc` 和 `FALLBACK` 质量状态，不根据 ticker 推断公司品牌，不生成未经审核的 Logo、公司颜色或公司 motif。资料审核完成后可由数据库中的 curated presentation 替换 fallback，而不改变 Token 身份和业务数据边界。
+
+验证：`AssetPresentationFallbackTest` 通过；后续完整回归应继续执行 Java tests、前端 typecheck/build、Playwright 及 `asset-homepage-coverage.cjs`。
+
+下一步：F16.6 不可变审核事件历史与运营审核界面，先定义认证、授权和审计保留策略。
+
+### F16.5 受控资产展示资料扩展与审核流程（2026-12-21）
+
+已完成第一阶段。`asset_presentation` 增加来源和审核治理字段：`source_name`、`source_url`、`review_status`、`reviewed_at`、`reviewed_by`。后端通过 `AssetPresentationReviewService` 维护审核状态转换，公开 presentation 查询只返回 `APPROVED` 记录；未批准资料统一回到 F16.4 fallback，不会把草稿或已下架素材暴露给用户。
+
+当前提供受控 CLI 审核入口，不开放没有认证授权保护的 HTTP 管理接口：
+
+```sh
+mvn -q -f backend/pom.xml exec:java \
+  -Dexec.mainClass=dev.stocktokendesk.catalog.CatalogCli \
+  -Dexec.args='presentation-review 4663 <contract-address> APPROVED <reviewer>'
+```
+
+验证：Flyway V1-V9 在独立 MySQL 测试库迁移成功；审核状态机测试通过；已批准资料可读，改为 `DRAFT` 后公开查询返回 fallback；Java 编译通过。下一阶段建立不可变审核事件历史和运营后台。
+
+
+### F16.6 不可变审核事件历史与运营审核界面（2026-12-21）
+
+已完成。当前展示状态仍由 `asset_presentation.review_status` 表达，新增 `asset_presentation_review_event` 追加式历史表记录每一次状态转换的前状态、后状态、审核人、理由和时间。状态更新与事件插入由 `AssetPresentationReviewService` 放在同一个事务中，失败时一起回滚；事件没有更新或删除业务接口。
+
+审核状态机为：
+
+```text
+DRAFT      -> APPROVED | REJECTED
+REJECTED   -> DRAFT
+APPROVED   -> RETIRED
+RETIRED    -> DRAFT
+```
+
+新增受控管理 API：
+
+```text
+GET  /api/admin/asset-presentations/queue
+GET  /api/admin/asset-presentations/{chainId}/{address}
+POST /api/admin/asset-presentations/{chainId}/{address}/review
+```
+
+新增运营页面：
+
+```text
+http://127.0.0.1:3000/admin/reviews
+```
+
+当前管理边界使用 `ASSET_REVIEW_ADMIN_TOKEN` 配置和 `X-Asset-Review-Token` 请求头。未授权请求返回 `403`，审核理由、审核人和目标状态在后端校验。公开首页仍只展示 `APPROVED` presentation，其他状态继续回退到通用 fallback。
+
+验证结果：Flyway V1-V10 在 MySQL 9.7 独立测试库成功迁移；审核持久化测试验证当前状态和事件同时写入、理由与状态转换正确保存、非法转换被拒绝；Java 编译、完整测试、前端 typecheck 和 production build 已运行。前端 Playwright 与真实管理 API 联调仍需在启动前后端后执行。下一阶段是正式身份认证、RBAC、Token 轮换和多人审核策略，不在 F16.6 内伪装完成。
+
+### F16.7A 公司资料候选批量发现第一纵切片（2026-12-22）
+
+进行中，第一纵切片已实现。
+
+已交付：
+
+- 新增 Flyway V11，创建 `company_profile_candidate` 候选表；以 `(chain_id, contract_address)` 为主键，限制候选状态为 `VERIFIED`、`REVIEW_REQUIRED` 或 `UNAVAILABLE`；
+- 通过 Spring HTTP Service Client 和 WebClient 请求 SEC `company_tickers.json`，使用配置的 `SEC_USER_AGENT`；
+- 稳健解析 SEC 的数字键对象格式，规范化 ticker，并将 CIK 补齐为十位字符串；
+- 通过 `CatalogService.latest()` 读取最新 RHJ 目录，逐个生成候选；
+- 唯一精确 ticker 匹配标为 `VERIFIED`，但理由明确说明 sector、industry、exchange 和 website 仍需补全；
+- SEC reference 中不存在的 ticker 标为 `REVIEW_REQUIRED`，保留 ETF-like 或人工映射原因，不静默跳过；
+- 使用 MyBatis XML `ON DUPLICATE KEY UPDATE` 幂等写入；
+- 增加 `company-profile-batch-sync` CLI，并输出各状态计数；
+- 增加 SEC HTTP fixture、精确匹配、缺失 ticker 和重复同步持久化测试。
+
+当前边界：本切片不修改 `company_profile_observation`，不修改公开首页，不把 SEC ticker reference 当成完整证券主数据。后续需要为 `REVIEW_REQUIRED` 资产补充可信证券主数据和运营审核流程，并补全 sector、industry、exchange、website 等字段。
+
+## F16.7A-2 证券主数据候选审核与公司资料发布（2026-12-22）
+
+已完成第一版审核发布闭环。
+
+已交付：
+
+- 新增 Flyway V12，创建 `security_master_review` 和追加式 `security_master_review_event`；
+- 保留 `company_profile_candidate` 作为发现输入，不让候选同步直接修改公开资料；
+- 新增受控审核 API：
+  - `GET /api/admin/security-master-reviews/queue`
+  - `GET /api/admin/security-master-reviews/{chainId}/{address}`
+  - `POST /api/admin/security-master-reviews/{chainId}/{address}/review`
+- 审核通过时在同一事务中发布 `security_master` 和 `company_profile_observation`；
+- 审核拒绝、重新审核和退休动作有明确状态转换；
+- 审核事件只追加不更新、不删除；
+- 新增 `/admin/security-reviews` 运营审核页面；
+- `sourceSet` 保留为审核记录字段，但 MVP 只允许使用 SEC 证据来源；
+- 新增 MySQL 持久化测试，验证批准、公开资料写入、审核事件和来源集合。
+
+验证结果：
+
+```text
+mvn -q -f backend/pom.xml -DskipTests compile       PASS
+mvn -q -f backend/pom.xml -Dtest=SecurityMasterReviewPersistenceTest test  PASS
+npm --prefix frontend run build                    PASS
+```
+
+完整后端测试当前有一个与本次改动无关的既有环境问题：`CatalogSearchTest` 默认连接 `jdbc:mysql://127.0.0.1:33762/`，该端口当前没有 MySQL 服务。其余使用本机 MySQL 3306 的持久化测试和本 feature 测试已通过。
+
+当前边界：190 个 SEC 唯一 ticker 候选已经按固定规则审核并发布；15 个 ETF-like 或缺失 ticker 资产仍需人工映射。MVP 不实现 IBKR、Robinhood 或 Yahoo Finance 补充适配器。
+
+### F16.7A-2 SEC 候选审核执行结果（2026-12-22）
+
+已在本地 `stocktokendesk` schema 执行 Flyway V12，并运行受控批量审核命令：
+
+```sh
+mvn -q -f backend/pom.xml exec:java \
+  -Dexec.mainClass=dev.stocktokendesk.catalog.CatalogCli \
+  -Dexec.args=security-master-review-batch
+```
+
+执行规则只批准同时满足以下条件的候选：
+
+- `candidate_status = VERIFIED`；
+- CIK 为十位数字；
+- `legal_name` 非空；
+- 来源为 `SEC_COMPANY_TICKERS`；
+- 当前尚未发布审核结果。
+
+实际结果：
+
+```text
+eligible=190
+approved=190
+skipped=15
+```
+
+数据库复核结果：
+
+```text
+company_profile_candidate
+  VERIFIED          190
+  REVIEW_REQUIRED    15
+
+security_master_review
+  APPROVED          190
+
+security_master
+  SEC published     190
+
+company_profile_observation
+  SEC VERIFIED      190
+
+security_master_review_event
+  events            190
+```
+
+15 条 `REVIEW_REQUIRED` 仍然保留，包含 `BND`、`EWT`、`EWY`、`GDX`、`INDA`、`QQQ`、`SCHD`、`SGOV`、`SHY`、`SMH`、`SOXX`、`SPMO`、`TTEQ`、`VTI` 和 `XLK`。它们多数是 ETF-like 资产，当前没有足够的 SEC ticker reference 证据，不能猜测 CIK 或发行主体。
+
+本次是受控的逐条证据审核，不是把所有记录无条件改成 `APPROVED`。每一条批准记录均写入 `security_master_review_event`，理由明确写明只确认 SEC 唯一 ticker 匹配，不推断交易所、行业、网站或 ETF 分类。
+
+### 资产首页资料覆盖推进：Step 1 已完成（2026-12-22）
+
+190 个已审核 SEC 证券的身份资料已经真正接入资产首页响应，而不是只停留在数据库中。
+
+当资产没有经过审核的品牌展示配置时，`AssetHomepageService` 现在会使用已审核的 `CompanyProfileObservation` 生成身份级展示上下文：
+
+- 显示已确认的公司名；
+- 保留 Token ticker 和 RHJ 身份；
+- 显示 SEC 来源和观测时间；
+- 使用通用视觉主题；
+- 不虚构 Logo、官网、行业、背景 motif 或公司描述；
+- 展示状态仍是 `FALLBACK`，与品牌资料已审核状态区分。
+
+新增行为测试验证：已审核身份可以补充 fallback 展示，但不会改变 fallback 质量状态，也不会生成 Logo 或品牌事实。
+
+当前真实覆盖：
+
+```text
+SEC identity published       190 / 205
+SEC identity unresolved       15 / 205
+Approved brand presentation   3 / 205
+```
+
+下一步是 Step 2，处理 15 个 ETF-like 资产的 SEC 证券映射。它们不能因为 ticker 缺少普通公司 ticker reference 就被猜测为某个发行主体。
+
+### F16.7A-3 SEC mutual fund ticker reference 与 ETF 身份候选（2026-12-22）
+
+已完成 15 个 ETF-like RHJ Token 的 SEC 基金系列身份发现。同步使用 SEC 官方 `company_tickers_mf.json`，记录 `registrant CIK`、`series ID` 和 `class ID`，并将结果写入独立的 `security_fund_identity` 表。独立建表是有意的领域边界：普通股票的 CIK 代表公司主体，而 ETF 的基金份额身份需要 `registrant CIK + series ID + class ID`，不能直接塞进普通 `security_master`。
+
+同步只处理 `company_profile_candidate` 中已经被标记为 `REVIEW_REQUIRED` 的 ETF-like 资产，不对全部 Token 进行 ticker 猜测。这样避免 SEC 基金参考文件中的 ticker 碰巧与普通股票相同而产生错误映射；本次核验发现 `SPCX` 就存在这种碰撞，RHJ 的 `SPCX` 是 SpaceX 普通股票，因此没有写入基金身份表。
+
+本地真实数据库同步结果：
+
+```text
+eligible ETF-like candidates  15
+exact fund identity matches   15
+ambiguous matches              0
+unmatched                       0
+security_fund_identity rows   15
+quality_status REVIEW_REQUIRED 15
+```
+
+当前写入的 15 个 ticker：`BND`、`EWT`、`EWY`、`GDX`、`INDA`、`QQQ`、`SCHD`、`SGOV`、`SHY`、`SMH`、`SOXX`、`SPMO`、`TTEQ`、`VTI`、`XLK`。这些记录仍是审核候选，不会自动进入公开 `security_master` 或改变资产首页的已核验状态。
+
+同步命令：
+
+```sh
+CATALOG_DB_URL='jdbc:mysql://127.0.0.1:3306/stocktokendesk' \\
+CATALOG_DB_USER='root' \\
+CATALOG_DB_PASSWORD='<local-password>' \\
+SEC_USER_AGENT='StockTokenDesk/0.1 (contact=<your-email>)' \\
+mvn -q -f backend/pom.xml exec:java \\
+  -Dexec.mainClass=dev.stocktokendesk.catalog.CatalogCli \\
+  -Dexec.args=security-fund-identity-sync
+```
+
+验证覆盖 SEC mutual fund reference 的数组解析、CIK 补零、ticker 标准化、格式错误响应、MySQL V13 迁移、精确匹配、审核候选过滤、重复同步和普通股票 ticker 碰撞隔离。
+
+下一步是对这 15 条基金身份候选定义审核所需的展示名称、基金系列语义和首页发布规则；不能因为 SEC reference 匹配成功就直接把 ETF 标为 `APPROVED`。
+
+### F16.7A-4 ETF 基金身份候选审核与发布（2026-12-22）
+
+已将 `security_fund_identity` 接入现有 `security_master_review` 审核链。运营审核队列现在可以看到 ETF 的 registrant CIK、series ID、class ID 和基金证据质量状态。后端没有新增第二套审核状态机。
+
+ETF 审核批准的前置条件是：
+
+- `securityType=ETF`；
+- 运营人员明确填写十位 registrant CIK、基金 legal name 和 display name；
+- 请求中的 CIK 必须与 SEC mutual fund reference 的 `registrant_cik` 一致；
+- `sourceSet` 必须包含 `SEC_COMPANY_TICKERS_MF`；
+- 基金身份记录必须存在且不是 `UNAVAILABLE`。
+
+批准时，以下写入在同一个事务中完成：
+
+```text
+security_master                  -> VERIFIED
+company_profile_observation      -> VERIFIED
+security_fund_identity           -> VERIFIED
+security_master_review           -> APPROVED
+security_master_review_event     -> append immutable event
+```
+
+退休时不删除基金证据：
+
+```text
+security_master                  -> REVIEW_REQUIRED
+company_profile_observation      -> UNAVAILABLE
+security_fund_identity           -> REVIEW_REQUIRED
+security_master_review           -> RETIRED
+```
+
+缺少基金证据或错误使用普通 SEC ticker source 时，批准请求被拒绝，数据库不会发布半成品证券身份。持久化测试已覆盖 ETF 队列展示、批准与基金身份提升、退休降级、普通股票既有审批和缺少 mutual fund evidence 的拒绝路径。

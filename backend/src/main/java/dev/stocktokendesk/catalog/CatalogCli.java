@@ -5,12 +5,49 @@ import dev.stocktokendesk.storage.MapperSessions;
 import dev.stocktokendesk.storage.ProjectDatabase;
 
 import java.nio.file.Path;
+import java.sql.Timestamp;
+import java.time.Clock;
+import java.util.Locale;
 import java.util.Optional;
 import org.flywaydb.core.Flyway;
 
 public final class CatalogCli {
     public static void main(String[] args) throws Exception {
-        if (args.length == 2 && args[0].equals("import")) {
+        if (args.length == 1 && args[0].equals("security-fund-identity-sync")) {
+            CliDiagnostics.run("security fund identity sync", () -> {
+                SecurityFundIdentitySyncReport report = securityFundIdentitySyncService().sync();
+                System.out.printf("SEC fund identities synchronized: total=%d, matched=%d, ambiguous=%d, skipped=%d%n",
+                        report.totalAssets(), report.matched(), report.ambiguous(), report.skipped());
+            });
+        } else if (args.length == 1 && args[0].equals("security-master-review-batch")) {
+            CliDiagnostics.run("security master review batch", () -> {
+                SecurityMasterReviewBatchReport report = securityMasterReviewService().approveSecExactMatches();
+                System.out.printf("Security master reviews applied: eligible=%d, approved=%d, skipped=%d%n",
+                        report.eligible(), report.approved(), report.skipped());
+            });
+        } else if (args.length == 1 && args[0].equals("company-profile-batch-sync")) {
+            CliDiagnostics.run("company profile batch sync", () -> {
+                CompanyProfileCandidateSyncReport report = companyProfileCandidateSyncService().sync();
+                System.out.printf("Company profile candidates synchronized: total=%d, VERIFIED=%d, REVIEW_REQUIRED=%d, UNAVAILABLE=%d%n",
+                        report.total(), report.verified(), report.reviewRequired(), report.unavailable());
+            });
+        } else if (args.length == 1 && args[0].equals("financial-coverage")) {
+            CliDiagnostics.run("financial coverage", () -> {
+                FinancialCoverageReport report = financialCoverageService().latest();
+                System.out.printf("Financial coverage: total=%d, ready=%d, no-observation=%d, security-review=%d, fund-review=%d%n",
+                        report.totalAssets(), report.readyAssets(), report.noObservationAssets(),
+                        report.securityReviewRequiredAssets(), report.fundReviewRequiredAssets());
+                report.assets().forEach(asset -> System.out.printf("%s | %s | metrics=%d | period=%s%n",
+                        asset.ticker(), asset.status(), asset.verifiedMetricCount(), asset.latestPeriodEnd()));
+            });
+        } else if (args.length == 1 && args[0].equals("financial-sync")) {
+            CliDiagnostics.run("financial sync", () -> {
+                FinancialMetricSyncReport report = financialSyncService().sync();
+                System.out.printf("Financial metrics synchronized: eligible=%d, assets=%d, no-observation=%d, observations=%d%n",
+                        report.eligibleAssets(), report.synchronizedAssets(), report.noObservationAssets(),
+                        report.observationsWritten());
+            });
+        } else if (args.length == 2 && args[0].equals("import")) {
             CliDiagnostics.run("catalog import", () -> {
                 RhjSnapshot snapshot = RhjSnapshot.read(Path.of(args[1]));
                 long version = service().publish(snapshot);
@@ -24,9 +61,100 @@ public final class CatalogCli {
             });
         } else if (args.length == 1 && args[0].equals("migrate")) {
             CliDiagnostics.run("catalog migrate", () -> Flyway.configure().dataSource(ProjectDatabase.fromEnvironment()).load().migrate());
+        } else if (args.length == 5 && args[0].equals("presentation-review")) {
+            CliDiagnostics.run("asset presentation review", () -> {
+                int chainId = Integer.parseInt(args[1]);
+                AssetPresentation.ReviewStatus status = AssetPresentation.ReviewStatus.valueOf(args[3].toUpperCase(Locale.ROOT));
+                AssetPresentationReviewService reviewService = presentationReviewService();
+                reviewService.review(chainId, args[2], status, args[4], "CLI review command");
+                System.out.printf("Asset presentation %s: %d/%s%n", status, chainId, args[2]);
+            });
         } else {
-            throw new IllegalArgumentException("Usage: CatalogCli migrate | import <reconciliation.json> | latest");
+            throw new IllegalArgumentException("Usage: CatalogCli migrate | import <reconciliation.json> | latest | financial-sync | company-profile-batch-sync | security-fund-identity-sync | security-master-review-batch | presentation-review <chainId> <address> <status> <reviewer> | financial-coverage");
         }
+    }
+
+    private static AssetPresentationReviewService presentationReviewService() {
+        javax.sql.DataSource database = ProjectDatabase.fromEnvironment();
+        org.apache.ibatis.session.SqlSessionFactory factory = MapperSessions.factory(database);
+        org.mybatis.spring.SqlSessionTemplate sessions = new org.mybatis.spring.SqlSessionTemplate(factory);
+        AssetPresentationReviewMapper mapper = sessions.getMapper(AssetPresentationReviewMapper.class);
+        org.springframework.transaction.support.TransactionTemplate transactions =
+                new org.springframework.transaction.support.TransactionTemplate(
+                        new org.springframework.jdbc.datasource.DataSourceTransactionManager(database));
+        return new AssetPresentationReviewService(mapper, transactions, Clock.systemUTC(), "CLI");
+    }
+
+    private static SecurityFundIdentitySyncService securityFundIdentitySyncService() {
+        javax.sql.DataSource database = ProjectDatabase.fromEnvironment();
+        org.apache.ibatis.session.SqlSessionFactory factory = MapperSessions.factory(database);
+        org.mybatis.spring.SqlSessionTemplate sessions = new org.mybatis.spring.SqlSessionTemplate(factory);
+        org.springframework.core.env.StandardEnvironment environment = new org.springframework.core.env.StandardEnvironment();
+        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        org.springframework.web.reactive.function.client.WebClient.Builder builder =
+                org.springframework.web.reactive.function.client.WebClient.builder();
+        java.net.URI endpoint = java.net.URI.create(environment.getProperty("SEC_MUTUAL_FUNDS_URL",
+                "https://www.sec.gov/files/company_tickers_mf.json"));
+        SecMutualFundReferenceClient referenceClient = SecMutualFundReferenceApiClient.create(
+                builder.defaultHeader("User-Agent", environment.getProperty("SEC_USER_AGENT",
+                        "StockTokenDesk/0.1 (local development)")), objectMapper, endpoint);
+        return new SecurityFundIdentitySyncService(new CatalogService(new CatalogDao(factory)),
+                sessions.getMapper(CompanyProfileCandidateMapper.class),
+                sessions.getMapper(SecurityFundIdentityMapper.class), referenceClient,
+                new org.springframework.transaction.support.TransactionTemplate(
+                        new org.springframework.jdbc.datasource.DataSourceTransactionManager(database)),
+                Clock.systemUTC());
+    }
+
+    private static SecurityMasterReviewService securityMasterReviewService() {
+        javax.sql.DataSource database = ProjectDatabase.fromEnvironment();
+        org.apache.ibatis.session.SqlSessionFactory factory = MapperSessions.factory(database);
+        org.mybatis.spring.SqlSessionTemplate sessions = new org.mybatis.spring.SqlSessionTemplate(factory);
+        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        return new SecurityMasterReviewService(
+                sessions.getMapper(SecurityMasterReviewMapper.class),
+                sessions.getMapper(SecurityMasterMapper.class),
+                sessions.getMapper(CompanyProfileMapper.class),
+                sessions.getMapper(SecurityFundIdentityMapper.class),
+                new org.springframework.transaction.support.TransactionTemplate(
+                        new org.springframework.jdbc.datasource.DataSourceTransactionManager(database)),
+                Clock.systemUTC(), objectMapper, "CLI");
+    }
+
+    private static CompanyProfileCandidateSyncService companyProfileCandidateSyncService() {
+        javax.sql.DataSource database = ProjectDatabase.fromEnvironment();
+        org.apache.ibatis.session.SqlSessionFactory factory = MapperSessions.factory(database);
+        org.mybatis.spring.SqlSessionTemplate sessions = new org.mybatis.spring.SqlSessionTemplate(factory);
+        org.springframework.core.env.StandardEnvironment environment = new org.springframework.core.env.StandardEnvironment();
+        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        org.springframework.web.reactive.function.client.WebClient.Builder builder =
+                org.springframework.web.reactive.function.client.WebClient.builder();
+        java.net.URI endpoint = java.net.URI.create(environment.getProperty("SEC_COMPANY_TICKERS_URL",
+                "https://www.sec.gov/files/company_tickers.json"));
+        SecCompanyTickerReferenceClient referenceClient = SecCompanyTickerReferenceApiClient.create(
+                builder.defaultHeader("User-Agent",
+                        environment.getProperty("SEC_USER_AGENT", "StockTokenDesk/0.1 (local development)")),
+                objectMapper, endpoint);
+        return new CompanyProfileCandidateSyncService(new CatalogService(new CatalogDao(factory)),
+                sessions.getMapper(CompanyProfileCandidateMapper.class), referenceClient, Clock.systemUTC());
+    }
+
+    private static FinancialCoverageService financialCoverageService() {
+        org.mybatis.spring.SqlSessionTemplate sessions = new org.mybatis.spring.SqlSessionTemplate(
+                MapperSessions.factory(ProjectDatabase.fromEnvironment()));
+        return new FinancialCoverageService(sessions.getMapper(FinancialCoverageMapper.class), "CLI");
+    }
+
+    private static FinancialMetricSyncService financialSyncService() {
+        org.mybatis.spring.SqlSessionTemplate sessions = new org.mybatis.spring.SqlSessionTemplate(MapperSessions.factory(ProjectDatabase.fromEnvironment()));
+        SecurityMasterMapper securityMapper = sessions.getMapper(SecurityMasterMapper.class);
+        FinancialMetricMapper metricMapper = sessions.getMapper(FinancialMetricMapper.class);
+        org.springframework.web.reactive.function.client.WebClient.Builder builder = org.springframework.web.reactive.function.client.WebClient.builder();
+        org.springframework.core.env.StandardEnvironment environment = new org.springframework.core.env.StandardEnvironment();
+        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        java.net.URI baseUrl = java.net.URI.create(environment.getProperty("SEC_COMPANY_FACTS_BASE_URL", "https://data.sec.gov/api/xbrl/companyfacts"));
+        SecCompanyFactsClient client = SecCompanyFactsClient.create(builder.defaultHeader("User-Agent", environment.getProperty("SEC_USER_AGENT", "StockTokenDesk/0.1 (local development)")), objectMapper, baseUrl);
+        return new FinancialMetricSyncService(new SecurityMasterService(securityMapper), client, new SecCompanyFactsNormalizer(), new FinancialMetricPersistenceService(metricMapper));
     }
 
     private static CatalogService service() {
