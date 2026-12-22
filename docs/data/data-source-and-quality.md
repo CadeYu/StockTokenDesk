@@ -985,3 +985,44 @@ docs/project/snapshots/2026-12-22-sec-financial-gap-review.json
 - 不能把 `6-K`、`F-1` 等文件未经业务规则确认直接当作季度财报；
 - 不能仅凭 ticker 或名称把 `SPY` 自动发布为已核验基金；
 - 不能用其他供应商或估算数据填补当前 SEC 单一来源的缺口。
+
+### F16.7A-12 外国发行人的 IFRS Company Facts（2026-12-22）
+
+对 `ANT`、`NU`、`POET`、`SKHY`、`TSM`、`UMC` 的逐条核查结果如下：
+
+```text
+ANT   S-1 阶段主体，当前没有可用于首页经营指标的定期财报事实
+NU    外国发行人，20-F + ifrs-full，已支持
+POET  外国发行人，20-F/20-F/A + ifrs-full，已支持
+SKHY  外国发行人，当前 Company Facts 没有可用 IFRS 或 US-GAAP 经营事实
+TSM   外国发行人 ADR，20-F + ifrs-full，已支持
+UMC   外国发行人 ADR，20-F + ifrs-full，已支持
+```
+
+normalizer 现在按来源命名空间读取：
+
+```text
+us-gaap
+  RevenueFromContractWithCustomerExcludingAssessedTax
+  Revenues
+  SalesRevenueNet
+  NetIncomeLoss
+  ProfitLoss
+  EarningsPerShareDiluted
+  EarningsPerShareBasic
+  OperatingIncomeLoss
+
+ifrs-full
+  Revenue
+  RevenueFromContractsWithCustomers
+  ProfitLoss
+  ProfitLossAttributableToOwnersOfParent
+  DilutedEarningsLossPerShare
+  BasicEarningsLossPerShare
+  BasicAndDilutedEarningsLossPerShare
+  ProfitLossFromOperatingActivities
+```
+
+文件类型仍然只接受 `10-Q`、`10-K`、`20-F` 和 `20-F/A`。`6-K`、`S-1` 和 `F-1` 不会未经确认直接进入普通公司财报观察值。
+
+当前剩余没有确认财报的资产为 `ANT`、`SKHY` 和待基金身份核验的 `SPY`。这三条继续显示明确缺口，不使用估算值填充。

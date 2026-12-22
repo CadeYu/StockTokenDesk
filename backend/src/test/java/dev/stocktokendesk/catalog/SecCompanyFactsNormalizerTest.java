@@ -81,4 +81,40 @@ class SecCompanyFactsNormalizerTest {
         assertTrue(observations.stream().anyMatch(item -> item.metric() == FinancialMetricObservation.Metric.NET_INCOME));
     }
 
+    @Test
+    void normalizesForeignIssuerIfrsFactsFromTwentyFiling() throws Exception {
+        String payload = """
+                {
+                  "facts": {
+                    "ifrs-full": {
+                      "Revenue": {"units": {"USD": [
+                        {"start":"2025-01-01","end":"2025-12-31","val":2000,"accn":"0000000000-26-000002","form":"20-F","filed":"2026-03-01","fp":"FY"}
+                      ]}},
+                      "ProfitLoss": {"units": {"USD": [
+                        {"start":"2025-01-01","end":"2025-12-31","val":300,"accn":"0000000000-26-000002","form":"20-F","filed":"2026-03-01","fp":"FY"}
+                      ]}},
+                      "DilutedEarningsLossPerShare": {"units": {"USD/shares": [
+                        {"end":"2025-12-31","val":1.25,"accn":"0000000000-26-000002","form":"20-F","filed":"2026-03-01","fp":"FY"}
+                      ]}},
+                      "ProfitLossFromOperatingActivities": {"units": {"USD": [
+                        {"start":"2025-01-01","end":"2025-12-31","val":400,"accn":"0000000000-26-000002","form":"20-F","filed":"2026-03-01","fp":"FY"}
+                      ]}}
+                    }
+                  }
+                }
+                """;
+        SecurityMaster security = new SecurityMaster(4663,
+                "0x3333333333333333333333333333333333333333", "0001046179", "Taiwan Semiconductor Manufacturing Company Limited",
+                "SEC_COMPANY_FACTS_MAPPING", "https://data.sec.gov/api/xbrl/companyfacts/CIK0001046179.json",
+                Instant.parse("2026-12-22T00:00:00Z"), SecurityMaster.QualityStatus.VERIFIED);
+
+        List<FinancialMetricObservation> observations = new SecCompanyFactsNormalizer()
+                .normalize(security, JSON.readTree(payload), Instant.parse("2026-12-22T01:00:00Z"));
+
+        assertEquals(4, observations.size());
+        assertEquals("20", observations.stream()
+                .filter(item -> item.metric() == FinancialMetricObservation.Metric.OPERATING_MARGIN)
+                .findFirst().orElseThrow().value());
+    }
+
 }

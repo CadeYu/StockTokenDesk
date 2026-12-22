@@ -1,17 +1,146 @@
 [
-  {"ticker":"ANT","cik":"0002130357","classification":"NO_SEC_COMPANY_FACTS","status":"UNRESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0002130357.json","reason":"The SEC Company Facts response contains no facts for this CIK."},
-  {"ticker":"ASML","cik":"0000937966","classification":"FOREIGN_ISSUER_20F_SUPPORTED","status":"RESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0000937966.json","reason":"Facts are filed on 20-F/20-F/A; the normalizer now accepts these annual foreign-issuer filings.","latestPeriodEnd":"2025-12-31","verifiedMetricCount":4},
-  {"ticker":"BABA","cik":"0001577552","classification":"FOREIGN_ISSUER_20F_SUPPORTED","status":"RESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0001577552.json","reason":"Facts are filed on 20-F; the normalizer now accepts annual foreign-issuer filings.","latestPeriodEnd":"2026-03-31","verifiedMetricCount":4},
-  {"ticker":"BULL","cik":"0001866364","classification":"FOREIGN_ISSUER_20F_SUPPORTED","status":"RESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0001866364.json","reason":"Facts are filed on 20-F; the normalizer now accepts annual foreign-issuer filings.","latestPeriodEnd":"2025-12-31","verifiedMetricCount":2},
-  {"ticker":"FUTU","cik":"0001754581","classification":"FOREIGN_ISSUER_20F_SUPPORTED","status":"RESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0001754581.json","reason":"Facts are filed on 20-F; the normalizer now accepts annual foreign-issuer filings.","latestPeriodEnd":"2025-12-31","verifiedMetricCount":4},
-  {"ticker":"NBIS","cik":"0001513845","classification":"FOREIGN_ISSUER_20F_SUPPORTED","status":"RESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0001513845.json","reason":"Facts are filed on 20-F/20-F/A; the normalizer now accepts these annual foreign-issuer filings.","latestPeriodEnd":"2025-12-31","verifiedMetricCount":4},
-  {"ticker":"NU","cik":"0001691493","classification":"NO_SEC_COMPANY_FACTS","status":"UNRESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0001691493.json","reason":"The SEC Company Facts response contains no facts for this CIK."},
-  {"ticker":"POET","cik":"0001437424","classification":"NO_SUPPORTED_PERIODIC_FACTS","status":"UNRESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0001437424.json","reason":"The response contains only one fact and no supported 10-Q, 10-K, 20-F, or 20-F/A observation for the homepage metric model."},
-  {"ticker":"SIMO","cik":"0001329394","classification":"FOREIGN_ISSUER_20F_SUPPORTED","status":"RESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0001329394.json","reason":"Facts are filed on 20-F/20-F/A; the normalizer now accepts these annual foreign-issuer filings.","latestPeriodEnd":"2025-12-31","verifiedMetricCount":4},
-  {"ticker":"SKHY","cik":"0002120882","classification":"NO_SEC_COMPANY_FACTS","status":"UNRESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0002120882.json","reason":"The SEC Company Facts response contains no facts for this CIK."},
-  {"ticker":"SPY","cik":"0000884394","classification":"ETF_IDENTITY_REQUIRED","status":"UNRESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0000884394.json","reason":"The Company Facts endpoint has no record for this fund CIK. The token must not be treated as an ordinary company until a fund identity evidence record is approved."},
-  {"ticker":"TSEM","cik":"0000928876","classification":"FOREIGN_ISSUER_20F_SUPPORTED","status":"RESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0000928876.json","reason":"Facts are filed on 20-F/20-F/A; the normalizer now accepts these annual foreign-issuer filings.","latestPeriodEnd":"2025-12-31","verifiedMetricCount":4},
-  {"ticker":"TSM","cik":"0001046179","classification":"NO_SEC_COMPANY_FACTS","status":"UNRESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0001046179.json","reason":"The SEC Company Facts response contains no facts for this CIK."},
-  {"ticker":"UMC","cik":"0001033767","classification":"NO_SEC_COMPANY_FACTS","status":"UNRESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0001033767.json","reason":"The SEC Company Facts response contains no facts for this CIK."},
-  {"ticker":"XNDU","cik":"0002097163","classification":"FOREIGN_ISSUER_20F_SUPPORTED","status":"RESOLVED","sourceUrl":"https://data.sec.gov/api/xbrl/companyfacts/CIK0002097163.json","reason":"The response contains a supported 20-F annual observation; registration-statement facts are not used as a substitute.","latestPeriodEnd":"2025-12-31","verifiedMetricCount":2}
+  {
+    "ticker": "ANT",
+    "cik": "0002130357",
+    "classification": "NO_SEC_COMPANY_FACTS",
+    "status": "UNRESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002130357.json",
+    "reason": "The SEC Company Facts response contains no facts for this CIK."
+  },
+  {
+    "ticker": "ASML",
+    "cik": "0000937966",
+    "classification": "FOREIGN_ISSUER_20F_SUPPORTED",
+    "status": "RESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000937966.json",
+    "reason": "Facts are filed on 20-F/20-F/A; the normalizer now accepts these annual foreign-issuer filings.",
+    "latestPeriodEnd": "2025-12-31",
+    "verifiedMetricCount": 4
+  },
+  {
+    "ticker": "BABA",
+    "cik": "0001577552",
+    "classification": "FOREIGN_ISSUER_20F_SUPPORTED",
+    "status": "RESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001577552.json",
+    "reason": "Facts are filed on 20-F; the normalizer now accepts annual foreign-issuer filings.",
+    "latestPeriodEnd": "2026-03-31",
+    "verifiedMetricCount": 4
+  },
+  {
+    "ticker": "BULL",
+    "cik": "0001866364",
+    "classification": "FOREIGN_ISSUER_20F_SUPPORTED",
+    "status": "RESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001866364.json",
+    "reason": "Facts are filed on 20-F; the normalizer now accepts annual foreign-issuer filings.",
+    "latestPeriodEnd": "2025-12-31",
+    "verifiedMetricCount": 2
+  },
+  {
+    "ticker": "FUTU",
+    "cik": "0001754581",
+    "classification": "FOREIGN_ISSUER_20F_SUPPORTED",
+    "status": "RESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001754581.json",
+    "reason": "Facts are filed on 20-F; the normalizer now accepts annual foreign-issuer filings.",
+    "latestPeriodEnd": "2025-12-31",
+    "verifiedMetricCount": 4
+  },
+  {
+    "ticker": "NBIS",
+    "cik": "0001513845",
+    "classification": "FOREIGN_ISSUER_20F_SUPPORTED",
+    "status": "RESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001513845.json",
+    "reason": "Facts are filed on 20-F/20-F/A; the normalizer now accepts these annual foreign-issuer filings.",
+    "latestPeriodEnd": "2025-12-31",
+    "verifiedMetricCount": 4
+  },
+  {
+    "ticker": "NU",
+    "cik": "0001691493",
+    "classification": "IFRS_20F_SUPPORTED",
+    "status": "RESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001691493.json",
+    "reason": "The SEC Company Facts response uses ifrs-full facts in 20-F filings; the normalizer now maps IFRS Revenue, ProfitLoss and EPS.",
+    "latestPeriodEnd": "2024-12-31",
+    "verifiedMetricCount": 3
+  },
+  {
+    "ticker": "POET",
+    "cik": "0001437424",
+    "classification": "IFRS_20F_SUPPORTED",
+    "status": "RESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001437424.json",
+    "reason": "The SEC Company Facts response uses ifrs-full facts in 20-F/20-F/A filings; the normalizer now maps IFRS Revenue, ProfitLoss and EPS.",
+    "latestPeriodEnd": "2025-12-31",
+    "verifiedMetricCount": 3
+  },
+  {
+    "ticker": "SIMO",
+    "cik": "0001329394",
+    "classification": "FOREIGN_ISSUER_20F_SUPPORTED",
+    "status": "RESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001329394.json",
+    "reason": "Facts are filed on 20-F/20-F/A; the normalizer now accepts these annual foreign-issuer filings.",
+    "latestPeriodEnd": "2025-12-31",
+    "verifiedMetricCount": 4
+  },
+  {
+    "ticker": "SKHY",
+    "cik": "0002120882",
+    "classification": "NO_SEC_COMPANY_FACTS",
+    "status": "UNRESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002120882.json",
+    "reason": "The SEC Company Facts response contains no facts for this CIK."
+  },
+  {
+    "ticker": "SPY",
+    "cik": "0000884394",
+    "classification": "ETF_IDENTITY_REQUIRED",
+    "status": "UNRESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000884394.json",
+    "reason": "The Company Facts endpoint has no record for this fund CIK. The token must not be treated as an ordinary company until a fund identity evidence record is approved."
+  },
+  {
+    "ticker": "TSEM",
+    "cik": "0000928876",
+    "classification": "FOREIGN_ISSUER_20F_SUPPORTED",
+    "status": "RESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000928876.json",
+    "reason": "Facts are filed on 20-F/20-F/A; the normalizer now accepts these annual foreign-issuer filings.",
+    "latestPeriodEnd": "2025-12-31",
+    "verifiedMetricCount": 4
+  },
+  {
+    "ticker": "TSM",
+    "cik": "0001046179",
+    "classification": "IFRS_20F_SUPPORTED",
+    "status": "RESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001046179.json",
+    "reason": "The SEC Company Facts response uses ifrs-full facts in 20-F filings; the normalizer now maps IFRS Revenue, ProfitLoss, EPS and operating activities.",
+    "latestPeriodEnd": "2024-12-31",
+    "verifiedMetricCount": 4
+  },
+  {
+    "ticker": "UMC",
+    "cik": "0001033767",
+    "classification": "IFRS_20F_SUPPORTED",
+    "status": "RESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001033767.json",
+    "reason": "The SEC Company Facts response uses ifrs-full facts in 20-F filings; the normalizer now maps IFRS Revenue, ProfitLoss, EPS and operating activities.",
+    "latestPeriodEnd": "2024-12-31",
+    "verifiedMetricCount": 4
+  },
+  {
+    "ticker": "XNDU",
+    "cik": "0002097163",
+    "classification": "FOREIGN_ISSUER_20F_SUPPORTED",
+    "status": "RESOLVED",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002097163.json",
+    "reason": "The response contains a supported 20-F annual observation; registration-statement facts are not used as a substitute.",
+    "latestPeriodEnd": "2025-12-31",
+    "verifiedMetricCount": 2
+  }
 ]

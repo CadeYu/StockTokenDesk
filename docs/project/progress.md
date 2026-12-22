@@ -915,3 +915,23 @@ npm --prefix frontend run build
 ```
 
 下一步不是把剩余 7 条强行填满，而是单独完成 `SPY` 的基金身份证据审核，并决定是否为没有 SEC Company Facts 的普通证券保持“暂无确认财报”状态。
+
+### F16.7A-12 外国发行人 IFRS 财报支持（2026-12-22）
+
+本 feature 已完成：
+
+- 核查 `ANT`、`NU`、`POET`、`SKHY`、`TSM`、`UMC` 的 SEC Company Facts 命名空间和申报类型；
+- normalizer 增加 `ifrs-full` Revenue、ProfitLoss、EPS 和 operating activities 映射；
+- `NU`、`POET`、`TSM`、`UMC` 通过 `20-F`/`20-F/A` 产生真实财报观察值；
+- `6-K` 和 `S-1` 仍不会被当作普通季度或年度财报直接展示；
+- 当前真实覆盖结果为 `FINANCIAL_READY=187`、`FUND_PROFILE_READY=15`、`NO_FINANCIAL_OBSERVATION=3`；
+- 当前剩余缺口为 `ANT`、`SKHY` 和需要基金身份核验的 `SPY`；
+- 逐条证据快照已更新到 `docs/project/snapshots/2026-12-22-sec-financial-gap-review.json`。
+
+验证结果：
+
+```text
+mvn -q -f backend/pom.xml -Dtest=SecCompanyFactsNormalizerTest test
+CATALOG_DB_URL='jdbc:mysql://127.0.0.1:3306/stocktokendesk' CATALOG_DB_USER='root' CATALOG_DB_PASSWORD='<local-password>' mvn -q -f backend/pom.xml exec:java -Dexec.mainClass=dev.stocktokendesk.catalog.CatalogCli -Dexec.args=financial-sync
+CATALOG_DB_URL='jdbc:mysql://127.0.0.1:3306/stocktokendesk' CATALOG_DB_USER='root' CATALOG_DB_PASSWORD='<local-password>' mvn -q -f backend/pom.xml exec:java -Dexec.mainClass=dev.stocktokendesk.catalog.CatalogCli -Dexec.args=financial-coverage
+```

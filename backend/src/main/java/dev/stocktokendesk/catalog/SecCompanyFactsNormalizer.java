@@ -11,19 +11,35 @@ import java.util.List;
 import java.util.Map;
 
 final class SecCompanyFactsNormalizer {
-    private static final List<String> REVENUE_TAGS = List.of(
+    private static final List<String> US_GAAP_REVENUE_TAGS = List.of(
             "RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet");
-    private static final List<String> NET_INCOME_TAGS = List.of("NetIncomeLoss", "ProfitLoss");
-    private static final List<String> EPS_TAGS = List.of("EarningsPerShareDiluted", "EarningsPerShareBasic");
-    private static final String OPERATING_INCOME_TAG = "OperatingIncomeLoss";
+    private static final List<String> US_GAAP_NET_INCOME_TAGS = List.of("NetIncomeLoss", "ProfitLoss");
+    private static final List<String> US_GAAP_EPS_TAGS = List.of("EarningsPerShareDiluted", "EarningsPerShareBasic");
+    private static final String US_GAAP_OPERATING_INCOME_TAG = "OperatingIncomeLoss";
+    private static final List<String> IFRS_REVENUE_TAGS = List.of("Revenue", "RevenueFromContractsWithCustomers");
+    private static final List<String> IFRS_NET_INCOME_TAGS = List.of("ProfitLoss", "ProfitLossAttributableToOwnersOfParent");
+    private static final List<String> IFRS_EPS_TAGS = List.of(
+            "DilutedEarningsLossPerShare", "BasicEarningsLossPerShare", "BasicAndDilutedEarningsLossPerShare");
+    private static final String IFRS_OPERATING_INCOME_TAG = "ProfitLossFromOperatingActivities";
 
     List<FinancialMetricObservation> normalize(SecurityMaster security, JsonNode document, Instant observedAt) {
         Map<MetricKey, Fact> selected = new HashMap<>();
-        selectLatest(selected, document, FinancialMetricObservation.Metric.REVENUE, REVENUE_TAGS, false);
-        selectLatest(selected, document, FinancialMetricObservation.Metric.NET_INCOME, NET_INCOME_TAGS, false);
-        selectLatest(selected, document, FinancialMetricObservation.Metric.EPS, EPS_TAGS, true);
-        selectLatest(selected, document, FinancialMetricObservation.Metric.OPERATING_MARGIN,
-                List.of(OPERATING_INCOME_TAG), false);
+        selectLatest(selected, document, "us-gaap", FinancialMetricObservation.Metric.REVENUE,
+                US_GAAP_REVENUE_TAGS, false);
+        selectLatest(selected, document, "us-gaap", FinancialMetricObservation.Metric.NET_INCOME,
+                US_GAAP_NET_INCOME_TAGS, false);
+        selectLatest(selected, document, "us-gaap", FinancialMetricObservation.Metric.EPS,
+                US_GAAP_EPS_TAGS, true);
+        selectLatest(selected, document, "us-gaap", FinancialMetricObservation.Metric.OPERATING_MARGIN,
+                List.of(US_GAAP_OPERATING_INCOME_TAG), false);
+        selectLatest(selected, document, "ifrs-full", FinancialMetricObservation.Metric.REVENUE,
+                IFRS_REVENUE_TAGS, false);
+        selectLatest(selected, document, "ifrs-full", FinancialMetricObservation.Metric.NET_INCOME,
+                IFRS_NET_INCOME_TAGS, false);
+        selectLatest(selected, document, "ifrs-full", FinancialMetricObservation.Metric.EPS,
+                IFRS_EPS_TAGS, true);
+        selectLatest(selected, document, "ifrs-full", FinancialMetricObservation.Metric.OPERATING_MARGIN,
+                List.of(IFRS_OPERATING_INCOME_TAG), false);
 
         List<FinancialMetricObservation> observations = new ArrayList<>();
         Fact revenue = selected.get(new MetricKey(FinancialMetricObservation.Metric.REVENUE));
@@ -37,10 +53,10 @@ final class SecCompanyFactsNormalizer {
         return observations;
     }
 
-    private static void selectLatest(Map<MetricKey, Fact> selected, JsonNode document,
+    private static void selectLatest(Map<MetricKey, Fact> selected, JsonNode document, String namespace,
                                      FinancialMetricObservation.Metric metric, List<String> tags, boolean perShare) {
         for (String tag : tags) {
-            JsonNode units = document.path("facts").path("us-gaap").path(tag).path("units");
+            JsonNode units = document.path("facts").path(namespace).path(tag).path("units");
             if (!units.isObject()) continue;
             for (java.util.Iterator<String> names = units.fieldNames(); names.hasNext();) {
                 String unit = names.next();

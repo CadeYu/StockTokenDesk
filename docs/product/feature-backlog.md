@@ -964,3 +964,27 @@ NO_FINANCIAL_OBSERVATION 7
 - `SPY`：应按 ETF 继续核验基金身份，不能按普通公司财报处理。
 
 证据快照：`docs/project/snapshots/2026-12-22-sec-financial-gap-review.json`。
+
+## F16.7A-12 · 外国发行人 IFRS 财报支持（2026-12-22）
+
+**已完成**：
+
+- 支持 SEC Company Facts 的 `ifrs-full` 命名空间；
+- 支持外国发行人的 `20-F` 和 `20-F/A` 年报；
+- 支持 Revenue、ProfitLoss、EPS 和 operating activities 到首页四项指标的映射；
+- `NU`、`POET`、`TSM`、`UMC` 已产生真实财报观察值；
+- 不使用 `6-K` 或 `S-1` 直接伪造季度财报。
+
+**当前覆盖**：
+
+```text
+FINANCIAL_READY          187
+FUND_PROFILE_READY        15
+NO_FINANCIAL_OBSERVATION   3
+```
+
+**剩余处理**：
+
+- `ANT` 保持无确认定期财报状态；
+- `SKHY` 保持无可用 Company Facts 经营事实状态；
+- `SPY` 先完成基金身份审核，不按普通证券处理。
