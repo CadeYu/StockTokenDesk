@@ -10,6 +10,7 @@ const STATUS_OPTIONS: Array<"ALL" | FinancialCoverageStatus> = [
   "NO_FINANCIAL_OBSERVATION",
   "SECURITY_REVIEW_REQUIRED",
   "FUND_REVIEW_REQUIRED",
+  "FUND_PROFILE_READY",
 ];
 
 function formatStatus(status: FinancialCoverageStatus): string {
@@ -90,6 +91,7 @@ export function FinancialCoverageConsole() {
           <section className="coverage-summary" aria-label="Financial coverage summary">
             <article><strong>{report.totalAssets}</strong><span>Total assets</span></article>
             <article className="is-ready"><strong>{report.readyAssets}</strong><span>Financial ready</span></article>
+            <article className="is-fund"><strong>{report.fundProfileAssets}</strong><span>Fund profile ready</span></article>
             <article className="is-missing"><strong>{report.noObservationAssets}</strong><span>No observation</span></article>
             <article className="is-review"><strong>{report.securityReviewRequiredAssets}</strong><span>Security review</span></article>
             <article className="is-fund"><strong>{report.fundReviewRequiredAssets}</strong><span>Fund review</span></article>
@@ -105,13 +107,13 @@ export function FinancialCoverageConsole() {
             </div>
             <div className="coverage-table-wrap">
               <table>
-                <thead><tr><th>Ticker</th><th>Coverage status</th><th>Metrics</th><th>Latest period</th><th>Security</th><th>Fund identity</th><th>Homepage</th></tr></thead>
+                <thead><tr><th>Ticker</th><th>Coverage status</th><th>Metrics</th><th>Latest period</th><th>Reason</th><th>Security</th><th>Fund identity</th><th>Homepage</th></tr></thead>
                 <tbody>
                   {visibleAssets.map(asset => <tr key={`${asset.chainId}:${asset.contractAddress}`}>
                     <td><a className="coverage-ticker-link" href={assetHomepagePath(asset)}>{asset.ticker}</a><small>{asset.tokenName}</small></td>
                     <td><span className={`coverage-status coverage-status-${asset.status.toLowerCase()}`}>{formatStatus(asset.status)}</span></td>
                     <td>{asset.verifiedMetricCount}</td>
-                    <td>{formatPeriod(asset.latestPeriodEnd)}</td>
+                    <td>{formatPeriod(asset.latestPeriodEnd)}</td><td>{asset.reason}</td>
                     <td>{asset.securityStatus}</td>
                     <td>{asset.fundQualityStatus}</td>
                     <td><a className="coverage-homepage-link" href={assetHomepagePath(asset)}>Open asset page ↗</a></td>

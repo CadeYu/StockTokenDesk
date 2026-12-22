@@ -893,3 +893,25 @@ security_master_review           -> RETIRED
 ```
 
 缺少基金证据或错误使用普通 SEC ticker source 时，批准请求被拒绝，数据库不会发布半成品证券身份。持久化测试已覆盖 ETF 队列展示、批准与基金身份提升、退休降级、普通股票既有审批和缺少 mutual fund evidence 的拒绝路径。
+
+### F16.7A-11 ETF 财报语义与普通证券缺口核查（2026-12-22）
+
+本 feature 已完成第一轮实现和真实数据验证：
+
+- 财报覆盖报告新增 `FUND_PROFILE_READY`，15 条已核验 ETF 不再计入普通财报缺口；
+- ETF 首页在没有公司财报时显示基金资料适用说明，不显示伪造的公司财报数字；
+- 已核验 ETF 从 Company Facts 同步任务中跳过；
+- normalizer 支持外国发行人的 `20-F` 和 `20-F/A` 年度事实；
+- 15 条初始普通证券缺口中 8 条已经通过 `20-F` 支持得到财报观察值；
+- 当前真实覆盖结果为：`FINANCIAL_READY=183`、`FUND_PROFILE_READY=15`、`NO_FINANCIAL_OBSERVATION=7`、`SECURITY_REVIEW_REQUIRED=0`、`FUND_REVIEW_REQUIRED=0`；
+- 7 条剩余缺口及其原因保存在 `docs/project/snapshots/2026-12-22-sec-financial-gap-review.json`。
+
+专项验证：
+
+```text
+mvn -q -f backend/pom.xml -Dtest=FinancialCoverageServiceTest,AssetHomepageFundIdentityPresentationTest,SecCompanyFactsNormalizerTest test
+mvn -q -f backend/pom.xml -DskipTests compile
+npm --prefix frontend run build
+```
+
+下一步不是把剩余 7 条强行填满，而是单独完成 `SPY` 的基金身份证据审核，并决定是否为没有 SEC Company Facts 的普通证券保持“暂无确认财报”状态。

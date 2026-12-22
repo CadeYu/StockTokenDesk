@@ -6,6 +6,7 @@ import java.util.List;
 public record FinancialCoverageReport(
         int totalAssets,
         int readyAssets,
+        int fundProfileAssets,
         int noObservationAssets,
         int securityReviewRequiredAssets,
         int fundReviewRequiredAssets,
@@ -23,14 +24,17 @@ public record FinancialCoverageReport(
             Status status,
             String securityStatus,
             String fundQualityStatus,
+            String securityType,
             long verifiedMetricCount,
-            LocalDate latestPeriodEnd) {
+            LocalDate latestPeriodEnd,
+            String reason) {
     }
 
     public enum Status {
         FINANCIAL_READY,
         NO_FINANCIAL_OBSERVATION,
         SECURITY_REVIEW_REQUIRED,
-        FUND_REVIEW_REQUIRED
+        FUND_REVIEW_REQUIRED,
+        FUND_PROFILE_READY
     }
 }

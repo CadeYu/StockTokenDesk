@@ -935,3 +935,32 @@ security_type           ETF       15
 ```
 
 这次审核只发布了基金身份和证券主数据，不代表已经有 ETF 财报观察值。当前财报覆盖报告为 `175 FINANCIAL_READY`、`30 NO_FINANCIAL_OBSERVATION`、`0 FUND_REVIEW_REQUIRED`。ETF 首页会显示“没有确认财报观察值”，不会伪造基金财务数字。
+
+## F16.7A-11 · ETF 财报语义与普通证券财报缺口核查（2026-12-22）
+
+**目标**：让资产首页和运营审核页面区分“基金不适用公司财报”和“普通证券确实没有可展示财报”。
+
+**已完成**：
+
+- 新增 `FUND_PROFILE_READY` 覆盖状态；
+- ETF 只展示已核验的基金身份资料，不强制展示公司 Revenue、Net income、EPS、Operating margin；
+- 已审核 ETF 跳过 Company Facts 同步；
+- 支持 `20-F`/`20-F/A`，为外国发行人补齐年度财报观察值；
+- 运营页面展示证券类型和覆盖原因；
+- 生成 15 条初始缺口的 SEC 审核快照。
+
+**真实结果**：
+
+```text
+FINANCIAL_READY       183
+FUND_PROFILE_READY     15
+NO_FINANCIAL_OBSERVATION 7
+```
+
+**未完成且不能伪造**：
+
+- `ANT`、`NU`、`SKHY`、`TSM`、`UMC`：当前 SEC Company Facts 没有可用事实；
+- `POET`：没有支持的定期报告事实；
+- `SPY`：应按 ETF 继续核验基金身份，不能按普通公司财报处理。
+
+证据快照：`docs/project/snapshots/2026-12-22-sec-financial-gap-review.json`。

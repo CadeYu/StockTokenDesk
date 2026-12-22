@@ -160,8 +160,10 @@ final class AssetHomepageService {
 
     static AssetHomepageContext.SectionStatus financialMetricsStatus(
             List<FinancialMetricObservation> metrics, AssetHomepageContext.FundIdentityPresentation fundIdentity) {
-        if (fundIdentity != null && fundIdentity.qualityStatus() != SecurityFundIdentity.QualityStatus.VERIFIED) {
-            return fundReviewRequiredStatus(fundIdentity);
+        if (fundIdentity != null) {
+            return fundIdentity.qualityStatus() == SecurityFundIdentity.QualityStatus.VERIFIED
+                    ? fundProfileAvailableStatus(fundIdentity)
+                    : fundReviewRequiredStatus(fundIdentity);
         }
         if (metrics.isEmpty()) {
             return new AssetHomepageContext.SectionStatus(AssetHomepageContext.Status.UNAVAILABLE,
@@ -178,8 +180,10 @@ final class AssetHomepageService {
 
     static AssetHomepageContext.SectionStatus filingStatus(
             List<FinancialMetricObservation> metrics, AssetHomepageContext.FundIdentityPresentation fundIdentity) {
-        if (fundIdentity != null && fundIdentity.qualityStatus() != SecurityFundIdentity.QualityStatus.VERIFIED) {
-            return fundReviewRequiredStatus(fundIdentity);
+        if (fundIdentity != null) {
+            return fundIdentity.qualityStatus() == SecurityFundIdentity.QualityStatus.VERIFIED
+                    ? fundProfileAvailableStatus(fundIdentity)
+                    : fundReviewRequiredStatus(fundIdentity);
         }
         if (metrics.isEmpty()) {
             return new AssetHomepageContext.SectionStatus(AssetHomepageContext.Status.UNAVAILABLE,
@@ -189,6 +193,13 @@ final class AssetHomepageService {
         return new AssetHomepageContext.SectionStatus(AssetHomepageContext.Status.VERIFIED,
                 latest.source(), latest.sourceUrl(), latest.observedAt(),
                 "The latest stored financial observations are linked to filing facts.");
+    }
+
+    private static AssetHomepageContext.SectionStatus fundProfileAvailableStatus(
+            AssetHomepageContext.FundIdentityPresentation fundIdentity) {
+        return new AssetHomepageContext.SectionStatus(AssetHomepageContext.Status.AVAILABLE,
+                fundIdentity.sourceName(), fundIdentity.sourceUrl(), fundIdentity.observedAt(),
+                "This asset is a fund. Company financial statement metrics are not applicable; use the verified fund identity below.");
     }
 
     private static AssetHomepageContext.SectionStatus fundReviewRequiredStatus(

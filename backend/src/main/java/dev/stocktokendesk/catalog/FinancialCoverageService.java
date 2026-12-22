@@ -24,6 +24,7 @@ final class FinancialCoverageService {
         return new FinancialCoverageReport(
                 assets.size(),
                 count(assets, FinancialCoverageReport.Status.FINANCIAL_READY),
+                count(assets, FinancialCoverageReport.Status.FUND_PROFILE_READY),
                 count(assets, FinancialCoverageReport.Status.NO_FINANCIAL_OBSERVATION),
                 count(assets, FinancialCoverageReport.Status.SECURITY_REVIEW_REQUIRED),
                 count(assets, FinancialCoverageReport.Status.FUND_REVIEW_REQUIRED),
@@ -32,6 +33,16 @@ final class FinancialCoverageService {
 
     static FinancialCoverageReport.Status classify(String securityStatus, String fundQualityStatus,
                                                     long verifiedMetricCount) {
+        return classify(securityStatus, fundQualityStatus, null, verifiedMetricCount);
+    }
+
+    static FinancialCoverageReport.Status classify(String securityStatus, String fundQualityStatus,
+                                                    String securityType, long verifiedMetricCount) {
+        if ("ETF".equals(securityType)) {
+            return "VERIFIED".equals(fundQualityStatus)
+                    ? FinancialCoverageReport.Status.FUND_PROFILE_READY
+                    : FinancialCoverageReport.Status.FUND_REVIEW_REQUIRED;
+        }
         if ("REVIEW_REQUIRED".equals(fundQualityStatus)) {
             return FinancialCoverageReport.Status.FUND_REVIEW_REQUIRED;
         }
@@ -46,9 +57,20 @@ final class FinancialCoverageService {
 
     private static FinancialCoverageReport.Asset asset(FinancialCoverageMapper.Row row) {
         return new FinancialCoverageReport.Asset(row.chainId(), row.contractAddress(), row.ticker(), row.tokenName(),
-                classify(row.securityStatus(), row.fundQualityStatus(), row.verifiedMetricCount()),
-                row.securityStatus(), row.fundQualityStatus(), row.verifiedMetricCount(),
-                row.latestPeriodEnd() == null ? null : row.latestPeriodEnd().toLocalDate());
+                classify(row.securityStatus(), row.fundQualityStatus(), row.securityType(), row.verifiedMetricCount()),
+                row.securityStatus(), row.fundQualityStatus(), row.securityType(), row.verifiedMetricCount(),
+                row.latestPeriodEnd() == null ? null : row.latestPeriodEnd().toLocalDate(),
+                reason(row.securityType(), row.fundQualityStatus(), row.verifiedMetricCount()));
+    }
+
+    private static String reason(String securityType, String fundQualityStatus, long verifiedMetricCount) {
+        if ("ETF".equals(securityType) && "VERIFIED".equals(fundQualityStatus)) {
+            return "Fund identity is verified; company financial statements are not required for this asset.";
+        }
+        if (verifiedMetricCount == 0) {
+            return "No confirmed SEC Company Facts observation is stored for this asset.";
+        }
+        return "Confirmed SEC Company Facts observations are available.";
     }
 
     private static int count(List<FinancialCoverageReport.Asset> assets, FinancialCoverageReport.Status status) {

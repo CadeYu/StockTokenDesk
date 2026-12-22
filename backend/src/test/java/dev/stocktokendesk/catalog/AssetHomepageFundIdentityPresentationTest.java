@@ -2,6 +2,7 @@ package dev.stocktokendesk.catalog;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -51,7 +52,25 @@ class AssetHomepageFundIdentityPresentationTest {
 
         AssetHomepageContext.SectionStatus result = AssetHomepageService.financialMetricsStatus(List.of(), identity);
 
-        assertEquals(AssetHomepageContext.Status.UNAVAILABLE, result.status());
+        assertEquals(AssetHomepageContext.Status.AVAILABLE, result.status());
+        assertTrue(result.reason().contains("not applicable"));
+    }
+
+    @Test
+    void hidesFundMetricsEvenWhenStaleObservationsExist() {
+        AssetHomepageContext.FundIdentityPresentation identity =
+                AssetHomepageService.fundIdentityPresentation(row("VERIFIED", "Approved fund identity"));
+        FinancialMetricObservation metric = new FinancialMetricObservation(4663,
+                "0x2222222222222222222222222222222222222222", FinancialMetricObservation.Metric.REVENUE,
+                "100", "USD", null, LocalDate.parse("2026-09-30"), "Q3", "SEC Company Facts",
+                FinancialMetricObservation.SourceType.REPORTED, "Revenue", "0000000000-00-000000",
+                "https://www.sec.gov/Archives/edgar/data", Instant.parse("2026-12-22T00:00:00Z"),
+                FinancialMetricObservation.QualityStatus.VERIFIED);
+
+        AssetHomepageContext.SectionStatus result = AssetHomepageService.financialMetricsStatus(List.of(metric), identity);
+
+        assertEquals(AssetHomepageContext.Status.AVAILABLE, result.status());
+        assertTrue(result.reason().contains("not applicable"));
     }
 
     @Test

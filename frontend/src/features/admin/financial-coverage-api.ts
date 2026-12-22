@@ -2,7 +2,8 @@ export type FinancialCoverageStatus =
   | "FINANCIAL_READY"
   | "NO_FINANCIAL_OBSERVATION"
   | "SECURITY_REVIEW_REQUIRED"
-  | "FUND_REVIEW_REQUIRED";
+  | "FUND_REVIEW_REQUIRED"
+  | "FUND_PROFILE_READY";
 
 export interface FinancialCoverageAsset {
   chainId: number;
@@ -12,13 +13,16 @@ export interface FinancialCoverageAsset {
   status: FinancialCoverageStatus;
   securityStatus: string;
   fundQualityStatus: string;
+  securityType: string | null;
   verifiedMetricCount: number;
+  reason: string;
   latestPeriodEnd: string | null;
 }
 
 export interface FinancialCoverageReport {
   totalAssets: number;
   readyAssets: number;
+  fundProfileAssets: number;
   noObservationAssets: number;
   securityReviewRequiredAssets: number;
   fundReviewRequiredAssets: number;
@@ -30,6 +34,7 @@ const STATUSES: ReadonlySet<string> = new Set([
   "NO_FINANCIAL_OBSERVATION",
   "SECURITY_REVIEW_REQUIRED",
   "FUND_REVIEW_REQUIRED",
+  "FUND_PROFILE_READY",
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -41,7 +46,8 @@ function parseAsset(value: unknown): FinancialCoverageAsset {
       || typeof value.ticker !== "string" || typeof value.tokenName !== "string"
       || typeof value.status !== "string" || !STATUSES.has(value.status)
       || typeof value.securityStatus !== "string" || typeof value.fundQualityStatus !== "string"
-      || typeof value.verifiedMetricCount !== "number"
+      || (value.securityType !== null && typeof value.securityType !== "string")
+      || typeof value.verifiedMetricCount !== "number" || typeof value.reason !== "string"
       || (value.latestPeriodEnd !== null && typeof value.latestPeriodEnd !== "string")) {
     throw new Error("Financial coverage API returned an invalid asset.");
   }
@@ -53,20 +59,23 @@ function parseAsset(value: unknown): FinancialCoverageAsset {
     status: value.status as FinancialCoverageStatus,
     securityStatus: value.securityStatus,
     fundQualityStatus: value.fundQualityStatus,
+    securityType: value.securityType as string | null,
     verifiedMetricCount: value.verifiedMetricCount,
     latestPeriodEnd: value.latestPeriodEnd,
+    reason: value.reason,
   };
 }
 
 function parseReport(value: unknown): FinancialCoverageReport {
   if (!isRecord(value) || typeof value.totalAssets !== "number" || typeof value.readyAssets !== "number"
-      || typeof value.noObservationAssets !== "number" || typeof value.securityReviewRequiredAssets !== "number"
+      || typeof value.fundProfileAssets !== "number" || typeof value.noObservationAssets !== "number" || typeof value.securityReviewRequiredAssets !== "number"
       || typeof value.fundReviewRequiredAssets !== "number" || !Array.isArray(value.assets)) {
     throw new Error("Financial coverage API returned an invalid report.");
   }
   return {
     totalAssets: value.totalAssets,
     readyAssets: value.readyAssets,
+    fundProfileAssets: value.fundProfileAssets,
     noObservationAssets: value.noObservationAssets,
     securityReviewRequiredAssets: value.securityReviewRequiredAssets,
     fundReviewRequiredAssets: value.fundReviewRequiredAssets,

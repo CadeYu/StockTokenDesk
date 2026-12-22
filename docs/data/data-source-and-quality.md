@@ -954,3 +954,34 @@ FUND_REVIEW_REQUIRED          0
 ```
 
 `NO_FINANCIAL_OBSERVATION` 不是零收入或零利润。它表示当前没有可展示的已核验财报观察值。
+
+### F16.7A-11 ETF 与普通证券的财报覆盖语义（2026-12-22）
+
+ETF 不再被强制套用普通运营公司的财报模型。财报覆盖报告使用以下状态：
+
+```text
+FINANCIAL_READY
+FUND_PROFILE_READY
+NO_FINANCIAL_OBSERVATION
+SECURITY_REVIEW_REQUIRED
+FUND_REVIEW_REQUIRED
+```
+
+`FUND_PROFILE_READY` 的含义是：基金身份已经核验，首页可以展示 registrant CIK、series ID、class ID、来源和观测时间；MVP 不要求展示 Revenue、Net income、EPS 或 Operating margin。该状态不是财报同步失败。
+
+已审核基金会从 SEC Company Facts 财报同步任务中跳过，避免把基金的 Company Facts 缺失误报为普通证券缺口。覆盖报告同时返回 `securityType` 和 `reason`，运营页面必须展示这两个语义字段。
+
+对普通证券，2026 年 12 月 22 日对最初 15 条无观察记录执行了 SEC Company Facts 核查。结果保存在：
+
+```text
+docs/project/snapshots/2026-12-22-sec-financial-gap-review.json
+```
+
+其中 8 条外国发行人仅因使用 `20-F`/`20-F/A` 而未被旧 normalizer 识别，现已支持年度 `20-F`/`20-F/A`。剩余 7 条仍保持明确缺口：5 条没有 SEC Company Facts，1 条没有支持的定期报告观察值，`SPY` 需要先完成基金身份证据审核，不能按普通公司财报处理。
+
+禁止行为：
+
+- 不能把 ETF 的公司财报缺失显示为错误或零值；
+- 不能把 `6-K`、`F-1` 等文件未经业务规则确认直接当作季度财报；
+- 不能仅凭 ticker 或名称把 `SPY` 自动发布为已核验基金；
+- 不能用其他供应商或估算数据填补当前 SEC 单一来源的缺口。

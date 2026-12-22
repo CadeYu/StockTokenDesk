@@ -30,6 +30,14 @@ class FinancialCoverageServiceTest {
     }
 
     @Test
+    void classifiesVerifiedEtfAsFundProfileReady() {
+        assertEquals(FinancialCoverageReport.Status.FUND_PROFILE_READY,
+                FinancialCoverageService.classify("VERIFIED", "VERIFIED", "ETF", 0));
+        assertEquals(FinancialCoverageReport.Status.FUND_REVIEW_REQUIRED,
+                FinancialCoverageService.classify("VERIFIED", "REVIEW_REQUIRED", "ETF", 0));
+    }
+
+    @Test
     void prioritizesFundReviewBeforeSecurityReviewAndFinancialAvailability() {
         assertEquals(FinancialCoverageReport.Status.FUND_REVIEW_REQUIRED,
                 FinancialCoverageService.classify("UNAVAILABLE", "REVIEW_REQUIRED", 0));

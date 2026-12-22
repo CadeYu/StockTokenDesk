@@ -187,8 +187,10 @@ class CatalogConfiguration {
     FinancialMetricSyncService financialMetricSyncService(SecurityMasterService securityMasterService,
                                                           SecCompanyFactsClient client,
                                                           SecCompanyFactsNormalizer normalizer,
-                                                          FinancialMetricPersistenceService persistence) {
-        return new FinancialMetricSyncService(securityMasterService, client, normalizer, persistence);
+                                                          FinancialMetricPersistenceService persistence,
+                                                          SecurityFundIdentityMapper fundIdentityMapper) {
+        return new FinancialMetricSyncService(securityMasterService, client, normalizer, persistence,
+                fundIdentityMapper);
     }
 
     @Bean

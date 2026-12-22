@@ -46,18 +46,18 @@ public final class CatalogCli {
         } else if (args.length == 1 && args[0].equals("financial-coverage")) {
             CliDiagnostics.run("financial coverage", () -> {
                 FinancialCoverageReport report = financialCoverageService().latest();
-                System.out.printf("Financial coverage: total=%d, ready=%d, no-observation=%d, security-review=%d, fund-review=%d%n",
-                        report.totalAssets(), report.readyAssets(), report.noObservationAssets(),
-                        report.securityReviewRequiredAssets(), report.fundReviewRequiredAssets());
+                System.out.printf("Financial coverage: total=%d, ready=%d, fund-profile=%d, no-observation=%d, security-review=%d, fund-review=%d%n",
+                        report.totalAssets(), report.readyAssets(), report.fundProfileAssets(),
+                        report.noObservationAssets(), report.securityReviewRequiredAssets(), report.fundReviewRequiredAssets());
                 report.assets().forEach(asset -> System.out.printf("%s | %s | metrics=%d | period=%s%n",
                         asset.ticker(), asset.status(), asset.verifiedMetricCount(), asset.latestPeriodEnd()));
             });
         } else if (args.length == 1 && args[0].equals("financial-sync")) {
             CliDiagnostics.run("financial sync", () -> {
                 FinancialMetricSyncReport report = financialSyncService().sync();
-                System.out.printf("Financial metrics synchronized: eligible=%d, assets=%d, no-observation=%d, observations=%d%n",
+                System.out.printf("Financial metrics synchronized: eligible=%d, assets=%d, no-observation=%d, fund-skipped=%d, observations=%d%n",
                         report.eligibleAssets(), report.synchronizedAssets(), report.noObservationAssets(),
-                        report.observationsWritten());
+                        report.fundAssetsSkipped(), report.observationsWritten());
             });
         } else if (args.length == 2 && args[0].equals("import")) {
             CliDiagnostics.run("catalog import", () -> {
@@ -166,7 +166,9 @@ public final class CatalogCli {
         com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
         java.net.URI baseUrl = java.net.URI.create(environment.getProperty("SEC_COMPANY_FACTS_BASE_URL", "https://data.sec.gov/api/xbrl/companyfacts"));
         SecCompanyFactsClient client = SecCompanyFactsClient.create(builder.defaultHeader("User-Agent", environment.getProperty("SEC_USER_AGENT", "StockTokenDesk/0.1 (local development)")), objectMapper, baseUrl);
-        return new FinancialMetricSyncService(new SecurityMasterService(securityMapper), client, new SecCompanyFactsNormalizer(), new FinancialMetricPersistenceService(metricMapper));
+        return new FinancialMetricSyncService(new SecurityMasterService(securityMapper), client,
+                new SecCompanyFactsNormalizer(), new FinancialMetricPersistenceService(metricMapper),
+                sessions.getMapper(SecurityFundIdentityMapper.class));
     }
 
     private static CatalogService service() {

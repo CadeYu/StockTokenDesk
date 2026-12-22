@@ -9,6 +9,7 @@
             e.token_name AS tokenName,
             COALESCE(s.quality_status, 'UNAVAILABLE') AS securityStatus,
             COALESCE(f.quality_status, 'UNAVAILABLE') AS fundQualityStatus,
+            r.security_type AS securityType,
             COUNT(CASE WHEN m.quality_status = 'VERIFIED' THEN 1 END) AS verifiedMetricCount,
             MAX(m.period_end) AS latestPeriodEnd
         FROM catalog_snapshot_entry e
@@ -18,6 +19,9 @@
             ORDER BY id DESC
             LIMIT 1
         ) latest ON latest.id = e.snapshot_id
+        LEFT JOIN security_master_review r
+            ON r.chain_id = e.chain_id
+           AND r.contract_address = e.contract_address
         LEFT JOIN security_master s
             ON s.chain_id = e.chain_id
            AND s.contract_address = e.contract_address
@@ -28,7 +32,7 @@
             ON m.chain_id = e.chain_id
            AND m.contract_address = e.contract_address
         GROUP BY e.chain_id, e.contract_address, e.ticker, e.token_name,
-                 s.quality_status, f.quality_status
+                 s.quality_status, f.quality_status, r.security_type
         ORDER BY e.ticker ASC, e.chain_id ASC, e.contract_address ASC
     </select>
 </mapper>
