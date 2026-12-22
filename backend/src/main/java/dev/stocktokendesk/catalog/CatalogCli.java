@@ -5,6 +5,7 @@ import dev.stocktokendesk.storage.MapperSessions;
 import dev.stocktokendesk.storage.ProjectDatabase;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.util.Locale;
@@ -23,6 +24,17 @@ public final class CatalogCli {
             CliDiagnostics.run("security master review batch", () -> {
                 SecurityMasterReviewBatchReport report = securityMasterReviewService().approveSecExactMatches();
                 System.out.printf("Security master reviews applied: eligible=%d, approved=%d, skipped=%d%n",
+                        report.eligible(), report.approved(), report.skipped());
+            });
+        } else if (args.length == 2 && args[0].equals("security-fund-review-batch")) {
+            CliDiagnostics.run("security fund review batch", () -> {
+                com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                List<SecurityFundReviewEvidence> evidence = objectMapper.readValue(
+                        Path.of(args[1]).toFile(),
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, SecurityFundReviewEvidence.class));
+                SecurityMasterReviewBatchReport report = securityMasterReviewService()
+                        .approveEtfFundIdentities(evidence);
+                System.out.printf("ETF fund reviews applied: eligible=%d, approved=%d, skipped=%d%n",
                         report.eligible(), report.approved(), report.skipped());
             });
         } else if (args.length == 1 && args[0].equals("company-profile-batch-sync")) {
@@ -70,7 +82,7 @@ public final class CatalogCli {
                 System.out.printf("Asset presentation %s: %d/%s%n", status, chainId, args[2]);
             });
         } else {
-            throw new IllegalArgumentException("Usage: CatalogCli migrate | import <reconciliation.json> | latest | financial-sync | company-profile-batch-sync | security-fund-identity-sync | security-master-review-batch | presentation-review <chainId> <address> <status> <reviewer> | financial-coverage");
+            throw new IllegalArgumentException("Usage: CatalogCli migrate | import <reconciliation.json> | latest | financial-sync | company-profile-batch-sync | security-fund-identity-sync | security-master-review-batch | security-fund-review-batch <evidence.json> | presentation-review <chainId> <address> <status> <reviewer> | financial-coverage");
         }
     }
 

@@ -915,3 +915,42 @@ fund identity = REVIEW_REQUIRED or UNAVAILABLE
     -> metrics remain hidden
     -> homepage explains the review blocker
 ```
+
+### F16.7A-10 实际审核执行结果（2026-12-22）
+
+15 条 ETF-like 资产已经通过现有 `security_master_review` 事务逐条发布。审核输入保存在：
+
+```text
+docs/project/snapshots/2026-12-22-sec-etf-review.json
+```
+
+执行命令：
+
+```sh
+CATALOG_DB_URL='jdbc:mysql://127.0.0.1:3306/stocktokendesk' \
+CATALOG_DB_USER='root' \
+CATALOG_DB_PASSWORD='<local-password>' \
+mvn -q -f backend/pom.xml exec:java \
+  -Dexec.mainClass=dev.stocktokendesk.catalog.CatalogCli \
+  -Dexec.args='security-fund-review-batch docs/project/snapshots/2026-12-22-sec-etf-review.json'
+```
+
+实际结果：
+
+```text
+eligible=15
+approved=15
+skipped=0
+```
+
+每条记录都核对了 RHJ Token ticker、SEC mutual fund reference 中的 registrant CIK、series ID、class ID，以及 SEC registrant submission。审核理由和来源 URL 追加到不可变 `security_master_review_event`，发布同时提升 `security_fund_identity` 和证券主数据质量状态。
+
+基金身份审核完成后，15 条 ETF-like 资产仍没有 SEC Company Facts 观察值，因此财报覆盖状态从基金待审核转为无观察值：
+
+```text
+FINANCIAL_READY             175
+NO_FINANCIAL_OBSERVATION     30
+FUND_REVIEW_REQUIRED          0
+```
+
+`NO_FINANCIAL_OBSERVATION` 不是零收入或零利润。它表示当前没有可展示的已核验财报观察值。

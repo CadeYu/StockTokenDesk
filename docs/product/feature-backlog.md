@@ -915,3 +915,23 @@ fund identity = REVIEW_REQUIRED or UNAVAILABLE
     -> metrics remain hidden
     -> homepage explains the review blocker
 ```
+
+### F16.7A-10 实际审核结果（2026-12-22）
+
+已使用受控证据快照执行 15 条 ETF-like 资产的人工审核路径：
+
+```text
+eligible=15
+approved=15
+skipped=0
+```
+
+数据库结果：
+
+```text
+security_fund_identity  VERIFIED  15
+security_master_review  APPROVED  15
+security_type           ETF       15
+```
+
+这次审核只发布了基金身份和证券主数据，不代表已经有 ETF 财报观察值。当前财报覆盖报告为 `175 FINANCIAL_READY`、`30 NO_FINANCIAL_OBSERVATION`、`0 FUND_REVIEW_REQUIRED`。ETF 首页会显示“没有确认财报观察值”，不会伪造基金财务数字。
