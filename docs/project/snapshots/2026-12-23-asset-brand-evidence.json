@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T06:28:37.530Z",
+  "generatedAt": "2026-12-23T06:35:45.754Z",
   "baseUrl": "http://127.0.0.1:8080",
   "total": 205,
   "passed": 205,
@@ -1474,8 +1474,8 @@
       "brandEvidenceStatus": "PUBLISHED_VERIFIED",
       "presentationQuality": "VERIFIED",
       "presentationReviewStatus": "APPROVED",
-      "presentationSource": "SIMPLE_ICONS_CC0",
-      "presentationSourceUrl": "https://github.com/simple-icons/simple-icons/blob/develop/icons/chase.svg",
+      "presentationSource": "JPMC_OFFICIAL_BRAND+SIMPLE_ICONS_CC0",
+      "presentationSourceUrl": "https://www.jpmorganchase.com/about",
       "logoSource": "/assets/brands/chase.svg",
       "companyProfileQuality": "VERIFIED",
       "companyProfileSource": "SECURITY_MASTER_REVIEW",

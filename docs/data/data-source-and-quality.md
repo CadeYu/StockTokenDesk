@@ -1161,3 +1161,9 @@ IDENTITY_ONLY                    160
 ```
 
 品牌资料仍然必须同时满足来源可追溯、资源已保存和展示审核通过三个条件。`SIMPLE_ICONS_CC0` 解决图形文件的著作权来源记录，但不自动代表发行方商标许可已经取得。
+
+### F16.7A-20 evidence correction
+
+`JPM` 的品牌关系现在同时保留两类证据：本地 Chase SVG 的 `SIMPLE_ICONS_CC0` 许可记录，以及 JPMorganChase 官方公司信息页面。首页响应验证以下字段保持一致：Token 地址来自目录，证券名称为 `JPMORGAN CHASE & CO`，Logo 为 `/assets/brands/chase.svg`，审核状态为 `APPROVED`，来源 URL 为官方公司信息页面。
+
+批次脚本 `scripts/research/brand-batch-20.cjs` 不再只做文件静态检查。它会调用首页 API，验证真实返回的身份、Logo、审核和来源字段。全量脚本继续负责 205 个资产的契约验收和品牌状态汇总。

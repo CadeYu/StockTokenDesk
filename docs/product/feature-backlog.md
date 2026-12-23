@@ -1132,3 +1132,11 @@ homepage passed                  205 / 205
 - [ ] 继续单独审核 ETF 产品 Logo 和基金发行方 Logo，不能按普通证券自动发布。
 
 真实验收结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=45`、`IDENTITY_ONLY=160`。
+
+### F16.7A-20 evidence correction
+
+- [x] 补充 JPMorganChase 官方公司信息页面作为 Chase 与 JPMorgan Chase & Co. 品牌关系的证据；
+- [x] 将批次脚本升级为验证真实首页响应，包括 Token 地址、证券名称、Logo、审核状态和来源 URL；
+- [x] 重新通过 205 个资产首页契约验收和品牌证据验收。
+
+此处的“已验证”仍仅表示项目已有可追溯来源并通过内部展示审核，不表示已取得发行方商标授权。主题色仍是项目展示派生值，不宣称为官方品牌规范。

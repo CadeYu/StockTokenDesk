@@ -1168,3 +1168,9 @@ IDENTITY_ONLY                    160
 ```
 
 下一批仍需逐条检查公司身份和品牌资源是否真正匹配。不能因为图标名称相似就发布，也不能把基金产品、发行方、子品牌和底层证券混为一条事实。
+
+### F16.7A-20 evidence correction
+
+对 `JPM` 的品牌关系补充了官方证据来源，并将批次验证脚本改为读取真实首页 HTTP 响应，而不是只检查 SQL 文本和本地文件。`https://www.jpmorganchase.com/about` 现在记录在首页品牌资料中，接口同时保留 `JPMORGAN CHASE & CO` 证券名称和 Chase Logo。
+
+验证结果保持不变：`homepage passed=205/205`、`PUBLISHED_VERIFIED=45`、`IDENTITY_ONLY=160`。
