@@ -998,3 +998,38 @@ NO_FINANCIAL_OBSERVATION   3
 - [x] 增加后端行为测试并通过前端生产构建。
 
 本 feature 不增加第二个财务数据供应商，也不使用估算数据填补 SEC Company Facts 的缺口。三条资产的策略记录保存在 `financial_presentation_policy`，后续可以由运营审核流程替换或退休。
+
+## F16.7A-14 · 受控资产品牌资料批量扩展与全量首页验收（2026-12-23）
+
+- [x] 增加首页全量验收脚本，逐个请求 205 个资产的真实 homepage API；
+- [x] 校验 Token 身份、公司资料、品牌展示上下文、财报展示状态、财务观察值、页面区块状态和数据质量；
+- [x] 输出品牌资料质量和财报展示状态汇总；
+- [x] 保存 2026-12-23 全量验收快照；
+- [x] 确认 205/205 个首页响应通过，HTTP 200 为 205/205；
+- [x] 保持未经审核的资产使用 `FALLBACK`，不通过 ticker 猜测或自动生成品牌资料；
+- [x] 明确品牌资料质量与财报展示状态是两条独立的发布规则。
+
+真实验收汇总：
+
+```text
+homepage responses       205
+passed                   205
+failed                     0
+VERIFIED presentation      3
+FALLBACK presentation    202
+AVAILABLE financial      187
+NOT_APPLICABLE_TO_FUND    15
+NOT_YET_AVAILABLE          1
+SOURCE_UNSUPPORTED         1
+FUND_PROFILE_REVIEW_REQUIRED 1
+```
+
+验收快照：`docs/project/snapshots/2026-12-23-asset-homepage-coverage.json`。
+
+可重复运行：
+
+```sh
+BASE_URL=http://127.0.0.1:8080 node scripts/verify/asset-homepage-coverage.cjs
+```
+
+仍未完成的是受控品牌资料本身的全量发布、外部品牌授权确认和运营审核，不是首页接口的完整性验收。

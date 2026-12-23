@@ -967,3 +967,48 @@ DATA_STALE
 mvn -q -f backend/pom.xml -Dtest=AssetHomepageFinancialPresentationTest,AssetHomepageFundIdentityPresentationTest test  PASS
 npm --prefix frontend run build  PASS
 ```
+
+## F16.7A-14 · 受控资产品牌资料批量扩展与全量首页验收（2026-12-23）
+
+本 feature 已完成全量首页验收和受控品牌资料覆盖报告。批量扩展不通过 ticker 猜测或自动生成 Logo、主题色和背景 motif；只有存在来源证据并经过审核发布的资料才标记为 `VERIFIED`，其余资产继续使用安全的通用 `FALLBACK`。
+
+真实 HTTP 验收结果：
+
+```text
+homepage responses       205
+passed                   205
+failed                     0
+HTTP 200                 205
+```
+
+资产首页展示质量：
+
+```text
+VERIFIED                   3
+FALLBACK                 202
+company profiles         205
+```
+
+财报展示状态：
+
+```text
+AVAILABLE                       187
+NOT_APPLICABLE_TO_FUND           15
+NOT_YET_AVAILABLE                 1
+SOURCE_UNSUPPORTED                1
+FUND_PROFILE_REVIEW_REQUIRED     1
+```
+
+验收脚本校验每个资产的 Token 身份、公司资料、品牌展示上下文、财报展示状态、财务观察值、页面区块状态和数据质量，不仅检查目录数量。机器可读结果保存在：
+
+```text
+docs/project/snapshots/2026-12-23-asset-homepage-coverage.json
+```
+
+可重复运行：
+
+```sh
+BASE_URL=http://127.0.0.1:8080 node scripts/verify/asset-homepage-coverage.cjs
+```
+
+本 feature 不把 `FALLBACK` 解读为公司没有 Logo，也不宣称已完成 205 个资产的真实品牌授权覆盖。后续仍需在取得可靠证据、展示许可并完成审核后，逐批发布更多品牌资料；财报状态和品牌资料质量保持独立。

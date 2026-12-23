@@ -1,0 +1,19 @@
+{
+  "total": 205,
+  "passed": 205,
+  "failed": [],
+  "httpStatusCounts": {
+    "200": 205
+  },
+  "financialDisplayStatusCounts": {
+    "AVAILABLE": 187,
+    "NOT_YET_AVAILABLE": 1,
+    "NOT_APPLICABLE_TO_FUND": 15,
+    "SOURCE_UNSUPPORTED": 1,
+    "FUND_PROFILE_REVIEW_REQUIRED": 1
+  },
+  "presentationQualityCounts": {
+    "FALLBACK": 202,
+    "VERIFIED": 3
+  }
+}

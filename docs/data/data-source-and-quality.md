@@ -1053,3 +1053,20 @@ DATA_STALE
 - `SPY` 使用 `FUND_PROFILE_REVIEW_REQUIRED`。在基金身份审核完成前，不按普通公司财报处理。
 
 前端不会根据 ticker 猜测状态。首页接口返回状态、标题、原因、来源和观测时间。缺口卡片必须说明“没有数据”的具体原因，不能显示零值，也不能把来源限制描述为公司没有财务数据。
+
+### F16.7A-14 受控品牌资料与全量首页验收口径（2026-12-23）
+
+资产首页的品牌资料质量和财报展示状态必须分别判断：
+
+- `presentation.qualityStatus=VERIFIED` 只表示该资产的品牌展示资料存在来源证据并已通过发布审核；
+- `presentation.qualityStatus=FALLBACK` 不表示公司没有 Logo、主题或背景资料，只表示当前项目没有经过发布审核、可以公开展示的品牌资料；
+- `financialPresentation.displayStatus` 只描述财报或基金资料的展示语义，不会因为品牌资料是 `FALLBACK` 而改变；
+- 未经证据和审核，不得通过 ticker、公司名称、网络搜索结果或自动生成图形把品牌资料标记为 `VERIFIED`；
+- 全量首页验收以实际 homepage HTTP 响应为边界，必须校验 Token 身份、公司资料、品牌上下文、财报展示状态、财务观察值、页面区块状态和数据质量；只检查数据库行数不能证明首页契约完整。
+
+2026-12-23 的真实验收结果为 205 个响应全部通过，品牌资料为 `VERIFIED=3`、`FALLBACK=202`。这份结果证明接口覆盖和状态语义完整，不代表 205 个资产都已经完成真实品牌授权或运营发布。可重复运行的脚本和机器可读快照分别为：
+
+```text
+scripts/verify/asset-homepage-coverage.cjs
+docs/project/snapshots/2026-12-23-asset-homepage-coverage.json
+```
