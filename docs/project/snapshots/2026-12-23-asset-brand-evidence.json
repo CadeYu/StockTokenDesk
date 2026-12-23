@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T03:42:41.567Z",
+  "generatedAt": "2026-12-23T06:28:37.530Z",
   "baseUrl": "http://127.0.0.1:8080",
   "total": 205,
   "passed": 205,
   "failed": [],
   "brandEvidenceStatusCounts": {
-    "IDENTITY_ONLY": 161,
-    "PUBLISHED_VERIFIED": 44
+    "IDENTITY_ONLY": 160,
+    "PUBLISHED_VERIFIED": 45
   },
   "assets": [
     {
@@ -1471,12 +1471,12 @@
       "contractAddress": "0x07c44da0848960bff894f17584db8b2f60b2409e",
       "valid": true,
       "error": null,
-      "brandEvidenceStatus": "IDENTITY_ONLY",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "presentationSource": "SECURITY_MASTER_REVIEW",
-      "presentationSourceUrl": "internal://security-master-review",
-      "logoSource": null,
+      "brandEvidenceStatus": "PUBLISHED_VERIFIED",
+      "presentationQuality": "VERIFIED",
+      "presentationReviewStatus": "APPROVED",
+      "presentationSource": "SIMPLE_ICONS_CC0",
+      "presentationSourceUrl": "https://github.com/simple-icons/simple-icons/blob/develop/icons/chase.svg",
+      "logoSource": "/assets/brands/chase.svg",
       "companyProfileQuality": "VERIFIED",
       "companyProfileSource": "SECURITY_MASTER_REVIEW",
       "companyProfileSourceUrl": "internal://security-master-review"

@@ -1146,3 +1146,18 @@ IDENTITY_ONLY                    161
 ```
 
 `IDENTITY_ONLY` 不是错误，也不是零值。它表示首页有可核验的 Token/证券身份，但没有经过本项目发布审核的品牌 Logo 和外部来源。对于这些资产，系统继续返回通用视觉 fallback；没有明确来源时不得通过 ticker、名称模糊匹配或自动生成图形升级为 `VERIFIED`。
+
+### F16.7A-20 第五批受控品牌资料（2026-12-23）
+
+`JPM` 使用 Chase 品牌 Logo，但证券主数据仍使用已核验的 `JPMorgan Chase & Co.`。这是“证券身份”和“展示品牌”分离的明确案例：Logo 不得反向覆盖法律实体名称、Ticker 或 Token 身份。
+
+本批验证结果：
+
+```text
+homepage passed                  205 / 205
+PUBLISHED_VERIFIED                45
+CURATED_WITHOUT_EXTERNAL_EVIDENCE  0
+IDENTITY_ONLY                    160
+```
+
+品牌资料仍然必须同时满足来源可追溯、资源已保存和展示审核通过三个条件。`SIMPLE_ICONS_CC0` 解决图形文件的著作权来源记录，但不自动代表发行方商标许可已经取得。

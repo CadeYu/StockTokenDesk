@@ -1153,3 +1153,18 @@ IDENTITY_ONLY                    161
 ```
 
 剩余 161 个资产没有可发布的、已完成名称匹配和来源记录的品牌资源。本批不使用模糊搜索、ticker 猜测或无许可证图片填空。下一批继续从明确的官方/许可来源中逐条补齐，ETF 仍按基金身份单独处理。
+
+## F16.7A-20 · 受控品牌资料种子扩展第五批（2026-12-23）
+
+本批发布 `JPM` 的 Chase 品牌 Logo。`JPM` 的证券身份仍然是 `JPMorgan Chase & Co.`，Chase 只作为其消费者品牌标识展示，不改变证券主数据，也不把 Chase 当成独立 Token 或独立证券。
+
+本批使用项目内本地 SVG，并记录 `SIMPLE_ICONS_CC0` 来源 URL、审核人和 `APPROVED` 状态。真实验收结果：
+
+```text
+homepage passed                  205 / 205
+PUBLISHED_VERIFIED                45
+CURATED_WITHOUT_EXTERNAL_EVIDENCE  0
+IDENTITY_ONLY                    160
+```
+
+下一批仍需逐条检查公司身份和品牌资源是否真正匹配。不能因为图标名称相似就发布，也不能把基金产品、发行方、子品牌和底层证券混为一条事实。

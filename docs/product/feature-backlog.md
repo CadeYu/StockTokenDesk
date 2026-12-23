@@ -1120,3 +1120,15 @@ homepage passed                  205 / 205
 - [ ] 取得外部品牌素材的正式展示授权仍是发布前置条件，不因资源使用 CC0 或开源来源而自动视为发行方授权。
 
 真实验收结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=44`、`IDENTITY_ONLY=161`。
+
+## F16.7A-20 · 受控品牌资料种子扩展第五批（2026-12-23）
+
+- [x] 为 `JPM` 发布 Chase 品牌 Logo；
+- [x] 在展示摘要中明确 Chase 是 JPMorgan Chase & Co. 的消费者品牌，保留证券身份不变；
+- [x] 记录本地 SVG、`SIMPLE_ICONS_CC0` 来源、来源 URL 和 `APPROVED` 审核状态；
+- [x] 通过可重复的 `scripts/research/brand-batch-20.cjs` 检查迁移、资源和来源字段；
+- [x] 通过 205 个资产首页契约验收和品牌证据验收；
+- [ ] 继续处理剩余 160 个 `IDENTITY_ONLY` 资产；
+- [ ] 继续单独审核 ETF 产品 Logo 和基金发行方 Logo，不能按普通证券自动发布。
+
+真实验收结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=45`、`IDENTITY_ONLY=160`。
