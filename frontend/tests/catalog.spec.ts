@@ -103,3 +103,10 @@ test('shows an explicit filing state when the asset has no confirmed filing', as
   await page.goto(path);
   await expect(page.getByText('No confirmed filing is available for this token.')).toBeVisible();
 });
+
+test('renders the reviewed AMAT logo for a server-defined motif', async ({page}) => {
+  await page.goto('/market/4663/0x36046893810a7e7fce501229d57dc3fc8c8716d0');
+  const logo = page.locator('.motif-applied_materials_semiconductor_equipment img[src="/assets/brands/applied-materials.svg"]');
+  await expect(logo).toBeVisible();
+  await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+});

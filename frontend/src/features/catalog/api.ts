@@ -38,7 +38,7 @@ export async function readCatalog(path: string, signal: AbortSignal): Promise<Ca
 }
 
 
-const presentationMotifs = ['APPLE_DEVICES', 'ROBLOX_WORLDS', 'TAKE_TWO_STUDIOS', 'GENERIC_MARKET'] as const;
+const motifIdentifier = /^[A-Z][A-Z0-9_]{0,63}$/;
 const contrastModes = ['DARK', 'LIGHT'] as const;
 export type AssetPresentation = import('./asset-theme').AssetVisual;
 
@@ -50,7 +50,7 @@ function isAssetPresentation(value: unknown): value is AssetPresentation {
   const colors = theme as Record<string, unknown>;
   return Number.isSafeInteger(item.chainId) && typeof item.contractAddress === 'string' && tokenAddress.test(item.contractAddress) &&
     typeof item.ticker === 'string' && typeof item.companyName === 'string' && typeof item.exchange === 'string' &&
-    typeof item.sector === 'string' && typeof item.summary === 'string' && presentationMotifs.includes(item.motif as typeof presentationMotifs[number]) &&
+    typeof item.sector === 'string' && typeof item.summary === 'string' && typeof item.motif === 'string' && motifIdentifier.test(item.motif) &&
     (item.logoSrc === null || typeof item.logoSrc === 'string') && typeof item.filingLabel === 'string' &&
     (item.observedAt === null || typeof item.observedAt === 'string') && (item.qualityStatus === 'VERIFIED' || item.qualityStatus === 'FALLBACK') &&
     typeof item.sourceName === 'string' && (item.sourceUrl === null || typeof item.sourceUrl === 'string') &&

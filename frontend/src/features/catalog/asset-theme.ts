@@ -1,6 +1,5 @@
 import type { Candidate } from './api';
 
-export type AssetMotif = 'APPLE_DEVICES' | 'ROBLOX_WORLDS' | 'TAKE_TWO_STUDIOS' | 'GENERIC_MARKET';
 export type ContrastMode = 'DARK' | 'LIGHT';
 
 export interface AssetTheme {
@@ -23,7 +22,7 @@ export interface AssetVisual {
   exchange: string;
   sector: string;
   summary: string;
-  motif: AssetMotif;
+  motif: string;
   logoSrc: string | null;
   theme: AssetTheme;
   filingLabel: string;
