@@ -36,7 +36,7 @@ final class CompanyProfileService {
                 CompanyProfileObservation.QualityStatus.valueOf(row.qualityStatus()));
     }
 
-    private static CompanyProfileObservation unavailable(CatalogSearch.Candidate token) {
+    static CompanyProfileObservation unavailable(CatalogSearch.Candidate token) {
         return new CompanyProfileObservation(token.chainId(), token.contractAddress(), null, null, token.ticker(),
                 null, null, null, null, null, null, null, CompanyProfileObservation.QualityStatus.UNAVAILABLE);
     }

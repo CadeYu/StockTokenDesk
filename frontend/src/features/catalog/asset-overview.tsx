@@ -140,6 +140,7 @@ function formatMetricValue(item: FinancialMetricObservation): string {
 }
 
 const financialStatusLabels: Record<FinancialDisplayStatus, string> = {
+  ISSUER_REVIEW_REQUIRED: 'Review required',
   AVAILABLE: 'Confirmed',
   NOT_YET_AVAILABLE: 'Not available yet',
   SOURCE_UNSUPPORTED: 'Source mapping limit',
@@ -209,19 +210,23 @@ export function AssetOverview({ token, observedDate, children }: { token: Candid
     refetchOnWindowFocus: false
   });
   const context = homepage.data;
+  const sceneSrc = context?.issuerIdentityConflict ? null : context?.editorialSceneSrc;
   const visual: AssetVisual = context?.presentation ?? fallbackAssetVisual(token);
   const companyProfile: CompanyProfileObservation | undefined = context?.companyProfile;
   return <div className={`asset-overview motif-${visual.motif.toLowerCase()}`} style={themeStyle(visual)}>
     <div className="asset-backdrop" aria-hidden="true">
       {visual.motif === 'APPLE_DEVICES' && <img className="asset-backdrop-art" src="/assets/apple-backdrop.svg" alt="" />}
-      <div className="asset-motif-shape" />
+      {!sceneSrc && <div className="asset-motif-shape" />}
     </div>
     <div className="asset-overview-content">
       <header className="asset-hero">
         <AssetIdentity token={token} visual={visual} profile={companyProfile} />
-        <div className="asset-hero-meta">
-          <span className="asset-chip">{companyProfile?.sector ?? visual.sector}</span>
-          <span className="asset-chip asset-chip-muted">Chain {token.chainId}</span>
+        <div className="asset-hero-aside">
+          {sceneSrc && <img className="asset-editorial-scene" data-contrast={visual.theme.contrastMode} src={sceneSrc} alt="" />}
+          <div className="asset-hero-meta">
+            <span className="asset-chip">{companyProfile?.sector ?? visual.sector}</span>
+            <span className="asset-chip asset-chip-muted">Chain {token.chainId}</span>
+          </div>
         </div>
       </header>
       {homepage.isPending && <p className="asset-presentation-state" role="status">Loading asset homepage…</p>}
@@ -229,7 +234,7 @@ export function AssetOverview({ token, observedDate, children }: { token: Candid
       <div className="asset-overview-grid">
         <AssetFacts token={token} observedDate={observedDate} visual={visual} profile={companyProfile} />
         <FundIdentityCard identity={context?.fundIdentity ?? null} />
-        <FilingCard chainId={token.chainId} address={token.contractAddress} />
+        {context && !context.issuerIdentityConflict && <FilingCard chainId={token.chainId} address={token.contractAddress} />}
         {context && <FinancialMetricsCard context={context} />}
       </div>
       {context && <HomepageStatusRail context={context} />}

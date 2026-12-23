@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60">
+  <g fill="#787878">
+    <g transform="rotate(15 59 30)"><path fill-rule="evenodd" d="M45 10Q58 6 73 10V48Q59 53 45 48ZM48 12Q59 15 70 12V14Q59 17 48 14ZM48 44Q58 48 70 44V46Q59 50 48 46Z"/></g>
+    <circle cx="28" cy="36" r="3" fill="none" stroke="#787878" stroke-width="1.5"/><circle cx="37" cy="22" r="2" fill="none" stroke="#787878" stroke-width="1.5"/><circle cx="82" cy="22" r="3" fill="none" stroke="#787878" stroke-width="1.5"/><circle cx="91" cy="14" r="2" fill="none" stroke="#787878" stroke-width="1.5"/><circle cx="81" cy="39" r="1.8" fill="none" stroke="#787878" stroke-width="1.5"/><circle cx="101" cy="31" r="2.5" fill="none" stroke="#787878" stroke-width="1.5"/>
+    <path fill="none" stroke="#787878" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 43Q24 40 34 45M79 48Q89 41 107 45"/>
+  </g>
+</svg>

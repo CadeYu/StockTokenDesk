@@ -213,7 +213,7 @@ function isFundIdentityPresentation(value: unknown): value is FundIdentityPresen
 }
 
 export type FinancialDisplayStatus =
-  'AVAILABLE' | 'NOT_YET_AVAILABLE' | 'SOURCE_UNSUPPORTED' |
+  'AVAILABLE' | 'NOT_YET_AVAILABLE' | 'SOURCE_UNSUPPORTED' | 'ISSUER_REVIEW_REQUIRED' |
   'FUND_PROFILE_REVIEW_REQUIRED' | 'NOT_APPLICABLE_TO_FUND' | 'DATA_STALE';
 
 export interface FinancialPresentation {
@@ -228,13 +228,15 @@ export interface FinancialPresentation {
 function isFinancialPresentation(value: unknown): value is FinancialPresentation {
   if (!value || typeof value !== 'object') return false;
   const item = value as Record<string, unknown>;
-  return ['AVAILABLE', 'NOT_YET_AVAILABLE', 'SOURCE_UNSUPPORTED', 'FUND_PROFILE_REVIEW_REQUIRED', 'NOT_APPLICABLE_TO_FUND', 'DATA_STALE'].includes(item.displayStatus as string) &&
+  return ['AVAILABLE', 'NOT_YET_AVAILABLE', 'SOURCE_UNSUPPORTED', 'ISSUER_REVIEW_REQUIRED', 'FUND_PROFILE_REVIEW_REQUIRED', 'NOT_APPLICABLE_TO_FUND', 'DATA_STALE'].includes(item.displayStatus as string) &&
     typeof item.title === 'string' && typeof item.reason === 'string' && typeof item.source === 'string' &&
     (item.sourceUrl === null || typeof item.sourceUrl === 'string') &&
     (item.observedAt === null || typeof item.observedAt === 'string');
 }
 
 export interface AssetHomepageContext {
+  issuerIdentityConflict: boolean;
+  editorialSceneSrc?: string | null;
   token: Candidate;
   presentation: AssetPresentation;
   companyProfile: CompanyProfileObservation;
@@ -267,7 +269,8 @@ function isAssetHomepageContext(value: unknown): value is AssetHomepageContext {
   if (!value || typeof value !== 'object') return false;
   const item = value as Record<string, unknown>;
   const dataQuality = item.dataQuality;
-  return isCandidate(item.token) && isAssetPresentation(item.presentation) &&
+  return typeof item.issuerIdentityConflict === 'boolean' && isCandidate(item.token) && isAssetPresentation(item.presentation) &&
+    (item.editorialSceneSrc == null || (typeof item.editorialSceneSrc === 'string' && /^\/assets\/scenes\/[a-z0-9-]+\.svg$/.test(item.editorialSceneSrc))) &&
     isCompanyProfileObservation(item.companyProfile) &&
     (item.fundIdentity === null || isFundIdentityPresentation(item.fundIdentity)) && Array.isArray(item.financialMetrics) &&
     item.financialMetrics.every(isFinancialMetricObservation) && isFinancialPresentation(item.financialPresentation) &&

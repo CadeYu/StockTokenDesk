@@ -44,11 +44,36 @@ final class AssetHomepageService {
         }
 
         CatalogSearch.Candidate token = result.candidates().getFirst();
+        return homepage(token, securityMasterService.find(chainId, address));
+    }
+
+    AssetHomepageContext homepage(CatalogSearch.Candidate token, Optional<SecurityMaster> securityMaster) throws SQLException {
+        int chainId = token.chainId();
+        String address = token.contractAddress();
+        AssetHomepageContext.SectionStatus poolDiscoveryStatus = new AssetHomepageContext.SectionStatus(
+                AssetHomepageContext.Status.AVAILABLE, MARKET_PAGE_SOURCE, null, null,
+                "Pool discovery runs on the market page and reports protocol-specific pools separately.");
+        AssetHomepageContext.SectionStatus tradingCapabilityStatus = new AssetHomepageContext.SectionStatus(
+                AssetHomepageContext.Status.REVIEW_REQUIRED, MARKET_PAGE_SOURCE, null, null,
+                "An executable quote, selected pool, user qualification, and current liquidity must be checked before signing.");
+
+        if (hasIssuerConflict(token, securityMaster)) {
+            String reason = "The RHJ token identity conflicts with the local issuer mapping. Issuer content is withheld pending review.";
+            AssetHomepageContext.SectionStatus review = new AssetHomepageContext.SectionStatus(
+                    AssetHomepageContext.Status.REVIEW_REQUIRED, RHJ_CATALOG_SOURCE, RHJ_CATALOG_URL, null, reason);
+            CatalogSearch.Candidate reviewedToken = new CatalogSearch.Candidate(chainId, address, token.rhjUid(),
+                    token.ticker(), token.tokenName(), CatalogSearch.MappingStatus.REVIEW_REQUIRED);
+            return new AssetHomepageContext(reviewedToken, AssetPresentationService.fallback(token), null, true,
+                    CompanyProfileService.unavailable(token), null, List.of(),
+                    new AssetHomepageContext.FinancialPresentation(AssetHomepageContext.DisplayStatus.ISSUER_REVIEW_REQUIRED,
+                            "Issuer identity under review", reason, RHJ_CATALOG_SOURCE, RHJ_CATALOG_URL, null),
+                    review, review, review, review, review, poolDiscoveryStatus, tradingCapabilityStatus,
+                    new AssetHomepageContext.DataQualitySummary(review.status(), reason));
+        }
         AssetPresentation presentation = presentationService.find(chainId, address);
         CompanyProfileObservation companyProfile = companyProfileService.find(chainId, address);
         presentation = identityPresentation(presentation, companyProfile);
         List<FinancialMetricObservation> financialMetrics = financialMetricService.findAll(chainId, address);
-        Optional<SecurityMaster> securityMaster = securityMasterService.find(chainId, address);
         AssetHomepageContext.FundIdentityPresentation fundIdentity = fundIdentityPresentation(
                 fundIdentityMapper.findIdentity(chainId, address));
         FinancialPresentationPolicyMapper.Row policy = financialPresentationPolicyMapper.find(chainId, address);
@@ -60,17 +85,19 @@ final class AssetHomepageService {
         AssetHomepageContext.SectionStatus companyProfileStatus = companyProfileStatus(companyProfile);
         AssetHomepageContext.SectionStatus financialMetricsStatus = financialMetricsStatus(financialMetrics, fundIdentity);
         AssetHomepageContext.SectionStatus filingStatus = filingStatus(financialMetrics, fundIdentity);
-        AssetHomepageContext.SectionStatus poolDiscoveryStatus = new AssetHomepageContext.SectionStatus(
-                AssetHomepageContext.Status.AVAILABLE, MARKET_PAGE_SOURCE, null, null,
-                "Pool discovery runs on the market page and reports protocol-specific pools separately.");
-        AssetHomepageContext.SectionStatus tradingCapabilityStatus = new AssetHomepageContext.SectionStatus(
-                AssetHomepageContext.Status.REVIEW_REQUIRED, MARKET_PAGE_SOURCE, null, null,
-                "An executable quote, selected pool, user qualification, and current liquidity must be checked before signing.");
-
-        return new AssetHomepageContext(token, presentation, companyProfile, fundIdentity, financialMetrics,
+        return new AssetHomepageContext(token, presentation, EditorialScenes.forToken(token), false, companyProfile, fundIdentity, financialMetrics,
                 financialPresentation, underlyingSecurity, presentationStatus, companyProfileStatus, financialMetricsStatus,
                 filingStatus, poolDiscoveryStatus, tradingCapabilityStatus,
                 overallQuality(token, underlyingSecurity, presentationStatus, companyProfileStatus, financialMetricsStatus, fundIdentity));
+    }
+
+    // RHJ identifies this contract as EchoStar (ISIN US2787681061); ticker SATS also appears on a Strive security.
+    static boolean hasIssuerConflict(CatalogSearch.Candidate token, Optional<SecurityMaster> master) {
+        if (token.chainId() != 4663 || !"0x95052ddcd5dc25641657424a8cf04834997e1730".equalsIgnoreCase(token.contractAddress())) {
+            return false;
+        }
+        return master.filter(identity -> (identity.cik() != null && identity.cik().matches("0*1920406"))
+                || "Strive, Inc.".equalsIgnoreCase(identity.legalName()) || "Strive".equalsIgnoreCase(identity.legalName())).isPresent();
     }
 
     static AssetHomepageContext.FundIdentityPresentation fundIdentityPresentation(

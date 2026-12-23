@@ -42,6 +42,13 @@
 .asset-identity h1 { margin: 0; color: var(--asset-primary); font: 700 clamp(2.3rem, 6vw, 5.2rem)/.9 Inter, system-ui, sans-serif; letter-spacing: -.06em; }
 .asset-identity h1 span { color: var(--asset-muted); font-size: .42em; letter-spacing: -.02em; }
 .asset-subtitle { margin: .8rem 0 0; color: var(--asset-muted); font-size: .96rem; }
+.asset-hero-aside { display: grid; justify-items: end; gap: .5rem; }
+.asset-editorial-scene { display: block; width: clamp(7rem, 15vw, 13rem); aspect-ratio: 2; object-fit: contain; opacity: .64; }
+.asset-editorial-scene[data-contrast="DARK"] { filter: brightness(0) invert(1); }
+@media (max-width: 700px) {
+  .asset-hero-aside { width: 100%; display: flex; align-items: center; flex-wrap: wrap-reverse; justify-content: space-between; }
+  .asset-editorial-scene { order: 1; width: 6rem; margin-left: auto; }
+}
 .asset-hero-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
 .asset-chip { padding: .45rem .7rem; border: 1px solid var(--asset-border); border-radius: 999px; color: var(--asset-accent); background: color-mix(in srgb, var(--asset-panel) 74%, transparent); font-size: .75rem; white-space: nowrap; }
 .asset-chip-muted { color: var(--asset-muted); }

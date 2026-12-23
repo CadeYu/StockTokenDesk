@@ -6,6 +6,8 @@ import java.util.List;
 public record AssetHomepageContext(
         CatalogSearch.Candidate token,
         AssetPresentation presentation,
+        String editorialSceneSrc,
+        boolean issuerIdentityConflict,
         CompanyProfileObservation companyProfile,
         FundIdentityPresentation fundIdentity,
         List<FinancialMetricObservation> financialMetrics,
@@ -60,6 +62,7 @@ public record AssetHomepageContext(
         AVAILABLE,
         NOT_YET_AVAILABLE,
         SOURCE_UNSUPPORTED,
+        ISSUER_REVIEW_REQUIRED,
         FUND_PROFILE_REVIEW_REQUIRED,
         NOT_APPLICABLE_TO_FUND,
         DATA_STALE
