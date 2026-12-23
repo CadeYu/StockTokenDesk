@@ -1104,3 +1104,16 @@ scripts/verify/asset-brand-evidence.cjs
 ```
 
 2026-12-23 的 205 个资产全部通过契约检查。其中 202 个是 `IDENTITY_ONLY`，3 个是 `CURATED_WITHOUT_EXTERNAL_EVIDENCE`。这项检查证明状态可追踪，不证明已经完成品牌资料授权覆盖。
+
+### F16.7A-16 受控品牌资料种子扩展（2026-12-23）
+
+项目可以使用受控的开源图标资源补充资产首页，但必须保留以下边界：
+
+- 图标名称必须与已核验公司身份明确匹配，不能只根据 ticker 猜测；
+- Logo 文件必须保存到项目资源目录，并记录原始来源 URL；
+- 主题色可以作为展示派生值，但不能当作公司官方品牌规范；
+- `PUBLISHED_VERIFIED` 表示来源可追溯、资源已审核并已发布，不表示取得发行方商标许可；
+- 没有明确匹配的资产继续使用 `IDENTITY_ONLY` 和通用 fallback；
+- 证券身份、财报数据和品牌资源仍然使用独立状态和独立来源。
+
+2026-12-23 通过 Flyway V15 发布了 17 个受控品牌资料。全量首页响应仍为 205/205 通过，品牌状态为 `PUBLISHED_VERIFIED=17`、`CURATED_WITHOUT_EXTERNAL_EVIDENCE=3`、`IDENTITY_ONLY=185`。

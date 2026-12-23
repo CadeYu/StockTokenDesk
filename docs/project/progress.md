@@ -1046,3 +1046,43 @@ docs/project/snapshots/2026-12-23-asset-brand-evidence.json
 BASE_URL=http://127.0.0.1:8080 node scripts/verify/asset-brand-evidence.cjs
 npm --prefix frontend run build
 ```
+
+## F16.7A-16 · 受控品牌资料种子扩展（2026-12-23）
+
+本 feature 从已核验的公司身份中选择 17 个有明确品牌图标匹配的资产，使用受控的 Simple Icons 图标资源补齐 Logo 和品牌主色。每条记录都保存来源 URL、来源名称、审核人和本地资源路径。资源许可文件随前端资源一起保存。
+
+本次新增资产：
+
+```text
+AMD  ANT  AVGO  BA  BB  COIN  F  INTC  META
+NFLX NVDA PLTR SHOP TSLA UBER V  ZM
+```
+
+真实数据库和首页验收结果：
+
+```text
+asset presentation rows       20
+VERIFIED presentations        20
+FALLBACK presentations       185
+PUBLISHED_VERIFIED            17
+CURATED_WITHOUT_EXTERNAL_EVIDENCE 3
+IDENTITY_ONLY                185
+homepage responses           205
+homepage passed              205
+homepage failed                0
+```
+
+这 17 条资料的 `PUBLISHED_VERIFIED` 仅表示图标来源可追溯、资源已纳入项目、展示审核记录已批准。它不表示取得发行公司商标授权。页面仍使用公司身份、证券资料和财报来源分别提供的状态，不把品牌资源当作证券事实或财报事实。
+
+本次新增资源位于：
+
+```text
+frontend/public/assets/brands/
+backend/src/main/resources/db/migration/V15__curated_brand_presentation_seed.sql
+```
+
+全量首页快照已更新到：
+
+```text
+docs/project/snapshots/2026-12-23-asset-homepage-coverage.json
+```

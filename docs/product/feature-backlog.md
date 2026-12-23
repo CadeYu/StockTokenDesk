@@ -1054,3 +1054,23 @@ CURATED_WITHOUT_EXTERNAL_EVIDENCE      3
 ```
 
 本 feature 完成了证据队列和状态展示。它没有伪造 202 个资产的 Logo，也没有把现有 3 个项目维护主题误报为已经取得外部授权。下一步只有在取得真实来源和展示许可后，才能将队列记录提升为 `PUBLISHED_VERIFIED`。
+
+## F16.7A-16 · 受控品牌资料种子扩展（2026-12-23）
+
+- [x] 为 17 个有明确图标匹配的资产补充受控 Logo 资源；
+- [x] 为每个资源记录来源 URL、来源名称、审核人和本地路径；
+- [x] 通过 Flyway 迁移发布主题色、Logo 和展示资料；
+- [x] 保留资源许可文件；
+- [x] 重新执行 205 个首页接口验收；
+- [x] 将品牌证据状态从首页响应中重新汇总。
+
+当前真实结果：
+
+```text
+PUBLISHED_VERIFIED                17
+CURATED_WITHOUT_EXTERNAL_EVIDENCE  3
+IDENTITY_ONLY                    185
+homepage passed                  205 / 205
+```
+
+`PUBLISHED_VERIFIED` 只表示项目保存了可追溯的图标资源证据并通过了项目内展示审核。它不等于发行公司商标授权。剩余 185 个资产继续使用通用 fallback，直到取得明确品牌来源和展示许可。
