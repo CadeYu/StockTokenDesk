@@ -1341,3 +1341,24 @@ IDENTITY_ONLY                    145
 - [ ] 继续处理剩余 `IDENTITY_ONLY` 资产。
 
 本批完成后真实结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=81`、`IDENTITY_ONLY=124`。
+
+## F16.7A-32 · AMAT 品牌证据切片（2026-12-23）
+
+本批只发布 `AMAT`，不触碰 `ANET` 或其他资产。AMAT 的 Token 地址由最新 `catalog_snapshot_entry` 按 ticker 解析，迁移没有硬编码合约地址。
+
+- [x] 使用 Wikimedia Commons 文件 `Applied Materials Inc. Logo.svg` 的真实 SVG 内容；
+- [x] 保存本地资源 `frontend/public/assets/brands/applied-materials.svg`；
+- [x] 通过 Flyway V33 以 `NOT EXISTS` 幂等写入展示资料；
+- [x] 发布 `VERIFIED`、`APPROVED`、来源 URL、本地 `logoSrc`、主题色和半导体设备 motif；
+- [x] 通过 205 个资产首页契约验收和品牌证据验收；
+- [ ] 继续处理剩余 `IDENTITY_ONLY` 资产。
+
+真实验收结果：
+
+```text
+homepage passed                  205 / 205
+PUBLISHED_VERIFIED                82
+IDENTITY_ONLY                    123
+```
+
+Wikimedia Commons 元数据同时显示 `Public domain` 和 `trademarked`。本批只记录可追溯资源证据，不把公共领域标记解释成发行方商标授权或商业法律意见。

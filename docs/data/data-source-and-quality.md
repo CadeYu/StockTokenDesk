@@ -1248,3 +1248,18 @@ F16.7A-24 发布后，205 个首页响应仍全部通过契约检查。品牌证
 ## F16.7A-31 品牌资料批次记录
 
 `TEM` 的展示资料已完成来源、身份、本地资源和审核状态闭环。缺少同等证据的资产继续保持 `IDENTITY_ONLY`。
+
+## F16.7A-32 AMAT 品牌资料来源与质量记录
+
+`AMAT` 的品牌展示资料来自 Wikimedia Commons 文件 `Applied Materials Inc. Logo.svg`。迁移只从最新目录快照按 ticker 读取 `(chainId, contractAddress)`，不把 ticker 作为 Token 主键，也不硬编码合约地址。
+
+发布条件全部满足后，`asset_presentation` 才写入：
+
+- 本地 SVG：`/assets/brands/applied-materials.svg`；
+- 来源名称：`WIKIMEDIA_COMMONS_PUBLIC_DOMAIN`；
+- 来源 URL：`https://commons.wikimedia.org/wiki/Special:FilePath/Applied_Materials_Inc._Logo.svg`；
+- `quality_status=VERIFIED`；
+- `review_status=APPROVED`；
+- Applied Materials 主题色和半导体设备 motif。
+
+Wikimedia Commons 文件元数据显示 `Public domain`，并同时显示 `trademarked` 限制。项目只把它作为可追溯资源证据，不把它当作发行方商标授权、品牌官方规范或法律意见。没有同等证据闭环的资产继续保持 `IDENTITY_ONLY`。

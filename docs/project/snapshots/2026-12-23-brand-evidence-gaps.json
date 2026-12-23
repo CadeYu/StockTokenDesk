@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T08:44:46.004Z",
+  "generatedAt": "2026-12-23T09:04:25.807Z",
   "baseUrl": "http://127.0.0.1:8080",
   "totalAssets": 205,
-  "identityOnlyAssets": 124,
+  "identityOnlyAssets": 123,
   "missingCounts": {
-    "verifiedPresentation": 124,
-    "approvedReview": 124,
-    "logoResource": 124
+    "verifiedPresentation": 123,
+    "approvedReview": 123,
+    "logoResource": 123
   },
   "assets": [
     {
@@ -82,23 +82,6 @@
       "chainId": 4663,
       "contractAddress": "0x748c32c3ca24edf31ea597db1f3d330a7a6da3dc",
       "companyName": "Astera Labs, Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "AMAT",
-      "chainId": 4663,
-      "contractAddress": "0x36046893810a7e7fce501229d57dc3fc8c8716d0",
-      "companyName": "APPLIED MATERIALS INC /DE",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",

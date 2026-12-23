@@ -1262,3 +1262,16 @@ homepage passed                  205 / 205
 - [ ] 继续处理剩余 `IDENTITY_ONLY` 资产。
 
 真实结果：`PUBLISHED_VERIFIED=81`、`IDENTITY_ONLY=124`。
+
+## F16.7A-32 · AMAT 品牌证据切片
+
+- [x] 只处理 `AMAT`，不因批次便利扩展到 `ANET` 或其他资产；
+- [x] 通过最新目录快照按 ticker 解析 Token 合约地址；
+- [x] 保存 Wikimedia Commons 来源 URL 和本地 Applied Materials SVG；
+- [x] 发布 `VERIFIED`、`APPROVED`、主题色和 `APPLIED_MATERIALS_SEMICONDUCTOR_EQUIPMENT` motif；
+- [x] 通过 205 个资产首页契约验收；
+- [ ] 继续逐条审核剩余 `IDENTITY_ONLY` 资产。
+
+本批的来源元数据显示 `Public domain`，同时标注 `trademarked`。这只证明来源页面的资源元数据，不等于取得公司商标授权。品牌资料仍不改变证券身份、财报适用性或交易资格。
+
+真实结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=82`、`IDENTITY_ONLY=123`。
