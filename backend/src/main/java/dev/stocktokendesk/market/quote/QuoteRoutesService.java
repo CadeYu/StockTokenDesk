@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.quote;
 
+import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
+
 import dev.stocktokendesk.api.ApiFailure;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -13,26 +15,30 @@ public final class QuoteRoutesService {
         this.mainnetExecution = mainnetExecution;
     }
 
-    record Route(String protocol, String poolId, int feePips, String quoter) {}
-    record Routes(boolean localFork, boolean mainnetExecution, int chainId, QuoteTerms.Asset stock,
-                  QuoteTerms.Asset settlement, List<Route> routes) {
-        Routes(boolean localFork, int chainId, QuoteTerms.Asset stock, QuoteTerms.Asset settlement, List<Route> routes) {
-            this(localFork, false, chainId, stock, settlement, routes);
+    record Route(String protocol, String poolId, int feePips, String quoter, Integer tickSpacing, String hooks,
+                 boolean quoteSupported, boolean executionReviewed) {
+        Route(VerifiedRoute pool) {
+            this(pool.protocol().wireName(), pool.poolId(), pool.feePips(), pool.quoter(), pool.tickSpacing(),
+                    pool.hooks(), pool.quoteSupported(), VerifiedRoutes.EXECUTION.contains(pool));
         }
     }
+    record Routes(boolean localFork, boolean mainnetExecution, int chainId, QuoteTerms.Asset stock,
+                  QuoteTerms.Asset settlement, List<Route> routes, VerifiedRoutes.Metadata metadata) {}
 
     Routes routes(int chainId, String address) {
         if (chainId <= 0 || !address.matches("0x[0-9a-fA-F]{40}")) {
             throw new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_TOKEN", "Invalid token identity", "route.token.invalid", null);
         }
         List<VerifiedRoute> matches = VerifiedRoutes.REGISTRY.forStock(chainId, address);
+        VerifiedRoutes.Metadata cutoff = chainId == MAINNET_ID ? VerifiedRoutes.metadata() : null;
         if (!matches.isEmpty()) {
             VerifiedRoute first = matches.getFirst();
-            boolean reviewed = !VerifiedRoutes.EXECUTION.forStock(chainId, address).isEmpty();
+            List<Route> routes = matches.stream().map(Route::new).toList();
+            boolean reviewed = routes.stream().anyMatch(Route::executionReviewed);
             return new Routes(localFork && reviewed,
                     mainnetExecution && reviewed, chainId, first.stock(), first.settlement(),
-                    matches.stream().map(r -> new Route(r.protocol().wireName(), r.poolId(), r.feePips(), r.quoter())).toList());
+                    routes, cutoff);
         }
-        return new Routes(localFork, chainId, null, null, List.of());
+        return new Routes(false, false, chainId, null, null, List.of(), cutoff);
     }
 }

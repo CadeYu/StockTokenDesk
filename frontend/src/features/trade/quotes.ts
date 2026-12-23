@@ -1,7 +1,8 @@
 export interface Asset { address: string; symbol: string; decimals: number }
-export interface Route { protocol: 'v3' | 'v4'; poolId: string; feePips: number; quoter: string }
+export interface Route { protocol: 'v3' | 'v4'; poolId: string; feePips: number; quoter: string; quoteSupported?: boolean; executionReviewed?: boolean; tickSpacing?: number; hooks?: string }
 export interface RouteBook {
   chainId: number; stock: Asset; settlement: Asset; routes: Route[]; localFork: boolean; mainnetExecution: boolean;
+  inventory?: { cutoffBlock: number; cutoffTime: string };
 }
 export interface Terms { direction: 'BUY' | 'SELL'; input: Asset; output: Asset; amountInRaw: string; slippageBps: number }
 interface QuoteFields {
@@ -17,6 +18,8 @@ export type QuotePreview = QuoteFields & (
 
 const address = /^0x[0-9a-f]{40}$/i;
 const hash = /^0x[0-9a-f]{64}$/i;
+const dynamicFee = 8388608;
+export function feeLabel(route: Route) { return route.feePips === dynamicFee ? 'Dynamic fee' : `${route.feePips / 10000}%`; }
 const uint256Limit = 2n ** 256n;
 function match(condition: unknown): asserts condition {
   if (!condition) throw new Error('Response does not match this request. Refresh to retry.');
@@ -41,11 +44,20 @@ export function parseBook(value: unknown, chainId: string, token: string): Route
   const ids = new Set<string>();
   const routes = value.routes.map((r: unknown): Route => {
     match(record(r) && (r.protocol === 'v3' || r.protocol === 'v4') && matches(r.protocol === 'v3' ? address : hash, r.poolId) &&
-      matches(address, r.quoter) && integer(r.feePips, 0, 1_000_000) && !ids.has(r.poolId.toLowerCase()));
+      (r.quoteSupported === undefined || typeof r.quoteSupported === 'boolean') &&
+      (r.executionReviewed === undefined || typeof r.executionReviewed === 'boolean') &&
+      matches(address, r.quoter) && (r.tickSpacing == null || integer(r.tickSpacing, 1, 32767)) && (r.hooks == null || matches(address, r.hooks)) &&
+      (integer(r.feePips, 0, 1_000_000) || (r.protocol === 'v4' && r.feePips === dynamicFee && r.quoteSupported === false)) && !ids.has(r.poolId.toLowerCase()));
     ids.add(r.poolId.toLowerCase());
-    return { protocol: r.protocol, poolId: r.poolId, quoter: r.quoter, feePips: r.feePips };
+    return { protocol: r.protocol, poolId: r.poolId, quoter: r.quoter, tickSpacing: r.tickSpacing ?? undefined, hooks: r.hooks ?? undefined, feePips: r.feePips, quoteSupported: r.quoteSupported, executionReviewed: r.executionReviewed };
   });
-  return { chainId: Number(chainId), stock: value.stock, settlement: value.settlement, routes,
+  let inventory: RouteBook['inventory'];
+  if (value.metadata != null) {
+    const info = value.metadata;
+    match(record(info) && integer(info.cutoffBlock, 0) && typeof info.cutoffTime === 'string' && Number.isFinite(Date.parse(info.cutoffTime)));
+    inventory = { cutoffBlock: info.cutoffBlock, cutoffTime: info.cutoffTime };
+  }
+  return { inventory, chainId: Number(chainId), stock: value.stock, settlement: value.settlement, routes,
     localFork: value.localFork === true, mainnetExecution: value.mainnetExecution === true };
 }
 export function quoteTerms(book: RouteBook, direction: Terms['direction'], amount: string, slippage: string): Terms {
@@ -74,7 +86,8 @@ export function parseQuote(q: unknown, book: RouteBook, route: Route, terms: Ter
   const [currency0, currency1] = [book.stock.address, book.settlement.address].map(s => s.toLowerCase()).sort();
   const key = q.poolKey;
   match(q.kind === 'V4_EXACT_INPUT_PREVIEW' && same(q.poolId, route.poolId) && matches(address, q.poolManager) && record(key) &&
-    same(key.currency0, currency0) && same(key.currency1, currency1) && key.feePips === route.feePips && integer(key.tickSpacing, 1, 32767) && matches(address, key.hooks));
+    same(key.currency0, currency0) && same(key.currency1, currency1) && key.feePips === route.feePips && integer(key.tickSpacing, 1, 32767) && matches(address, key.hooks) &&
+    (route.tickSpacing === undefined || route.tickSpacing === key.tickSpacing) && (route.hooks === undefined || same(key.hooks, route.hooks)));
   return { ...fields, kind: q.kind, poolId: route.poolId, poolManager: q.poolManager,
     poolKey: { currency0, currency1, feePips: route.feePips, tickSpacing: key.tickSpacing, hooks: key.hooks } };
 }

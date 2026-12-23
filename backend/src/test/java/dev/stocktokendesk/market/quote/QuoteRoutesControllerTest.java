@@ -54,13 +54,42 @@ class QuoteRoutesControllerTest {
         }
     }
 
-    @Test void offersOnlyIntegratedPoolsForTheExactTokenIdentity() {
-        QuoteRoutesController routes = new QuoteRoutesController(new QuoteRoutesService(false, false));
-        QuoteRoutesService.Routes supported = routes.routes(V3Quoter.CHAIN_ID, V3Quoter.RBLX);
-        assertEquals(V3Quoter.POOL, supported.routes().getFirst().poolId());
-        assertEquals(V4Quoter.POOL_ID, supported.routes().getLast().poolId());
-        assertEquals(2, supported.routes().size());
-        assertTrue(routes.routes(1, V3Quoter.RBLX).routes().isEmpty());
-        assertTrue(routes.routes(V3Quoter.CHAIN_ID, V3Quoter.USDG).routes().isEmpty());
+    @Test void appleTapeIncludesAllPoolsThroughTheCapturedCutoff() {
+        QuoteRoutesService.Routes book = new QuoteRoutesService(true, true)
+                .routes(4663, "0xaf3d76f1834a1d425780943c99ea8a608f8a93f9");
+        assertEquals("AAPL", book.stock().symbol());
+        assertEquals(VerifiedRoutes.metadata(), book.metadata());
+        assertEquals(144, book.routes().size());
+        assertEquals(4L, book.routes().stream().filter(r -> r.protocol().equals("v3")).count());
+        assertEquals(51L, book.routes().stream().filter(QuoteRoutesService.Route::quoteSupported).count());
+        assertEquals(59L, book.routes().stream().filter(r -> r.feePips() == 8388608).count());
+        assertFalse(book.routes().stream().anyMatch(QuoteRoutesService.Route::executionReviewed));
+        assertFalse(book.mainnetExecution());
+        assertFalse(book.localFork());
+    }
+
+    @Test void listsDiscoveredPoolsWithoutInheritingTokenExecutionPermission() {
+        QuoteRoutesController controller = new QuoteRoutesController(new QuoteRoutesService(false, true));
+        QuoteRoutesService.Routes book = controller.routes(V3Quoter.CHAIN_ID, V3Quoter.RBLX);
+        assertEquals(V3Quoter.POOL, book.routes().getFirst().poolId());
+        assertEquals(java.util.List.of(V3Quoter.POOL, V4Quoter.POOL_ID), book.routes().stream()
+                .filter(QuoteRoutesService.Route::executionReviewed).map(QuoteRoutesService.Route::poolId).toList());
+        assertTrue(book.routes().stream().anyMatch(r -> r.quoteSupported() && !r.executionReviewed()));
+        for (QuoteRoutesService.Route route : book.routes()) {
+            assertEquals(route.protocol().equals("v3") ? V3Quoter.QUOTER : V4Quoter.QUOTER, route.quoter());
+        }
+        String hookedPool = "0x12d4c9006f5547c66a1fe8735f0d0a146f46e1b53f443cbef9813b8a6eaff9af";
+        QuoteRoutesService.Route hooked = book.routes().stream().filter(r -> r.poolId().equals(hookedPool))
+                .findFirst().orElseThrow();
+        assertEquals(8388608, hooked.feePips());
+        assertNotEquals(V4Quoter.HOOKS, hooked.hooks());
+        assertFalse(hooked.quoteSupported());
+        assertFalse(hooked.executionReviewed());
+        assertTrue(book.metadata().cutoffBlock() >= 132063868L);
+        assertTrue(book.metadata().cutoffBlockHash().matches("0x[0-9a-f]{64}"));
+        assertNotNull(java.time.OffsetDateTime.parse(book.metadata().cutoffTime()));
+        assertTrue(controller.routes(1, V3Quoter.RBLX).routes().isEmpty());
+        assertNull(controller.routes(1, V3Quoter.RBLX).metadata());
+        assertTrue(controller.routes(V3Quoter.CHAIN_ID, V3Quoter.USDG).routes().isEmpty());
     }
 }

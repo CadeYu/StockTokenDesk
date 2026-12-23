@@ -37,7 +37,7 @@ public final class ProviderHttp {
             case 429 -> "http_rate_limited";
             default -> status >= 500 ? "http_server_error" : "http_status";
         };
-        return new Failure(reason, "Provider HTTP status " + status);
+        return new Failure(reason, "Provider HTTP status " + status, status);
     }
 
     public static byte[] await(Mono<byte[]> exchange, Duration deadline) throws IOException {
@@ -64,12 +64,20 @@ public final class ProviderHttp {
 
     public static final class Failure extends IOException {
         private final String reason;
+        private final Integer statusCode;
 
         public String reason() { return reason; }
 
+        public Integer statusCode() { return statusCode; }
+
         private Failure(String reason, String message) {
+            this(reason, message, null);
+        }
+
+        private Failure(String reason, String message, Integer statusCode) {
             super(message);
             this.reason = reason;
+            this.statusCode = statusCode;
         }
     }
 }

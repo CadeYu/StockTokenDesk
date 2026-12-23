@@ -16,6 +16,12 @@ class V4QuoteControllerTest {
         assertEquals(404, status("0x" + "0".repeat(64), "1"));
     }
 
+    @Test void hookedPoolIsVisibleButCannotRequestAQuote() {
+        VerifiedRoute hooked = VerifiedRoutes.REGISTRY.forStock(4663, V3Quoter.RBLX).stream()
+                .filter(route -> !route.quoteSupported()).findFirst().orElseThrow();
+        assertEquals(422, status(hooked.poolId(), "1"));
+    }
+
     private int status(String poolId, String raw) {
         return assertThrows(ResponseStatusException.class, () -> api.quote(4663, poolId,
                 QuoteTerms.Direction.SELL, raw, 0)).getStatusCode().value();

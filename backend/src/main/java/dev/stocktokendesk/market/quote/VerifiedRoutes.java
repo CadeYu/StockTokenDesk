@@ -1,73 +1,89 @@
 package dev.stocktokendesk.market.quote;
 
-import dev.stocktokendesk.api.ApiFailure;
-import java.util.ArrayList;
+import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import dev.stocktokendesk.api.ApiFailure;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.zip.GZIPInputStream;
 import org.springframework.http.HttpStatus;
 
 public final class VerifiedRoutes {
-    public static final VerifiedRoutes EXECUTION = fromClasspath("verified-routes.json");
-    public static final VerifiedRoutes REGISTRY = withCatalogPreviews();
+    private static final JsonMapper JSON = JsonMapper.builder().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+            .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS).disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
+            .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES, DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
+    public static final VerifiedRoutes EXECUTION = loadExecution();
+    private static final Inventory INVENTORY = loadInventory();
+    public static final VerifiedRoutes REGISTRY = new VerifiedRoutes(INVENTORY.routes());
 
-    private static VerifiedRoutes withCatalogPreviews() {
-        ArrayList<VerifiedRoute> combined = new java.util.ArrayList<>(EXECUTION.routes);
-        for (String file : List.of("catalog-v3-previews.json", "catalog-v4-previews.json")) {
-            for (VerifiedRoute route : fromClasspath(file).routes) {
-                if (EXECUTION.forStock(route.chainId(), route.stock().address()).isEmpty()) combined.add(route);
-            }
-        }
-        return new VerifiedRoutes(combined);
-    }
-    private final List<VerifiedRoute> routes;
+    public record Metadata(long cutoffBlock, String cutoffBlockHash, String cutoffTime) {}
+    private record Inventory(Metadata metadata, List<VerifiedRoute> routes) {}
 
-    private static VerifiedRoutes fromClasspath(String file) {
-        try (InputStream input = VerifiedRoutes.class.getResourceAsStream("/trading/" + file)) {
+    public static Metadata metadata() { return INVENTORY.metadata(); }
+
+    private static VerifiedRoutes loadExecution() {
+        try (InputStream input = resource("verified-routes.json")) {
             return new VerifiedRoutes(input);
-        } catch (IOException e) {
-            throw new IllegalStateException("Invalid trading/" + file, e);
+        } catch (IOException failure) {
+            throw new IllegalStateException("Invalid execution whitelist", failure);
         }
     }
+
+    private static Inventory loadInventory() {
+        try (InputStream input = new GZIPInputStream(resource("rhj-usdg-pools.json.gz"))) {
+            return JSON.readValue(input, Inventory.class);
+        } catch (IOException failure) {
+            throw new IllegalStateException("Invalid RHJ/USDG pool inventory", failure);
+        }
+    }
+
+    private static InputStream resource(String filename) throws IOException {
+        InputStream input = VerifiedRoutes.class.getResourceAsStream("/trading/" + filename);
+        if (input == null) throw new IOException("Missing trading/" + filename);
+        return input;
+    }
+
+    private final Map<String, VerifiedRoute> pools = new HashMap<>();
+    private final Map<String, List<VerifiedRoute>> stocks = new HashMap<>();
 
     public VerifiedRoutes(InputStream input) throws IOException {
-        this(read(input));
-    }
-
-    private static List<VerifiedRoute> read(InputStream input) throws IOException {
-        JsonMapper mapper = JsonMapper.builder().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
-                .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS).disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
-                .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES, DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
-        return List.of(mapper.readValue(input, VerifiedRoute[].class));
+        this(List.of(JSON.readValue(input, VerifiedRoute[].class)));
     }
 
     private VerifiedRoutes(List<VerifiedRoute> entries) {
-        routes = List.copyOf(entries);
-        HashSet<String> pools = new HashSet<String>();
-        HashMap<String,QuoteTerms.Asset> assets = new HashMap<String, QuoteTerms.Asset>();
-        HashMap<String,QuoteTerms.Asset> settlements = new HashMap<String, QuoteTerms.Asset>();
-        for (VerifiedRoute route : routes) {
-            if (!pools.add(route.poolId())) throw new IllegalArgumentException("Duplicate pool: " + route.poolId());
+        Map<String, QuoteTerms.Asset> assets = new HashMap<>();
+        for (VerifiedRoute route : entries) {
+            if (pools.putIfAbsent(route.poolId(), route) != null) {
+                throw new IllegalArgumentException("Duplicate pool: " + route.poolId());
+            }
             for (QuoteTerms.Asset asset : List.of(route.stock(), route.settlement())) {
                 if (!asset.equals(assets.computeIfAbsent(asset.address(), key -> asset))) {
                     throw new IllegalArgumentException("Conflicting asset metadata: " + asset.address());
                 }
             }
-            if (!route.settlement().equals(settlements.computeIfAbsent(route.stock().address(), key -> route.settlement()))) {
+            List<VerifiedRoute> matches = stocks.computeIfAbsent(route.stock().address(), key -> new ArrayList<>());
+            if (!matches.isEmpty() && !route.settlement().equals(matches.getFirst().settlement())) {
                 throw new IllegalArgumentException("Quote routes must share one settlement asset per stock");
             }
+            matches.add(route);
         }
+        stocks.replaceAll((key, routes) -> List.copyOf(routes));
     }
 
+    boolean contains(VerifiedRoute route) { return route.equals(pools.get(route.poolId())); }
+
     public List<VerifiedRoute> forStock(int chainId, String address) {
-        return routes.stream().filter(r -> r.chainId() == chainId && r.stock().address().equalsIgnoreCase(address)).toList();
+        return chainId == MAINNET_ID
+                ? stocks.getOrDefault(address.toLowerCase(Locale.ROOT), List.of()) : List.of();
     }
 
     public VerifiedRoute forPool(int chainId, String protocol, String pool) {
@@ -84,7 +100,10 @@ public final class VerifiedRoutes {
         if (!protocol.accepts(pool)) {
             throw new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_POOL", "Invalid pool identity", "route.pool.invalid", null);
         }
-        return routes.stream().filter(r -> r.chainId() == chainId && r.protocol() == protocol && r.poolId().equalsIgnoreCase(pool))
-                .findFirst().orElseThrow(() -> new ApiFailure(HttpStatus.NOT_FOUND, "UNSUPPORTED_POOL", "Unsupported pool", "route.pool.unsupported", null));
+        VerifiedRoute route = pools.get(pool.toLowerCase(Locale.ROOT));
+        if (route == null || route.chainId() != chainId || route.protocol() != protocol) {
+            throw new ApiFailure(HttpStatus.NOT_FOUND, "UNSUPPORTED_POOL", "Unsupported pool", "route.pool.unsupported", null);
+        }
+        return route;
     }
 }

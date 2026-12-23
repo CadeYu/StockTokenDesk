@@ -1,5 +1,6 @@
 // Requires a running F08 service with the RHJ snapshot imported, and Playwright with Chrome.
 const { chromium } = require('node:module').createRequire(require.resolve('../../frontend/package.json'))('@playwright/test');
+const archivedQuoteBook = require('./archived-quote-book.cjs');
 const assert = require('node:assert/strict');
 const samples = require('../../docs/project/snapshots/2026-12-08-rblx-usdg-v3-quote-previews.json');
 const v4 = require('../../docs/project/snapshots/2026-12-08-rblx-usdg-v4-quote-previews.json');
@@ -10,6 +11,7 @@ async function verify(page, live) {
   let differentBlocks = false;
   let delayed;
   let delayNext = false;
+  await archivedQuoteBook(page, [samples[1].pool, v4[1].response.poolId]);
   if (!live) await page.route('**/pools/*/quote?**', async route => {
     const target = new URL(route.request().url());
     const isV4 = target.pathname.includes('/v4/');
@@ -37,7 +39,7 @@ async function verify(page, live) {
   assert.match(await page.locator('#trade-review').innerText(), /Minimum receive/);
   assert((await page.locator('#trade-review').innerText()).includes(v4[1].response.poolId));
   if (!live) {
-    assert.match(await page.locator('#trade-status').innerText(), /Ranked/);
+    assert.match(await page.locator('#trade-status').innerText(), /Compared at the same block/);
     differentBlocks = true;
     await refresh(); await finished();
     assert(await v4Choice.isChecked());

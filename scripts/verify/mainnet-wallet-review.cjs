@@ -97,8 +97,8 @@ async function verify(browser, scenario) {
       if (pathname.endsWith('/range-analysis/time')) return route.fulfill({status: 400, json: {code: 'BAD_REQUEST', requestId: 'range-1'}});
       if (pathname.endsWith('/quote-routes')) return route.fulfill({json: {localFork: false, mainnetExecution: true,
         chainId: quote.chainId, stock: quote.tokenIn, settlement: quote.tokenOut, routes: [{protocol: 'v3',
-          poolId: quote.pool, quoter: quote.quoter, feePips: quote.feePips},
-          {protocol: 'v4', poolId: hash, quoter: quote.quoter, feePips: 100}]}});
+          poolId: quote.pool, quoteSupported: true, executionReviewed: true, quoter: quote.quoter, feePips: quote.feePips},
+          {protocol: 'v4', poolId: hash, quoteSupported: true, executionReviewed: true, quoter: quote.quoter, feePips: 100}]}});
       if (pathname.includes('/v4/')) return route.fulfill({status: 422, json: {code: 'INSUFFICIENT_LIQUIDITY', detail: 'Other detail', requestId: 'pool-1'}});
       if (pathname.endsWith('/quote')) return route.fulfill({json: quote});
       if (pathname.startsWith('/api/')) return route.abort();
@@ -117,6 +117,7 @@ async function verify(browser, scenario) {
     await page.getByText(/INSUFFICIENT_LIQUIDITY.*smaller amount.*Request ID: pool-1/).waitFor();
     assert(await page.locator('[id^=trade-pool-v4]').isDisabled());
     await page.locator('[id^=trade-pool-v3]').check();
+    await page.locator('#lp-pool').selectOption(quote.pool);
     await page.locator('#lp-presets').getByRole('button', {name: '1h'}).click();
     await page.locator('#lp-lower').fill('60'); await page.locator('#lp-upper').fill('70');
     await page.locator('#lp-submit').click();

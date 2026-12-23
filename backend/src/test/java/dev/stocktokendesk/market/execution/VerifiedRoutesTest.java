@@ -42,6 +42,20 @@ class VerifiedRoutesTest {
         assertEquals(404, rejected.getStatusCode().value());
     }
 
+    @Test void unreviewedPoolsOfReviewedStockCannotPrepareExecutionPlans() {
+        List<VerifiedRoute> reviewed = VerifiedRoutes.EXECUTION.forStock(4663, V3Quoter.RBLX);
+        List<VerifiedRoute> unreviewed = VerifiedRoutes.REGISTRY.forStock(4663, V3Quoter.RBLX).stream()
+                .filter(route -> !reviewed.contains(route)).toList();
+        assertFalse(unreviewed.isEmpty());
+        for (VerifiedRoute route : unreviewed) {
+            ExecutionPlans.Request request = new ExecutionPlans.Request(route.protocol().wireName(), route.poolId(),
+                    dev.stocktokendesk.market.quote.QuoteTerms.Direction.BUY, "1000000", 50, STOCK);
+            ResponseStatusException rejected = assertThrows(ResponseStatusException.class,
+                    () -> ExecutionPlans.build(request, null, null, null, 4663, 60, 10));
+            assertEquals(404, rejected.getStatusCode().value());
+        }
+    }
+
     @Test void secondStockSelectsItsOwnFeeAndEncodesBothSwapDirections() throws IOException {
         ArrayNode rows = records();
         String key = "%064x%024x%s%064x%064x%064x".formatted(1, 0, V3Quoter.USDG.substring(2), 500, 10, 0);

@@ -5,8 +5,8 @@ const address = (n: number) => `0x${n.toString(16).padStart(40, '0')}`;
 const hash = (n: number) => `0x${n.toString(16).padStart(64, '0')}`;
 const stock = { address: address(1), symbol: 'STK', decimals: 0 };
 const settlement = { address: address(2), symbol: 'USD', decimals: 2 };
-const v3 = { protocol: 'v3', poolId: address(3), quoter: address(5), feePips: 3000 } as const;
-const v4 = { protocol: 'v4', poolId: hash(4), quoter: address(6), feePips: 500 } as const;
+const v3 = { protocol: 'v3', quoteSupported: true, executionReviewed: true, poolId: address(3), quoter: address(5), feePips: 3000 } as const;
+const v4 = { protocol: 'v4', quoteSupported: true, executionReviewed: true, poolId: hash(4), quoter: address(6), feePips: 500 } as const;
 const book = { chainId: 4663, localFork: false, mainnetExecution: false, stock, settlement, routes: [v3, v4] };
 const path = `/market/4663/${stock.address}`;
 const large = '9007199254740993';
@@ -39,7 +39,7 @@ test('validates route identity, exact input and the minimum output', () => {
   }
 });
 
-test('ranks comparable pools, reviews the selected quote and invalidates it on edit', async ({page}) => {
+test('marks the best comparable pool, reviews the selected quote and invalidates it on edit', async ({page}) => {
   let block = 42;
   await page.route('**/quote?*', route => {
     const request = new URL(route.request().url());
@@ -50,8 +50,9 @@ test('ranks comparable pools, reviews the selected quote and invalidates it on e
   await page.getByLabel('Pay (USD)').fill('90071992547409.93');
   await page.getByLabel('Slippage (bps)').fill('0');
   await page.getByRole('button', {name: 'Get quotes'}).click();
-  await expect(page.locator('#trade-status')).toContainText('Ranked by expected receive');
-  await expect(page.locator('.trade-route').first()).toContainText(v4.poolId);
+  await expect(page.locator('#trade-status')).toContainText('Compared at the same block');
+  const best = page.locator('.trade-route').filter({hasText: 'Best comparable quote on this page'});
+  await expect(best).toContainText(v4.poolId);
   await page.getByRole('radio', {name: `V4 / ${v4.poolId}`}).check();
   await page.getByRole('button', {name: 'Review quote'}).click();
   await expect(page.locator('#trade-review')).toBeFocused();
@@ -62,7 +63,7 @@ test('ranks comparable pools, reviews the selected quote and invalidates it on e
   block++;
   await page.getByRole('button', {name: 'Refresh quotes'}).click();
   await expect(page.locator('#trade-status')).toContainText('Different blocks');
-  await expect(page.locator('.trade-route').first()).toContainText(v3.poolId);
+  await expect(best).toHaveCount(0);
 });
 
 test('a late batch cannot replace a fresh quote or its pool-specific failure', async ({page}) => {
@@ -90,22 +91,15 @@ test('a late batch cannot replace a fresh quote or its pool-specific failure', a
   await expect(page.locator('#trade-routes')).toContainText('Request ID: test-id');
 });
 
-for (const panel of ['trade-panel', 'lp-panel']) {
-  test(`retrying from ${panel} restores both panels with one route request`, async ({page}) => {
-    let requests = 0;
-    await market(page, route => {
-      requests++;
-      return requests === 1 ? route.fulfill({status: 503, json: {code: 'ROUTES_UNAVAILABLE'}}) : route.fulfill({json: book});
-    });
-    for (const id of ['trade-panel', 'lp-panel']) {
-      await expect(page.locator(`#${id}`).getByRole('alert')).toContainText('ROUTES_UNAVAILABLE');
-    }
-    expect(requests).toBe(1);
-    await page.locator(`#${panel}`).getByRole('button', {name: 'Retry quote routes'}).click();
-    await expect(page.locator('#trade-routes').getByRole('radio')).toHaveCount(2);
-    const pools = page.getByLabel('V3 pool for analysis').locator('option');
-    await expect(pools).toHaveCount(1);
-    await expect(pools).toHaveAttribute('value', v3.poolId);
-    expect(requests).toBe(2);
+test('retrying from the trade panel restores routes with one route request', async ({page}) => {
+  let requests = 0;
+  await market(page, route => {
+    requests++;
+    return requests === 1 ? route.fulfill({status: 503, json: {code: 'ROUTES_UNAVAILABLE'}}) : route.fulfill({json: book});
   });
-}
+  await expect(page.locator('#trade-panel').getByRole('alert')).toContainText('ROUTES_UNAVAILABLE');
+  expect(requests).toBe(1);
+  await page.locator('#trade-panel').getByRole('button', {name: 'Retry quote routes'}).click();
+  await expect(page.locator('#trade-routes').getByRole('radio')).toHaveCount(2);
+  expect(requests).toBe(2);
+});

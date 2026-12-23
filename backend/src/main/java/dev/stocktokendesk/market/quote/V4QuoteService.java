@@ -29,6 +29,9 @@ public final class V4QuoteService {
     }
 
     public Quote quote(VerifiedRoute route, Direction direction, String amountInRaw, int slippageBps) {
+        if (!route.quoteSupported()) {
+            throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, "QUOTE_NOT_SUPPORTED", "Observe-only pool", "v4.quote.unsupported", null);
+        }
         BigInteger amount = QuoteTerms.input(amountInRaw, V4Quoter.MAX_INPUT_BITS, slippageBps);
         if (quoter == null) throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "QUOTE_RPC_NOT_CONFIGURED", "Quote RPC is not configured", "v4.rpc.not_configured", null);
         boolean buy = direction == Direction.BUY;
