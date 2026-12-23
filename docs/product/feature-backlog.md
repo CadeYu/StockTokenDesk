@@ -1140,3 +1140,20 @@ homepage passed                  205 / 205
 - [x] 重新通过 205 个资产首页契约验收和品牌证据验收。
 
 此处的“已验证”仍仅表示项目已有可追溯来源并通过内部展示审核，不表示已取得发行方商标授权。主题色仍是项目展示派生值，不宣称为官方品牌规范。
+
+## F16.7A-21 · 资产首页整体质量状态与财报期间一致性修正（2026-12-23）
+
+**目标**：让首页的总体质量状态与 Token 映射状态保持一致，并避免把不同财报期间的 SEC Company Facts 拼成一份虚假的“最新财报”。
+
+- [x] `dataQuality` 不能绕过 `token.mappingStatus=REVIEW_REQUIRED` 返回 `VERIFIED`；
+- [x] 财报指标先按报告期间分组，再在同一期间内选择指标；
+- [x] 最新期间缺少 Revenue、Net income、EPS 或 Operating income 时，不回退到旧期间拼接；
+- [x] Operating margin 只在 Revenue 和 Operating income 处于同一期间时派生；
+- [x] 通过行为测试覆盖 Token 映射待审核和财报跨期间数据；
+- [x] 不改变数据库 schema 和公共 API 数据结构。
+
+### 语义约束
+
+`mappingStatus` 表示 Token 与底层证券映射的发布状态，不能由品牌资料审核状态替代。首页 `dataQuality` 是聚合状态，只有 Token 映射、底层证券、展示资料和必要公司上下文都满足发布条件时，才允许返回 `VERIFIED`。
+
+财报展示以同一 `periodEnd`、`fiscalPeriod` 和报表类型为期间边界。单项指标缺失时应显示明确缺失状态，而不是用旧年度或旧季度数据填充最新期间。

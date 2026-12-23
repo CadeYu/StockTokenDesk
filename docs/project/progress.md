@@ -1174,3 +1174,24 @@ IDENTITY_ONLY                    160
 对 `JPM` 的品牌关系补充了官方证据来源，并将批次验证脚本改为读取真实首页 HTTP 响应，而不是只检查 SQL 文本和本地文件。`https://www.jpmorganchase.com/about` 现在记录在首页品牌资料中，接口同时保留 `JPMORGAN CHASE & CO` 证券名称和 Chase Logo。
 
 验证结果保持不变：`homepage passed=205/205`、`PUBLISHED_VERIFIED=45`、`IDENTITY_ONLY=160`。
+
+## F16.7A-21 · 资产首页整体质量状态与财报期间一致性修正（2026-12-23）
+
+本 feature 修正了首页“整体已验证”与 Token 映射状态不一致，以及 SEC Company Facts 指标跨报告期间拼接的问题。
+
+### 已完成
+
+- [x] 首页总体质量判定同时检查 `token.mappingStatus` 与底层证券映射状态；Token 映射仍为 `REVIEW_REQUIRED` 时，不再返回 `dataQuality=VERIFIED`；
+- [x] 财报归一化先锁定同一报告期间，再选择 Revenue、Net income、EPS 和 Operating income；
+- [x] 最新期间缺少某项指标时保持缺失，不回退到更早期间补齐；
+- [x] operating margin 只使用同一报告期间的 Revenue 和 Operating income；
+- [x] 增加首页总体质量和跨期间财报的行为测试；
+- [x] 保持 API 字段和数据库结构不变，无需新增 Flyway migration。
+
+### 验证
+
+```text
+mvn -q -f backend/pom.xml -Dtest=SecCompanyFactsNormalizerTest,AssetHomepageQualityTest test
+```
+
+本 feature 的验收标准是：任何首页响应都不能同时表达“Token 映射待审核”和“总体质量已验证”；任何财报指标组都不能把不同 `periodEnd`、`fiscalPeriod` 或报表类型的事实拼成同一组。

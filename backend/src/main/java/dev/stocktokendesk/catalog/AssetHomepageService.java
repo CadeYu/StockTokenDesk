@@ -70,7 +70,7 @@ final class AssetHomepageService {
         return new AssetHomepageContext(token, presentation, companyProfile, fundIdentity, financialMetrics,
                 financialPresentation, underlyingSecurity, presentationStatus, companyProfileStatus, financialMetricsStatus,
                 filingStatus, poolDiscoveryStatus, tradingCapabilityStatus,
-                overallQuality(underlyingSecurity, presentationStatus, companyProfileStatus, financialMetricsStatus, fundIdentity));
+                overallQuality(token, underlyingSecurity, presentationStatus, companyProfileStatus, financialMetricsStatus, fundIdentity));
     }
 
     static AssetHomepageContext.FundIdentityPresentation fundIdentityPresentation(
@@ -255,17 +255,18 @@ final class AssetHomepageService {
                 "Financial metrics remain hidden until the SEC fund identity is approved for homepage publication.");
     }
 
-    private static AssetHomepageContext.DataQualitySummary overallQuality(
-            AssetHomepageContext.SectionStatus underlyingSecurity,
+    static AssetHomepageContext.DataQualitySummary overallQuality(
+            CatalogSearch.Candidate token, AssetHomepageContext.SectionStatus underlyingSecurity,
             AssetHomepageContext.SectionStatus presentation,
             AssetHomepageContext.SectionStatus companyProfile,
             AssetHomepageContext.SectionStatus financialMetrics,
             AssetHomepageContext.FundIdentityPresentation fundIdentity) {
-        if (underlyingSecurity.status() == AssetHomepageContext.Status.REVIEW_REQUIRED
+        if (token.mappingStatus() == CatalogSearch.MappingStatus.REVIEW_REQUIRED
+                || underlyingSecurity.status() == AssetHomepageContext.Status.REVIEW_REQUIRED
                 || underlyingSecurity.status() == AssetHomepageContext.Status.UNAVAILABLE
                 || fundIdentity != null && fundIdentity.displayStatus() == AssetHomepageContext.Status.REVIEW_REQUIRED) {
             return new AssetHomepageContext.DataQualitySummary(AssetHomepageContext.Status.REVIEW_REQUIRED,
-                    "Underlying security mapping is not fully approved.");
+                    "Token-to-security mapping is not fully approved.");
         }
         if (presentation.status() == AssetHomepageContext.Status.FALLBACK
                 || companyProfile.status() == AssetHomepageContext.Status.UNAVAILABLE

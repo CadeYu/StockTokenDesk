@@ -117,4 +117,36 @@ class SecCompanyFactsNormalizerTest {
                 .findFirst().orElseThrow().value());
     }
 
+    @Test
+    void doesNotCombineMetricsFromDifferentReportingPeriods() throws Exception {
+        String payload = """
+                {
+                  "facts": {
+                    "us-gaap": {
+                      "RevenueFromContractWithCustomerExcludingAssessedTax": {"units": {"USD": [
+                        {"start":"2014-01-01","end":"2014-12-31","val":1140,"accn":"0000000000-15-000001","form":"10-K","filed":"2015-02-01","fp":"FY"}
+                      ]}},
+                      "NetIncomeLoss": {"units": {"USD": [
+                        {"start":"2026-01-01","end":"2026-09-30","val":142,"accn":"0000000000-26-000010","form":"10-Q","filed":"2026-11-07","fp":"Q3"}
+                      ]}},
+                      "EarningsPerShareDiluted": {"units": {"USD/shares": [
+                        {"end":"2026-09-30","val":0.62,"accn":"0000000000-26-000010","form":"10-Q","filed":"2026-11-07","fp":"Q3"}
+                      ]}}
+                    }
+                  }
+                }
+                """;
+        SecurityMaster security = new SecurityMaster(4663,
+                "0x4444444444444444444444444444444444444444", "0001315098", "Roblox Corporation",
+                "SEC_COMPANY_FACTS_MAPPING", "https://data.sec.gov/api/xbrl/companyfacts/CIK0001315098.json",
+                Instant.parse("2026-12-23T00:00:00Z"), SecurityMaster.QualityStatus.VERIFIED);
+
+        List<FinancialMetricObservation> observations = new SecCompanyFactsNormalizer()
+                .normalize(security, JSON.readTree(payload), Instant.parse("2026-12-23T01:00:00Z"));
+
+        assertEquals(2, observations.size());
+        assertTrue(observations.stream().noneMatch(item -> item.metric() == FinancialMetricObservation.Metric.REVENUE));
+        assertTrue(observations.stream().allMatch(item -> item.periodEnd().equals(java.time.LocalDate.parse("2026-09-30"))));
+    }
+
 }

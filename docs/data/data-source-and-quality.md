@@ -1167,3 +1167,22 @@ IDENTITY_ONLY                    160
 `JPM` 的品牌关系现在同时保留两类证据：本地 Chase SVG 的 `SIMPLE_ICONS_CC0` 许可记录，以及 JPMorganChase 官方公司信息页面。首页响应验证以下字段保持一致：Token 地址来自目录，证券名称为 `JPMORGAN CHASE & CO`，Logo 为 `/assets/brands/chase.svg`，审核状态为 `APPROVED`，来源 URL 为官方公司信息页面。
 
 批次脚本 `scripts/research/brand-batch-20.cjs` 不再只做文件静态检查。它会调用首页 API，验证真实返回的身份、Logo、审核和来源字段。全量脚本继续负责 205 个资产的契约验收和品牌状态汇总。
+
+### F16.7A-21 首页质量与财报期间一致性规则（2026-12-23）
+
+资产首页的 `dataQuality` 不是品牌资料状态的别名，也不是单一数据库字段的镜像。它必须至少受到以下边界约束：
+
+1. Token 的 `mappingStatus` 仍为 `REVIEW_REQUIRED` 时，首页总体质量不得为 `VERIFIED`；
+2. 底层证券映射为 `REVIEW_REQUIRED` 或 `UNAVAILABLE` 时，首页总体质量不得为 `VERIFIED`；
+3. 品牌资料可以是 `FALLBACK`，但不能把未审核的证券映射升级为已验证；
+4. 基金身份审核和公司财报展示继续使用各自的状态语义。
+
+SEC Company Facts 归一化采用“先选期间、后选指标”的策略：
+
+- 先从符合支持表单的事实中选择最新报告期间；
+- 报告期间由 `periodEnd`、`fiscalPeriod` 和报表类型组成；
+- Revenue、Net income、EPS 和 Operating income 只能从该期间选择；
+- 最新期间缺失的指标保持缺失，不回退到更早期间；
+- Operating margin 只有在同一期间的 Revenue 和 Operating income 同时存在且 Revenue 非零时才派生。
+
+这样可以避免把例如 Q3 2026 的 EPS/Net income 与 2014 年 Revenue 组合成一份不存在的财报。页面应把缺失表达为明确的空状态，而不是零值、估算值或“最新”标签。
