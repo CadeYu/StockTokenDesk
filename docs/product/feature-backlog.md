@@ -1244,3 +1244,12 @@ homepage passed                  205 / 205
 - [ ] 继续处理剩余 `IDENTITY_ONLY` 资产。
 
 真实结果：`PUBLISHED_VERIFIED=74`、`IDENTITY_ONLY=131`。
+
+## F16.7A-30 · 第七批品牌证据逐条审核与首页发布
+
+- [x] 发布 `FICO`、`HII`、`HWM`、`LHX`、`VRT`、`VST` 的可追溯品牌资料；
+- [x] 保存本地 SVG、来源 URL、主题色、背景 motif 和 `APPROVED` 审核状态；
+- [x] 通过首页全量 HTTP 契约验收和品牌证据验收；
+- [ ] 继续处理剩余 `IDENTITY_ONLY` 资产。
+
+真实结果：`PUBLISHED_VERIFIED=80`、`IDENTITY_ONLY=125`。

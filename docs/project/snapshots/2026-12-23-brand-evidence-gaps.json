@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T08:40:51.854Z",
+  "generatedAt": "2026-12-23T08:43:08.187Z",
   "baseUrl": "http://127.0.0.1:8080",
   "totalAssets": 205,
-  "identityOnlyAssets": 131,
+  "identityOnlyAssets": 125,
   "missingCounts": {
-    "verifiedPresentation": 131,
-    "approvedReview": 131,
-    "logoResource": 131
+    "verifiedPresentation": 125,
+    "approvedReview": 125,
+    "logoResource": 125
   },
   "assets": [
     {
@@ -639,23 +639,6 @@
       ]
     },
     {
-      "ticker": "FICO",
-      "chainId": 4663,
-      "contractAddress": "0xa48f22a46c0f1c46ca7d111cb6c137c271987180",
-      "companyName": "FAIR ISAAC CORP",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "FISV",
       "chainId": 4663,
       "contractAddress": "0x9ece29a4a2397c0a35fb5fa8ee2b9509130a98cc",
@@ -826,44 +809,10 @@
       ]
     },
     {
-      "ticker": "HII",
-      "chainId": 4663,
-      "contractAddress": "0xeb61c0ed490a367d4e3631ccf8a74b3bfc7e775d",
-      "companyName": "HUNTINGTON INGALLS INDUSTRIES, INC.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "HIMS",
       "chainId": 4663,
       "contractAddress": "0xccee82fe024c36fa15e1005ede3e9e4787e23d09",
       "companyName": "Hims & Hers Health, Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "HWM",
-      "chainId": 4663,
-      "contractAddress": "0xaea445c5f3db1a462998ccc422a875a361ee5d99",
-      "companyName": "Howmet Aerospace Inc.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -1068,23 +1017,6 @@
       "chainId": 4663,
       "contractAddress": "0x7fd06a4d81ccfa3f351394e144d5191874c31313",
       "companyName": "KRATOS DEFENSE & SECURITY SOLUTIONS, INC.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "LHX",
-      "chainId": 4663,
-      "contractAddress": "0x48d60243c66437c6ac3c2495be94747aed5dfe25",
-      "companyName": "L3HARRIS TECHNOLOGIES, INC. /DE/",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -2067,44 +1999,10 @@
       ]
     },
     {
-      "ticker": "VRT",
-      "chainId": 4663,
-      "contractAddress": "0xfa78c12e6488814a0262e4e802749a4a737d5fb7",
-      "companyName": "Vertiv Holdings Co",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "VSAT",
       "chainId": 4663,
       "contractAddress": "0x26dcbfb34fc83cabd6990f449674efdc6097ff85",
       "companyName": "VIASAT INC",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "VST",
-      "chainId": 4663,
-      "contractAddress": "0x561e2a49212b7ccf47f2744ccb83e200722fadbc",
-      "companyName": "Vistra Corp.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
