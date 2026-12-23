@@ -13,7 +13,7 @@
     "FUND_PROFILE_REVIEW_REQUIRED": 1
   },
   "presentationQualityCounts": {
-    "FALLBACK": 160,
-    "VERIFIED": 45
+    "FALLBACK": 120,
+    "VERIFIED": 85
   }
 }

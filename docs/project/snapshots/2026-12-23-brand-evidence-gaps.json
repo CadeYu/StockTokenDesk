@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T13:48:02.005Z",
+  "generatedAt": "2026-12-23T13:56:46.450Z",
   "baseUrl": "http://127.0.0.1:18084",
   "totalAssets": 205,
-  "identityOnlyAssets": 121,
+  "identityOnlyAssets": 120,
   "missingCounts": {
-    "verifiedPresentation": 121,
-    "approvedReview": 121,
-    "logoResource": 121
+    "verifiedPresentation": 120,
+    "approvedReview": 120,
+    "logoResource": 120
   },
   "assets": [
     {
@@ -745,23 +745,6 @@
       "chainId": 4663,
       "contractAddress": "0xc9a981fee1f9dec688bb123ccdecc63d0debfc4e",
       "companyName": "SPDR GOLD TRUST",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "GLW",
-      "chainId": 4663,
-      "contractAddress": "0x7c04e6a3368f2a1de3874f0e80d2e0a1a9915da6",
-      "companyName": "CORNING INC /NY",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
