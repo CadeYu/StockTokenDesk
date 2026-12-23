@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-23T14:03:30.284Z",
+  "checkedAt": "2026-12-23T14:08:21.377Z",
   "total": 205,
   "assets": [
     {
@@ -111,7 +111,7 @@
       "contractAddress": "0x28babd556b60e53663b8615036479a29c2cdd1bf",
       "ticker": "ANET",
       "background": "SHARED_PATTERN",
-      "logo": "IDENTITY_MARK",
+      "logo": "DECODED",
       "browser": "PASS"
     },
     {
@@ -719,7 +719,7 @@
       "contractAddress": "0x03dfbbe0ac4e7bcdafd08ed41a400326b77d8c80",
       "ticker": "JNJ",
       "background": "SHARED_PATTERN",
-      "logo": "IDENTITY_MARK",
+      "logo": "DECODED",
       "browser": "PASS"
     },
     {
@@ -751,7 +751,7 @@
       "contractAddress": "0x12e3c047bf9aecaf9ddc98c05c31bfd1dd043993",
       "ticker": "KSS",
       "background": "SHARED_PATTERN",
-      "logo": "IDENTITY_MARK",
+      "logo": "DECODED",
       "browser": "PASS"
     },
     {

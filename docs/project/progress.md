@@ -1397,3 +1397,9 @@ V36 以主网合约地址、目录 ticker 和已核验发行人 CIK 匹配三项
 | AMAT 视觉抽查 | 390px 与 1280px；窄屏晶圆独占右上装饰区，不遮挡 Logo 或面包屑 |
 
 逐资产记录见[品牌缺口](snapshots/2026-12-23-brand-evidence-gaps.json)和[浏览器验收](snapshots/2026-12-23-asset-browser-coverage.json)。
+
+## F16.7A-36 · ANET、JNJ、KSS 品牌资料
+
+V37 为 Arista Networks、Johnson & Johnson 和 Kohl’s 发布本地 Logo 与页面配色，未改变背景、证券映射或财报。迁移匹配主网合约、目录 ticker 和已审核的发行人 CIK，不覆盖已有展示记录。SVG 与 Commons 原件摘要一致；JNJ 的文字强调色比原字标更深，未修改 Logo。
+
+本地 205 个首页接口及 205 个桌面 Chrome 页头均通过，已发布品牌从 88 增至 91，[仅身份资料的资产](snapshots/2026-12-23-brand-evidence-gaps.json)从 117 降至 114。专属背景仍为 4 个。另在 390px 宽度抽查三页，Logo 均能解码，与标题无重叠且标题未超出视口。这是页头检查，不是整页移动端验收。
