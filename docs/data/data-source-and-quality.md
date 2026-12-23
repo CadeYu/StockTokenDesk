@@ -1263,3 +1263,11 @@ F16.7A-24 发布后，205 个首页响应仍全部通过契约检查。品牌证
 - Applied Materials 主题色和半导体设备 motif。
 
 Wikimedia Commons 文件元数据显示 `Public domain`，并同时显示 `trademarked` 限制。项目只把它作为可追溯资源证据，不把它当作发行方商标授权、品牌官方规范或法律意见。没有同等证据闭环的资产继续保持 `IDENTITY_ONLY`。
+
+## 资产首页：区分 Token 图标、公司 Logo 与原创插图
+
+`/homepage` 的可空字段 `editorialSceneSrc` 指向 StockTokenDesk 自绘的业务场景。后端按已核验的链、合约地址和 ticker 选择插图，不修改 `presentation` 的审核状态、公司资料或交易资格。前端只接受本地场景文件路径。插图和公司 Logo 分开布局；缺 Logo 时仍用身份首字母。此前要求 `IDENTITY_ONLY` 使用通用主题的规则仍适用于 Logo 和品牌配色，自绘插图独立于这项审核。
+
+RHJ 官方目录的 `logoUrl` 是该 **Token** 的图片候选，不自动证明它是底层公司或 ETF 的官方 Logo，也不证明项目可以复制、展示或再分发。`scripts/research/audit-rhj-logo-candidates.cjs` 按 `uid`、链、完整合约和 ticker 做对账，仅对匹配的 RHJ CDN 地址发出 HEAD 请求。脚本不下载图片，不在用户浏览器加载远程资源，不修改审核状态。可访问性、公司身份和素材许可是三项独立证据。
+
+若首页识别到发行人身份冲突，`issuerIdentityConflict=true` 优先于插图和品牌配置；财报返回 `ISSUER_REVIEW_REQUIRED`，页面不请求发行人公告。`editorialSceneSrc=null` 本身不说明冲突，也可能是该资产尚无原创场景。

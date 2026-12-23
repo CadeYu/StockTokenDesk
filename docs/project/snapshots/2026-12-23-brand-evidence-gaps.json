@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T14:08:09.549Z",
-  "baseUrl": "http://127.0.0.1:18086",
+  "generatedAt": "2026-12-23T14:33:07.434Z",
+  "baseUrl": "http://127.0.0.1:18091",
   "totalAssets": 205,
-  "identityOnlyAssets": 114,
+  "identityOnlyAssets": 77,
   "missingCounts": {
-    "verifiedPresentation": 114,
-    "approvedReview": 114,
-    "logoResource": 114
+    "verifiedPresentation": 77,
+    "approvedReview": 77,
+    "logoResource": 77
   },
   "assets": [
     {
@@ -61,23 +61,6 @@
       ]
     },
     {
-      "ticker": "AEIS",
-      "chainId": 4663,
-      "contractAddress": "0xfaf9cb261b5fcc1f404bb10cd39c5c6c1974e612",
-      "companyName": "ADVANCED ENERGY INDUSTRIES INC",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "ALAB",
       "chainId": 4663,
       "contractAddress": "0x748c32c3ca24edf31ea597db1f3d330a7a6da3dc",
@@ -95,95 +78,10 @@
       ]
     },
     {
-      "ticker": "AMBA",
-      "chainId": 4663,
-      "contractAddress": "0x99d9d8663545151603863c5acbd6fc3218899009",
-      "companyName": "AMBARELLA INC",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "AMC",
-      "chainId": 4663,
-      "contractAddress": "0x05a3d1cd21d0c88145e82600e62e7e496e0f222b",
-      "companyName": "AMC ENTERTAINMENT HOLDINGS, INC.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "AMKR",
-      "chainId": 4663,
-      "contractAddress": "0xdd356aa38f40a7b7076755ac854b6fbb1f0d305b",
-      "companyName": "AMKOR TECHNOLOGY, INC.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "APLD",
       "chainId": 4663,
       "contractAddress": "0xb8dbf92f9741c9ac1c32115e78581f23509916fd",
       "companyName": "Applied Digital Corp.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "APP",
-      "chainId": 4663,
-      "contractAddress": "0xa249baf1063af884807c1e1400aef7784836917e",
-      "companyName": "AppLovin Corp",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "ASTS",
-      "chainId": 4663,
-      "contractAddress": "0x1af6446f07eb1d97c546afc8c9544cbdf3ad5137",
-      "companyName": "AST SpaceMobile, Inc.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -218,23 +116,6 @@
       "chainId": 4663,
       "contractAddress": "0xf6290b5e7c26502e2da514c31509849718ea76a5",
       "companyName": "AeroVironment Inc",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "AXON",
-      "chainId": 4663,
-      "contractAddress": "0xc27dbd474af5181c5a8777903690d8d262d12648",
-      "companyName": "AXON ENTERPRISE, INC.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -469,44 +350,10 @@
       ]
     },
     {
-      "ticker": "CRWV",
-      "chainId": 4663,
-      "contractAddress": "0x5f10a1c971b69e47e059e1dc91901b59b3fb49c3",
-      "companyName": "CoreWeave, Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "CVNA",
       "chainId": 4663,
       "contractAddress": "0xa4f319104089fe321dc8093c6e707d4fe190a988",
       "companyName": "CARVANA CO.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "DIS",
-      "chainId": 4663,
-      "contractAddress": "0x501b1b3b79750313ad2c4cccd08586c4c17d7283",
-      "companyName": "Walt Disney Co",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -575,23 +422,6 @@
       "chainId": 4663,
       "contractAddress": "0x7f0abef0c07280f82c6a08ead09ded6bae2c13fc",
       "companyName": "iShares MSCI South Korea ETF",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "FISV",
-      "chainId": 4663,
-      "contractAddress": "0x9ece29a4a2397c0a35fb5fa8ee2b9509130a98cc",
-      "companyName": "FISERV INC",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -690,23 +520,6 @@
       ]
     },
     {
-      "ticker": "GEV",
-      "chainId": 4663,
-      "contractAddress": "0x94b8aae43a1ccc08aa64b7d1f29b4d920af4a0c9",
-      "companyName": "GE Vernova Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "GLD",
       "chainId": 4663,
       "contractAddress": "0xc9a981fee1f9dec688bb123ccdecc63d0debfc4e",
@@ -728,23 +541,6 @@
       "chainId": 4663,
       "contractAddress": "0x2d427692e928fa156ec22acfabafa0447c5805b7",
       "companyName": "Galaxy Digital Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "HIMS",
-      "chainId": 4663,
-      "contractAddress": "0xccee82fe024c36fa15e1005ede3e9e4787e23d09",
-      "companyName": "Hims & Hers Health, Inc.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -826,23 +622,6 @@
       ]
     },
     {
-      "ticker": "IONQ",
-      "chainId": 4663,
-      "contractAddress": "0x558378e000d634a36593e338ebacdd6207640efe",
-      "companyName": "IonQ, Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "IREN",
       "chainId": 4663,
       "contractAddress": "0xf0ab0c93be6f41369d302e55db1a96b3c430212d",
@@ -894,40 +673,6 @@
       ]
     },
     {
-      "ticker": "LITE",
-      "chainId": 4663,
-      "contractAddress": "0x8ef20885f94e3d9bc7eb3080279188bd5ed7c08c",
-      "companyName": "Lumentum Holdings Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "LLY",
-      "chainId": 4663,
-      "contractAddress": "0x8005d266423c7ea827372c9c864491e5786600ea",
-      "companyName": "ELI LILLY & Co",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "LUNR",
       "chainId": 4663,
       "contractAddress": "0xa5d4968421ba94814be3b136b15cf422101ac1a3",
@@ -949,91 +694,6 @@
       "chainId": 4663,
       "contractAddress": "0xc6cbad1016b38b797610c25e1dc7d95988b1f362",
       "companyName": "MODEXUS SOLUTIONS, INC.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "MPWR",
-      "chainId": 4663,
-      "contractAddress": "0x52d50d0280ad1054b43f052bd70a49a212a1b128",
-      "companyName": "MONOLITHIC POWER SYSTEMS, INC.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "MRVL",
-      "chainId": 4663,
-      "contractAddress": "0x62fd0668e10d8b72339be2dcf7643001688ff13b",
-      "companyName": "Marvell Technology, Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "MTSI",
-      "chainId": 4663,
-      "contractAddress": "0xc93f4d80e268ab922e871bd169156c3cc41894e6",
-      "companyName": "MACOM Technology Solutions Holdings, Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "MXL",
-      "chainId": 4663,
-      "contractAddress": "0x48961813349333209994750ffa89b3c5c22ec969",
-      "companyName": "MAXLINEAR, INC",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "NAVN",
-      "chainId": 4663,
-      "contractAddress": "0xf7181b63fdb858558a74ba96bc42732684cd7965",
-      "companyName": "Navan, Inc.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -1081,23 +741,6 @@
       ]
     },
     {
-      "ticker": "NU",
-      "chainId": 4663,
-      "contractAddress": "0x408c14038a04f7bd235329e26d2bf569ee20e250",
-      "companyName": "Nu Holdings Ltd.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "NVTS",
       "chainId": 4663,
       "contractAddress": "0xbe6702d7b70315376dc48a3293f24f0982f86386",
@@ -1119,57 +762,6 @@
       "chainId": 4663,
       "contractAddress": "0x8b2f88497f15a18e9d4ffa1a8ffb8538399ae774",
       "companyName": "Oklo Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "ON",
-      "chainId": 4663,
-      "contractAddress": "0xbbd09f72b025360fee5c928053dca6248d35be54",
-      "companyName": "ON SEMICONDUCTOR CORP",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "ONTO",
-      "chainId": 4663,
-      "contractAddress": "0x8ff63eaeee3fe54ba450c4f5538064ec5a893aef",
-      "companyName": "ONTO INNOVATION INC.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "OUST",
-      "chainId": 4663,
-      "contractAddress": "0x40e7a279850e443f582059ae5dc1c3b6563e6395",
-      "companyName": "Ouster, Inc.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -1285,23 +877,6 @@
       ]
     },
     {
-      "ticker": "QBTS",
-      "chainId": 4663,
-      "contractAddress": "0xc583c60aef9dc401da72cec1b404743a93cea1cc",
-      "companyName": "D-Wave Quantum Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "QQQ",
       "chainId": 4663,
       "contractAddress": "0xd5f3879160bc7c32ebb4dc785f8a4f505888de68",
@@ -1353,74 +928,6 @@
       ]
     },
     {
-      "ticker": "RDW",
-      "chainId": 4663,
-      "contractAddress": "0x92ef19e82bd8ff36661de838d5eae7e5cef0effe",
-      "companyName": "Redwire Corp",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "RGTI",
-      "chainId": 4663,
-      "contractAddress": "0x284358abc07f9359f19f4b5b4ac91901be2597ba",
-      "companyName": "Rigetti Computing, Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "RUN",
-      "chainId": 4663,
-      "contractAddress": "0x756bc80af765c82da966a788858d65adf14f3793",
-      "companyName": "Sunrun Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "SATS",
-      "chainId": 4663,
-      "contractAddress": "0x95052ddcd5dc25641657424a8cf04834997e1730",
-      "companyName": "Strive, Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "SCHD",
       "chainId": 4663,
       "contractAddress": "0xd63abb2c13d7a8421a8017a712802053568e3c1d",
@@ -1459,40 +966,6 @@
       "chainId": 4663,
       "contractAddress": "0xbe274710bf3d9567e1b290ef6a5f9f90ca016fd8",
       "companyName": "iShares 1-3 Year Treasury Bond ETF",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "SIMO",
-      "chainId": 4663,
-      "contractAddress": "0x77e655e37f4d913fb9540e0d541d824171a60e81",
-      "companyName": "Silicon Motion Technology CORP",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "SKHY",
-      "chainId": 4663,
-      "contractAddress": "0x84cab63bc87912e71ad199ff14a0ba45de68fef8",
-      "companyName": "SK hynix Inc.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -1574,23 +1047,6 @@
       ]
     },
     {
-      "ticker": "SNDK",
-      "chainId": 4663,
-      "contractAddress": "0xb90a19ff0af67f7779aff50a882a9cff42446400",
-      "companyName": "Sandisk Corp",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "SOUN",
       "chainId": 4663,
       "contractAddress": "0x6e3dfd9f7e1649baa14d25cac18c94d62db10a54",
@@ -1612,23 +1068,6 @@
       "chainId": 4663,
       "contractAddress": "0x75742c18bc1f1c5c5f448f4c9d9c6f66dafaaa38",
       "companyName": "iShares Semiconductor ETF",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "SPCX",
-      "chainId": 4663,
-      "contractAddress": "0x4a0e65a3eccec6dbe60ae065f2e7bb85fae35eea",
-      "companyName": "SPACE EXPLORATION TECHNOLOGIES CORP",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -1693,61 +1132,10 @@
       ]
     },
     {
-      "ticker": "TSM",
-      "chainId": 4663,
-      "contractAddress": "0x58ffe4a942d3885baa22d7520691f611ef09e7aa",
-      "companyName": "TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "TTD",
-      "chainId": 4663,
-      "contractAddress": "0x0b5fb4031cae9163db10b169ee72685f0edc8545",
-      "companyName": "Trade Desk, Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "TTEQ",
       "chainId": 4663,
       "contractAddress": "0x80e10255a83b257f5a8674d363f547842aa53b8e",
       "companyName": "T. Rowe Price Technology ETF",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "UMC",
-      "chainId": 4663,
-      "contractAddress": "0x0e6e67ba88e7b5d9b67636a215c76779b948de79",
-      "companyName": "UNITED MICROELECTRONICS CORP",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -1799,23 +1187,6 @@
       "chainId": 4663,
       "contractAddress": "0x6006ed4b2f94110851ff7509d97d034f0eed9226",
       "companyName": "VICOR CORP",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "VSAT",
-      "chainId": 4663,
-      "contractAddress": "0x26dcbfb34fc83cabd6990f449674efdc6097ff85",
-      "companyName": "VIASAT INC",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",

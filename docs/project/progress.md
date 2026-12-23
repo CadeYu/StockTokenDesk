@@ -1403,3 +1403,19 @@ V36 以主网合约地址、目录 ticker 和已核验发行人 CIK 匹配三项
 V37 为 Arista Networks、Johnson & Johnson 和 Kohl’s 发布本地 Logo 与页面配色，未改变背景、证券映射或财报。迁移匹配主网合约、目录 ticker 和已审核的发行人 CIK，不覆盖已有展示记录。SVG 与 Commons 原件摘要一致；JNJ 的文字强调色比原字标更深，未修改 Logo。
 
 本地 205 个首页接口及 205 个桌面 Chrome 页头均通过，已发布品牌从 88 增至 91，[仅身份资料的资产](snapshots/2026-12-23-brand-evidence-gaps.json)从 117 降至 114。专属背景仍为 4 个。另在 390px 宽度抽查三页，Logo 均能解码，与标题无重叠且标题未超出视口。这是页头检查，不是整页移动端验收。
+
+## F16.7A-37 · 全目录场景、品牌复查与 SATS 身份冲突
+
+本次以本地 205 个 Token 为分母，复查此前 114 个品牌缺口。V38–V40 为其中 36 个发布本地品牌图，累计 127 个。另有 77 个仅显示身份占位，1 个（SATS）隔离待核。全部 78 项的缺失原因与查过的来源见[未发布 Logo 复核清单](snapshots/2026-12-23-unpublished-logo-reviews.json)。这不是证明全网不存在可用素材。CBRS、CEG、DJT、FIX 的来源已定位，但本轮下载受限，不能把缺少核对的字节写入已审核批次。
+
+| 可独立验收的内容 | 本地结果 |
+| --- | --- |
+| 公司或基金品牌资料 | 127/205 已发布。没有把基金管理人 Logo 算作基金自身 Logo |
+| 页面专属背景或业务插图 | 4 个原有专属背景，200 个新增项目自绘插图实际显示。SATS 禁用发行人场景，故为 **204/205** 而非 205/205 |
+| 真实接口与浏览器页头 | 首页 API 205/205；[桌面 1280px](snapshots/2026-12-23-asset-browser-coverage.json) 和[窄屏 390px](snapshots/2026-12-23-asset-browser-mobile-coverage.json) 各 205/205。检查已发布图片解码、插图未遮住身份栏；不是全页面人工美术评审 |
+
+RHJ 官方目录本次返回 216 项。只对账本地范围：205 项的链、地址、uid、ticker 和 Token 图片 URL 均匹配。203 个图片地址 HEAD 响应为 PNG，ANT、TTEQ 返回 403。此结果是[发行方图片候选](snapshots/2026-12-23-rhj-logo-candidates.json)，没有将 RHJ 图标镜像、热链或计入已发布公司 Logo，也没有扩充目录。
+
+SATS 合约的 RHJ 名称为 EchoStar，本地证券记录却是 Strive。首页返回 `issuerIdentityConflict=true`，停止展示发行人财务、公告、Logo 与插图。此次没有重写证券主数据，也没有改变交易资格。解除隔离前须确认底层证券身份，并复核已缓存的财务和公告归属。
+
+复验时先运行 `scripts/verify/asset-browser-coverage.cjs`，用 `VIEWPORT_WIDTH` 分别指定 390 和 1280，保存每次的 JSON。再将报告路径传给 `node scripts/verify/editorial-scenes.cjs`，核对实际渲染结果与后端地址表。

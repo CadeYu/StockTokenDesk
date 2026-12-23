@@ -1,0 +1,908 @@
+{
+  "scope": "Unpublished company or fund logos after V40; checked sources are not licensing grants.",
+  "assets": [
+    {
+      "chainId": 4663,
+      "contractAddress": "0x521cf887e6531c6f667b5bc4d896e5d9bfe8eb2e",
+      "ticker": "AAOI",
+      "reason": "No file matching Applied Optoelectronics was verified; other Applied companies are not this issuer.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Applied+Optoelectronics%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Applied_Optoelectronics_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x3139d77ace0cbaa5bdfd38bd1f1911a794af0b0e",
+      "ticker": "ABCL",
+      "reason": "No verified AbCellera logo; the direct Commons SVG title is missing.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22AbCellera%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:AbCellera_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x5f604fba1162193a4388a5dfa56f556f3e133cc2",
+      "ticker": "AEHR",
+      "reason": "No verified Aehr Test Systems file; the direct Commons SVG title is missing.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Aehr%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Aehr_Test_Systems_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x748c32c3ca24edf31ea597db1f3d330a7a6da3dc",
+      "ticker": "ALAB",
+      "reason": "The identified Astera Labs SVG is hosted on English Wikipedia under non-free use, not a reusable Commons original.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Astera+Labs%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Astera_Labs_Logo.svg",
+        "https://en.wikipedia.org/wiki/File:Astera_Labs_Logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xb8dbf92f9741c9ac1c32115e78581f23509916fd",
+      "ticker": "APLD",
+      "reason": "Search returned other Applied companies, not Applied Digital Corporation.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Applied+Digital%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Applied_Digital_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x373c06c4f7bde527d7dae4ba169e42b55e393ced",
+      "ticker": "AUR",
+      "reason": "The Aurora Innovation SVG was not found on Commons; the Uber logo is a different issuer.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Aurora+Innovation%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Aurora_Innovation_logo.svg",
+        "https://en.wikipedia.org/wiki/File:Aurora_Innovation_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xf6290b5e7c26502e2da514c31509849718ea76a5",
+      "ticker": "AVAV",
+      "reason": "Commons labels AV-Logo.svg CC0, but the own-work uploader was not independently established as authorized to release the corporate artwork.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PermanentLink/1229229441",
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22AeroVironment%22+logo&format=json&srlimit=35"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x141eea040c2250eec0314e336975e81f85f6585e",
+      "ticker": "AXTI",
+      "reason": "No verified file for AXT Inc.; a ticker string alone does not establish logo identity.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22AXT+Inc%22+logo&format=json&srlimit=35"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x9a7842eded60b0fe1e03eec342c82a397c821ed0",
+      "ticker": "BMNR",
+      "reason": "No verified Bitmine Immersion Technologies mark; the direct BitMine title is missing.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Bitmine%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:BitMine_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x2f62fc9fabb470c690f141c28340ed832bb27020",
+      "ticker": "BND",
+      "reason": "No fund-specific BND logo verified. A Vanguard manager logo alone does not identify the fund.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Vanguard+Total+Bond%22+logo&format=json&srlimit=35"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xcef9027c7d6985b85f0ba431125073529a947a68",
+      "ticker": "BULL",
+      "reason": "The Webull SVG named by the company article was not found under that title on Commons; no independently licensed copy was verified.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Webull%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Webull_logo.svg",
+        "https://en.wikipedia.org/wiki/File:Webull_logo.svg",
+        "https://commons.wikimedia.org/wiki/File:Webull_Logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x5c90450bbb4273d7b2f17cf6917aeb237a569679",
+      "ticker": "CBRS",
+      "reason": "Commons identifies the issuer logo as public domain, but the original download was rate-limited (HTTP 429); no hash-verified local bytes.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PermanentLink/1199050813",
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Cerebras%22+logo&format=json&srlimit=35",
+        "https://upload.wikimedia.org/wikipedia/commons/1/15/Cerebras_logo.svg",
+        "https://commons.wikimedia.org/wiki/File:Cerebras_logo.svg",
+        "https://en.wikipedia.org/wiki/File:Cerebras_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x9651342cea770ae9a2969ba2a52611523146aef9",
+      "ticker": "CCL",
+      "reason": "Identified 2026 Carnival Corporation PNG is non-free on English Wikipedia. A cruise-line subsidiary logo is not a substitute.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Carnival+Corporation%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Carnival_Corporation_logo_2026.png",
+        "https://en.wikipedia.org/wiki/File:Carnival_Corporation_logo_2026.png"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xae517a2903e68bd929dfd15be875f8369d53e94a",
+      "ticker": "CEG",
+      "reason": "Commons identifies the issuer logo as public domain, but the original download was rate-limited (HTTP 429); no hash-verified local bytes.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PermanentLink/1132264121",
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Constellation+Energy%22+logo&format=json&srlimit=35",
+        "https://upload.wikimedia.org/wikipedia/commons/8/88/Constellation_Logo_2012.svg",
+        "https://commons.wikimedia.org/wiki/File:Constellation_Logo_2012.svg",
+        "https://en.wikipedia.org/wiki/File:Constellation_Logo_2012.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x8cf07c5a878945185d327aaa6e33faa95f95e7bf",
+      "ticker": "CELH",
+      "reason": "No licensed Celsius Holdings corporate mark verified; a Celsius beverage logo alone is not issuer evidence.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Celsius+Holdings%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Celsius_Holdings_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x44f6d488021f8233b9416294d1fe9b1fee28382d",
+      "ticker": "CIEN",
+      "reason": "Ciena logo.svg is referenced by the company article, but the Commons file title is missing and no permissive alternative was verified.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Ciena%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Ciena_logo.svg",
+        "https://en.wikipedia.org/wiki/File:Ciena_logo.svg",
+        "https://commons.wikimedia.org/wiki/File:Ciena_Logo.svg",
+        "https://commons.wikimedia.org/wiki/File:Ciena_Corporation_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x62200915e7deab1ec7f79fb246dadbb80eacddd0",
+      "ticker": "CLOV",
+      "reason": "Clover Logo Green RGB.jpg is tagged CC BY-SA 4.0 by an own-work uploader. Independent authority to license the corporate artwork was not established.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PermanentLink/1121182564",
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Clover+Health%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Clover_Logo_Green_RGB.jpg",
+        "https://en.wikipedia.org/wiki/File:Clover_Logo_Green_RGB.jpg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xbf449977089c718c004a66c554b26b94ef3ad4de",
+      "ticker": "CLS",
+      "reason": "Celestica logo.svg is referenced by the company article, but the corresponding Commons title is missing.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Celestica%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Celestica_logo.svg",
+        "https://en.wikipedia.org/wiki/File:Celestica_logo.svg",
+        "https://commons.wikimedia.org/wiki/File:Celestica_Logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xcbb95bbf36099d34da091dc6fa6f49efa257cee3",
+      "ticker": "CLSK",
+      "reason": "No verified CleanSpark issuer logo; the direct Commons SVG title is missing.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22CleanSpark%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:CleanSpark_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x4d67253bc223e6b0e104f1084c1fb2b669ddc41b",
+      "ticker": "CRDO",
+      "reason": "No verified Credo Technology Group logo; the direct Commons SVG title is missing.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Credo+Technology%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Credo_Technology_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xa4f319104089fe321dc8093c6e707d4fe190a988",
+      "ticker": "CVNA",
+      "reason": "The Carvana SVG used by the company article is missing on Commons; no permissive alternative was verified.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Carvana%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Carvana_logo.svg",
+        "https://en.wikipedia.org/wiki/File:Carvana_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x1d11f0496982706c5e14a514d4e79f2e6bde4516",
+      "ticker": "DJT",
+      "reason": "Commons identifies the issuer logo as public domain, but the original download was rate-limited (HTTP 429); no hash-verified local bytes.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PermanentLink/1058539956",
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Trump+Media%22+logo&format=json&srlimit=35",
+        "https://upload.wikimedia.org/wikipedia/commons/2/21/Trump_Media_%26_Technology_Group_logo.svg",
+        "https://commons.wikimedia.org/wiki/File:Trump_Media_%26_Technology_Group_logo.svg",
+        "https://en.wikipedia.org/wiki/File:Trump_Media_%26_Technology_Group_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x39ec44bee4f6a116c6f9b8de566848a985c53c60",
+      "ticker": "ELF",
+      "reason": "The direct e.l.f. Beauty logo title is missing; no independently licensed issuer logo was verified.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22e.l.f.+Beauty%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:E.l.f._Beauty_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x1c690498150252222c275a5ced69d3a6b1f52d5e",
+      "ticker": "EWT",
+      "reason": "No fund-specific iShares MSCI Taiwan ETF logo verified; an iShares family logo alone does not identify this fund.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22iShares+MSCI+Taiwan%22+logo&format=json&srlimit=35"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x7f0abef0c07280f82c6a08ead09ded6bae2c13fc",
+      "ticker": "EWY",
+      "reason": "No fund-specific iShares MSCI South Korea ETF logo verified; an iShares family logo alone does not identify this fund.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22iShares+MSCI+South+Korea%22+logo&format=json&srlimit=35"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x93dbb1d2dc5d63f4abacff30485273f538df68ac",
+      "ticker": "FIX",
+      "reason": "Commons identifies the issuer logo as public domain, but the original download was rate-limited (HTTP 429); no hash-verified local bytes.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PermanentLink/1130639601",
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Comfort+Systems+USA%22+logo&format=json&srlimit=35",
+        "https://upload.wikimedia.org/wikipedia/commons/c/cb/Comfort_Systems_USA_logo.svg",
+        "https://commons.wikimedia.org/wiki/File:Comfort_Systems_USA_logo.svg",
+        "https://en.wikipedia.org/wiki/File:Comfort_Systems_USA_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x282e87451e10fa6679bc7d76c69be44cd3fc777c",
+      "ticker": "FLNC",
+      "reason": "Search surfaced the AES Corporation logo, not a verified Fluence Energy logo.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Fluence+Energy%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Fluence_Energy_logo.svg",
+        "https://commons.wikimedia.org/wiki/File:AES_Corporation_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x03bc731ffb162cdd7b98d3c6542bfc291126075d",
+      "ticker": "FLY",
+      "reason": "Direct Commons titles for Firefly Aerospace and its logo were missing; no independently licensed issuer logo was verified.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Firefly+Aerospace%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Firefly_Aerospace_Logo.svg",
+        "https://commons.wikimedia.org/wiki/File:Firefly_Aerospace_logo.svg",
+        "https://commons.wikimedia.org/wiki/File:Firefly_Aerospace.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xeb30663bdff0622ef4e4e5cbb4e975f19f33f51d",
+      "ticker": "FUTU",
+      "reason": "The identified Futu Holdings SVG is non-free on English Wikipedia; no permissively licensed original was verified.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Futu%22+logo&format=json&srlimit=35",
+        "https://commons.wikimedia.org/wiki/File:Futu_Holdings_logo.svg",
+        "https://en.wikipedia.org/wiki/File:Futu_Holdings_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xbdfa7a06458aa26b8e736e0fc87ad37c3bb8ac2e",
+      "ticker": "GDX",
+      "reason": "Fund identity checked separately; no fund-specific public-domain logo established. Sponsor marks do not identify this fund. The GDX logo candidate depicts Genova Diagnostics.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:VanEck_Gold",
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Market_Vectors_Gold",
+        "https://commons.wikimedia.org/wiki/File%3AVanEck_Gold_Miners_ETF_logo.svg",
+        "https://www.sec.gov/files/company_tickers_mf.json",
+        "https://data.sec.gov/submissions/CIK0001137360.json",
+        "https://commons.wikimedia.org/wiki/Special:PermanentLink/1176842256"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xc9a981fee1f9dec688bb123ccdecc63d0debfc4e",
+      "ticker": "GLD",
+      "reason": "Fund identity checked separately; no fund-specific public-domain logo established. Sponsor marks do not identify this fund.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:SPDR_Gold",
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:SPDR",
+        "https://commons.wikimedia.org/wiki/File%3ASPDR_Gold_Shares_logo.svg",
+        "https://www.spdrgoldshares.com/usa/gld/"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x2d427692e928fa156ec22acfabafa0447c5805b7",
+      "ticker": "GLXY",
+      "reason": "Galaxy Digital radio network artwork is not Galaxy Digital Inc. No issuer-specific public-domain alternative identified.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Galaxy_Digital",
+        "https://commons.wikimedia.org/wiki/File%3AGalaxy_Digital_logo.svg",
+        "https://commons.wikimedia.org/wiki/File%3AGalaxy_Digital_Holdings_logo.svg",
+        "https://commons.wikimedia.org/wiki/File%3AGalaxy_Digital_Inc_logo.svg",
+        "https://www.galaxy.com/",
+        "https://en.wikipedia.org/wiki/Special:PermanentLink/1386329518"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x7c148f74ac7445d1f28366b7fcdc6792a9fcd0cf",
+      "ticker": "IBRX",
+      "reason": "No public-domain issuer logo identified for ImmunityBio, Inc. in the recorded Commons searches.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:ImmunityBio",
+        "https://commons.wikimedia.org/wiki/File%3AImmunityBio_logo.svg",
+        "https://commons.wikimedia.org/wiki/File%3AImmunityBio_logo.png"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xacef2e09adb47ad6abebad9ff06689e60615c2b6",
+      "ticker": "INDA",
+      "reason": "Fund identity checked separately; no fund-specific public-domain logo established. Sponsor marks do not identify this fund.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:IShares_MSCI_India",
+        "https://commons.wikimedia.org/wiki/File%3AIShares_MSCI_India_ETF_logo.svg",
+        "https://www.ishares.com/us/products/239659/ishares-msci-india-etf"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xb853bc83a753342a4f8320ea680b4b1e84118d21",
+      "ticker": "INFQ",
+      "reason": "No public-domain issuer logo identified for Infleqtion, Inc. in the recorded Commons searches.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Infleqtion",
+        "https://commons.wikimedia.org/wiki/File%3AInfleqtion_logo.svg",
+        "https://commons.wikimedia.org/wiki/File%3AInfleqtion_logo.png"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xf1953dab6fad537488d5a022361ffaa8b4c95ec6",
+      "ticker": "INOD",
+      "reason": "No public-domain issuer logo identified for INNODATA INC in the recorded Commons searches.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Innodata",
+        "https://commons.wikimedia.org/wiki/File%3AInnodata_logo.svg",
+        "https://commons.wikimedia.org/wiki/File%3AInnodata_logo.png"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xf0ab0c93be6f41369d302e55db1a96b3c430212d",
+      "ticker": "IREN",
+      "reason": "IREN2 and IRENE candidates identify energy projects, not IREN Ltd.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:IREN",
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Iris_Energy",
+        "https://commons.wikimedia.org/wiki/File%3AIREN_Limited_logo.svg",
+        "https://commons.wikimedia.org/wiki/Special:PermanentLink/1304817040",
+        "https://commons.wikimedia.org/wiki/Special:PermanentLink/1308064889",
+        "https://commons.wikimedia.org/wiki/Special:PermanentLink/925226820"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xb334c5ce741b80b5b671f47f5c269cb193fe8e24",
+      "ticker": "JOBY",
+      "reason": "The issuer logo is local to English Wikipedia and marked Fair use, not a Commons public-domain asset.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Joby_Aviation",
+        "https://commons.wikimedia.org/wiki/File%3AJoby_Aviation_Logo.svg",
+        "https://commons.wikimedia.org/wiki/File%3AJoby_Aviation_logo.svg",
+        "https://commons.wikimedia.org/wiki/File%3AJoby_Aviation_logo.png",
+        "https://en.wikipedia.org/wiki/Special:PermanentLink/1391568776"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x7fd06a4d81ccfa3f351394e144d5191874c31313",
+      "ticker": "KTOS",
+      "reason": "The issuer logo is local to English Wikipedia and marked Fair use, not a Commons public-domain asset.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Kratos_Defense",
+        "https://commons.wikimedia.org/wiki/File%3AKratos_Defense_%26_Security_Solutions_logo.svg",
+        "https://en.wikipedia.org/wiki/Special:PermanentLink/1217744665"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xa5d4968421ba94814be3b136b15cf422101ac1a3",
+      "ticker": "LUNR",
+      "reason": "Identified issuer logo artwork is licensed CC BY 2.0, not public domain.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Intuitive_Machines",
+        "https://commons.wikimedia.org/wiki/File%3AIntuitive_Machines_logo.svg",
+        "https://commons.wikimedia.org/wiki/File%3AIntuitive_Machines_Logo.svg",
+        "https://commons.wikimedia.org/wiki/Special:PermanentLink/1142341079",
+        "https://commons.wikimedia.org/wiki/Special:PermanentLink/1121321743"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xc6cbad1016b38b797610c25e1dc7d95988b1f362",
+      "ticker": "MOD",
+      "reason": "No public-domain issuer logo identified for MODEXUS SOLUTIONS, INC. in the recorded Commons searches. The Modine Manufacturing name is not sufficient evidence of a current Modexus mark.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Modexus",
+        "https://commons.wikimedia.org/wiki/File%3AModexus_Solutions_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x9d9c6684f596f66a64c030b93a886d51fd4d7931",
+      "ticker": "NBIS",
+      "reason": "The issuer logo is local to English Wikipedia and marked Fair use, not a Commons public-domain asset.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Nebius",
+        "https://commons.wikimedia.org/wiki/File%3ANebius_Group_logo.svg",
+        "https://en.wikipedia.org/wiki/Special:PermanentLink/1388398906"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xbef75684c43c4ea7bd18dd532a2244674ee8b926",
+      "ticker": "NNE",
+      "reason": "No public-domain issuer logo identified for Nano Nuclear Energy Inc. in the recorded Commons searches.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Nano_Nuclear",
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:NANO_Nuclear",
+        "https://commons.wikimedia.org/wiki/File%3ANano_Nuclear_Energy_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xbe6702d7b70315376dc48a3293f24f0982f86386",
+      "ticker": "NVTS",
+      "reason": "No public-domain issuer logo identified for Navitas Semiconductor Corp in the recorded Commons searches.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Navitas_Semiconductor",
+        "https://commons.wikimedia.org/wiki/File%3ANavitas_Semiconductor_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x8b2f88497f15a18e9d4ffa1a8ffb8538399ae774",
+      "ticker": "OKLO",
+      "reason": "Identified issuer logo artwork is licensed CC BY 4.0, not public domain.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Oklo",
+        "https://commons.wikimedia.org/wiki/File%3AOklo_Inc._logo.svg",
+        "https://commons.wikimedia.org/wiki/Special:PermanentLink/1257562845"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x1cdad396db64bda184d5182a97dd9b3c62100b7d",
+      "ticker": "P",
+      "reason": "The issuer logo is local to English Wikipedia and marked Fair use, not a Commons public-domain asset.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Everpure",
+        "https://commons.wikimedia.org/wiki/File%3AEverpure%2C_Inc._logo.svg",
+        "https://en.wikipedia.org/wiki/Special:PermanentLink/1388232692"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x9b23573b156b52565012f5ce02cdf60afbaa70be",
+      "ticker": "PENG",
+      "reason": "The issuer logo is local to English Wikipedia and marked Fair use, not a Commons public-domain asset.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Penguin_Solutions",
+        "https://commons.wikimedia.org/wiki/File%3APenguin_Solutions_logo_%28svg%29.svg",
+        "https://commons.wikimedia.org/wiki/File%3APenguin_Solutions_logo.svg",
+        "https://en.wikipedia.org/wiki/Special:PermanentLink/1388229471"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xcf6b2d875361be807eafa57458c80f28521f9333",
+      "ticker": "POET",
+      "reason": "No public-domain issuer logo identified for POET TECHNOLOGIES INC. in the recorded Commons searches.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:POET_Technologies",
+        "https://commons.wikimedia.org/wiki/File%3APOET_Technologies_logo.svg",
+        "https://commons.wikimedia.org/wiki/File%3APOET_Technologies_logo.png"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x237c16d66590f67b886d978acd362eaead8b18c7",
+      "ticker": "POWL",
+      "reason": "No public-domain issuer logo identified for POWELL INDUSTRIES INC in the recorded Commons searches.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Powell_Industries",
+        "https://commons.wikimedia.org/wiki/File%3APowell_Industries_logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x4189f0c66ebbb0bfef1c31f763131361ef32f77c",
+      "ticker": "PR",
+      "reason": "No public-domain issuer logo identified for Permian Resources Corp in the recorded Commons searches.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Permian_Resources",
+        "https://commons.wikimedia.org/wiki/File%3APermian_Resources_logo.svg",
+        "https://commons.wikimedia.org/wiki/File%3APermian_Resources_logo.png"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x9ab02ead789b6903c3c44d0ed32f9c707cdf12fd",
+      "ticker": "PWR",
+      "reason": "The issuer logo is local to English Wikipedia and marked Fair use, not a Commons public-domain asset.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Quanta_Services",
+        "https://commons.wikimedia.org/wiki/File%3AQuanta_Services_inc_logo.png",
+        "https://commons.wikimedia.org/wiki/File%3AQuanta_Services_logo.svg",
+        "https://en.wikipedia.org/wiki/Special:PermanentLink/908235437"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xd5f3879160bc7c32ebb4dc785f8a4f505888de68",
+      "ticker": "QQQ",
+      "reason": "Fund identity checked separately; no fund-specific public-domain logo established. Sponsor marks do not identify this fund.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Invesco_QQQ",
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:PowerShares_QQQ",
+        "https://commons.wikimedia.org/wiki/File%3AInvesco_QQQ_logo.svg",
+        "https://commons.wikimedia.org/wiki/File%3AInvesco_QQQ_Trust_logo.svg",
+        "https://www.invesco.com/qqq-etf/en/home.html"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x59818904ab4ce163b3ce4ffb64f2d6ca02c434b4",
+      "ticker": "QUBT",
+      "reason": "No public-domain issuer logo identified for Quantum Computing Inc. in the recorded Commons searches.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/Special:PrefixIndex/File:Quantum_Computing_Inc",
+        "https://commons.wikimedia.org/wiki/File%3AQuantum_Computing_Inc._logo.svg"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xfde6b5d9bb419b10c23268c74e369abff39c0460",
+      "ticker": "RCAT",
+      "reason": "Search results did not identify a Red Cat Holdings corporate mark; unrelated cat emblems are not evidence.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=Red+Cat+Holdings+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x95052ddcd5dc25641657424a8cf04834997e1730",
+      "ticker": "SATS",
+      "reason": "Catalog token name is EchoStar; reviewed company is Strive, Inc. Ticker alone cannot resolve the issuer conflict.",
+      "checkedSources": [
+        "https://www.sec.gov/files/company_tickers.json",
+        "https://commons.wikimedia.org/w/index.php?search=Strive+Asset+Management+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xd63abb2c13d7a8421a8017a712802053568e3c1d",
+      "ticker": "SCHD",
+      "reason": "Exact SEC ticker identity for Schwab U.S. Dividend Equity ETF; no independently evidenced fund-specific public-domain mark in the reviewed results. A sponsor or family mark is not a fund logo.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=%22Schwab+U.S.+Dividend+Equity+ETF%22+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x92fd66527192e3e61d4ddd13322aa222de86f9b5",
+      "ticker": "SGOV",
+      "reason": "Exact SEC ticker identity for iShares 0-3 Month Treasury Bond ETF; no independently evidenced fund-specific public-domain mark in the reviewed results. A sponsor or family mark is not a fund logo.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=%22iShares+0-3+Month+Treasury+Bond+ETF%22+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xbe274710bf3d9567e1b290ef6a5f9f90ca016fd8",
+      "ticker": "SHY",
+      "reason": "Exact SEC ticker identity for iShares 1-3 Year Treasury Bond ETF; no independently evidenced fund-specific public-domain mark in the reviewed results. A sponsor or family mark is not a fund logo.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=%22iShares+1-3+Year+Treasury+Bond+ETF%22+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x285b231728c7e4333799183df1094d775246a535",
+      "ticker": "SLS",
+      "reason": "No attributable Commons mark found for SELLAS Life Sciences Group in the reviewed results.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=Sellas+Life+Sciences+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x411efb0e7f985935daec3d4c3ebaea0d0ad7d89f",
+      "ticker": "SLV",
+      "reason": "Exact SEC ticker identity for iShares Silver Trust; no independently evidenced fund-specific public-domain mark in the reviewed results. A sponsor or family mark is not a fund logo.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=%22iShares+Silver+Trust%22+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x072f979c2cac8e1391b0162a87fee094bf8744a0",
+      "ticker": "SMH",
+      "reason": "Exact SEC ticker identity for VanEck Semiconductor ETF; no independently evidenced fund-specific public-domain mark in the reviewed results. A sponsor or family mark is not a fund logo.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=%22VanEck+Semiconductor+ETF%22+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x1eebee7f74517e0279dfb09d25b0407beec3fdd6",
+      "ticker": "SMR",
+      "reason": "The NuScale infobox uses an English Wikipedia GIF, not a vetted Commons public-domain original.",
+      "checkedSources": [
+        "https://en.wikipedia.org/wiki/File:Logo-nuscale.gif",
+        "https://commons.wikimedia.org/w/index.php?search=NuScale+Power+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x6e3dfd9f7e1649baa14d25cac18c94d62db10a54",
+      "ticker": "SOUN",
+      "reason": "The SoundHound AI file is a CC BY-SA 4.0 photograph/image; not eligible for the V37 public-domain seed.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/File:SoundHound_AI_logo_black.jpg",
+        "https://commons.wikimedia.org/w/index.php?search=SoundHound+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x75742c18bc1f1c5c5f448f4c9d9c6f66dafaaa38",
+      "ticker": "SOXX",
+      "reason": "Exact SEC ticker identity for iShares Semiconductor ETF; no independently evidenced fund-specific public-domain mark in the reviewed results. A sponsor or family mark is not a fund logo.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=%22iShares+Semiconductor+ETF%22+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xad622320e520de39e72d41ef07438c3fd3354875",
+      "ticker": "SPMO",
+      "reason": "Exact SEC ticker identity for Invesco S&P 500 Momentum ETF; no independently evidenced fund-specific public-domain mark in the reviewed results. A sponsor or family mark is not a fund logo.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=%22Invesco+S%26P+500+Momentum+ETF%22+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x117cc2133c37b721f49de2a7a74833232b3b4c0c",
+      "ticker": "SPY",
+      "reason": "Exact SEC ticker identity for SPDR S&P 500 ETF TRUST; no independently evidenced fund-specific public-domain mark in the reviewed results. A sponsor or family mark is not a fund logo.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=%22SPDR+S%26P+500+ETF+TRUST%22+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xb1969f6604ca1ae7a2cd3f1827876e914594ca2d",
+      "ticker": "TE",
+      "reason": "No public-domain T1 Energy mark established; predecessor FREYR marks cannot stand in for T1.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=T1+Energy+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x80e10255a83b257f5a8674d363f547842aa53b8e",
+      "ticker": "TTEQ",
+      "reason": "Exact SEC ticker identity for T. Rowe Price Technology ETF; no independently evidenced fund-specific public-domain mark in the reviewed results. A sponsor or family mark is not a fund logo.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=%22T.+Rowe+Price+Technology+ETF%22+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_UNCONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xd917b029c761d264c6a312bbbcda868658ef86a6",
+      "ticker": "USAR",
+      "reason": "No issuer logo in the USA Rare Earth infobox; search did not yield an attributable public-domain original.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=USA+Rare+Earth+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xa30fa36db767ad9ed3f7a60fc79526fb4d56d344",
+      "ticker": "USO",
+      "reason": "Exact SEC ticker identity for United States Oil Fund, LP; no independently evidenced fund-specific public-domain mark in the reviewed results. A sponsor or family mark is not a fund logo.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=%22United+States+Oil+Fund%2C+LP%22+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x6006ed4b2f94110851ff7509d97d034f0eed9226",
+      "ticker": "VICR",
+      "reason": "The corporate logo found is hosted on English Wikipedia; the Commons Vicor Music mark identifies a different business.",
+      "checkedSources": [
+        "https://en.wikipedia.org/wiki/File:The_Vicor_Corporate_Logo.jpg",
+        "https://commons.wikimedia.org/w/index.php?search=Vicor+Corporation+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x0594134df3f171a354d9c85ebd65b7a6148f6d09",
+      "ticker": "VTI",
+      "reason": "Exact SEC ticker identity for Vanguard Total Stock Market Index Fund; no independently evidenced fund-specific public-domain mark in the reviewed results. A sponsor or family mark is not a fund logo. RHJ token label also contains Morningstar, unlike the SEC-mapped fund name.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=%22Vanguard+Total+Stock+Market+Index+Fund%22+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x348be1a8663f15edde5cdf8a96bb69078f7ab6fd",
+      "ticker": "WULF",
+      "reason": "Search did not establish a TeraWulf corporate logo with Commons public-domain provenance.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=TeraWulf+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x9e7abd3c9139d14e4c86dce0e455aab7a0c2fb3e",
+      "ticker": "WYFI",
+      "reason": "No verified Commons public-domain file attributable to WhiteFiber, Inc. was identified.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=WhiteFiber+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x15cd20759ce7f3285c29a319de2d1a2e098c6f43",
+      "ticker": "XLK",
+      "reason": "Exact SEC ticker identity for Technology Select Sector SPDR Fund; no independently evidenced fund-specific public-domain mark in the reviewed results. A sponsor or family mark is not a fund logo.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/w/index.php?search=%22Technology+Select+Sector+SPDR+Fund%22+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xa8eb3bccbf2017ee7cbfb652eb51cf2e1b153289",
+      "ticker": "XNDU",
+      "reason": "The Xanadu company mark found is hosted on English Wikipedia, not a vetted Commons public-domain original.",
+      "checkedSources": [
+        "https://en.wikipedia.org/wiki/File:Xanadu_Logo_Black.png",
+        "https://commons.wikimedia.org/w/index.php?search=Xanadu+Quantum+Technologies+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0xe674c5c071821f48bb2d12cadb83617eff438f9e",
+      "ticker": "ZETA",
+      "reason": "The SVG shown for Zeta Global is CC BY-SA 4.0. The two PD PNG candidates describe a 2016 logo and were not established as current.",
+      "checkedSources": [
+        "https://commons.wikimedia.org/wiki/File:Zeta_logoPrimary.svg",
+        "https://commons.wikimedia.org/w/index.php?search=Zeta+Global+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    },
+    {
+      "chainId": 4663,
+      "contractAddress": "0x7dc013eb55e436f30d7ed1afe4e36d6e45e3c3f7",
+      "ticker": "ZS",
+      "reason": "The Zscaler logo file found on English Wikipedia did not establish a Commons public-domain source.",
+      "checkedSources": [
+        "https://en.wikipedia.org/wiki/File:Zscaler_logo.svg",
+        "https://commons.wikimedia.org/w/index.php?search=Zscaler+logo&title=Special%3ASearch&ns6=1&fulltext=1"
+      ],
+      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
+    }
+  ]
+}
