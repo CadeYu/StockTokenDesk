@@ -1291,3 +1291,13 @@ IDENTITY_ONLY                    145
 - [ ] ETF、基金和身份不明确资产继续保持明确空状态。
 
 本批完成后真实结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=64`、`IDENTITY_ONLY=141`。
+
+## F16.7A-27 · 第四批品牌证据逐条审核与首页发布（2026-12-23）
+
+本批完成 `BABA`、`COHR` 和 `CRWD` 的品牌资料发布，并保留证券身份、来源证据和展示状态的独立语义。
+
+- [x] 通过 Flyway V28 发布资料；
+- [x] 通过首页契约验收和品牌证据验收；
+- [ ] 继续处理剩余 `IDENTITY_ONLY` 资产。
+
+本批完成后真实结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=67`、`IDENTITY_ONLY=138`。

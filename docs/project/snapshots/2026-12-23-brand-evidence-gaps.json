@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T08:32:57.295Z",
+  "generatedAt": "2026-12-23T08:35:10.674Z",
   "baseUrl": "http://127.0.0.1:8080",
   "totalAssets": 205,
-  "identityOnlyAssets": 141,
+  "identityOnlyAssets": 138,
   "missingCounts": {
-    "verifiedPresentation": 141,
-    "approvedReview": 141,
-    "logoResource": 141
+    "verifiedPresentation": 138,
+    "approvedReview": 138,
+    "logoResource": 138
   },
   "assets": [
     {
@@ -299,23 +299,6 @@
       ]
     },
     {
-      "ticker": "BABA",
-      "chainId": 4663,
-      "contractAddress": "0xad25ac6c84d497db898fa1e8387bf6af3532a1c4",
-      "companyName": "Alibaba Group Holding Ltd",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "BE",
       "chainId": 4663,
       "contractAddress": "0x822cc93ffd030293e9842c30bbd678f530701867",
@@ -520,44 +503,10 @@
       ]
     },
     {
-      "ticker": "COHR",
-      "chainId": 4663,
-      "contractAddress": "0x92f9f459f1a9a5ad266b182be7bffd1c6c666894",
-      "companyName": "COHERENT CORP.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "CRDO",
       "chainId": 4663,
       "contractAddress": "0x4d67253bc223e6b0e104f1084c1fb2b669ddc41b",
       "companyName": "Credo Technology Group Holding Ltd",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "CRWD",
-      "chainId": 4663,
-      "contractAddress": "0xea72ecca2d0f6bfa1394dbbcff85b52cd4233931",
-      "companyName": "CrowdStrike Holdings, Inc.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
