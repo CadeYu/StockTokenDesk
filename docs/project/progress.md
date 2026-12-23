@@ -1301,3 +1301,13 @@ IDENTITY_ONLY                    145
 - [ ] 继续处理剩余 `IDENTITY_ONLY` 资产。
 
 本批完成后真实结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=67`、`IDENTITY_ONLY=138`。
+
+## F16.7A-28 · 第五批品牌证据逐条审核与首页发布（2026-12-23）
+
+本批完成 `BE`、`HPE` 和 `LRCX` 的品牌资料发布。
+
+- [x] 通过 Flyway V29 发布资料；
+- [x] 通过首页契约验收和品牌证据验收；
+- [ ] 继续处理剩余 `IDENTITY_ONLY` 资产。
+
+本批完成后真实结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=70`、`IDENTITY_ONLY=135`。

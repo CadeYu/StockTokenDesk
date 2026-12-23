@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T08:35:10.674Z",
+  "generatedAt": "2026-12-23T08:37:15.338Z",
   "baseUrl": "http://127.0.0.1:8080",
   "totalAssets": 205,
-  "identityOnlyAssets": 138,
+  "identityOnlyAssets": 135,
   "missingCounts": {
-    "verifiedPresentation": 138,
-    "approvedReview": 138,
-    "logoResource": 138
+    "verifiedPresentation": 135,
+    "approvedReview": 135,
+    "logoResource": 135
   },
   "assets": [
     {
@@ -286,23 +286,6 @@
       "chainId": 4663,
       "contractAddress": "0x141eea040c2250eec0314e336975e81f85f6585e",
       "companyName": "AXT INC",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "BE",
-      "chainId": 4663,
-      "contractAddress": "0x822cc93ffd030293e9842c30bbd678f530701867",
-      "companyName": "Bloom Energy Corp",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -877,23 +860,6 @@
       ]
     },
     {
-      "ticker": "HPE",
-      "chainId": 4663,
-      "contractAddress": "0x59dd09d4900c2e4b5f75b7c0d4e6796fcc234cb1",
-      "companyName": "Hewlett Packard Enterprise Co",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "HWM",
       "chainId": 4663,
       "contractAddress": "0xaea445c5f3db1a462998ccc422a875a361ee5d99",
@@ -1153,23 +1119,6 @@
       "chainId": 4663,
       "contractAddress": "0x8005d266423c7ea827372c9c864491e5786600ea",
       "companyName": "ELI LILLY & Co",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "LRCX",
-      "chainId": 4663,
-      "contractAddress": "0x57b0030166db0c31690d1a5aa167e2e26e2c29a4",
-      "companyName": "LAM RESEARCH CORP",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
