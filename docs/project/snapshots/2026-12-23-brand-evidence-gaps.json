@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T08:29:18.145Z",
+  "generatedAt": "2026-12-23T08:32:57.295Z",
   "baseUrl": "http://127.0.0.1:8080",
   "totalAssets": 205,
-  "identityOnlyAssets": 145,
+  "identityOnlyAssets": 141,
   "missingCounts": {
-    "verifiedPresentation": 145,
-    "approvedReview": 145,
-    "logoResource": 145
+    "verifiedPresentation": 141,
+    "approvedReview": 141,
+    "logoResource": 141
   },
   "assets": [
     {
@@ -1336,23 +1336,6 @@
       ]
     },
     {
-      "ticker": "MSTR",
-      "chainId": 4663,
-      "contractAddress": "0xec262a75e413fafd0df80480274532c79d42da09",
-      "companyName": "Strategy Inc",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "MTSI",
       "chainId": 4663,
       "contractAddress": "0xc93f4d80e268ab922e871bd169156c3cc41894e6",
@@ -1425,23 +1408,6 @@
       "chainId": 4663,
       "contractAddress": "0xbef75684c43c4ea7bd18dd532a2244674ee8b926",
       "companyName": "Nano Nuclear Energy Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "NOW",
-      "chainId": 4663,
-      "contractAddress": "0x0c3260af4b8f13a69c4c2dfb84fd667890cdfa14",
-      "companyName": "ServiceNow, Inc.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -1748,40 +1714,6 @@
       "chainId": 4663,
       "contractAddress": "0x284358abc07f9359f19f4b5b4ac91901be2597ba",
       "companyName": "Rigetti Computing, Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "RIVN",
-      "chainId": 4663,
-      "contractAddress": "0xb1bf26c1d20ff267a4f93550d1e0d06ac40a114b",
-      "companyName": "Rivian Automotive, Inc. / DE",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "RKLB",
-      "chainId": 4663,
-      "contractAddress": "0x3b14c39e89d60d627b42a1a4ca45b5bb45fc12e2",
-      "companyName": "Rocket Lab Corp",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",

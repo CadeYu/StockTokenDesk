@@ -1208,3 +1208,12 @@ homepage passed                  205 / 205
 - [ ] 对 ETF、基金和来源不充分的资产保持空状态，不使用推测性品牌资料。
 
 真实结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=60`、`IDENTITY_ONLY=145`。
+
+## F16.7A-26 · 第三批品牌证据逐条审核与首页发布
+
+- [x] 发布 `MSTR`、`NOW`、`RKLB`、`RIVN` 的可追溯品牌资料；
+- [x] 保存本地 SVG、来源 URL、主题色、背景 motif 和 `APPROVED` 审核状态；
+- [x] 通过 205 个资产首页契约验收和品牌证据验收；
+- [ ] 继续处理剩余 `IDENTITY_ONLY` 资产。
+
+真实结果：`PUBLISHED_VERIFIED=64`、`IDENTITY_ONLY=141`。
