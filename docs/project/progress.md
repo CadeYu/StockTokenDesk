@@ -1211,3 +1211,27 @@ mvn -q -f backend/pom.xml -Dtest=SecCompanyFactsNormalizerTest,AssetHomepageQual
 - [x] 不新增数据库表或迁移，复用现有 `security_master`。
 
 本 feature 解决的是状态数据流缺失，不代表证券主数据审核流程已经自动完成。只有运营审核服务发布到 `security_master` 的状态才会影响首页映射状态。
+
+## F16.7A-23 · 品牌证据缺口清单与批次审核输入（2026-12-23）
+
+本 feature 增加了 `scripts/verify/brand-evidence-gap-report.cjs`，从真实资产首页接口生成 `IDENTITY_ONLY` 品牌资料缺口清单。
+
+### 已完成
+
+- [x] 逐个读取 205 个资产的首页响应，不从 SQL 或本地文件推断当前状态；
+- [x] 输出 Token 地址、Ticker、公司名称、公司资料质量和展示审核状态；
+- [x] 明确列出缺少的 `verifiedPresentation`、`approvedReview` 和 `logoResource`；
+- [x] 支持 `BASE_URL`、`CONCURRENCY` 和 `OUTPUT` 参数；
+- [x] 生成 `docs/project/snapshots/2026-12-23-brand-evidence-gaps.json` 作为后续人工审核的输入。
+
+### 当前真实结果
+
+```text
+assets                         205
+IDENTITY_ONLY                 160
+missing verifiedPresentation  160
+missing approvedReview        160
+missing logoResource          160
+```
+
+该工具不会发布品牌资料，也不会根据 ticker 猜测 Logo。后续每个品牌批次都必须先取得身份和来源证据，再新增本地资源、数据库迁移和审核记录。

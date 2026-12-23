@@ -1199,3 +1199,16 @@ no security_master row                         -> mappingStatus = REVIEW_REQUIRE
 ```
 
 目录 API 不根据 ticker、品牌 Logo、公司名称或财报是否存在推断证券映射状态。映射审核仍由证券主数据审核流程负责，目录只读取其已发布结果。
+
+## 品牌证据缺口报告
+
+`brand-evidence-gap-report.cjs` 必须从 `/api/catalog` 和每个资产的 `/homepage` 响应生成缺口报告。报告中的 `IDENTITY_ONLY` 只表示公司身份已核验，不表示 Logo、主题或背景已核验。
+
+每条缺口记录包含：
+
+- Token 的 `chainId`、`contractAddress` 和 `ticker`；
+- 当前公司资料名称和质量状态；
+- 当前展示资料质量、审核状态、来源和本地 Logo；
+- 缺失的 `verifiedPresentation`、`approvedReview` 或 `logoResource` 原因。
+
+报告只能作为运营审核输入。它不能自动创建 `asset_presentation`，不能自动设置 `APPROVED`，也不能根据 ticker、公司名称相似度或文件名猜测品牌关系。
