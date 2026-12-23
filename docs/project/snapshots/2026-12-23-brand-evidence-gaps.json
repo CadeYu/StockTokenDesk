@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T08:37:15.338Z",
+  "generatedAt": "2026-12-23T08:40:51.854Z",
   "baseUrl": "http://127.0.0.1:8080",
   "totalAssets": 205,
-  "identityOnlyAssets": 135,
+  "identityOnlyAssets": 131,
   "missingCounts": {
-    "verifiedPresentation": 135,
-    "approvedReview": 135,
-    "logoResource": 135
+    "verifiedPresentation": 131,
+    "approvedReview": 131,
+    "logoResource": 131
   },
   "assets": [
     {
@@ -1132,23 +1132,6 @@
       ]
     },
     {
-      "ticker": "LULU",
-      "chainId": 4663,
-      "contractAddress": "0x4e62068525ab11fe768e29dfd00ef909b9803016",
-      "companyName": "lululemon athletica inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "LUNR",
       "chainId": 4663,
       "contractAddress": "0xa5d4968421ba94814be3b136b15cf422101ac1a3",
@@ -2033,23 +2016,6 @@
       ]
     },
     {
-      "ticker": "UNH",
-      "chainId": 4663,
-      "contractAddress": "0xcf364ea52787e289de6f32077834056e3e70d6a8",
-      "companyName": "UNITEDHEALTH GROUP INC",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "USAR",
       "chainId": 4663,
       "contractAddress": "0xd917b029c761d264c6a312bbbcda868658ef86a6",
@@ -2156,40 +2122,6 @@
       "chainId": 4663,
       "contractAddress": "0x0594134df3f171a354d9c85ebd65b7a6148f6d09",
       "companyName": "Vanguard Total Stock Market Index Fund",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "WDAY",
-      "chainId": 4663,
-      "contractAddress": "0x82da4646242e1d962e96e932269dc644c94a9caa",
-      "companyName": "Workday, Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "WDC",
-      "chainId": 4663,
-      "contractAddress": "0xf52597345a8edf418bc4071b4a35112472277d3e",
-      "companyName": "WESTERN DIGITAL CORP",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",

@@ -1311,3 +1311,13 @@ IDENTITY_ONLY                    145
 - [ ] 继续处理剩余 `IDENTITY_ONLY` 资产。
 
 本批完成后真实结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=70`、`IDENTITY_ONLY=135`。
+
+## F16.7A-29 · 第六批品牌证据逐条审核与首页发布（2026-12-23）
+
+本批完成 `WDC`、`LULU`、`UNH` 和 `WDAY` 的品牌资料发布。
+
+- [x] 通过 Flyway V30 发布资料；
+- [x] 通过首页契约验收和品牌证据验收；
+- [ ] 继续处理剩余 `IDENTITY_ONLY` 资产。
+
+本批完成后真实结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=74`、`IDENTITY_ONLY=131`。
