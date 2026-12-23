@@ -1111,3 +1111,20 @@ NO_FINANCIAL_OBSERVATION           3
 ```
 
 SEC Company Facts 重新同步后没有新增可确认的普通证券观察值。`ANT` 和 `SKHY` 继续展示明确的财报空状态，`SPY` 继续等待基金身份证据，不把它当作普通公司财报。
+
+## F16.7A-18 · 受控品牌资料种子扩展第三批（2026-12-23）
+
+本 feature 再补充 11 个经过名称和图标标题双重匹配的资产：`DDOG`、`DOCN`、`FIG`、`GE`、`MDB`、`NET`、`PATH`、`PYPL`、`SNOW`、`TSEM` 和 `TTWO`。
+
+当前实测结果：
+
+```text
+PUBLISHED_VERIFIED                36
+CURATED_WITHOUT_EXTERNAL_EVIDENCE  3
+IDENTITY_ONLY                    166
+homepage responses               205
+homepage passed                  205
+homepage failed                    0
+```
+
+每个新增资源都有本地 SVG、来源 URL、来源名称和审核记录。`TTWO` 的原有项目主题被保留，不重复覆盖已经存在的展示配置。

@@ -1123,3 +1123,9 @@ scripts/verify/asset-brand-evidence.cjs
 第二批品牌资料继续使用明确公司名称到图标名称的人工映射，不使用 ticker 自动猜测。新增资源包括 Cisco、Dell、Fortinet、Intuit、McDonald's、Palo Alto Networks、Qualcomm、Reddit 和 Atlassian。
 
 当前品牌证据状态为 `PUBLISHED_VERIFIED=26`、`CURATED_WITHOUT_EXTERNAL_EVIDENCE=3`、`IDENTITY_ONLY=176`。全部 205 个首页响应仍通过契约验收。品牌资源状态不会改变财报状态，也不会替代证券身份审核。
+
+### F16.7A-18 第三批受控品牌资料（2026-12-23）
+
+第三批新增 Datadog、DigitalOcean、Figma、GE、MongoDB、Cloudflare、UiPath、PayPal、Snowflake、Tower Semiconductor 和 Take-Two Interactive。映射以已核验公司名称和图标标题为依据。名称不明确的资产没有进入本批发布。
+
+当前品牌证据状态为 `PUBLISHED_VERIFIED=36`、`CURATED_WITHOUT_EXTERNAL_EVIDENCE=3`、`IDENTITY_ONLY=166`。全部 205 个首页响应继续通过验收。

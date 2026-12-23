@@ -1091,3 +1091,19 @@ CURATED_WITHOUT_EXTERNAL_EVIDENCE  3
 IDENTITY_ONLY                    176
 homepage passed                  205 / 205
 ```
+
+## F16.7A-18 · 受控品牌资料种子扩展第三批（2026-12-23）
+
+- [x] 补充 11 个名称和图标标题明确匹配的资产；
+- [x] 通过 Flyway V17 发布 Logo 和主题；
+- [x] 保留已有 `TTWO` 项目主题，避免覆盖已发布资料；
+- [x] 重新执行全量首页和品牌证据验收。
+
+最新覆盖：
+
+```text
+PUBLISHED_VERIFIED                36
+CURATED_WITHOUT_EXTERNAL_EVIDENCE  3
+IDENTITY_ONLY                    166
+homepage passed                  205 / 205
+```
