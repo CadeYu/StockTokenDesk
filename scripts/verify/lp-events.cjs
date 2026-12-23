@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const url = process.env.STOCKDESK_URL || 'http://127.0.0.1:3000';
 const { readFileSync } = require('node:fs');
 const { gunzipSync } = require('node:zlib');
+const {pool: filingPool} = require('../../backend/src/test/resources/market/rblx-usdg-v3-receipt.json');
 const lower = 60n, upper = 70n;
 
 function loadCapture() {
@@ -11,7 +12,7 @@ function loadCapture() {
   const fixture = JSON.parse(gunzipSync(readFileSync(path)).toString('utf8'));
   assert.equal(fixture.chainId, 4663);
   const pool = fixture.pool.toLowerCase();
-  assert.equal(pool, '0x2ef5945cd5664876b6481fdacfaa2942995a4da8');
+  assert.equal(pool, filingPool);
   const blocks = fixture.headers.map(h => ({height: Number(h.number), time: Number(h.timestamp), hash: h.hash, parent: h.parentHash}))
     .sort((a, b) => a.height - b.height);
   for (let i = 1; i < blocks.length; i++) {
@@ -76,7 +77,7 @@ async function openMarket(page, symbol) {
     await page.locator('#lp-event').selectOption('0001628280-26-068253');
     assert.equal(await page.locator('#lp-event-time').getAttribute('datetime'), '2026-10-29T20:17:35Z');
     assert.match(await page.locator('#lp-event-source').getAttribute('href'), /\/1315098\/000162828026068253\/0001628280-26-068253-index.html$/);
-    if (capture) await page.locator('#lp-pool').selectOption(capture.pool);
+    await page.locator('#lp-pool').selectOption(filingPool);
     await page.locator('#lp-lower').fill(String(lower));
     await page.locator('#lp-upper').fill(String(upper));
     for (const [side, start, end] of [['before', '20:12:35', '20:17:34'], ['after', '20:17:35', '20:22:34']]) {

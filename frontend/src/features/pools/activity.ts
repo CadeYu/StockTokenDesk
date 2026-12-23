@@ -1,0 +1,46 @@
+import type { RouteBook } from '../trade/quotes';
+
+export type TapeWindow = '24h' | '7d';
+type PoolSeries = { volume: bigint[]; swaps: number[]; observed: bigint; count: bigint; peak: bigint };
+interface Activity {
+  startTime: string; endTime: string; bucketSeconds: number; coverage: boolean[]; covered: number;
+  series: Map<string, PoolSeries>;
+}
+function check(valid: unknown): asserts valid {
+  if (!valid) throw new Error('Invalid pool activity response.');
+}
+function record(value: unknown): value is Record<string, unknown> { return !!value && typeof value === 'object'; }
+export function parseActivity(value: unknown, book: RouteBook, window: TapeWindow): Activity {
+  check(record(value) && value.chainId === book.chainId && typeof value.token === 'string' && value.token.toLowerCase() === book.stock.address.toLowerCase() && value.window === window);
+  const { startTime, endTime, bucketSeconds, coverage, pools } = value;
+  check(typeof startTime === 'string' && typeof endTime === 'string' && Date.parse(endTime) > Date.parse(startTime) && typeof bucketSeconds === 'number' && Number.isSafeInteger(bucketSeconds) && bucketSeconds > 0);
+  const windowSeconds = (window === '24h' ? 24 : 7 * 24) * 3600;
+  check(Date.parse(endTime) - Date.parse(startTime) === windowSeconds * 1000 && windowSeconds % bucketSeconds === 0);
+  check(Array.isArray(coverage) && coverage.length === windowSeconds / bucketSeconds && coverage.every(c => typeof c === 'boolean') && Array.isArray(pools));
+  const ids = new Set(book.routes.map(route => route.poolId.toLowerCase()));
+  const series = new Map<string, PoolSeries>();
+  for (const pool of pools) {
+    check(record(pool) && typeof pool.poolId === 'string' && ids.has(pool.poolId.toLowerCase()) && !series.has(pool.poolId.toLowerCase()));
+    const { volumeRaw, swapCount } = pool;
+    check(Array.isArray(volumeRaw) && Array.isArray(swapCount) && volumeRaw.length === coverage.length && swapCount.length === coverage.length);
+    let observed = 0n, count = 0n, peak = 0n;
+    const volume = volumeRaw.map((raw, i) => {
+      check(typeof raw === 'string' && /^\d+$/.test(raw) && Number.isSafeInteger(swapCount[i]) && swapCount[i] >= 0);
+      const amount = BigInt(raw);
+      if (coverage[i]) { observed += amount; count += BigInt(swapCount[i]); if (amount > peak) peak = amount; }
+      return amount;
+    });
+    series.set(pool.poolId.toLowerCase(), { volume, swaps: swapCount, observed, count, peak });
+  }
+  return { startTime, endTime, bucketSeconds, coverage, covered: coverage.filter(Boolean).length, series };
+}
+export async function readActivity(book: RouteBook, window: TapeWindow, signal: AbortSignal) {
+  await Promise.resolve(); signal.throwIfAborted();
+  const response = await fetch(`/api/chains/${book.chainId}/tokens/${book.stock.address}/pool-activity?window=${window}`, { signal, cache: 'no-store' });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return parseActivity(await response.json(), book, window);
+}
+export function usdg(raw: bigint) {
+  const fraction = (raw % 1000000n).toString().padStart(6, '0').replace(/0+$/, '');
+  return `${(raw / 1000000n).toLocaleString('en-US')}${fraction ? `.${fraction}` : ''} USDG`;
+}

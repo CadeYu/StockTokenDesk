@@ -3,6 +3,7 @@ const { chromium } = require(require.resolve('@playwright/test', {paths: [requir
 const assert = require('node:assert/strict');
 const sample = require('../../backend/src/test/resources/market/rblx-usdg-v3-receipt.json');
 const url = process.env.STOCKDESK_URL || 'http://127.0.0.1:3000';
+const ttwo = require('../../docs/project/snapshots/2026-12-08-ttwo-usdg-route.json');
 const T = 0x6b17a971;
 const iso = delta => new Date((T + delta) * 1000).toISOString();
 const isAnalysis = response => new URL(response.url()).pathname.endsWith('/range-analysis/time');
@@ -98,6 +99,7 @@ async function run(page) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   assert.match(await field('result').innerText(), /Inside range: 0\. Outside range: 1/);
   await openMarket(page, 'TTWO');
+  await field('pool').selectOption(ttwo.creation.poolAddress);
   await field('lower').fill('60');
   await field('upper').fill('70');
   await unknown(0);

@@ -1,0 +1,52 @@
+package dev.stocktokendesk.market.activity;
+
+import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
+
+import dev.stocktokendesk.api.ApiFailure;
+import dev.stocktokendesk.market.quote.VerifiedRoutes;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+
+@Service
+final class PoolActivityService {
+    private final String snapshotFile;
+    private volatile PoolActivitySnapshot loaded;
+
+    PoolActivityService(@Value("${POOL_ACTIVITY_SNAPSHOT:}") String snapshotFile) {
+        this.snapshotFile = snapshotFile;
+    }
+
+    PoolActivitySnapshot.Window window(int chainId, String token, String window) {
+        String address = token.toLowerCase(Locale.ROOT);
+        if (chainId != MAINNET_ID || !PoolActivitySnapshot.ADDRESS.matcher(address).matches()) {
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_TOKEN", "Unsupported market identity", "activity.identity", null);
+        }
+        int hours = switch (window) {
+            case "24h" -> PoolActivitySnapshot.HOURS_PER_DAY;
+            case "7d" -> PoolActivitySnapshot.HOURS_PER_WEEK;
+            default -> throw new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_WINDOW", "Choose 24h or 7d", "activity.window", null);
+        };
+        PoolActivitySnapshot current = loaded;
+        return (current != null ? current : load()).select(address, window, hours);
+    }
+
+    private synchronized PoolActivitySnapshot load() {
+        if (loaded != null) return loaded;
+        try (InputStream input = snapshotFile.isBlank() ? getClass().getResourceAsStream("/trading/pool-activity.json.gz")
+                : Files.newInputStream(Path.of(snapshotFile))) {
+            if (input == null) throw new IOException("Activity evidence not installed");
+            VerifiedRoutes.Metadata anchor = VerifiedRoutes.metadata();
+            loaded = PoolActivitySnapshot.read(input, anchor);
+            return loaded;
+        } catch (IOException | RuntimeException failure) {
+            throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "POOL_ACTIVITY_UNAVAILABLE",
+                    "Pool activity evidence unavailable", "activity.snapshot", failure);
+        }
+    }
+}
