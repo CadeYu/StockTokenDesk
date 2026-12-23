@@ -1275,3 +1275,7 @@ homepage passed                  205 / 205
 本批的来源元数据显示 `Public domain`，同时标注 `trademarked`。这只证明来源页面的资源元数据，不等于取得公司商标授权。品牌资料仍不改变证券身份、财报适用性或交易资格。
 
 真实结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=82`、`IDENTITY_ONLY=123`。
+
+## F16.7A-33 · JBL 与 TER 品牌资料
+
+已完成本地发布和浏览器验收；本批不改变证券映射、财报或交易资格。数据与验收口径见[项目进度](../project/progress.md#f167a-33--jbl-与-ter-的品牌资料)。

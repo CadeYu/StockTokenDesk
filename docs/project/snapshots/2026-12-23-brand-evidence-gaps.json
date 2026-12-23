@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T09:04:25.807Z",
-  "baseUrl": "http://127.0.0.1:8080",
+  "generatedAt": "2026-12-23T13:48:02.005Z",
+  "baseUrl": "http://127.0.0.1:18084",
   "totalAssets": 205,
-  "identityOnlyAssets": 123,
+  "identityOnlyAssets": 121,
   "missingCounts": {
-    "verifiedPresentation": 123,
-    "approvedReview": 123,
-    "logoResource": 123
+    "verifiedPresentation": 121,
+    "approvedReview": 121,
+    "logoResource": 121
   },
   "assets": [
     {
@@ -911,23 +911,6 @@
       ]
     },
     {
-      "ticker": "JBL",
-      "chainId": 4663,
-      "contractAddress": "0xeaf2512dfc1beac608f8794b3793cd4e02894aa6",
-      "companyName": "JABIL INC",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "JNJ",
       "chainId": 4663,
       "contractAddress": "0x03dfbbe0ac4e7bcdafd08ed41a400326b77d8c80",
@@ -1816,23 +1799,6 @@
       "chainId": 4663,
       "contractAddress": "0xb1969f6604ca1ae7a2cd3f1827876e914594ca2d",
       "companyName": "T1 Energy Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "TER",
-      "chainId": 4663,
-      "contractAddress": "0x2778c5024d5ca2cdb0f8ead671ffc69963adcd9c",
-      "companyName": "TERADYNE, INC",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
