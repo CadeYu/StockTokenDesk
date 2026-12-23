@@ -1331,3 +1331,13 @@ IDENTITY_ONLY                    145
 - [ ] 继续处理剩余 `IDENTITY_ONLY` 资产。
 
 本批完成后真实结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=80`、`IDENTITY_ONLY=125`。
+
+## F16.7A-31 · 第八批品牌证据逐条审核与首页发布（2026-12-23）
+
+本批完成 `TEM` 的品牌资料发布。
+
+- [x] 通过 Flyway V32 发布资料；
+- [x] 通过首页契约验收和品牌证据验收；
+- [ ] 继续处理剩余 `IDENTITY_ONLY` 资产。
+
+本批完成后真实结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=81`、`IDENTITY_ONLY=124`。

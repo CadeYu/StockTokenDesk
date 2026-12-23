@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T08:43:08.187Z",
+  "generatedAt": "2026-12-23T08:44:46.004Z",
   "baseUrl": "http://127.0.0.1:8080",
   "totalAssets": 205,
-  "identityOnlyAssets": 125,
+  "identityOnlyAssets": 124,
   "missingCounts": {
-    "verifiedPresentation": 125,
-    "approvedReview": 125,
-    "logoResource": 125
+    "verifiedPresentation": 124,
+    "approvedReview": 124,
+    "logoResource": 124
   },
   "assets": [
     {
@@ -1833,23 +1833,6 @@
       "chainId": 4663,
       "contractAddress": "0xb1969f6604ca1ae7a2cd3f1827876e914594ca2d",
       "companyName": "T1 Energy Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "TEM",
-      "chainId": 4663,
-      "contractAddress": "0xb1cc0ec7db69cf43539119814df40071b9d61793",
-      "companyName": "Tempus AI, Inc.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
