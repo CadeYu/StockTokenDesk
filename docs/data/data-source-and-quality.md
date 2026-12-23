@@ -1070,3 +1070,37 @@ DATA_STALE
 scripts/verify/asset-homepage-coverage.cjs
 docs/project/snapshots/2026-12-23-asset-homepage-coverage.json
 ```
+
+### F16.7A-15 品牌证据队列与首页展示规则（2026-12-23）
+
+品牌资料的可发布条件必须由证据字段共同决定：
+
+```text
+PUBLISHED_VERIFIED
+    qualityStatus = VERIFIED
+    reviewStatus = APPROVED
+    sourceUrl is present
+    logoSrc is present
+
+CURATED_WITHOUT_EXTERNAL_EVIDENCE
+    qualityStatus = VERIFIED
+    reviewStatus = APPROVED
+    sourceUrl is absent
+
+IDENTITY_ONLY
+    presentation uses FALLBACK
+    company profile qualityStatus = VERIFIED
+
+UNAVAILABLE
+    company profile is not verified
+```
+
+`PUBLISHED_VERIFIED` 是唯一可以表示“品牌资料具备可追溯来源并已通过展示审核”的状态。项目内部维护的主题色或背景 motif 不足以证明外部品牌授权。`IDENTITY_ONLY` 资产仍可以展示经过 SEC 核验的公司名称和证券身份，但必须继续使用通用视觉 fallback。
+
+品牌证据检查脚本以首页 HTTP 响应为输入，不直接读取数据库内部状态：
+
+```text
+scripts/verify/asset-brand-evidence.cjs
+```
+
+2026-12-23 的 205 个资产全部通过契约检查。其中 202 个是 `IDENTITY_ONLY`，3 个是 `CURATED_WITHOUT_EXTERNAL_EVIDENCE`。这项检查证明状态可追踪，不证明已经完成品牌资料授权覆盖。

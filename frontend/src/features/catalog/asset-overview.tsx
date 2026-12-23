@@ -175,6 +175,7 @@ function FinancialMetricsCard({ context }: { context: AssetHomepageContext }) {
 function HomepageStatusRail({ context }: { context: AssetHomepageContext }) {
   const statuses = [
     ['Security mapping', context.underlyingSecurity],
+    ['Brand presentation', context.presentationStatus],
     ['Company profile', context.companyProfileStatus],
     ['Financial data', context.financialMetricsStatus],
     ['Pool discovery', context.poolDiscoveryStatus],

@@ -1033,3 +1033,24 @@ BASE_URL=http://127.0.0.1:8080 node scripts/verify/asset-homepage-coverage.cjs
 ```
 
 仍未完成的是受控品牌资料本身的全量发布、外部品牌授权确认和运营审核，不是首页接口的完整性验收。
+
+## F16.7A-15 · 品牌证据队列与首页状态可见性（2026-12-23）
+
+- [x] 增加 205 个资产的品牌证据检查脚本；
+- [x] 区分 `PUBLISHED_VERIFIED`、`CURATED_WITHOUT_EXTERNAL_EVIDENCE`、`IDENTITY_ONLY` 和 `UNAVAILABLE`；
+- [x] 保存品牌证据检查快照；
+- [x] 在资产首页状态栏展示 `Brand presentation` 状态；
+- [x] 禁止把没有来源 URL 的项目维护资料误报为外部授权资料；
+- [x] 保持缺少品牌证据的资产使用通用 fallback。
+
+实测结果：
+
+```text
+homepage responses                    205
+passed                                205
+failed                                  0
+IDENTITY_ONLY                        202
+CURATED_WITHOUT_EXTERNAL_EVIDENCE      3
+```
+
+本 feature 完成了证据队列和状态展示。它没有伪造 202 个资产的 Logo，也没有把现有 3 个项目维护主题误报为已经取得外部授权。下一步只有在取得真实来源和展示许可后，才能将队列记录提升为 `PUBLISHED_VERIFIED`。

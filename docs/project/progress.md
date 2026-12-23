@@ -1012,3 +1012,37 @@ BASE_URL=http://127.0.0.1:8080 node scripts/verify/asset-homepage-coverage.cjs
 ```
 
 本 feature 不把 `FALLBACK` 解读为公司没有 Logo，也不宣称已完成 205 个资产的真实品牌授权覆盖。后续仍需在取得可靠证据、展示许可并完成审核后，逐批发布更多品牌资料；财报状态和品牌资料质量保持独立。
+
+## F16.7A-15 · 品牌证据队列与首页状态可见性（2026-12-23）
+
+本 feature 把品牌资料缺口从隐含 fallback 改成可重复检查的证据队列。验收脚本逐个读取 205 个首页响应，记录品牌展示状态、审核状态、来源、Logo 资源和公司身份来源。
+
+2026-12-23 实测结果：
+
+```text
+homepage responses                    205
+passed                                205
+failed                                  0
+IDENTITY_ONLY                        202
+CURATED_WITHOUT_EXTERNAL_EVIDENCE      3
+```
+
+`IDENTITY_ONLY` 表示资产已经有 SEC 证券身份和公司资料，但没有经过外部品牌证据审核的 Logo、品牌主题或背景素材。`CURATED_WITHOUT_EXTERNAL_EVIDENCE` 表示已有项目维护的展示配置，但记录没有外部证据 URL，不能当作外部授权完成。
+
+新增脚本和快照：
+
+```text
+scripts/verify/asset-brand-evidence.cjs
+docs/project/snapshots/2026-12-23-asset-brand-evidence.json
+```
+
+市场页首页状态栏现在直接显示 `Brand presentation`，用户可以区分品牌资料状态和公司身份、财报、池发现状态。
+
+本 feature 没有自动下载、猜测或批量发布公司 Logo。品牌资料要进入 `PUBLISHED_VERIFIED`，必须同时具备可追溯来源 URL、可展示 Logo 资源和已批准的展示审核记录。没有这些证据时，首页继续使用通用 fallback。
+
+可重复运行：
+
+```sh
+BASE_URL=http://127.0.0.1:8080 node scripts/verify/asset-brand-evidence.cjs
+npm --prefix frontend run build
+```
