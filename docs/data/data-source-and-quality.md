@@ -1220,3 +1220,7 @@ no security_master row                         -> mappingStatus = REVIEW_REQUIRE
 品牌 Logo 的证据状态不改变 `security_master`、`financial_metric_observation` 或交易入口的状态。页面主题色和 motif 是展示属性，不得被解释为公司行动、价格信号或证券资格证明。
 
 F16.7A-24 发布后，205 个首页响应仍全部通过契约检查。品牌证据状态为 `PUBLISHED_VERIFIED=47`、`IDENTITY_ONLY=158`。
+
+## F16.7A-25 品牌资料批次规则补充
+
+本批新增的品牌资料必须同时具备：已审核证券身份、外部来源页面、本地 SVG 资源、主题色与 motif 配置、展示审核记录。来源页面只证明资源的可追溯性，不自动证明发行方商标许可；没有完整证据闭环的资产继续返回 `IDENTITY_ONLY`。ETF 和基金不复用普通公司品牌规则，必须先完成基金身份审核。

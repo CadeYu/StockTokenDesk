@@ -1258,3 +1258,25 @@ homepage passed       205 / 205
 PUBLISHED_VERIFIED     47
 IDENTITY_ONLY         158
 ```
+
+## F16.7A-25 · 第二批品牌证据逐条审核与首页发布（2026-12-23）
+
+本批按资产身份逐条核对可追溯的 Wikimedia Commons 品牌资源，完成 `AMZN`、`COST`、`CRM`、`ADBE`、`ORCL`、`XOM`、`MU`、`ASML`、`PFE`、`LMT`、`SNAP`、`GME` 和 `SOFI` 的首页品牌资料发布。
+
+- [x] 保留 Token 的 `(chainId, contractAddress)` 身份和已审核证券名称；
+- [x] 为每个已发布资产保存本地 SVG 资源和来源页面；
+- [x] 为每个已发布资产保存主题色、背景 motif、`VERIFIED` 质量状态和 `APPROVED` 审核状态；
+- [x] 通过 Flyway V23、V24、V25、V26 发布资料；
+- [x] 通过 205 个资产首页契约验收和品牌证据验收；
+- [ ] 继续处理剩余 `IDENTITY_ONLY` 资产；
+- [ ] ETF、基金和身份不明确资产继续单独审核，不按普通公司自动发布。
+
+本批真实验收结果：
+
+```text
+homepage passed                  205 / 205
+PUBLISHED_VERIFIED                60
+IDENTITY_ONLY                    145
+```
+
+来源页面提供的是资源证据，不等于取得发行方商标授权；主题色和背景 motif 是项目展示配置，不宣称为官方品牌规范。`IDENTITY_ONLY` 仍表示没有完整品牌证据闭环，不能用自动猜测填充。

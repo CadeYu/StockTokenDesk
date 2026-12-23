@@ -1198,3 +1198,13 @@ homepage passed                  205 / 205
 品牌资料发布不等于交易资格开放，也不替代证券主数据和财报数据审核。
 
 本批真实验收结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=47`、`IDENTITY_ONLY=158`。
+
+## F16.7A-25 · 第二批品牌证据逐条审核与首页发布
+
+- [x] 发布 `AMZN`、`COST`、`CRM`、`ADBE`、`ORCL`、`XOM`、`MU`、`ASML`、`PFE`、`LMT`、`SNAP`、`GME` 和 `SOFI` 的可追溯品牌资料；
+- [x] 每个资产使用独立本地 SVG、来源 URL、主题色和背景 motif；
+- [x] 通过首页全量 HTTP 契约验收和品牌证据验收；
+- [ ] 继续逐条处理剩余 `IDENTITY_ONLY` 资产；
+- [ ] 对 ETF、基金和来源不充分的资产保持空状态，不使用推测性品牌资料。
+
+真实结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=60`、`IDENTITY_ONLY=145`。

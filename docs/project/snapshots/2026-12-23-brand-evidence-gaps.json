@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T08:10:03.901Z",
+  "generatedAt": "2026-12-23T08:29:18.145Z",
   "baseUrl": "http://127.0.0.1:8080",
   "totalAssets": 205,
-  "identityOnlyAssets": 158,
+  "identityOnlyAssets": 145,
   "missingCounts": {
-    "verifiedPresentation": 158,
-    "approvedReview": 158,
-    "logoResource": 158
+    "verifiedPresentation": 145,
+    "approvedReview": 145,
+    "logoResource": 145
   },
   "assets": [
     {
@@ -31,23 +31,6 @@
       "chainId": 4663,
       "contractAddress": "0x3139d77ace0cbaa5bdfd38bd1f1911a794af0b0e",
       "companyName": "AbCellera Biologics Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "ADBE",
-      "chainId": 4663,
-      "contractAddress": "0x232b8ed6377be97813853b0ac104c4cda8378d1b",
-      "companyName": "ADOBE INC.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -180,23 +163,6 @@
       ]
     },
     {
-      "ticker": "AMZN",
-      "chainId": 4663,
-      "contractAddress": "0x12f190a9f9d7d37a250758b26824b97ce941bf54",
-      "companyName": "AMAZON COM INC",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "ANET",
       "chainId": 4663,
       "contractAddress": "0x28babd556b60e53663b8615036479a29c2cdd1bf",
@@ -235,23 +201,6 @@
       "chainId": 4663,
       "contractAddress": "0xa249baf1063af884807c1e1400aef7784836917e",
       "companyName": "AppLovin Corp",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "ASML",
-      "chainId": 4663,
-      "contractAddress": "0x47f93d52cbec7c6d2cfc080e154002370a60daea",
-      "companyName": "ASML HOLDING NV",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -588,44 +537,10 @@
       ]
     },
     {
-      "ticker": "COST",
-      "chainId": 4663,
-      "contractAddress": "0x4ea005168d7f09a7a0ba9d1def21a479950e44c2",
-      "companyName": "COSTCO WHOLESALE CORP /NEW",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "CRDO",
       "chainId": 4663,
       "contractAddress": "0x4d67253bc223e6b0e104f1084c1fb2b669ddc41b",
       "companyName": "Credo Technology Group Holding Ltd",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "CRM",
-      "chainId": 4663,
-      "contractAddress": "0xd95b44124e475743a7589e68f3d74008a5536d44",
-      "companyName": "Salesforce, Inc.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -979,23 +894,6 @@
       ]
     },
     {
-      "ticker": "GME",
-      "chainId": 4663,
-      "contractAddress": "0x1b0e319c6a659f002271b69db8a7df2f911c153e",
-      "companyName": "GameStop Corp.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "HII",
       "chainId": 4663,
       "contractAddress": "0xeb61c0ed490a367d4e3631ccf8a74b3bfc7e775d",
@@ -1319,23 +1217,6 @@
       ]
     },
     {
-      "ticker": "LMT",
-      "chainId": 4663,
-      "contractAddress": "0x329fcaceb9ad6f9580dd5f643fed0646900d043c",
-      "companyName": "LOCKHEED MARTIN CORP",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "LRCX",
       "chainId": 4663,
       "contractAddress": "0x57b0030166db0c31690d1a5aa167e2e26e2c29a4",
@@ -1476,23 +1357,6 @@
       "chainId": 4663,
       "contractAddress": "0xc93f4d80e268ab922e871bd169156c3cc41894e6",
       "companyName": "MACOM Technology Solutions Holdings, Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "MU",
-      "chainId": 4663,
-      "contractAddress": "0xff080c8ce2e5feadaca0da81314ae59d232d4afd",
-      "companyName": "MICRON TECHNOLOGY INC",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -1676,23 +1540,6 @@
       ]
     },
     {
-      "ticker": "ORCL",
-      "chainId": 4663,
-      "contractAddress": "0xb0992820e760d836549ba69bc7598b4af75dee03",
-      "companyName": "ORACLE CORP",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "OUST",
       "chainId": 4663,
       "contractAddress": "0x40e7a279850e443f582059ae5dc1c3b6563e6395",
@@ -1731,23 +1578,6 @@
       "chainId": 4663,
       "contractAddress": "0x9b23573b156b52565012f5ce02cdf60afbaa70be",
       "companyName": "Penguin Solutions, Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "PFE",
-      "chainId": 4663,
-      "contractAddress": "0x7066a64c24e4206cd62e83bf198c1e7eb361f51e",
-      "companyName": "PFIZER INC",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -2152,44 +1982,10 @@
       ]
     },
     {
-      "ticker": "SNAP",
-      "chainId": 4663,
-      "contractAddress": "0xf6589f11bc40b669e584073f428b05562f568733",
-      "companyName": "Snap Inc",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "SNDK",
       "chainId": 4663,
       "contractAddress": "0xb90a19ff0af67f7779aff50a882a9cff42446400",
       "companyName": "Sandisk Corp",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "SOFI",
-      "chainId": 4663,
-      "contractAddress": "0x98e75885157c80992a8d41b696d8c9c6fb30a926",
-      "companyName": "SoFi Technologies, Inc.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
@@ -2632,23 +2428,6 @@
       "chainId": 4663,
       "contractAddress": "0xa8eb3bccbf2017ee7cbfb652eb51cf2e1b153289",
       "companyName": "Xanadu Quantum Technologies Ltd",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "XOM",
-      "chainId": 4663,
-      "contractAddress": "0xf9b46d3d1b22199d4d1025a9cedb540a33f1a2d5",
-      "companyName": "ExxonMobil Holdings Corp",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
