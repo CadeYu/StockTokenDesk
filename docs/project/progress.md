@@ -1384,3 +1384,16 @@ V35 核对 GLW 的主网合约和已审核 CIK，使用 Corning 2009 年年报�
 | Chrome 桌面页头 | 205/205 通过，其中 85 张 Logo 解码成功，120 个显示身份首字母 | 全页面人工视觉评审、移动端或跨浏览器验收 |
 
 首轮浏览器检查发现 9 个已审核 Logo 因 SVG 的 `fill` 属性重复而无法显示。仅移除重复属性，未改变图形或颜色。按资产回看[浏览器验收快照](snapshots/2026-12-23-asset-browser-coverage.json)和[品牌证据缺口](snapshots/2026-12-23-brand-evidence-gaps.json)。前后端启动后，可在项目根目录运行 `STOCKDESK_URL=http://127.0.0.1:3000 node scripts/verify/asset-browser-coverage.cjs` 重建浏览器报告。
+
+## F16.7A-35 · CTSH、KLAC、MRNA 品牌资料与 AMAT 晶圆背景
+
+V36 以主网合约地址、目录 ticker 和已核验发行人 CIK 匹配三项资料，不覆盖既有审核。三份 SVG 各自保留 Commons 固定修订来源和原件摘要；记录来源不表示获得公司背书。这三页仍使用共享背景。AMAT 的晶圆图案由项目自绘，不计为新增品牌证据。
+
+| 本地验收维度 | 结果 |
+| --- | --- |
+| 首页接口与品牌证据 | 205 个接口通过；88 个已发布品牌，117 个仅有身份资料 |
+| 实际渲染背景 | 4 个专属（AAPL、RBLX、TTWO、AMAT），201 个共享 |
+| 桌面 Chrome 页头 | 205/205 通过；包括三张新增 Logo 解码，不等于全页面人工设计审核 |
+| AMAT 视觉抽查 | 390px 与 1280px；窄屏晶圆独占右上装饰区，不遮挡 Logo 或面包屑 |
+
+逐资产记录见[品牌缺口](snapshots/2026-12-23-brand-evidence-gaps.json)和[浏览器验收](snapshots/2026-12-23-asset-browser-coverage.json)。

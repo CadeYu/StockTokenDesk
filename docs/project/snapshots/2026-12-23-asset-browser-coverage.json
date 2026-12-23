@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-23T13:57:17.582Z",
+  "checkedAt": "2026-12-23T14:03:30.284Z",
   "total": 205,
   "assets": [
     {
@@ -62,7 +62,7 @@
       "chainId": 4663,
       "contractAddress": "0x36046893810a7e7fce501229d57dc3fc8c8716d0",
       "ticker": "AMAT",
-      "background": "SHARED_PATTERN",
+      "background": "DEDICATED_PATTERN",
       "logo": "DECODED",
       "browser": "PASS"
     },
@@ -391,7 +391,7 @@
       "contractAddress": "0x63d5a3b6939a33f1e75d8bcd85759858239600db",
       "ticker": "CTSH",
       "background": "SHARED_PATTERN",
-      "logo": "IDENTITY_MARK",
+      "logo": "DECODED",
       "browser": "PASS"
     },
     {
@@ -743,7 +743,7 @@
       "contractAddress": "0x96b933c74ecb4a0926b9210cef7b743ef46be2e9",
       "ticker": "KLAC",
       "background": "SHARED_PATTERN",
-      "logo": "IDENTITY_MARK",
+      "logo": "DECODED",
       "browser": "PASS"
     },
     {
@@ -863,7 +863,7 @@
       "contractAddress": "0x43b07d15ce533bec5476d70c22a78a1b2b662155",
       "ticker": "MRNA",
       "background": "SHARED_PATTERN",
-      "logo": "IDENTITY_MARK",
+      "logo": "DECODED",
       "browser": "PASS"
     },
     {

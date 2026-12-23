@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T13:56:46.450Z",
-  "baseUrl": "http://127.0.0.1:18084",
+  "generatedAt": "2026-12-23T14:03:07.384Z",
+  "baseUrl": "http://127.0.0.1:18086",
   "totalAssets": 205,
-  "identityOnlyAssets": 120,
+  "identityOnlyAssets": 117,
   "missingCounts": {
-    "verifiedPresentation": 120,
-    "approvedReview": 120,
-    "logoResource": 120
+    "verifiedPresentation": 117,
+    "approvedReview": 117,
+    "logoResource": 117
   },
   "assets": [
     {
@@ -503,23 +503,6 @@
       ]
     },
     {
-      "ticker": "CTSH",
-      "chainId": 4663,
-      "contractAddress": "0x63d5a3b6939a33f1e75d8bcd85759858239600db",
-      "companyName": "COGNIZANT TECHNOLOGY SOLUTIONS CORP",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "CVNA",
       "chainId": 4663,
       "contractAddress": "0xa4f319104089fe321dc8093c6e707d4fe190a988",
@@ -928,23 +911,6 @@
       ]
     },
     {
-      "ticker": "KLAC",
-      "chainId": 4663,
-      "contractAddress": "0x96b933c74ecb4a0926b9210cef7b743ef46be2e9",
-      "companyName": "KLA CORP",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "KSS",
       "chainId": 4663,
       "contractAddress": "0x12e3c047bf9aecaf9ddc98c05c31bfd1dd043993",
@@ -1051,23 +1017,6 @@
       "chainId": 4663,
       "contractAddress": "0x52d50d0280ad1054b43f052bd70a49a212a1b128",
       "companyName": "MONOLITHIC POWER SYSTEMS, INC.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "MRNA",
-      "chainId": 4663,
-      "contractAddress": "0x43b07d15ce533bec5476d70c22a78a1b2b662155",
-      "companyName": "Moderna, Inc.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
