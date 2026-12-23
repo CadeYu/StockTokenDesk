@@ -1117,3 +1117,9 @@ scripts/verify/asset-brand-evidence.cjs
 - 证券身份、财报数据和品牌资源仍然使用独立状态和独立来源。
 
 2026-12-23 通过 Flyway V15 发布了 17 个受控品牌资料。全量首页响应仍为 205/205 通过，品牌状态为 `PUBLISHED_VERIFIED=17`、`CURATED_WITHOUT_EXTERNAL_EVIDENCE=3`、`IDENTITY_ONLY=185`。
+
+### F16.7A-17 第二批受控品牌资料（2026-12-23）
+
+第二批品牌资料继续使用明确公司名称到图标名称的人工映射，不使用 ticker 自动猜测。新增资源包括 Cisco、Dell、Fortinet、Intuit、McDonald's、Palo Alto Networks、Qualcomm、Reddit 和 Atlassian。
+
+当前品牌证据状态为 `PUBLISHED_VERIFIED=26`、`CURATED_WITHOUT_EXTERNAL_EVIDENCE=3`、`IDENTITY_ONLY=176`。全部 205 个首页响应仍通过契约验收。品牌资源状态不会改变财报状态，也不会替代证券身份审核。

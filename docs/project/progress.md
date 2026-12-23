@@ -1086,3 +1086,28 @@ backend/src/main/resources/db/migration/V15__curated_brand_presentation_seed.sql
 ```text
 docs/project/snapshots/2026-12-23-asset-homepage-coverage.json
 ```
+
+## F16.7A-17 · 受控品牌资料种子扩展第二批（2026-12-23）
+
+本 feature 再补充 9 个有明确公司身份与图标匹配的资产：`CSCO`、`DELL`、`FTNT`、`INTU`、`MCD`、`PANW`、`QCOM`、`RDDT` 和 `TEAM`。每个 Logo 都保存本地资源、来源 URL、来源名称和展示审核记录。
+
+当前实测结果：
+
+```text
+PUBLISHED_VERIFIED                26
+CURATED_WITHOUT_EXTERNAL_EVIDENCE  3
+IDENTITY_ONLY                    176
+homepage responses               205
+homepage passed                  205
+homepage failed                    0
+```
+
+财报同步仍保持：
+
+```text
+FINANCIAL_READY                  187
+FUND_PROFILE_READY                15
+NO_FINANCIAL_OBSERVATION           3
+```
+
+SEC Company Facts 重新同步后没有新增可确认的普通证券观察值。`ANT` 和 `SKHY` 继续展示明确的财报空状态，`SPY` 继续等待基金身份证据，不把它当作普通公司财报。

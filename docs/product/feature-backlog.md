@@ -1074,3 +1074,20 @@ homepage passed                  205 / 205
 ```
 
 `PUBLISHED_VERIFIED` 只表示项目保存了可追溯的图标资源证据并通过了项目内展示审核。它不等于发行公司商标授权。剩余 185 个资产继续使用通用 fallback，直到取得明确品牌来源和展示许可。
+
+## F16.7A-17 · 受控品牌资料种子扩展第二批（2026-12-23）
+
+- [x] 再补充 9 个经过明确名称匹配的品牌图标；
+- [x] 为第二批资源记录来源 URL、来源名称和展示审核记录；
+- [x] 通过 Flyway V16 发布第二批主题和 Logo；
+- [x] 重新执行全量首页和品牌证据验收；
+- [x] 重新同步 SEC Company Facts 并确认财报缺口没有被估算值填充。
+
+最新覆盖：
+
+```text
+PUBLISHED_VERIFIED                26
+CURATED_WITHOUT_EXTERNAL_EVIDENCE  3
+IDENTITY_ONLY                    176
+homepage passed                  205 / 205
+```
