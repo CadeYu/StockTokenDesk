@@ -1235,3 +1235,26 @@ missing logoResource          160
 ```
 
 该工具不会发布品牌资料，也不会根据 ticker 猜测 Logo。后续每个品牌批次都必须先取得身份和来源证据，再新增本地资源、数据库迁移和审核记录。
+
+## F16.7A-24 · 第一批品牌证据逐条审核与首页发布（2026-12-23）
+
+本批发布 `IBM` 和 `MSFT` 两个资产的受控品牌资料。
+
+### 证据与发布内容
+
+- `IBM` 使用 Wikimedia Commons 的 IBM 公共 Logo 文件；
+- `MSFT` 使用 Wikimedia Commons 的 Microsoft 公共 Logo 文件；
+- 两条记录都保留 RHJ Token 地址和证券主数据身份；
+- Logo 文件保存到 `frontend/public/assets/brands/`；
+- 数据库通过 Flyway V22 发布，状态为 `VERIFIED` 和 `APPROVED`；
+- 主题色和背景 motif 只用于页面展示，不改变证券、财报或交易状态。
+
+本批不处理无法完成身份、来源和资源闭环的资产。
+
+本批真实验收结果：
+
+```text
+homepage passed       205 / 205
+PUBLISHED_VERIFIED     47
+IDENTITY_ONLY         158
+```

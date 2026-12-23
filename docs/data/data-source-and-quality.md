@@ -1212,3 +1212,11 @@ no security_master row                         -> mappingStatus = REVIEW_REQUIRE
 - 缺失的 `verifiedPresentation`、`approvedReview` 或 `logoResource` 原因。
 
 报告只能作为运营审核输入。它不能自动创建 `asset_presentation`，不能自动设置 `APPROVED`，也不能根据 ticker、公司名称相似度或文件名猜测品牌关系。
+
+## F16.7A-24 品牌资料批次
+
+`IBM` 和 `MSFT` 的品牌资料使用 Wikimedia Commons 公共 Logo 文件，并在 `asset_presentation.source_url` 中保留来源页面。两条记录只有在本地 SVG、来源证据和 `APPROVED` 审核状态同时存在时，才可返回 `PUBLISHED_VERIFIED`。
+
+品牌 Logo 的证据状态不改变 `security_master`、`financial_metric_observation` 或交易入口的状态。页面主题色和 motif 是展示属性，不得被解释为公司行动、价格信号或证券资格证明。
+
+F16.7A-24 发布后，205 个首页响应仍全部通过契约检查。品牌证据状态为 `PUBLISHED_VERIFIED=47`、`IDENTITY_ONLY=158`。

@@ -1183,3 +1183,18 @@ homepage passed                  205 / 205
 - [ ] 通过运营审核后发布为 `PUBLISHED_VERIFIED`。
 
 该 feature 只解决“发现和分批审核”的工程问题，不把 `IDENTITY_ONLY` 伪装成品牌资料完成。
+
+## F16.7A-24 · 第一批品牌证据逐条审核与首页发布（2026-12-23）
+
+本批完成 `IBM`、`MSFT` 两个资产的品牌资料发布。
+
+- [x] 完成公司身份与品牌关系核对；
+- [x] 保存 Wikimedia Commons 来源页面；
+- [x] 保存本地 SVG 资源；
+- [x] 通过 Flyway V22 发布 `VERIFIED`、`APPROVED` 资料；
+- [x] 保留原 Token 地址和证券主数据身份；
+- [ ] 对剩余 `IDENTITY_ONLY` 资产继续逐批审核。
+
+品牌资料发布不等于交易资格开放，也不替代证券主数据和财报数据审核。
+
+本批真实验收结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=47`、`IDENTITY_ONLY=158`。

@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T08:01:48.930Z",
+  "generatedAt": "2026-12-23T08:10:03.901Z",
   "baseUrl": "http://127.0.0.1:8080",
   "totalAssets": 205,
-  "identityOnlyAssets": 160,
+  "identityOnlyAssets": 158,
   "missingCounts": {
-    "verifiedPresentation": 160,
-    "approvedReview": 160,
-    "logoResource": 160
+    "verifiedPresentation": 158,
+    "approvedReview": 158,
+    "logoResource": 158
   },
   "assets": [
     {
@@ -1064,23 +1064,6 @@
       ]
     },
     {
-      "ticker": "IBM",
-      "chainId": 4663,
-      "contractAddress": "0x980dcf6766fa79f5cf0c4aadb3ab477ff15a9619",
-      "companyName": "INTERNATIONAL BUSINESS MACHINES CORP",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
       "ticker": "IBRX",
       "chainId": 4663,
       "contractAddress": "0x7c148f74ac7445d1f28366b7fcdc6792a9fcd0cf",
@@ -1459,23 +1442,6 @@
       "chainId": 4663,
       "contractAddress": "0x62fd0668e10d8b72339be2dcf7643001688ff13b",
       "companyName": "Marvell Technology, Inc.",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "MSFT",
-      "chainId": 4663,
-      "contractAddress": "0xe93237c50d904957cf27e7b1133b510c669c2e74",
-      "companyName": "MICROSOFT CORP",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
