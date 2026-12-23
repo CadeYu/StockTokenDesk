@@ -17,9 +17,16 @@
 
     <!-- Filters belong in the join so an unmatched lookup retains its snapshot date. -->
     <sql id="currentEntries">
-        SELECT s.observed_date, e.chain_id, e.contract_address, e.rhj_uid, e.ticker, e.token_name
+        SELECT s.observed_date, e.chain_id, e.contract_address, e.rhj_uid, e.ticker, e.token_name,
+               e.mappingStatus
         FROM (SELECT id, observed_date FROM catalog_snapshot ORDER BY id DESC LIMIT 1) s
-        LEFT JOIN catalog_snapshot_entry e ON e.snapshot_id = s.id
+        LEFT JOIN (
+            SELECT e.snapshot_id, e.entry_index, e.chain_id, e.contract_address, e.rhj_uid, e.ticker, e.token_name,
+                   COALESCE(sm.quality_status, 'REVIEW_REQUIRED') AS mappingStatus
+            FROM catalog_snapshot_entry e
+            LEFT JOIN security_master sm
+                ON sm.chain_id = e.chain_id AND sm.contract_address = e.contract_address
+        ) e ON e.snapshot_id = s.id
     </sql>
     <sql id="directoryOrder">
         LOWER(e.ticker), LOWER(e.token_name), e.contract_address

@@ -1195,3 +1195,19 @@ mvn -q -f backend/pom.xml -Dtest=SecCompanyFactsNormalizerTest,AssetHomepageQual
 ```
 
 本 feature 的验收标准是：任何首页响应都不能同时表达“Token 映射待审核”和“总体质量已验证”；任何财报指标组都不能把不同 `periodEnd`、`fiscalPeriod` 或报表类型的事实拼成同一组。
+
+## F16.7A-22 · 目录映射状态接入已审核证券主数据（2026-12-23）
+
+本 feature 将目录候选的 `mappingStatus` 从硬编码改为读取 `security_master.quality_status`。
+
+### 已完成
+
+- [x] 目录查询通过 `catalog_snapshot_entry LEFT JOIN security_master` 获取映射质量；
+- [x] 已审核证券返回 `VERIFIED`；
+- [x] 明确不可用映射返回 `UNAVAILABLE`；
+- [x] 没有证券主数据记录时保留 `REVIEW_REQUIRED`；
+- [x] 前端目录类型和首页验收脚本支持三种映射状态；
+- [x] 增加已审核映射和未映射 Token 的行为测试；
+- [x] 不新增数据库表或迁移，复用现有 `security_master`。
+
+本 feature 解决的是状态数据流缺失，不代表证券主数据审核流程已经自动完成。只有运营审核服务发布到 `security_master` 的状态才会影响首页映射状态。

@@ -4,7 +4,7 @@ export interface Candidate {
   rhjUid: string;
   ticker: string;
   tokenName: string;
-  mappingStatus: 'REVIEW_REQUIRED';
+  mappingStatus: 'VERIFIED' | 'REVIEW_REQUIRED' | 'UNAVAILABLE';
 }
 export interface CatalogResult {
   status: 'FOUND' | 'NO_MATCH' | 'NO_SNAPSHOT';
@@ -18,7 +18,7 @@ function isCandidate(value: unknown): value is Candidate {
   return Number.isSafeInteger(item.chainId) && Number(item.chainId) > 0 &&
     typeof item.contractAddress === 'string' && tokenAddress.test(item.contractAddress) &&
     typeof item.rhjUid === 'string' && typeof item.ticker === 'string' &&
-    typeof item.tokenName === 'string' && item.mappingStatus === 'REVIEW_REQUIRED';
+    typeof item.tokenName === 'string' && ['VERIFIED', 'REVIEW_REQUIRED', 'UNAVAILABLE'].includes(item.mappingStatus as string);
 }
 export async function readCatalog(path: string, signal: AbortSignal): Promise<CatalogResult> {
   const response = await fetch(`/api/catalog${path}`, { signal, cache: 'no-store' });

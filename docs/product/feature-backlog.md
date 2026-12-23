@@ -1157,3 +1157,16 @@ homepage passed                  205 / 205
 `mappingStatus` 表示 Token 与底层证券映射的发布状态，不能由品牌资料审核状态替代。首页 `dataQuality` 是聚合状态，只有 Token 映射、底层证券、展示资料和必要公司上下文都满足发布条件时，才允许返回 `VERIFIED`。
 
 财报展示以同一 `periodEnd`、`fiscalPeriod` 和报表类型为期间边界。单项指标缺失时应显示明确缺失状态，而不是用旧年度或旧季度数据填充最新期间。
+
+## F16.7A-22 · 目录映射状态接入已审核证券主数据（2026-12-23）
+
+**目标**：让首页和目录 API 使用真实的证券映射状态，不再把所有 Token 永久标记为 `REVIEW_REQUIRED`。
+
+- [x] `CatalogMapper` 读取 `security_master.quality_status`；
+- [x] `CatalogSearch.MappingStatus` 支持 `VERIFIED`、`REVIEW_REQUIRED` 和 `UNAVAILABLE`；
+- [x] 缺少 `security_master` 记录时默认 `REVIEW_REQUIRED`；
+- [x] 首页总体质量可以在映射已审核且其他区块满足条件时返回 `VERIFIED`；
+- [x] 前端响应校验和全量验收脚本支持新的枚举状态；
+- [x] 通过数据库行为测试验证已映射和未映射两条路径。
+
+本功能不改变审核数据的来源。它只把已发布到 `security_master` 的审核结果传递给目录和资产首页。

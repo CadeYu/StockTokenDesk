@@ -5,7 +5,7 @@ import java.util.List;
 
 public final class CatalogSearch {
     public enum Status { FOUND, NO_MATCH, NO_SNAPSHOT }
-    public enum MappingStatus { REVIEW_REQUIRED }
+    public enum MappingStatus { VERIFIED, REVIEW_REQUIRED, UNAVAILABLE }
 
     public record Candidate(int chainId, String contractAddress, String rhjUid, String ticker,
                             String tokenName, MappingStatus mappingStatus) {

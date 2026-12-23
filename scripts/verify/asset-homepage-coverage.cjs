@@ -58,7 +58,7 @@
         typeof body.token.contractAddress !== 'string' ||
         body.token.contractAddress.toLowerCase() !== token.contractAddress.toLowerCase() ||
         typeof body.token.ticker !== 'string' || typeof body.token.rhjUid !== 'string' ||
-        typeof body.token.tokenName !== 'string' || body.token.mappingStatus !== 'REVIEW_REQUIRED') {
+        typeof body.token.tokenName !== 'string' || !['VERIFIED', 'REVIEW_REQUIRED', 'UNAVAILABLE'].includes(body.token.mappingStatus)) {
       return 'token identity does not match the directory';
     }
     if (body.presentation === null || typeof body.presentation !== 'object' ||

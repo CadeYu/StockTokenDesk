@@ -23,7 +23,7 @@ public interface CatalogMapper extends BaseMapper<CatalogMapper.Header> {
     }
 
     record Row(LocalDate observedDate, Integer chainId, String contractAddress, String rhjUid,
-               String ticker, String tokenName) {}
+               String ticker, String tokenName, String mappingStatus) {}
 
     Long publishedId(@Param("fingerprint") byte[] fingerprint);
     void insertEntries(@Param("id") long id, @Param("offset") int offset,

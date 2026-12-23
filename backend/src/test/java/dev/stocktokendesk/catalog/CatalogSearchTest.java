@@ -13,7 +13,7 @@ import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 
 class CatalogSearchTest {
-    @Test void returnsExactTickerFirstAndMarksMappingReviewRequired() throws Exception {
+    @Test void returnsExactTickerFirstAndUsesSecurityMappingStatus() throws Exception {
         MysqlDataSource db = database();
         String schema = "f03_test_" + UUID.randomUUID().toString().replace("-", "");
         try (Connection admin = db.getConnection(); Statement ddl = admin.createStatement()) {
@@ -37,8 +37,17 @@ class CatalogSearchTest {
                 assertEquals("RBLX", rblx.ticker());
                 assertEquals(java.util.List.of(rblx), service.token(rblx.chainId(), rblx.contractAddress()).candidates());
                 assertEquals(CatalogSearch.Status.NO_MATCH, service.token(1, rblx.contractAddress()).status());
-                assertEquals(CatalogSearch.MappingStatus.REVIEW_REQUIRED,
+                assertEquals(CatalogSearch.MappingStatus.VERIFIED,
                         result.candidates().getFirst().mappingStatus());
+                RhjSnapshot.Token unmapped = snapshot.tokens().stream()
+                        .filter(token -> !java.util.Set.of(
+                                "0xaf3d76f1834a1d425780943c99ea8a608f8a93f9",
+                                "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8",
+                                "0x5e81213613b6b86eab4c6c50d718d34359459786")
+                                .contains(token.contractAddress()))
+                        .findFirst().orElseThrow();
+                assertEquals(CatalogSearch.MappingStatus.REVIEW_REQUIRED,
+                        service.token(unmapped.chainId(), unmapped.contractAddress()).candidates().getFirst().mappingStatus());
                 assertEquals(snapshot.observedDate(), result.observedDate());
                 assertTrue(service.directory("does-not-exist").candidates().isEmpty());
                 ArrayList<RhjSnapshot.Token> changed = new java.util.ArrayList<>(snapshot.tokens());

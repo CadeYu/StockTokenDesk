@@ -1186,3 +1186,16 @@ SEC Company Facts 归一化采用“先选期间、后选指标”的策略：
 - Operating margin 只有在同一期间的 Revenue 和 Operating income 同时存在且 Revenue 非零时才派生。
 
 这样可以避免把例如 Q3 2026 的 EPS/Net income 与 2014 年 Revenue 组合成一份不存在的财报。页面应把缺失表达为明确的空状态，而不是零值、估算值或“最新”标签。
+
+### F16.7A-22 证券映射状态的单一来源（2026-12-23）
+
+目录候选的 `mappingStatus` 以 `security_master.quality_status` 为发布来源：
+
+```text
+security_master.quality_status = VERIFIED        -> mappingStatus = VERIFIED
+security_master.quality_status = REVIEW_REQUIRED -> mappingStatus = REVIEW_REQUIRED
+security_master.quality_status = UNAVAILABLE     -> mappingStatus = UNAVAILABLE
+no security_master row                         -> mappingStatus = REVIEW_REQUIRED
+```
+
+目录 API 不根据 ticker、品牌 Logo、公司名称或财报是否存在推断证券映射状态。映射审核仍由证券主数据审核流程负责，目录只读取其已发布结果。

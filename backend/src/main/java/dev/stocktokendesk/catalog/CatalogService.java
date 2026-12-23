@@ -40,8 +40,17 @@ public final class CatalogService {
         CatalogMapper.Row first = rows.getFirst();
         if (first.contractAddress() == null) return CatalogSearch.Result.noMatch(first.observedDate());
         List<CatalogSearch.Candidate> candidates = rows.stream().map(row -> new CatalogSearch.Candidate(row.chainId(), row.contractAddress(),
-                row.rhjUid(), row.ticker(), row.tokenName(), CatalogSearch.MappingStatus.REVIEW_REQUIRED)).toList();
+                row.rhjUid(), row.ticker(), row.tokenName(), mappingStatus(row.mappingStatus()))).toList();
         return new CatalogSearch.Result(first.observedDate(), CatalogSearch.Status.FOUND, candidates);
+    }
+
+    private static CatalogSearch.MappingStatus mappingStatus(String value) {
+        if (value == null || value.isBlank()) return CatalogSearch.MappingStatus.REVIEW_REQUIRED;
+        try {
+            return CatalogSearch.MappingStatus.valueOf(value);
+        } catch (IllegalArgumentException invalidStatus) {
+            return CatalogSearch.MappingStatus.REVIEW_REQUIRED;
+        }
     }
 
     private static byte[] fingerprint(RhjSnapshot snapshot) {
