@@ -935,3 +935,35 @@ mvn -q -f backend/pom.xml -Dtest=SecCompanyFactsNormalizerTest test
 CATALOG_DB_URL='jdbc:mysql://127.0.0.1:3306/stocktokendesk' CATALOG_DB_USER='root' CATALOG_DB_PASSWORD='<local-password>' mvn -q -f backend/pom.xml exec:java -Dexec.mainClass=dev.stocktokendesk.catalog.CatalogCli -Dexec.args=financial-sync
 CATALOG_DB_URL='jdbc:mysql://127.0.0.1:3306/stocktokendesk' CATALOG_DB_USER='root' CATALOG_DB_PASSWORD='<local-password>' mvn -q -f backend/pom.xml exec:java -Dexec.mainClass=dev.stocktokendesk.catalog.CatalogCli -Dexec.args=financial-coverage
 ```
+
+### F16.7A-13 · 资产首页财报状态语义与空状态卡片（2026-12-23）
+
+已完成。资产首页现在区分以下财报状态：
+
+```text
+AVAILABLE
+NOT_YET_AVAILABLE
+SOURCE_UNSUPPORTED
+FUND_PROFILE_REVIEW_REQUIRED
+NOT_APPLICABLE_TO_FUND
+DATA_STALE
+```
+
+`ANT` 显示“经营指标尚未可用”，`SKHY` 显示“当前来源无法映射经营事实”，`SPY` 显示“基金身份待审核”。用户可以看到原因、来源和检查时间。页面不再把三种情况混成同一个“暂无财报”。
+
+实现文件包括：
+
+- `backend/src/main/java/dev/stocktokendesk/catalog/AssetHomepageContext.java`
+- `backend/src/main/java/dev/stocktokendesk/catalog/AssetHomepageService.java`
+- `backend/src/main/java/dev/stocktokendesk/catalog/FinancialPresentationPolicy.java`
+- `backend/src/main/java/dev/stocktokendesk/catalog/FinancialPresentationPolicyMapper.java`
+- `backend/src/main/resources/db/migration/V14__financial_presentation_policy.sql`
+- `frontend/src/features/catalog/api.ts`
+- `frontend/src/features/catalog/asset-overview.tsx`
+
+验证结果：
+
+```text
+mvn -q -f backend/pom.xml -Dtest=AssetHomepageFinancialPresentationTest,AssetHomepageFundIdentityPresentationTest test  PASS
+npm --prefix frontend run build  PASS
+```

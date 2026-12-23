@@ -1026,3 +1026,30 @@ ifrs-full
 文件类型仍然只接受 `10-Q`、`10-K`、`20-F` 和 `20-F/A`。`6-K`、`S-1` 和 `F-1` 不会未经确认直接进入普通公司财报观察值。
 
 当前剩余没有确认财报的资产为 `ANT`、`SKHY` 和待基金身份核验的 `SPY`。这三条继续显示明确缺口，不使用估算值填充。
+
+## F16.7A-13 · 财报状态语义与资产首页空状态（2026-12-23）
+
+资产首页不再把所有没有指标的资产都显示为“暂无财报”。后端返回 `FinancialPresentation`，前端只按该状态展示解释卡片。
+
+```text
+AVAILABLE
+    -> 展示已核验的 Revenue、Net income、EPS 和 Operating margin
+NOT_YET_AVAILABLE
+    -> 当前来源还没有可确认的定期经营指标，不能用估算值填充
+SOURCE_UNSUPPORTED
+    -> 当前 SEC Company Facts 记录无法映射到首页财报模型，不代表公司没有财务信息
+FUND_PROFILE_REVIEW_REQUIRED
+    -> 资产疑似基金，但基金身份还没有通过首页发布审核
+NOT_APPLICABLE_TO_FUND
+    -> 基金身份已核验，首页展示基金资料，不展示普通公司的经营指标
+DATA_STALE
+    -> 已有观察值，但需要刷新后才能作为当前数据展示
+```
+
+`financial_presentation_policy` 保存需要人工确认的缺口语义。当前三条受控策略为：
+
+- `ANT` 使用 `NOT_YET_AVAILABLE`。当前 SEC Company Facts 没有可用于首页的季度或年度经营指标。
+- `SKHY` 使用 `SOURCE_UNSUPPORTED`。当前 SEC Company Facts 没有能映射到首页模型的经营事实。
+- `SPY` 使用 `FUND_PROFILE_REVIEW_REQUIRED`。在基金身份审核完成前，不按普通公司财报处理。
+
+前端不会根据 ticker 猜测状态。首页接口返回状态、标题、原因、来源和观测时间。缺口卡片必须说明“没有数据”的具体原因，不能显示零值，也不能把来源限制描述为公司没有财务数据。

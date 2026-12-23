@@ -18,17 +18,20 @@ final class AssetHomepageService {
     private final FinancialMetricService financialMetricService;
     private final SecurityMasterService securityMasterService;
     private final SecurityFundIdentityMapper fundIdentityMapper;
+    private final FinancialPresentationPolicyMapper financialPresentationPolicyMapper;
 
     AssetHomepageService(CatalogService catalog, AssetPresentationService presentationService,
                          CompanyProfileService companyProfileService, FinancialMetricService financialMetricService,
                          SecurityMasterService securityMasterService,
-                         SecurityFundIdentityMapper fundIdentityMapper) {
+                         SecurityFundIdentityMapper fundIdentityMapper,
+                         FinancialPresentationPolicyMapper financialPresentationPolicyMapper) {
         this.catalog = catalog;
         this.presentationService = presentationService;
         this.companyProfileService = companyProfileService;
         this.financialMetricService = financialMetricService;
         this.securityMasterService = securityMasterService;
         this.fundIdentityMapper = fundIdentityMapper;
+        this.financialPresentationPolicyMapper = financialPresentationPolicyMapper;
     }
 
     AssetHomepageContext find(int chainId, String address) throws SQLException {
@@ -48,6 +51,9 @@ final class AssetHomepageService {
         Optional<SecurityMaster> securityMaster = securityMasterService.find(chainId, address);
         AssetHomepageContext.FundIdentityPresentation fundIdentity = fundIdentityPresentation(
                 fundIdentityMapper.findIdentity(chainId, address));
+        FinancialPresentationPolicyMapper.Row policy = financialPresentationPolicyMapper.find(chainId, address);
+        AssetHomepageContext.FinancialPresentation financialPresentation = financialPresentation(
+                financialMetrics, fundIdentity, policy);
 
         AssetHomepageContext.SectionStatus underlyingSecurity = securityStatus(securityMaster);
         AssetHomepageContext.SectionStatus presentationStatus = presentationStatus(presentation);
@@ -62,7 +68,7 @@ final class AssetHomepageService {
                 "An executable quote, selected pool, user qualification, and current liquidity must be checked before signing.");
 
         return new AssetHomepageContext(token, presentation, companyProfile, fundIdentity, financialMetrics,
-                underlyingSecurity, presentationStatus, companyProfileStatus, financialMetricsStatus,
+                financialPresentation, underlyingSecurity, presentationStatus, companyProfileStatus, financialMetricsStatus,
                 filingStatus, poolDiscoveryStatus, tradingCapabilityStatus,
                 overallQuality(underlyingSecurity, presentationStatus, companyProfileStatus, financialMetricsStatus, fundIdentity));
     }
@@ -156,6 +162,46 @@ final class AssetHomepageService {
                 status == AssetHomepageContext.Status.UNAVAILABLE
                         ? "No approved company profile is stored for this token."
                         : "The company profile has a recorded source and observation time.");
+    }
+
+    static AssetHomepageContext.FinancialPresentation financialPresentation(
+            List<FinancialMetricObservation> metrics,
+            AssetHomepageContext.FundIdentityPresentation fundIdentity,
+            FinancialPresentationPolicyMapper.Row policy) {
+        if (fundIdentity != null) {
+            if (fundIdentity.qualityStatus() == SecurityFundIdentity.QualityStatus.VERIFIED) {
+                return new AssetHomepageContext.FinancialPresentation(
+                        AssetHomepageContext.DisplayStatus.NOT_APPLICABLE_TO_FUND,
+                        "Fund profile instead of company financials",
+                        "This asset is a verified fund. Company Revenue, Net income, EPS, and Operating margin do not apply here.",
+                        fundIdentity.sourceName(), fundIdentity.sourceUrl(), fundIdentity.observedAt());
+            }
+            return new AssetHomepageContext.FinancialPresentation(
+                    AssetHomepageContext.DisplayStatus.FUND_PROFILE_REVIEW_REQUIRED,
+                    "Fund identity pending",
+                    "This asset appears to represent a fund, but its fund identity is not approved for homepage publication.",
+                    fundIdentity.sourceName(), fundIdentity.sourceUrl(), fundIdentity.observedAt());
+        }
+        if (policy != null) {
+            return new AssetHomepageContext.FinancialPresentation(
+                    AssetHomepageContext.DisplayStatus.valueOf(policy.displayStatus()), policy.title(), policy.reason(),
+                    policy.source(), policy.sourceUrl(), policy.observedAt() == null ? null : policy.observedAt().toInstant());
+        }
+        if (metrics.isEmpty()) {
+            return new AssetHomepageContext.FinancialPresentation(
+                    AssetHomepageContext.DisplayStatus.SOURCE_UNSUPPORTED,
+                    "Operating metrics are not mapped from this source",
+                    "The current SEC record does not contain confirmed operating facts that can be mapped to the StockTokenDesk financial metric model.",
+                    "SEC Company Facts", "https://data.sec.gov/api/xbrl/companyfacts/", null);
+        }
+        FinancialMetricObservation latest = metrics.getFirst();
+        boolean allVerified = metrics.stream().allMatch(item -> item.qualityStatus() == FinancialMetricObservation.QualityStatus.VERIFIED);
+        return new AssetHomepageContext.FinancialPresentation(
+                allVerified ? AssetHomepageContext.DisplayStatus.AVAILABLE : AssetHomepageContext.DisplayStatus.DATA_STALE,
+                "Confirmed operating metrics",
+                allVerified ? "The page contains confirmed reported or derived observations."
+                        : "Some stored financial observations are not current enough for an unqualified display.",
+                latest.source(), latest.sourceUrl(), latest.observedAt());
     }
 
     static AssetHomepageContext.SectionStatus financialMetricsStatus(

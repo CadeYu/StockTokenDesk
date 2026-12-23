@@ -2,7 +2,7 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { readAssetHomepage, type AssetHomepageContext, type Candidate, type CompanyProfileObservation, type FinancialMetricObservation, type FundIdentityPresentation } from './api';
+import { readAssetHomepage, type AssetHomepageContext, type Candidate, type CompanyProfileObservation, type FinancialMetricObservation, type FundIdentityPresentation, type FinancialDisplayStatus } from './api';
 import { fallbackAssetVisual, type AssetVisual } from './asset-theme';
 import { readMarketFilings, type MarketFiling } from './market-filings';
 import './asset-overview.css';
@@ -139,17 +139,31 @@ function formatMetricValue(item: FinancialMetricObservation): string {
   return `${item.value} ${item.unit}`;
 }
 
+const financialStatusLabels: Record<FinancialDisplayStatus, string> = {
+  AVAILABLE: 'Confirmed',
+  NOT_YET_AVAILABLE: 'Not available yet',
+  SOURCE_UNSUPPORTED: 'Source mapping limit',
+  FUND_PROFILE_REVIEW_REQUIRED: 'Review required',
+  NOT_APPLICABLE_TO_FUND: 'Fund profile',
+  DATA_STALE: 'Needs refresh'
+};
+
 function FinancialMetricsCard({ context }: { context: AssetHomepageContext }) {
   const metrics = context.financialMetrics;
+  const presentation = context.financialPresentation;
   const latestPeriod = metrics.reduce((latest, item) => item.periodEnd && (!latest || item.periodEnd > latest) ? item.periodEnd : latest, null as string | null);
-  const latestMetrics = context.financialMetricsStatus.status === 'VERIFIED'
+  const latestMetrics = presentation.displayStatus === 'AVAILABLE'
     ? metrics.filter(item => item.periodEnd === latestPeriod)
     : [];
   const reportPeriod = latestMetrics[0];
   return <section className="asset-card financial-metrics-card" aria-labelledby="financial-metrics-title">
-    <div className="section-kicker">03 / VERIFIED NUMBERS</div>
-    <h2 id="financial-metrics-title">Financial metrics</h2>
-    {(metrics.length === 0 || latestMetrics.length === 0) && <p className="filing-state" role="status">{context.financialMetricsStatus.reason}</p>}
+    <div className="section-kicker">03 / FINANCIAL CONTEXT</div>
+    <h2 id="financial-metrics-title">{presentation.title}</h2>
+    {latestMetrics.length === 0 && <div className={`financial-empty financial-empty-${presentation.displayStatus.toLowerCase()}`} role="status">
+      <span className="financial-empty-label">{financialStatusLabels[presentation.displayStatus]}</span>
+      <p>{presentation.reason}</p>
+      <p className="fact-source">Source: {presentation.source}{presentation.observedAt ? ` · Checked ${formatObservedDate(presentation.observedAt)}` : ''}</p>
+    </div>}
     {latestMetrics.length > 0 && <>
       <p className="financial-metrics-period">{reportPeriod?.fiscalPeriod ?? 'Reported period'} · Period ended {reportPeriod?.periodEnd ?? 'Not available'}</p>
       <dl>{latestMetrics.map(item => <div key={`${item.metric}-${item.periodEnd ?? 'unknown'}`}><dt>{metricLabel(item.metric)}</dt><dd>{formatMetricValue(item)} <small>{item.sourceType === 'DERIVED' ? 'derived' : 'reported'}</small></dd></div>)}</dl>

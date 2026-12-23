@@ -36,3 +36,259 @@ export async function readCatalog(path: string, signal: AbortSignal): Promise<Ca
   }
   return data;
 }
+
+
+const presentationMotifs = ['APPLE_DEVICES', 'ROBLOX_WORLDS', 'TAKE_TWO_STUDIOS', 'GENERIC_MARKET'] as const;
+const contrastModes = ['DARK', 'LIGHT'] as const;
+export type AssetPresentation = import('./asset-theme').AssetVisual;
+
+function isAssetPresentation(value: unknown): value is AssetPresentation {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  const theme = item.theme;
+  if (!theme || typeof theme !== 'object') return false;
+  const colors = theme as Record<string, unknown>;
+  return Number.isSafeInteger(item.chainId) && typeof item.contractAddress === 'string' && tokenAddress.test(item.contractAddress) &&
+    typeof item.ticker === 'string' && typeof item.companyName === 'string' && typeof item.exchange === 'string' &&
+    typeof item.sector === 'string' && typeof item.summary === 'string' && presentationMotifs.includes(item.motif as typeof presentationMotifs[number]) &&
+    (item.logoSrc === null || typeof item.logoSrc === 'string') && typeof item.filingLabel === 'string' &&
+    (item.observedAt === null || typeof item.observedAt === 'string') && (item.qualityStatus === 'VERIFIED' || item.qualityStatus === 'FALLBACK') &&
+    typeof item.sourceName === 'string' && (item.sourceUrl === null || typeof item.sourceUrl === 'string') &&
+    ['DRAFT', 'APPROVED', 'REJECTED', 'RETIRED'].includes(item.reviewStatus as string) &&
+    (item.reviewedAt === null || typeof item.reviewedAt === 'string') &&
+    (item.reviewedBy === null || typeof item.reviewedBy === 'string') &&
+    typeof colors.id === 'string' && typeof colors.primaryColor === 'string' && typeof colors.accentColor === 'string' &&
+    typeof colors.backgroundColor === 'string' && typeof colors.panelColor === 'string' && typeof colors.borderColor === 'string' &&
+    typeof colors.textColor === 'string' && typeof colors.mutedColor === 'string' && contrastModes.includes(colors.contrastMode as typeof contrastModes[number]);
+}
+
+export async function readAssetPresentation(chainId: number, address: string, signal: AbortSignal): Promise<AssetPresentation> {
+  const response = await fetch(`/api/catalog/${chainId}/${address}/presentation`, { signal, cache: 'no-store' });
+  if (!response.ok) {
+    const id = response.headers.get('X-Request-Id');
+    throw new Error(`Asset presentation unavailable (HTTP ${response.status}).${id ? ` Request ID: ${id}` : ''}`);
+  }
+  const data: unknown = await response.json();
+  if (!isAssetPresentation(data) || data.chainId !== chainId || data.contractAddress.toLowerCase() !== address.toLowerCase()) {
+    throw new Error('Invalid asset presentation response.');
+  }
+  return data;
+}
+
+
+export interface CompanyProfileObservation {
+  chainId: number;
+  contractAddress: string;
+  displayName: string | null;
+  legalName: string | null;
+  ticker: string;
+  exchange: string | null;
+  sector: string | null;
+  industry: string | null;
+  website: string | null;
+  source: string | null;
+  sourceUrl: string | null;
+  observedAt: string | null;
+  qualityStatus: 'CURATED' | 'VERIFIED' | 'UNAVAILABLE';
+}
+
+function isCompanyProfileObservation(value: unknown): value is CompanyProfileObservation {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  return Number.isSafeInteger(item.chainId) && Number(item.chainId) > 0 &&
+    typeof item.contractAddress === 'string' && tokenAddress.test(item.contractAddress) &&
+    (item.displayName === null || typeof item.displayName === 'string') &&
+    (item.legalName === null || typeof item.legalName === 'string') &&
+    typeof item.ticker === 'string' &&
+    (item.exchange === null || typeof item.exchange === 'string') &&
+    (item.sector === null || typeof item.sector === 'string') &&
+    (item.industry === null || typeof item.industry === 'string') &&
+    (item.website === null || typeof item.website === 'string') &&
+    (item.source === null || typeof item.source === 'string') &&
+    (item.sourceUrl === null || typeof item.sourceUrl === 'string') &&
+    (item.observedAt === null || typeof item.observedAt === 'string') &&
+    ['CURATED', 'VERIFIED', 'UNAVAILABLE'].includes(item.qualityStatus as string);
+}
+
+export async function readCompanyProfile(chainId: number, address: string, signal: AbortSignal): Promise<CompanyProfileObservation> {
+  const response = await fetch(`/api/catalog/${chainId}/${address}/company-profile`, { signal, cache: 'no-store' });
+  if (!response.ok) {
+    const id = response.headers.get('X-Request-Id');
+    throw new Error(`Company profile unavailable (HTTP ${response.status}).${id ? ` Request ID: ${id}` : ''}`);
+  }
+  const data: unknown = await response.json();
+  if (!isCompanyProfileObservation(data) || data.chainId !== chainId || data.contractAddress.toLowerCase() !== address.toLowerCase()) {
+    throw new Error('Invalid company profile response.');
+  }
+  return data;
+}
+
+export interface FinancialMetricObservation {
+  chainId: number;
+  contractAddress: string;
+  metric: 'REVENUE' | 'NET_INCOME' | 'EPS' | 'OPERATING_MARGIN';
+  value: string;
+  unit: string;
+  periodStart: string | null;
+  periodEnd: string | null;
+  fiscalPeriod: string | null;
+  source: string;
+  sourceType: 'REPORTED' | 'DERIVED';
+  rawFactName: string | null;
+  accessionNumber: string | null;
+  sourceUrl: string | null;
+  observedAt: string | null;
+  qualityStatus: 'VERIFIED' | 'UNAVAILABLE';
+}
+
+function isFinancialMetricObservation(value: unknown): value is FinancialMetricObservation {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  return Number.isSafeInteger(item.chainId) && Number(item.chainId) > 0 &&
+    typeof item.contractAddress === 'string' && tokenAddress.test(item.contractAddress) &&
+    ['REVENUE', 'NET_INCOME', 'EPS', 'OPERATING_MARGIN'].includes(item.metric as string) &&
+    typeof item.value === 'string' && typeof item.unit === 'string' &&
+    (item.periodStart === null || typeof item.periodStart === 'string') &&
+    (item.periodEnd === null || typeof item.periodEnd === 'string') &&
+    (item.fiscalPeriod === null || typeof item.fiscalPeriod === 'string') &&
+    typeof item.source === 'string' &&
+    ['REPORTED', 'DERIVED'].includes(item.sourceType as string) &&
+    (item.rawFactName === null || typeof item.rawFactName === 'string') &&
+    (item.accessionNumber === null || typeof item.accessionNumber === 'string') &&
+    (item.sourceUrl === null || typeof item.sourceUrl === 'string') &&
+    (item.observedAt === null || typeof item.observedAt === 'string') &&
+    ['VERIFIED', 'UNAVAILABLE'].includes(item.qualityStatus as string);
+}
+
+export async function readFinancialMetrics(chainId: number, address: string, signal: AbortSignal): Promise<FinancialMetricObservation[]> {
+  const response = await fetch(`/api/catalog/${chainId}/${address}/financial-metrics`, { signal, cache: 'no-store' });
+  if (!response.ok) {
+    const id = response.headers.get('X-Request-Id');
+    throw new Error(`Financial metrics unavailable (HTTP ${response.status}).${id ? ` Request ID: ${id}` : ''}`);
+  }
+  const data: unknown = await response.json();
+  if (!Array.isArray(data) || !data.every(isFinancialMetricObservation)) {
+    throw new Error('Invalid financial metrics response.');
+  }
+  return data;
+}
+
+export type AssetHomepageStatus = 'VERIFIED' | 'CURATED' | 'FALLBACK' | 'AVAILABLE' | 'UNAVAILABLE' | 'REVIEW_REQUIRED' | 'STALE';
+
+export interface AssetHomepageSectionStatus {
+  status: AssetHomepageStatus;
+  source: string | null;
+  sourceUrl: string | null;
+  observedAt: string | null;
+  reason: string;
+}
+
+export interface AssetHomepageDataQuality {
+  status: AssetHomepageStatus;
+  reason: string;
+}
+
+export interface FundIdentityPresentation {
+  ticker: string;
+  registrantCik: string;
+  seriesId: string;
+  classId: string;
+  sourceName: string;
+  sourceUrl: string;
+  observedAt: string | null;
+  qualityStatus: 'VERIFIED' | 'REVIEW_REQUIRED' | 'UNAVAILABLE';
+  displayStatus: AssetHomepageStatus;
+  reason: string;
+}
+
+function isFundIdentityPresentation(value: unknown): value is FundIdentityPresentation {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  return typeof item.ticker === 'string' && typeof item.registrantCik === 'string' &&
+    typeof item.seriesId === 'string' && typeof item.classId === 'string' &&
+    typeof item.sourceName === 'string' && typeof item.sourceUrl === 'string' &&
+    (item.observedAt === null || typeof item.observedAt === 'string') &&
+    ['VERIFIED', 'REVIEW_REQUIRED', 'UNAVAILABLE'].includes(item.qualityStatus as string) &&
+    homepageStatuses.includes(item.displayStatus as AssetHomepageStatus) && typeof item.reason === 'string';
+}
+
+export type FinancialDisplayStatus =
+  'AVAILABLE' | 'NOT_YET_AVAILABLE' | 'SOURCE_UNSUPPORTED' |
+  'FUND_PROFILE_REVIEW_REQUIRED' | 'NOT_APPLICABLE_TO_FUND' | 'DATA_STALE';
+
+export interface FinancialPresentation {
+  displayStatus: FinancialDisplayStatus;
+  title: string;
+  reason: string;
+  source: string;
+  sourceUrl: string | null;
+  observedAt: string | null;
+}
+
+function isFinancialPresentation(value: unknown): value is FinancialPresentation {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  return ['AVAILABLE', 'NOT_YET_AVAILABLE', 'SOURCE_UNSUPPORTED', 'FUND_PROFILE_REVIEW_REQUIRED', 'NOT_APPLICABLE_TO_FUND', 'DATA_STALE'].includes(item.displayStatus as string) &&
+    typeof item.title === 'string' && typeof item.reason === 'string' && typeof item.source === 'string' &&
+    (item.sourceUrl === null || typeof item.sourceUrl === 'string') &&
+    (item.observedAt === null || typeof item.observedAt === 'string');
+}
+
+export interface AssetHomepageContext {
+  token: Candidate;
+  presentation: AssetPresentation;
+  companyProfile: CompanyProfileObservation;
+  fundIdentity: FundIdentityPresentation | null;
+  financialMetrics: FinancialMetricObservation[];
+  financialPresentation: FinancialPresentation;
+  underlyingSecurity: AssetHomepageSectionStatus;
+  presentationStatus: AssetHomepageSectionStatus;
+  companyProfileStatus: AssetHomepageSectionStatus;
+  financialMetricsStatus: AssetHomepageSectionStatus;
+  filingStatus: AssetHomepageSectionStatus;
+  poolDiscoveryStatus: AssetHomepageSectionStatus;
+  tradingCapabilityStatus: AssetHomepageSectionStatus;
+  dataQuality: AssetHomepageDataQuality;
+}
+
+const homepageStatuses: AssetHomepageStatus[] = ['VERIFIED', 'CURATED', 'FALLBACK', 'AVAILABLE', 'UNAVAILABLE', 'REVIEW_REQUIRED', 'STALE'];
+
+function isHomepageSectionStatus(value: unknown): value is AssetHomepageSectionStatus {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  return homepageStatuses.includes(item.status as AssetHomepageStatus) &&
+    (item.source === null || typeof item.source === 'string') &&
+    (item.sourceUrl === null || typeof item.sourceUrl === 'string') &&
+    (item.observedAt === null || typeof item.observedAt === 'string') &&
+    typeof item.reason === 'string';
+}
+
+function isAssetHomepageContext(value: unknown): value is AssetHomepageContext {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  const dataQuality = item.dataQuality;
+  return isCandidate(item.token) && isAssetPresentation(item.presentation) &&
+    isCompanyProfileObservation(item.companyProfile) &&
+    (item.fundIdentity === null || isFundIdentityPresentation(item.fundIdentity)) && Array.isArray(item.financialMetrics) &&
+    item.financialMetrics.every(isFinancialMetricObservation) && isFinancialPresentation(item.financialPresentation) &&
+    isHomepageSectionStatus(item.underlyingSecurity) && isHomepageSectionStatus(item.presentationStatus) &&
+    isHomepageSectionStatus(item.companyProfileStatus) && isHomepageSectionStatus(item.financialMetricsStatus) &&
+    isHomepageSectionStatus(item.filingStatus) && isHomepageSectionStatus(item.poolDiscoveryStatus) &&
+    isHomepageSectionStatus(item.tradingCapabilityStatus) && !!dataQuality && typeof dataQuality === 'object' &&
+    homepageStatuses.includes((dataQuality as Record<string, unknown>).status as AssetHomepageStatus) &&
+    typeof (dataQuality as Record<string, unknown>).reason === 'string';
+}
+
+export async function readAssetHomepage(chainId: number, address: string, signal: AbortSignal): Promise<AssetHomepageContext> {
+  const response = await fetch(`/api/catalog/${chainId}/${address}/homepage`, { signal, cache: 'no-store' });
+  if (!response.ok) {
+    const id = response.headers.get('X-Request-Id');
+    throw new Error(`Asset homepage unavailable (HTTP ${response.status}).${id ? ` Request ID: ${id}` : ''}`);
+  }
+  const data: unknown = await response.json();
+  if (!isAssetHomepageContext(data) || data.token.chainId !== chainId ||
+      data.token.contractAddress.toLowerCase() !== address.toLowerCase()) {
+    throw new Error('Invalid asset homepage response.');
+  }
+  return data;
+}

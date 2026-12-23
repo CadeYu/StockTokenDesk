@@ -194,14 +194,20 @@ class CatalogConfiguration {
     }
 
     @Bean
+    FinancialPresentationPolicyMapper financialPresentationPolicyMapper(SqlSessionFactory factory) {
+        return new org.mybatis.spring.SqlSessionTemplate(factory).getMapper(FinancialPresentationPolicyMapper.class);
+    }
+
+    @Bean
     AssetHomepageService assetHomepageService(CatalogService catalogService,
                                               AssetPresentationService presentationService,
                                               CompanyProfileService companyProfileService,
                                               FinancialMetricService financialMetricService,
                                               SecurityMasterService securityMasterService,
-                                              SecurityFundIdentityMapper fundIdentityMapper) {
+                                              SecurityFundIdentityMapper fundIdentityMapper,
+                                              FinancialPresentationPolicyMapper financialPresentationPolicyMapper) {
         return new AssetHomepageService(catalogService, presentationService, companyProfileService,
-                financialMetricService, securityMasterService, fundIdentityMapper);
+                financialMetricService, securityMasterService, fundIdentityMapper, financialPresentationPolicyMapper);
     }
 
     @Bean

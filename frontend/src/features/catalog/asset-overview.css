@@ -1,0 +1,81 @@
+.asset-overview {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: 1rem;
+  border: 1px solid var(--asset-border);
+  border-radius: 26px;
+  background: var(--asset-background);
+  color: var(--asset-text);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .3);
+}
+.asset-overview-content { position: relative; z-index: 1; padding: clamp(1.25rem, 4vw, 3.5rem); }
+.asset-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.asset-backdrop::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--asset-accent) 18%, transparent), transparent 34%), linear-gradient(135deg, transparent 45%, rgba(255,255,255,.025)); }
+.asset-backdrop-art { position: absolute; right: -8rem; bottom: -8rem; width: min(68vw, 760px); opacity: .16; transform: rotate(-4deg); }
+.asset-motif-shape { position: absolute; inset: auto -8% -18% 42%; height: 55%; opacity: .2; transform: skewX(-17deg) rotate(-6deg); background: repeating-linear-gradient(90deg, transparent 0 42px, var(--asset-accent) 43px 45px, transparent 46px 86px); mask-image: linear-gradient(to top, #000, transparent 80%); }
+.motif-roblox_worlds .asset-motif-shape { inset: 12% -8% auto 54%; height: 54%; transform: rotate(24deg); background: linear-gradient(135deg, transparent 0 32%, var(--asset-accent) 33% 39%, transparent 40% 55%, var(--asset-primary) 56% 62%, transparent 63%), repeating-linear-gradient(45deg, transparent 0 30px, var(--asset-accent) 31px 34px, transparent 35px 62px); mask-image: linear-gradient(135deg, #000, transparent 76%); }
+.motif-take_two_studios .asset-motif-shape { inset: auto -12% -16% 52%; height: 63%; transform: rotate(-15deg); background: radial-gradient(ellipse at center, transparent 0 35%, var(--asset-accent) 36% 38%, transparent 39%), linear-gradient(110deg, transparent 0 45%, var(--asset-accent) 46% 49%, transparent 50%); }
+.motif-generic_market .asset-motif-shape { opacity: .12; }
+.asset-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; padding-bottom: 2.4rem; border-bottom: 1px solid var(--asset-border); }
+.asset-identity { display: flex; align-items: flex-start; gap: 1.1rem; min-width: 0; }
+.asset-brand-mark { display: grid; flex: 0 0 58px; width: 58px; height: 58px; place-items: center; border: 1px solid var(--asset-border); border-radius: 16px; background: color-mix(in srgb, var(--asset-panel) 78%, transparent); color: var(--asset-accent); font: 700 1.5rem/1 system-ui; box-shadow: inset 0 0 22px color-mix(in srgb, var(--asset-accent) 10%, transparent); }
+.asset-brand-mark img { width: 32px; height: 38px; object-fit: contain; }
+.asset-eyebrow, .section-kicker { margin: 0 0 .65rem; color: var(--asset-accent); font: 700 .68rem/1.3 system-ui; letter-spacing: .16em; text-transform: uppercase; }
+.asset-identity h1 { margin: 0; color: var(--asset-primary); font: 700 clamp(2.3rem, 6vw, 5.2rem)/.9 Inter, system-ui, sans-serif; letter-spacing: -.06em; }
+.asset-identity h1 span { color: var(--asset-muted); font-size: .42em; letter-spacing: -.02em; }
+.asset-subtitle { margin: .8rem 0 0; color: var(--asset-muted); font-size: .96rem; }
+.asset-hero-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.asset-chip { padding: .45rem .7rem; border: 1px solid var(--asset-border); border-radius: 999px; color: var(--asset-accent); background: color-mix(in srgb, var(--asset-panel) 74%, transparent); font-size: .75rem; white-space: nowrap; }
+.asset-chip-muted { color: var(--asset-muted); }
+.asset-overview-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, .65fr); gap: 1rem; margin-top: 1rem; }
+.asset-card { min-width: 0; padding: clamp(1.05rem, 2.5vw, 1.6rem); border: 1px solid var(--asset-border); border-radius: 18px; background: var(--asset-panel); backdrop-filter: blur(14px); }
+.asset-card h2 { margin: 0 0 .7rem; color: var(--asset-primary); font: 600 clamp(1.3rem, 2vw, 1.8rem)/1.15 Inter, system-ui, sans-serif; letter-spacing: -.035em; }
+.asset-card p { color: var(--asset-muted); }
+.asset-facts dl, .market-bridge dl { margin: 1.3rem 0 0; }
+.asset-facts dl div, .market-bridge dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .72rem 0; border-top: 1px solid color-mix(in srgb, var(--asset-border) 70%, transparent); }
+.asset-facts dt, .market-bridge dt { color: var(--asset-muted); }
+.asset-facts dd, .market-bridge dd { color: var(--asset-primary); font-weight: 600; text-align: right; }
+.filing-state { margin: 1.25rem 0; padding: .9rem; border: 1px dashed var(--asset-border); border-radius: 12px; font-size: .88rem; }
+.filing-error p { margin-top: 0; }
+.filing-details { display: flex; gap: .7rem; margin: 1.25rem 0; padding: .9rem; border: 1px solid var(--asset-border); border-radius: 12px; }
+.filing-details strong { color: var(--asset-primary); font-size: .9rem; }
+.filing-details p { margin: .35rem 0; font-size: .82rem; }
+.filing-details a { font-size: .82rem; }
+.status-dot { flex: 0 0 9px; width: 9px; height: 9px; margin-top: .35rem; border-radius: 50%; background: var(--asset-accent); box-shadow: 0 0 16px var(--asset-accent); }
+.asset-card button { border-color: var(--asset-border); background: transparent; color: var(--asset-muted); }
+.market-bridge { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .8fr); gap: 2rem; margin-top: 1rem; }
+.asset-overview .market-section { margin-top: 1rem; }
+.asset-overview .market-section > h2 { color: var(--asset-primary); }
+.asset-overview nav[aria-label="Market sections"] { border-color: var(--asset-border); }
+.asset-overview a { color: var(--asset-accent); }
+@media (max-width: 700px) { .asset-hero, .market-bridge { align-items: flex-start; flex-direction: column; } .asset-hero-meta { justify-content: flex-start; } .asset-overview-grid { grid-template-columns: 1fr; } .market-bridge { display: block; } .market-bridge dl { margin-top: 1rem; } .asset-backdrop-art { right: -13rem; bottom: -9rem; width: 720px; } }
+.asset-presentation-state { margin: 1rem 0; color: var(--asset-muted); }
+.fact-state { margin: 1rem 0; padding: .8rem .9rem; border: 1px dashed var(--asset-border); border-radius: 12px; font-size: .84rem; }
+.fact-source { margin: 1.15rem 0 0; color: var(--asset-muted); font-size: .75rem; }
+.homepage-status-rail { display: grid; grid-template-columns: minmax(220px, .7fr) minmax(0, 1.3fr); gap: 1rem; align-items: stretch; margin-top: 1rem; padding: 1rem 1.2rem; border: 1px solid var(--asset-border); border-radius: 18px; background: color-mix(in srgb, var(--asset-panel) 78%, transparent); }
+.homepage-status-rail strong { display: block; color: var(--asset-primary); font-size: 1.15rem; }
+.homepage-status-rail p { margin: .35rem 0 0; font-size: .82rem; }
+.homepage-status-rail ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.homepage-status-rail li { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; gap: .45rem; padding: .7rem; border: 1px solid color-mix(in srgb, var(--asset-border) 70%, transparent); border-radius: 12px; }
+.homepage-status-rail li span { color: var(--asset-muted); font-size: .74rem; }
+.homepage-status-rail li strong { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+.status-verified, .status-available { color: #8df0c0 !important; }
+.status-curated { color: var(--asset-accent) !important; }
+.status-fallback, .status-review_required, .status-stale { color: #ffd38a !important; }
+.status-unavailable { color: #ff9d9d !important; }
+@media (max-width: 900px) { .homepage-status-rail { grid-template-columns: 1fr; } .homepage-status-rail ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .homepage-status-rail ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.fund-identity-card dl { display: grid; gap: .7rem; margin: 1rem 0 0; }
+.fund-identity-card dl div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid color-mix(in srgb, var(--asset-border) 55%, transparent); padding-bottom: .55rem; }
+.fund-identity-card dt { color: var(--asset-muted); }
+.fund-identity-card dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.financial-empty { margin-top: 1.25rem; padding: 1.1rem; border: 1px dashed var(--asset-border); border-radius: 14px; background: color-mix(in srgb, var(--asset-panel) 68%, transparent); }
+.financial-empty-label { display: inline-flex; padding: .3rem .55rem; border: 1px solid var(--asset-border); border-radius: 999px; color: var(--asset-accent); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.financial-empty p { max-width: 48rem; margin: .75rem 0 0; }
+.financial-empty .fact-source { margin-top: 1rem; }
+.financial-empty-fund_profile_review_required { border-color: color-mix(in srgb, #ffd38a 55%, var(--asset-border)); }
+.financial-empty-not_yet_available { border-color: color-mix(in srgb, var(--asset-accent) 55%, var(--asset-border)); }
+.financial-empty-source_unsupported { border-color: color-mix(in srgb, #ff9d9d 45%, var(--asset-border)); }
+.financial-empty-not_applicable_to_fund { border-color: color-mix(in srgb, #8df0c0 45%, var(--asset-border)); }
