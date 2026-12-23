@@ -1129,3 +1129,20 @@ scripts/verify/asset-brand-evidence.cjs
 第三批新增 Datadog、DigitalOcean、Figma、GE、MongoDB、Cloudflare、UiPath、PayPal、Snowflake、Tower Semiconductor 和 Take-Two Interactive。映射以已核验公司名称和图标标题为依据。名称不明确的资产没有进入本批发布。
 
 当前品牌证据状态为 `PUBLISHED_VERIFIED=36`、`CURATED_WITHOUT_EXTERNAL_EVIDENCE=3`、`IDENTITY_ONLY=166`。全部 205 个首页响应继续通过验收。
+
+### F16.7A-19 第四批受控品牌资料（2026-12-23）
+
+第四批增加了 `CRCL`、`GOOGL`、`PL`、`SMCI` 和 `UPS` 的本地 SVG 品牌资源。每条记录都满足：公司/品牌名称由人工确认、资源文件已纳入前端、来源名称为 `SIMPLE_ICONS_CC0`、来源 URL 可追溯、展示审核状态为 `APPROVED`。
+
+`GOOGL` 的证券身份仍然是 Alphabet；Google 只作为其主要产品品牌展示，不能反向改变证券主数据。品牌来源和证券来源继续独立保存。
+
+本批后的验收快照：
+
+```text
+homepage passed                  205 / 205
+PUBLISHED_VERIFIED                44
+CURATED_WITHOUT_EXTERNAL_EVIDENCE  0
+IDENTITY_ONLY                    161
+```
+
+`IDENTITY_ONLY` 不是错误，也不是零值。它表示首页有可核验的 Token/证券身份，但没有经过本项目发布审核的品牌 Logo 和外部来源。对于这些资产，系统继续返回通用视觉 fallback；没有明确来源时不得通过 ticker、名称模糊匹配或自动生成图形升级为 `VERIFIED`。

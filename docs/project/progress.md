@@ -1128,3 +1128,28 @@ homepage failed                    0
 ```
 
 每个新增资源都有本地 SVG、来源 URL、来源名称和审核记录。`TTWO` 的原有项目主题被保留，不重复覆盖已经存在的展示配置。
+
+## F16.7A-19 · 受控品牌资料种子扩展第四批（2026-12-23）
+
+本批继续只发布能够完成“公司身份—图标名称—来源页面—本地资源”闭环的资料，不用 ticker 自动推断 Logo，也不把 ETF 发行人或产品名称混成普通证券公司身份。
+
+新增 5 个受控品牌资料：
+
+- `CRCL` → Circle
+- `GOOGL` → Google（Alphabet 的主要产品品牌，页面仍保留证券身份为 Alphabet）
+- `PL` → Planet
+- `SMCI` → Supermicro
+- `UPS` → UPS
+
+所有资料均使用项目内本地 SVG，并记录 `SIMPLE_ICONS_CC0` 来源和人工审核状态。品牌资料发布不等于取得发行方商标许可，也不改变证券身份、财报和交易资格状态。
+
+本批完成后的真实验收结果：
+
+```text
+homepage passed                  205 / 205
+PUBLISHED_VERIFIED                44
+CURATED_WITHOUT_EXTERNAL_EVIDENCE  0
+IDENTITY_ONLY                    161
+```
+
+剩余 161 个资产没有可发布的、已完成名称匹配和来源记录的品牌资源。本批不使用模糊搜索、ticker 猜测或无许可证图片填空。下一批继续从明确的官方/许可来源中逐条补齐，ETF 仍按基金身份单独处理。

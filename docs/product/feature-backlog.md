@@ -1107,3 +1107,16 @@ CURATED_WITHOUT_EXTERNAL_EVIDENCE  3
 IDENTITY_ONLY                    166
 homepage passed                  205 / 205
 ```
+
+## F16.7A-19 · 受控品牌资料种子扩展第四批（2026-12-23）
+
+- [x] 发布 `CRCL`、`GOOGL`、`PL`、`SMCI`、`UPS` 五个有可追溯来源的品牌资料；
+- [x] 将 SVG 保存到 `frontend/public/assets/brands/`，首页通过数据库 `logoSrc` 消费；
+- [x] 记录 `SIMPLE_ICONS_CC0` 来源和来源 URL，并保留 `APPROVED` 审核状态；
+- [x] 重新执行 205 个资产首页契约验收和品牌证据验收；
+- [x] 不把 Google 品牌误写成 Alphabet 证券身份，不把品牌资料当成财报或证券身份事实；
+- [ ] 继续处理剩余 161 个 `IDENTITY_ONLY` 资产；
+- [ ] 对 ETF 资产补充基金发行人/产品品牌资料时，先完成基金身份确认和独立映射；
+- [ ] 取得外部品牌素材的正式展示授权仍是发布前置条件，不因资源使用 CC0 或开源来源而自动视为发行方授权。
+
+真实验收结果：`homepage passed=205/205`、`PUBLISHED_VERIFIED=44`、`IDENTITY_ONLY=161`。
