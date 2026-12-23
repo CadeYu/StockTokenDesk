@@ -776,3 +776,23 @@ AnalysisRange 与 LiquidityPosition 明确分开。
 Uniswap Pool 与底层证券市场分开。
 TradingCapability、TokenizationWindow、PoolMarketAvailability 分开。
 ```
+
+## CompanyProfileObservation
+
+`CompanyProfileObservation` 表示某个 RHJ Token 对应公司的可展示资料快照。它只描述公司事实，不承载页面视觉主题，也不替代 `UnderlyingSecurity` 的正式证券主数据。
+
+字段包括：
+
+- Token 身份 `(chainId, contractAddress)`；
+- 展示名、法定名称、ticker、交易所、行业和细分行业；
+- 可选官网地址；
+- 来源名称、来源链接和观测时间；
+- `qualityStatus`，用于区分 `CURATED`、`VERIFIED` 和 `UNAVAILABLE`。
+
+`CURATED` 只表示项目维护者录入并审阅过展示资料，不表示已经取得外部数据再分发许可。只有具备可信来源证据时才能升级为 `VERIFIED`。缺少记录时返回 `UNAVAILABLE`，不得把缺失资料转换为空字符串或虚构事实。
+
+## FinancialMetricObservation
+
+`FinancialMetricObservation` 表示一项可以追溯到公司报告或获准财务数据来源的指标。值以十进制字符串保存，避免 JSON number 或二进制浮点丢失精度。每条记录必须带指标类型、单位、报告期结束日、来源和质量状态。
+
+MVP 允许的指标枚举为 `REVENUE`、`NET_INCOME`、`EPS` 和 `OPERATING_MARGIN`。没有来源证据时不插入估算记录，API 返回空集合，页面显示“暂无已确认指标”。

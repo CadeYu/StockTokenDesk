@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.stocktokendesk.catalog.AssetPresentationMapper">
+    <select id="find" resultType="dev.stocktokendesk.catalog.AssetPresentationMapper$Row">
+        SELECT chain_id, contract_address, ticker, company_name, exchange_name AS exchange,
+               sector, summary, motif, logo_src, theme_json, filing_label, observed_at, quality_status,
+               source_name, source_url, review_status, reviewed_at, reviewed_by
+        FROM asset_presentation
+        WHERE chain_id = #{chainId}
+          AND contract_address = #{contractAddress}
+          AND review_status = 'APPROVED'
+    </select>
+
+    <select id="findReviewStatus" resultType="string">
+        SELECT review_status
+        FROM asset_presentation
+        WHERE chain_id = #{chainId} AND contract_address = #{contractAddress}
+    </select>
+
+    <update id="updateReview">
+        UPDATE asset_presentation
+        SET review_status = #{reviewStatus},
+            reviewed_at = #{reviewedAt},
+            reviewed_by = #{reviewedBy}
+        WHERE chain_id = #{chainId} AND contract_address = #{contractAddress}
+    </update>
+</mapper>

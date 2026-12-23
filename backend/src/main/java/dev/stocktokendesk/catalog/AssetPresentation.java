@@ -1,0 +1,48 @@
+package dev.stocktokendesk.catalog;
+
+import java.time.Instant;
+
+public record AssetPresentation(
+        int chainId,
+        String contractAddress,
+        String ticker,
+        String companyName,
+        String exchange,
+        String sector,
+        String summary,
+        String motif,
+        String logoSrc,
+        AssetTheme theme,
+        String filingLabel,
+        Instant observedAt,
+        QualityStatus qualityStatus,
+        String sourceName,
+        String sourceUrl,
+        ReviewStatus reviewStatus,
+        Instant reviewedAt,
+        String reviewedBy) {
+
+    public record AssetTheme(
+            String id,
+            String primaryColor,
+            String accentColor,
+            String backgroundColor,
+            String panelColor,
+            String borderColor,
+            String textColor,
+            String mutedColor,
+            String contrastMode) {
+    }
+
+    public enum QualityStatus {
+        VERIFIED,
+        FALLBACK
+    }
+
+    public enum ReviewStatus {
+        DRAFT,
+        APPROVED,
+        REJECTED,
+        RETIRED
+    }
+}

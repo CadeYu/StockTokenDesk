@@ -1,0 +1,21 @@
+CREATE TABLE company_profile_candidate (
+    chain_id INT NOT NULL,
+    contract_address CHAR(42) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    ticker VARCHAR(32) CHARACTER SET ascii NOT NULL,
+    token_name VARCHAR(255) NOT NULL,
+    candidate_status VARCHAR(32) CHARACTER SET ascii NOT NULL,
+    cik CHAR(10) CHARACTER SET ascii NULL,
+    legal_name VARCHAR(255) NULL,
+    source_name VARCHAR(128) CHARACTER SET ascii NOT NULL,
+    source_url VARCHAR(512) NULL,
+    observed_at TIMESTAMP(6) NOT NULL,
+    reason VARCHAR(1024) NOT NULL,
+    updated_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (chain_id, contract_address),
+    KEY idx_company_profile_candidate_status (candidate_status, chain_id, contract_address),
+    CHECK (chain_id > 0),
+    CHECK (candidate_status IN ('VERIFIED', 'REVIEW_REQUIRED', 'UNAVAILABLE')),
+    CHECK (contract_address REGEXP '^0x[0-9a-f]{40}$'),
+    CHECK (candidate_status <> 'VERIFIED' OR (cik IS NOT NULL AND legal_name IS NOT NULL)),
+    CHECK (cik IS NULL OR cik REGEXP '^[0-9]{10}$')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

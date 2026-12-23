@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.stocktokendesk.catalog.AssetCoverageMapper">
+    <select id="latestSnapshot" resultType="dev.stocktokendesk.catalog.AssetCoverageMapper$Row">
+        WITH latest_snapshot AS (
+            SELECT id
+            FROM catalog_snapshot
+            ORDER BY id DESC
+            LIMIT 1
+        ), verified_metrics AS (
+            SELECT chain_id, contract_address
+            FROM financial_metric_observation
+            WHERE quality_status = 'VERIFIED'
+            GROUP BY chain_id, contract_address
+        )
+        SELECT
+            CASE WHEN COUNT(DISTINCT snapshot.id) = 0 THEN NULL ELSE COUNT(entry.contract_address) END AS total_tokens,
+            COALESCE(SUM(CASE WHEN presentation.quality_status = 'VERIFIED'
+                AND presentation.review_status = 'APPROVED' THEN 1 ELSE 0 END), 0)
+                AS themed_assets,
+            COALESCE(SUM(CASE WHEN profile.quality_status = 'CURATED' THEN 1 ELSE 0 END), 0)
+                AS curated_company_profiles,
+            COALESCE(SUM(CASE WHEN metrics.contract_address IS NOT NULL THEN 1 ELSE 0 END), 0)
+                AS verified_financial_metric_assets
+        FROM latest_snapshot snapshot
+        LEFT JOIN catalog_snapshot_entry entry ON entry.snapshot_id = snapshot.id
+        LEFT JOIN asset_presentation presentation
+            ON presentation.chain_id = entry.chain_id
+            AND presentation.contract_address = entry.contract_address
+        LEFT JOIN company_profile_observation profile
+            ON profile.chain_id = entry.chain_id
+            AND profile.contract_address = entry.contract_address
+        LEFT JOIN verified_metrics metrics
+            ON metrics.chain_id = entry.chain_id
+            AND metrics.contract_address = entry.contract_address
+    </select>
+</mapper>

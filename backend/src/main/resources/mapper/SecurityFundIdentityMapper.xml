@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.stocktokendesk.catalog.SecurityFundIdentityMapper">
+    <insert id="upsert">
+        INSERT INTO security_fund_identity
+        (chain_id, contract_address, ticker, registrant_cik, series_id, class_id,
+         source_name, source_url, observed_at, quality_status, reason)
+        VALUES
+        (#{identity.chainId}, #{identity.contractAddress}, #{identity.ticker}, #{identity.registrantCik},
+         #{identity.seriesId}, #{identity.classId}, #{identity.sourceName}, #{identity.sourceUrl},
+         #{identity.observedAt}, #{identity.qualityStatus}, #{identity.reason})
+        ON DUPLICATE KEY UPDATE
+            ticker = VALUES(ticker),
+            registrant_cik = VALUES(registrant_cik),
+            series_id = VALUES(series_id),
+            class_id = VALUES(class_id),
+            source_name = VALUES(source_name),
+            source_url = VALUES(source_url),
+            observed_at = VALUES(observed_at),
+            quality_status = VALUES(quality_status),
+            reason = VALUES(reason)
+    </insert>
+
+    <delete id="deleteAll">
+        DELETE FROM security_fund_identity
+    </delete>
+
+    <select id="findIdentity" resultType="dev.stocktokendesk.catalog.SecurityFundIdentityMapper$Row">
+        SELECT
+            chain_id AS chainId,
+            contract_address AS contractAddress,
+            ticker,
+            registrant_cik AS registrantCik,
+            series_id AS seriesId,
+            class_id AS classId,
+            source_name AS sourceName,
+            source_url AS sourceUrl,
+            observed_at AS observedAt,
+            quality_status AS qualityStatus,
+            reason
+        FROM security_fund_identity
+        WHERE chain_id = #{chainId}
+          AND contract_address = #{contractAddress}
+    </select>
+
+    <update id="setQualityStatus">
+        UPDATE security_fund_identity
+        SET quality_status = #{qualityStatus}
+        WHERE chain_id = #{chainId}
+          AND contract_address = #{contractAddress}
+    </update>
+
+    <select id="findAll" resultType="dev.stocktokendesk.catalog.SecurityFundIdentityMapper$Row">
+        SELECT
+            chain_id AS chainId,
+            contract_address AS contractAddress,
+            ticker,
+            registrant_cik AS registrantCik,
+            series_id AS seriesId,
+            class_id AS classId,
+            source_name AS sourceName,
+            source_url AS sourceUrl,
+            observed_at AS observedAt,
+            quality_status AS qualityStatus,
+            reason
+        FROM security_fund_identity
+        ORDER BY chain_id ASC, contract_address ASC
+    </select>
+</mapper>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.stocktokendesk.catalog.FinancialMetricMapper">
+    <select id="findAll" resultType="dev.stocktokendesk.catalog.FinancialMetricMapper$Row">
+        SELECT
+            chain_id AS chainId,
+            contract_address AS contractAddress,
+            metric,
+            value_decimal AS value,
+            unit,
+            period_start AS periodStart,
+            period_end AS periodEnd,
+            fiscal_period AS fiscalPeriod,
+            source_name AS source,
+            source_type AS sourceType,
+            raw_fact_name AS rawFactName,
+            accession_number AS accessionNumber,
+            source_url AS sourceUrl,
+            observed_at AS observedAt,
+            quality_status AS qualityStatus
+        FROM financial_metric_observation
+        WHERE chain_id = #{chainId}
+          AND contract_address = #{contractAddress}
+        ORDER BY period_end DESC, metric ASC
+    </select>
+
+    <insert id="upsert">
+        INSERT INTO financial_metric_observation
+        (chain_id, contract_address, metric, value_decimal, unit, period_start, period_end, fiscal_period,
+         source_name, source_type, raw_fact_name, accession_number, source_url, observed_at, quality_status)
+        VALUES
+        (#{observation.chainId}, #{observation.contractAddress}, #{observation.metric}, #{observation.value},
+         #{observation.unit}, #{observation.periodStart}, #{observation.periodEnd}, #{observation.fiscalPeriod},
+         #{observation.source}, #{observation.sourceType}, #{observation.rawFactName},
+         #{observation.accessionNumber}, #{observation.sourceUrl}, #{observation.observedAt},
+         #{observation.qualityStatus}) AS incoming
+        ON DUPLICATE KEY UPDATE
+            value_decimal = incoming.value_decimal,
+            unit = incoming.unit,
+            period_start = incoming.period_start,
+            fiscal_period = incoming.fiscal_period,
+            source_name = incoming.source_name,
+            source_type = incoming.source_type,
+            raw_fact_name = incoming.raw_fact_name,
+            accession_number = incoming.accession_number,
+            source_url = incoming.source_url,
+            observed_at = incoming.observed_at,
+            quality_status = incoming.quality_status
+    </insert>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM financial_metric_observation
+        WHERE chain_id = #{chainId}
+          AND contract_address = #{contractAddress}
+    </select>
+</mapper>

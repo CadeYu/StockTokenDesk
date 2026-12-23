@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/mybatis-3-mapper.dtd">
+<mapper namespace="dev.stocktokendesk.catalog.CompanyProfileCandidateMapper">
+    <insert id="upsert">
+        INSERT INTO company_profile_candidate
+        (chain_id, contract_address, ticker, token_name, candidate_status, cik, legal_name,
+         source_name, source_url, observed_at, reason)
+        VALUES
+        (#{candidate.chainId}, #{candidate.contractAddress}, #{candidate.ticker}, #{candidate.tokenName},
+         #{candidate.candidateStatus}, #{candidate.cik}, #{candidate.legalName}, #{candidate.sourceName},
+         #{candidate.sourceUrl}, #{candidate.observedAt}, #{candidate.reason})
+        ON DUPLICATE KEY UPDATE
+            ticker = VALUES(ticker),
+            token_name = VALUES(token_name),
+            candidate_status = VALUES(candidate_status),
+            cik = VALUES(cik),
+            legal_name = VALUES(legal_name),
+            source_name = VALUES(source_name),
+            source_url = VALUES(source_url),
+            observed_at = VALUES(observed_at),
+            reason = VALUES(reason)
+    </insert>
+
+    <select id="findAll" resultType="dev.stocktokendesk.catalog.CompanyProfileCandidateMapper$Row">
+        SELECT
+            chain_id AS chainId,
+            contract_address AS contractAddress,
+            ticker,
+            token_name AS tokenName,
+            candidate_status AS candidateStatus,
+            cik,
+            legal_name AS legalName,
+            source_name AS sourceName,
+            source_url AS sourceUrl,
+            observed_at AS observedAt,
+            reason
+        FROM company_profile_candidate
+        ORDER BY chain_id ASC, contract_address ASC
+    </select>
+</mapper>

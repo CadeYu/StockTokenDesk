@@ -1,0 +1,135 @@
+package dev.stocktokendesk.catalog;
+
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+import java.util.Locale;
+import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.server.ResponseStatusException;
+
+final class AssetPresentationReviewService {
+    private final AssetPresentationReviewMapper mapper;
+    private final TransactionTemplate transactions;
+    private final Clock clock;
+    private final String adminToken;
+
+    AssetPresentationReviewService(AssetPresentationReviewMapper mapper, TransactionTemplate transactions,
+                                   Clock clock, String adminToken) {
+        this.mapper = mapper;
+        this.transactions = transactions;
+        this.clock = clock;
+        this.adminToken = adminToken == null ? "" : adminToken;
+    }
+
+    boolean isAuthorized(String token) {
+        return !adminToken.isBlank() && token != null && adminToken.equals(token);
+    }
+
+    List<AssetPresentationReview> queue() throws SQLException {
+        try {
+            return mapper.queue().stream().map(row -> toReview(row, mapper.events(row.chainId(), row.contractAddress()))).toList();
+        } catch (DataAccessException failure) {
+            throw new SQLException("Asset presentation review queue failed", failure);
+        }
+    }
+
+    AssetPresentationReview find(int chainId, String address) throws SQLException {
+        String normalizedAddress = normalizeAddress(address);
+        try {
+            AssetPresentationReviewMapper.QueueRow row = mapper.queue().stream()
+                    .filter(item -> item.chainId() == chainId && item.contractAddress().equals(normalizedAddress))
+                    .findFirst().orElse(null);
+            if (row == null) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Asset presentation not found");
+            }
+            return toReview(row, mapper.events(chainId, normalizedAddress));
+        } catch (DataAccessException failure) {
+            throw new SQLException("Asset presentation review lookup failed", failure);
+        }
+    }
+
+    AssetPresentationReview review(int chainId, String address, AssetPresentation.ReviewStatus targetStatus,
+                                   String reviewer, String reason) throws SQLException {
+        String normalizedAddress = normalizeAddress(address);
+        String normalizedReviewer = requireText(reviewer, "Reviewer is required");
+        String normalizedReason = requireText(reason, "Review reason is required");
+        try {
+            AssetPresentationReview result = transactions.execute(status -> {
+                String currentValue = mapper.currentStatus(chainId, normalizedAddress);
+                if (currentValue == null) {
+                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Asset presentation not found");
+                }
+                AssetPresentation.ReviewStatus currentStatus = AssetPresentation.ReviewStatus.valueOf(currentValue);
+                if (!canTransition(currentStatus, targetStatus)) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "Invalid asset presentation review transition: " + currentStatus + " -> " + targetStatus);
+                }
+                Timestamp now = Timestamp.from(Instant.now(clock));
+                int updated = mapper.updateCurrent(chainId, normalizedAddress, targetStatus.name(), now, normalizedReviewer);
+                int inserted = mapper.insertEvent(chainId, normalizedAddress, currentStatus.name(), targetStatus.name(),
+                        normalizedReviewer, normalizedReason, now);
+                if (updated != 1 || inserted != 1) {
+                    throw new IllegalStateException("Review transition did not update exactly one state and event");
+                }
+                return findUnchecked(chainId, normalizedAddress);
+            });
+            if (result == null) {
+                throw new SQLException("Review transition returned no result");
+            }
+            return result;
+        } catch (DataAccessException failure) {
+            throw new SQLException("Asset presentation review transition failed", failure);
+        }
+    }
+
+    static boolean canTransition(AssetPresentation.ReviewStatus currentStatus,
+                                 AssetPresentation.ReviewStatus targetStatus) {
+        return switch (currentStatus) {
+            case DRAFT -> targetStatus == AssetPresentation.ReviewStatus.APPROVED
+                    || targetStatus == AssetPresentation.ReviewStatus.REJECTED;
+            case REJECTED -> targetStatus == AssetPresentation.ReviewStatus.DRAFT;
+            case APPROVED -> targetStatus == AssetPresentation.ReviewStatus.RETIRED;
+            case RETIRED -> targetStatus == AssetPresentation.ReviewStatus.DRAFT;
+        };
+    }
+
+    private AssetPresentationReview findUnchecked(int chainId, String address) {
+        AssetPresentationReviewMapper.QueueRow row = mapper.queue().stream()
+                .filter(item -> item.chainId() == chainId && item.contractAddress().equals(address))
+                .findFirst().orElseThrow(() -> new IllegalStateException("Review state disappeared during transition"));
+        return toReview(row, mapper.events(chainId, address));
+    }
+
+    private static AssetPresentationReview toReview(AssetPresentationReviewMapper.QueueRow row,
+                                                    List<AssetPresentationReviewMapper.EventRow> events) {
+        List<AssetPresentationReview.Event> history = events.stream().map(event -> new AssetPresentationReview.Event(
+                event.eventId(), event.previousStatus(), AssetPresentation.ReviewStatus.valueOf(event.nextStatus()),
+                event.reviewer(), event.reason(), event.occurredAt().toInstant())).toList();
+        return new AssetPresentationReview(row.chainId(), row.contractAddress(), row.ticker(), row.companyName(),
+                AssetPresentation.ReviewStatus.valueOf(row.reviewStatus()), row.sourceName(), row.sourceUrl(),
+                toInstant(row.reviewedAt()), row.reviewedBy(), toInstant(row.updatedAt()), history);
+    }
+
+    private static Instant toInstant(Timestamp timestamp) {
+        return timestamp == null ? null : timestamp.toInstant();
+    }
+
+    private static String normalizeAddress(String address) {
+        if (address == null || !address.matches("0x[0-9a-fA-F]{40}")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
+        }
+        return address.toLowerCase(Locale.ROOT);
+    }
+
+    private static String requireText(String value, String message) {
+        String normalized = value == null ? "" : value.trim();
+        if (normalized.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+        }
+        return normalized;
+    }
+}

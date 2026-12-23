@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.stocktokendesk.catalog.SecurityMasterReviewMapper">
+    <select id="queue" resultType="dev.stocktokendesk.catalog.SecurityMasterReviewMapper$QueueRow">
+        SELECT c.chain_id AS chainId,
+               c.contract_address AS contractAddress,
+               c.ticker,
+               c.token_name AS tokenName,
+               c.candidate_status AS candidateStatus,
+               COALESCE(c.cik, f.registrant_cik) AS candidateCik,
+               c.legal_name AS candidateLegalName,
+               f.registrant_cik AS fundRegistrantCik,
+               f.series_id AS fundSeriesId,
+               f.class_id AS fundClassId,
+               f.quality_status AS fundQualityStatus,
+               r.security_type AS securityType,
+               r.cik,
+               r.legal_name AS legalName,
+               r.display_name AS displayName,
+               r.exchange_name AS exchange,
+               r.sector,
+               r.industry,
+               r.website_url AS website,
+               CASE
+                   WHEN r.source_set_json IS NOT NULL THEN r.source_set_json
+                   WHEN f.source_name IS NOT NULL THEN JSON_ARRAY(c.source_name, f.source_name)
+                   ELSE JSON_ARRAY(c.source_name)
+               END AS sourceSetJson,
+               COALESCE(r.review_status, 'PENDING') AS reviewStatus,
+               r.reviewer,
+               r.reason,
+               r.reviewed_at AS reviewedAt,
+               COALESCE(r.updated_at, c.updated_at) AS updatedAt
+        FROM company_profile_candidate c
+        LEFT JOIN security_master_review r
+          ON r.chain_id = c.chain_id AND r.contract_address = c.contract_address
+        LEFT JOIN security_fund_identity f
+          ON f.chain_id = c.chain_id AND f.contract_address = c.contract_address
+        ORDER BY CASE COALESCE(r.review_status, 'PENDING')
+                     WHEN 'PENDING' THEN 1
+                     WHEN 'REJECTED' THEN 2
+                     WHEN 'APPROVED' THEN 3
+                     WHEN 'RETIRED' THEN 4
+                     ELSE 5
+                 END,
+                 COALESCE(r.updated_at, c.updated_at) DESC,
+                 c.chain_id,
+                 c.contract_address
+    </select>
+
+    <select id="find" resultType="dev.stocktokendesk.catalog.SecurityMasterReviewMapper$QueueRow">
+        SELECT c.chain_id AS chainId,
+               c.contract_address AS contractAddress,
+               c.ticker,
+               c.token_name AS tokenName,
+               c.candidate_status AS candidateStatus,
+               COALESCE(c.cik, f.registrant_cik) AS candidateCik,
+               c.legal_name AS candidateLegalName,
+               f.registrant_cik AS fundRegistrantCik,
+               f.series_id AS fundSeriesId,
+               f.class_id AS fundClassId,
+               f.quality_status AS fundQualityStatus,
+               r.security_type AS securityType,
+               r.cik,
+               r.legal_name AS legalName,
+               r.display_name AS displayName,
+               r.exchange_name AS exchange,
+               r.sector,
+               r.industry,
+               r.website_url AS website,
+               CASE
+                   WHEN r.source_set_json IS NOT NULL THEN r.source_set_json
+                   WHEN f.source_name IS NOT NULL THEN JSON_ARRAY(c.source_name, f.source_name)
+                   ELSE JSON_ARRAY(c.source_name)
+               END AS sourceSetJson,
+               COALESCE(r.review_status, 'PENDING') AS reviewStatus,
+               r.reviewer,
+               r.reason,
+               r.reviewed_at AS reviewedAt,
+               COALESCE(r.updated_at, c.updated_at) AS updatedAt
+        FROM company_profile_candidate c
+        LEFT JOIN security_master_review r
+          ON r.chain_id = c.chain_id AND r.contract_address = c.contract_address
+        LEFT JOIN security_fund_identity f
+          ON f.chain_id = c.chain_id AND f.contract_address = c.contract_address
+        WHERE c.chain_id = #{chainId} AND c.contract_address = #{contractAddress}
+    </select>
+
+    <insert id="upsertCurrent">
+        INSERT INTO security_master_review
+        (chain_id, contract_address, ticker, token_name, candidate_status, candidate_cik,
+         candidate_legal_name, security_type, cik, legal_name, display_name, exchange_name,
+         sector, industry, website_url, source_set_json, review_status, reviewer, reason, reviewed_at)
+        VALUES
+        (#{review.chainId}, #{review.contractAddress}, #{review.ticker}, #{review.tokenName},
+         #{review.candidateStatus}, #{review.candidateCik}, #{review.candidateLegalName},
+         #{review.securityType}, #{review.cik}, #{review.legalName}, #{review.displayName},
+         #{review.exchange}, #{review.sector}, #{review.industry}, #{review.website},
+         CAST(#{review.sourceSetJson} AS JSON), #{review.reviewStatus}, #{review.reviewer},
+         #{review.reason}, #{review.reviewedAt})
+        ON DUPLICATE KEY UPDATE
+            ticker = VALUES(ticker),
+            token_name = VALUES(token_name),
+            candidate_status = VALUES(candidate_status),
+            candidate_cik = VALUES(candidate_cik),
+            candidate_legal_name = VALUES(candidate_legal_name),
+            security_type = VALUES(security_type),
+            cik = VALUES(cik),
+            legal_name = VALUES(legal_name),
+            display_name = VALUES(display_name),
+            exchange_name = VALUES(exchange_name),
+            sector = VALUES(sector),
+            industry = VALUES(industry),
+            website_url = VALUES(website_url),
+            source_set_json = VALUES(source_set_json),
+            review_status = VALUES(review_status),
+            reviewer = VALUES(reviewer),
+            reason = VALUES(reason),
+            reviewed_at = VALUES(reviewed_at)
+    </insert>
+
+    <insert id="insertEvent">
+        INSERT INTO security_master_review_event
+        (chain_id, contract_address, previous_status, next_status, reviewer, reason, occurred_at)
+        VALUES (#{chainId}, #{contractAddress}, #{previousStatus}, #{nextStatus}, #{reviewer}, #{reason}, #{occurredAt})
+    </insert>
+
+    <select id="events" resultType="dev.stocktokendesk.catalog.SecurityMasterReviewMapper$EventRow">
+        SELECT id AS eventId, chain_id AS chainId, contract_address AS contractAddress,
+               previous_status AS previousStatus, next_status AS nextStatus,
+               reviewer, reason, occurred_at AS occurredAt
+        FROM security_master_review_event
+        WHERE chain_id = #{chainId} AND contract_address = #{contractAddress}
+        ORDER BY occurred_at DESC, id DESC
+    </select>
+</mapper>

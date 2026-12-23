@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.stocktokendesk.catalog.SecurityMasterMapper">
+    <select id="findAll" resultType="dev.stocktokendesk.catalog.SecurityMasterMapper$Row">
+        SELECT
+            chain_id AS chainId,
+            contract_address AS contractAddress,
+            cik,
+            legal_name AS legalName,
+            source_name AS sourceName,
+            source_url AS sourceUrl,
+            observed_at AS observedAt,
+            quality_status AS qualityStatus
+        FROM security_master
+        ORDER BY chain_id ASC, contract_address ASC
+    </select>
+
+    <select id="find" resultType="dev.stocktokendesk.catalog.SecurityMasterMapper$Row">
+        SELECT
+            chain_id AS chainId,
+            contract_address AS contractAddress,
+            cik,
+            legal_name AS legalName,
+            source_name AS sourceName,
+            source_url AS sourceUrl,
+            observed_at AS observedAt,
+            quality_status AS qualityStatus
+        FROM security_master
+        WHERE chain_id = #{chainId}
+          AND contract_address = #{contractAddress}
+    </select>
+    <insert id="upsert">
+        INSERT INTO security_master
+        (chain_id, contract_address, cik, legal_name, source_name, source_url, observed_at, quality_status)
+        VALUES (#{security.chainId}, #{security.contractAddress}, #{security.cik}, #{security.legalName},
+                #{security.sourceName}, #{security.sourceUrl}, #{security.observedAt}, #{security.qualityStatus})
+        ON DUPLICATE KEY UPDATE
+            cik = VALUES(cik),
+            legal_name = VALUES(legal_name),
+            source_name = VALUES(source_name),
+            source_url = VALUES(source_url),
+            observed_at = VALUES(observed_at),
+            quality_status = VALUES(quality_status)
+    </insert>
+
+</mapper>

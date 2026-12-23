@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.stocktokendesk.catalog.CompanyProfileMapper">
+    <select id="find" resultType="dev.stocktokendesk.catalog.CompanyProfileMapper$Row">
+        SELECT
+            chain_id AS chainId,
+            contract_address AS contractAddress,
+            display_name AS displayName,
+            legal_name AS legalName,
+            ticker,
+            exchange_name AS exchange,
+            sector,
+            industry,
+            website_url AS website,
+            source_name AS source,
+            source_url AS sourceUrl,
+            observed_at AS observedAt,
+            quality_status AS qualityStatus
+        FROM company_profile_observation
+        WHERE chain_id = #{chainId}
+          AND contract_address = #{contractAddress}
+    </select>
+    <insert id="upsert">
+        INSERT INTO company_profile_observation
+        (chain_id, contract_address, display_name, legal_name, ticker, exchange_name, sector,
+         industry, website_url, source_name, source_url, observed_at, quality_status)
+        VALUES (#{profile.chainId}, #{profile.contractAddress}, #{profile.displayName}, #{profile.legalName},
+                #{profile.ticker}, #{profile.exchange}, #{profile.sector}, #{profile.industry},
+                #{profile.website}, #{profile.source}, #{profile.sourceUrl}, #{profile.observedAt},
+                #{profile.qualityStatus})
+        ON DUPLICATE KEY UPDATE
+            display_name = VALUES(display_name),
+            legal_name = VALUES(legal_name),
+            ticker = VALUES(ticker),
+            exchange_name = VALUES(exchange_name),
+            sector = VALUES(sector),
+            industry = VALUES(industry),
+            website_url = VALUES(website_url),
+            source_name = VALUES(source_name),
+            source_url = VALUES(source_url),
+            observed_at = VALUES(observed_at),
+            quality_status = VALUES(quality_status)
+    </insert>
+
+</mapper>
