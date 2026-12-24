@@ -1419,3 +1419,18 @@ RHJ 官方目录本次返回 216 项。只对账本地范围：205 项的链、�
 SATS 合约的 RHJ 名称为 EchoStar，本地证券记录却是 Strive。首页返回 `issuerIdentityConflict=true`，停止展示发行人财务、公告、Logo 与插图。此次没有重写证券主数据，也没有改变交易资格。解除隔离前须确认底层证券身份，并复核已缓存的财务和公告归属。
 
 复验时先运行 `scripts/verify/asset-browser-coverage.cjs`，用 `VIEWPORT_WIDTH` 分别指定 390 和 1280，保存每次的 JSON。再将报告路径传给 `node scripts/verify/editorial-scenes.cjs`，核对实际渲染结果与后端地址表。
+
+## F16.7A-38 · CBRS、CEG、DJT、FIX 品牌资料
+
+V41 补齐四个上一批因下载限流而暂缓的公司 Logo。每个本地 SVG 都与 Wikimedia Commons 固定修订的 SHA-1 一致，迁移仍以主网链、完整合约地址、ticker 和已核验 CIK 联合匹配，并保持幂等写入。Commons 的公共领域字段只作为可追溯文件证据，不代表公司商标许可。
+
+| 验收项 | 结果 |
+| --- | --- |
+| 首页接口 | 205/205 通过 |
+| 已发布品牌资料 | 131/205，新增 4 个 |
+| 身份占位 | 73 个，另有 1 个发行人冲突被隔离 |
+| 桌面页头 | 205/205 通过 |
+| 窄屏页头 | 205/205 通过 |
+| 页面背景 | 200 个项目自绘场景、4 个原有专属背景。SATS 因发行人冲突不渲染场景 |
+
+本批没有新增背景，因为 201 个已登记场景已经覆盖正常资产。Logo 与背景继续分开验收。逐资产报告见 [2026-12-24 品牌证据](/Users/cadeyu/dev/StockTokenDesk/docs/project/snapshots/2026-12-24-asset-brand-evidence.json) 和 [浏览器验收](/Users/cadeyu/dev/StockTokenDesk/docs/project/snapshots/2026-12-24-asset-browser-coverage.json)。

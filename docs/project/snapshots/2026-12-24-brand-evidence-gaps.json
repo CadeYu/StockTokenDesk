@@ -1,0 +1,1254 @@
+{
+  "generatedAt": "2026-12-24T01:53:22.296Z",
+  "baseUrl": "http://127.0.0.1:18091",
+  "totalAssets": 205,
+  "identityOnlyAssets": 73,
+  "missingCounts": {
+    "verifiedPresentation": 73,
+    "approvedReview": 73,
+    "logoResource": 73
+  },
+  "assets": [
+    {
+      "ticker": "AAOI",
+      "chainId": 4663,
+      "contractAddress": "0x521cf887e6531c6f667b5bc4d896e5d9bfe8eb2e",
+      "companyName": "APPLIED OPTOELECTRONICS, INC.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "ABCL",
+      "chainId": 4663,
+      "contractAddress": "0x3139d77ace0cbaa5bdfd38bd1f1911a794af0b0e",
+      "companyName": "AbCellera Biologics Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "AEHR",
+      "chainId": 4663,
+      "contractAddress": "0x5f604fba1162193a4388a5dfa56f556f3e133cc2",
+      "companyName": "AEHR TEST SYSTEMS",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "ALAB",
+      "chainId": 4663,
+      "contractAddress": "0x748c32c3ca24edf31ea597db1f3d330a7a6da3dc",
+      "companyName": "Astera Labs, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "APLD",
+      "chainId": 4663,
+      "contractAddress": "0xb8dbf92f9741c9ac1c32115e78581f23509916fd",
+      "companyName": "Applied Digital Corp.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "AUR",
+      "chainId": 4663,
+      "contractAddress": "0x373c06c4f7bde527d7dae4ba169e42b55e393ced",
+      "companyName": "Aurora Innovation, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "AVAV",
+      "chainId": 4663,
+      "contractAddress": "0xf6290b5e7c26502e2da514c31509849718ea76a5",
+      "companyName": "AeroVironment Inc",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "AXTI",
+      "chainId": 4663,
+      "contractAddress": "0x141eea040c2250eec0314e336975e81f85f6585e",
+      "companyName": "AXT INC",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "BMNR",
+      "chainId": 4663,
+      "contractAddress": "0x9a7842eded60b0fe1e03eec342c82a397c821ed0",
+      "companyName": "BITMINE IMMERSION TECHNOLOGIES, INC.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "BND",
+      "chainId": 4663,
+      "contractAddress": "0x2f62fc9fabb470c690f141c28340ed832bb27020",
+      "companyName": "Vanguard Total Bond Market Index Fund",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "BULL",
+      "chainId": 4663,
+      "contractAddress": "0xcef9027c7d6985b85f0ba431125073529a947a68",
+      "companyName": "Webull Corp",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "CCL",
+      "chainId": 4663,
+      "contractAddress": "0x9651342cea770ae9a2969ba2a52611523146aef9",
+      "companyName": "Carnival Corp Ltd.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "CELH",
+      "chainId": 4663,
+      "contractAddress": "0x8cf07c5a878945185d327aaa6e33faa95f95e7bf",
+      "companyName": "Celsius Holdings, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "CIEN",
+      "chainId": 4663,
+      "contractAddress": "0x44f6d488021f8233b9416294d1fe9b1fee28382d",
+      "companyName": "CIENA CORP",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "CLOV",
+      "chainId": 4663,
+      "contractAddress": "0x62200915e7deab1ec7f79fb246dadbb80eacddd0",
+      "companyName": "CLOVER HEALTH INVESTMENTS, CORP. /DE",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "CLS",
+      "chainId": 4663,
+      "contractAddress": "0xbf449977089c718c004a66c554b26b94ef3ad4de",
+      "companyName": "CELESTICA INC",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "CLSK",
+      "chainId": 4663,
+      "contractAddress": "0xcbb95bbf36099d34da091dc6fa6f49efa257cee3",
+      "companyName": "CLEANSPARK, INC.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "CRDO",
+      "chainId": 4663,
+      "contractAddress": "0x4d67253bc223e6b0e104f1084c1fb2b669ddc41b",
+      "companyName": "Credo Technology Group Holding Ltd",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "CVNA",
+      "chainId": 4663,
+      "contractAddress": "0xa4f319104089fe321dc8093c6e707d4fe190a988",
+      "companyName": "CARVANA CO.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "ELF",
+      "chainId": 4663,
+      "contractAddress": "0x39ec44bee4f6a116c6f9b8de566848a985c53c60",
+      "companyName": "e.l.f. Beauty, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "EWT",
+      "chainId": 4663,
+      "contractAddress": "0x1c690498150252222c275a5ced69d3a6b1f52d5e",
+      "companyName": "iShares MSCI Taiwan ETF",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "EWY",
+      "chainId": 4663,
+      "contractAddress": "0x7f0abef0c07280f82c6a08ead09ded6bae2c13fc",
+      "companyName": "iShares MSCI South Korea ETF",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "FLNC",
+      "chainId": 4663,
+      "contractAddress": "0x282e87451e10fa6679bc7d76c69be44cd3fc777c",
+      "companyName": "Fluence Energy, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "FLY",
+      "chainId": 4663,
+      "contractAddress": "0x03bc731ffb162cdd7b98d3c6542bfc291126075d",
+      "companyName": "Firefly Aerospace Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "FUTU",
+      "chainId": 4663,
+      "contractAddress": "0xeb30663bdff0622ef4e4e5cbb4e975f19f33f51d",
+      "companyName": "Futu Holdings Ltd",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "GDX",
+      "chainId": 4663,
+      "contractAddress": "0xbdfa7a06458aa26b8e736e0fc87ad37c3bb8ac2e",
+      "companyName": "VanEck Gold Miners ETF",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "GLD",
+      "chainId": 4663,
+      "contractAddress": "0xc9a981fee1f9dec688bb123ccdecc63d0debfc4e",
+      "companyName": "SPDR GOLD TRUST",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "GLXY",
+      "chainId": 4663,
+      "contractAddress": "0x2d427692e928fa156ec22acfabafa0447c5805b7",
+      "companyName": "Galaxy Digital Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "IBRX",
+      "chainId": 4663,
+      "contractAddress": "0x7c148f74ac7445d1f28366b7fcdc6792a9fcd0cf",
+      "companyName": "ImmunityBio, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "INDA",
+      "chainId": 4663,
+      "contractAddress": "0xacef2e09adb47ad6abebad9ff06689e60615c2b6",
+      "companyName": "iShares MSCI India ETF",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "INFQ",
+      "chainId": 4663,
+      "contractAddress": "0xb853bc83a753342a4f8320ea680b4b1e84118d21",
+      "companyName": "Infleqtion, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "INOD",
+      "chainId": 4663,
+      "contractAddress": "0xf1953dab6fad537488d5a022361ffaa8b4c95ec6",
+      "companyName": "INNODATA INC",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "IREN",
+      "chainId": 4663,
+      "contractAddress": "0xf0ab0c93be6f41369d302e55db1a96b3c430212d",
+      "companyName": "IREN Ltd",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "JOBY",
+      "chainId": 4663,
+      "contractAddress": "0xb334c5ce741b80b5b671f47f5c269cb193fe8e24",
+      "companyName": "Joby Aviation, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "KTOS",
+      "chainId": 4663,
+      "contractAddress": "0x7fd06a4d81ccfa3f351394e144d5191874c31313",
+      "companyName": "KRATOS DEFENSE & SECURITY SOLUTIONS, INC.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "LUNR",
+      "chainId": 4663,
+      "contractAddress": "0xa5d4968421ba94814be3b136b15cf422101ac1a3",
+      "companyName": "Intuitive Machines, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "MOD",
+      "chainId": 4663,
+      "contractAddress": "0xc6cbad1016b38b797610c25e1dc7d95988b1f362",
+      "companyName": "MODEXUS SOLUTIONS, INC.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "NBIS",
+      "chainId": 4663,
+      "contractAddress": "0x9d9c6684f596f66a64c030b93a886d51fd4d7931",
+      "companyName": "Nebius Group N.V.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "NNE",
+      "chainId": 4663,
+      "contractAddress": "0xbef75684c43c4ea7bd18dd532a2244674ee8b926",
+      "companyName": "Nano Nuclear Energy Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "NVTS",
+      "chainId": 4663,
+      "contractAddress": "0xbe6702d7b70315376dc48a3293f24f0982f86386",
+      "companyName": "Navitas Semiconductor Corp",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "OKLO",
+      "chainId": 4663,
+      "contractAddress": "0x8b2f88497f15a18e9d4ffa1a8ffb8538399ae774",
+      "companyName": "Oklo Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "P",
+      "chainId": 4663,
+      "contractAddress": "0x1cdad396db64bda184d5182a97dd9b3c62100b7d",
+      "companyName": "Everpure, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "PENG",
+      "chainId": 4663,
+      "contractAddress": "0x9b23573b156b52565012f5ce02cdf60afbaa70be",
+      "companyName": "Penguin Solutions, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "POET",
+      "chainId": 4663,
+      "contractAddress": "0xcf6b2d875361be807eafa57458c80f28521f9333",
+      "companyName": "POET TECHNOLOGIES INC.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "POWL",
+      "chainId": 4663,
+      "contractAddress": "0x237c16d66590f67b886d978acd362eaead8b18c7",
+      "companyName": "POWELL INDUSTRIES INC",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "PR",
+      "chainId": 4663,
+      "contractAddress": "0x4189f0c66ebbb0bfef1c31f763131361ef32f77c",
+      "companyName": "Permian Resources Corp",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "PWR",
+      "chainId": 4663,
+      "contractAddress": "0x9ab02ead789b6903c3c44d0ed32f9c707cdf12fd",
+      "companyName": "QUANTA SERVICES, INC.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "QQQ",
+      "chainId": 4663,
+      "contractAddress": "0xd5f3879160bc7c32ebb4dc785f8a4f505888de68",
+      "companyName": "Invesco QQQ Trust, Series 1",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "QUBT",
+      "chainId": 4663,
+      "contractAddress": "0x59818904ab4ce163b3ce4ffb64f2d6ca02c434b4",
+      "companyName": "Quantum Computing Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "RCAT",
+      "chainId": 4663,
+      "contractAddress": "0xfde6b5d9bb419b10c23268c74e369abff39c0460",
+      "companyName": "Red Cat Holdings, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "SCHD",
+      "chainId": 4663,
+      "contractAddress": "0xd63abb2c13d7a8421a8017a712802053568e3c1d",
+      "companyName": "Schwab U.S. Dividend Equity ETF",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "SGOV",
+      "chainId": 4663,
+      "contractAddress": "0x92fd66527192e3e61d4ddd13322aa222de86f9b5",
+      "companyName": "iShares 0-3 Month Treasury Bond ETF",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "SHY",
+      "chainId": 4663,
+      "contractAddress": "0xbe274710bf3d9567e1b290ef6a5f9f90ca016fd8",
+      "companyName": "iShares 1-3 Year Treasury Bond ETF",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "SLS",
+      "chainId": 4663,
+      "contractAddress": "0x285b231728c7e4333799183df1094d775246a535",
+      "companyName": "SELLAS Life Sciences Group, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "SLV",
+      "chainId": 4663,
+      "contractAddress": "0x411efb0e7f985935daec3d4c3ebaea0d0ad7d89f",
+      "companyName": "iShares Silver Trust",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "SMH",
+      "chainId": 4663,
+      "contractAddress": "0x072f979c2cac8e1391b0162a87fee094bf8744a0",
+      "companyName": "VanEck Semiconductor ETF",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "SMR",
+      "chainId": 4663,
+      "contractAddress": "0x1eebee7f74517e0279dfb09d25b0407beec3fdd6",
+      "companyName": "NUSCALE POWER Corp",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "SOUN",
+      "chainId": 4663,
+      "contractAddress": "0x6e3dfd9f7e1649baa14d25cac18c94d62db10a54",
+      "companyName": "SOUNDHOUND AI, INC.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "SOXX",
+      "chainId": 4663,
+      "contractAddress": "0x75742c18bc1f1c5c5f448f4c9d9c6f66dafaaa38",
+      "companyName": "iShares Semiconductor ETF",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "SPMO",
+      "chainId": 4663,
+      "contractAddress": "0xad622320e520de39e72d41ef07438c3fd3354875",
+      "companyName": "Invesco S&P 500 Momentum ETF",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "SPY",
+      "chainId": 4663,
+      "contractAddress": "0x117cc2133c37b721f49de2a7a74833232b3b4c0c",
+      "companyName": "SPDR S&P 500 ETF TRUST",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "TE",
+      "chainId": 4663,
+      "contractAddress": "0xb1969f6604ca1ae7a2cd3f1827876e914594ca2d",
+      "companyName": "T1 Energy Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "TTEQ",
+      "chainId": 4663,
+      "contractAddress": "0x80e10255a83b257f5a8674d363f547842aa53b8e",
+      "companyName": "T. Rowe Price Technology ETF",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "USAR",
+      "chainId": 4663,
+      "contractAddress": "0xd917b029c761d264c6a312bbbcda868658ef86a6",
+      "companyName": "USA Rare Earth, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "USO",
+      "chainId": 4663,
+      "contractAddress": "0xa30fa36db767ad9ed3f7a60fc79526fb4d56d344",
+      "companyName": "United States Oil Fund, LP",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "VICR",
+      "chainId": 4663,
+      "contractAddress": "0x6006ed4b2f94110851ff7509d97d034f0eed9226",
+      "companyName": "VICOR CORP",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "VTI",
+      "chainId": 4663,
+      "contractAddress": "0x0594134df3f171a354d9c85ebd65b7a6148f6d09",
+      "companyName": "Vanguard Total Stock Market Index Fund",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "WULF",
+      "chainId": 4663,
+      "contractAddress": "0x348be1a8663f15edde5cdf8a96bb69078f7ab6fd",
+      "companyName": "TERAWULF INC.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "WYFI",
+      "chainId": 4663,
+      "contractAddress": "0x9e7abd3c9139d14e4c86dce0e455aab7a0c2fb3e",
+      "companyName": "WhiteFiber, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "XLK",
+      "chainId": 4663,
+      "contractAddress": "0x15cd20759ce7f3285c29a319de2d1a2e098c6f43",
+      "companyName": "Technology Select Sector SPDR Fund",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "XNDU",
+      "chainId": 4663,
+      "contractAddress": "0xa8eb3bccbf2017ee7cbfb652eb51cf2e1b153289",
+      "companyName": "Xanadu Quantum Technologies Ltd",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "ZETA",
+      "chainId": 4663,
+      "contractAddress": "0xe674c5c071821f48bb2d12cadb83617eff438f9e",
+      "companyName": "Zeta Global Holdings Corp.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    },
+    {
+      "ticker": "ZS",
+      "chainId": 4663,
+      "contractAddress": "0x7dc013eb55e436f30d7ed1afe4e36d6e45e3c3f7",
+      "companyName": "Zscaler, Inc.",
+      "profileQuality": "VERIFIED",
+      "presentationQuality": "FALLBACK",
+      "presentationReviewStatus": "RETIRED",
+      "sourceName": "SECURITY_MASTER_REVIEW",
+      "sourceUrl": "internal://security-master-review",
+      "logoSrc": null,
+      "missing": [
+        "verifiedPresentation",
+        "approvedReview",
+        "logoResource"
+      ]
+    }
+  ]
+}
