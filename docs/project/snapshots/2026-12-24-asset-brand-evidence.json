@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-24T01:53:20.669Z",
+  "generatedAt": "2026-12-24T02:13:32.824Z",
   "baseUrl": "http://127.0.0.1:18091",
   "total": 205,
   "passed": 205,
   "failed": [],
   "brandEvidenceStatusCounts": {
-    "IDENTITY_ONLY": 73,
-    "PUBLISHED_VERIFIED": 131,
+    "IDENTITY_ONLY": 72,
+    "PUBLISHED_VERIFIED": 132,
     "UNAVAILABLE": 1
   },
   "assets": [
@@ -3248,12 +3248,12 @@
       "contractAddress": "0xe674c5c071821f48bb2d12cadb83617eff438f9e",
       "valid": true,
       "error": null,
-      "brandEvidenceStatus": "IDENTITY_ONLY",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "presentationSource": "SECURITY_MASTER_REVIEW",
-      "presentationSourceUrl": "internal://security-master-review",
-      "logoSource": null,
+      "brandEvidenceStatus": "PUBLISHED_VERIFIED",
+      "presentationQuality": "VERIFIED",
+      "presentationReviewStatus": "APPROVED",
+      "presentationSource": "WIKIMEDIA_COMMONS_CC_BY_SA_4_0",
+      "presentationSourceUrl": "https://commons.wikimedia.org/wiki/File:Zeta_logoPrimary.svg",
+      "logoSource": "/assets/brands/zeta-global.svg",
       "companyProfileQuality": "VERIFIED",
       "companyProfileSource": "SECURITY_MASTER_REVIEW",
       "companyProfileSourceUrl": "internal://security-master-review"

@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-24T01:53:22.296Z",
+  "generatedAt": "2026-12-24T02:13:34.382Z",
   "baseUrl": "http://127.0.0.1:18091",
   "totalAssets": 205,
-  "identityOnlyAssets": 73,
+  "identityOnlyAssets": 72,
   "missingCounts": {
-    "verifiedPresentation": 73,
-    "approvedReview": 73,
-    "logoResource": 73
+    "verifiedPresentation": 72,
+    "approvedReview": 72,
+    "logoResource": 72
   },
   "assets": [
     {
@@ -1204,23 +1204,6 @@
       "chainId": 4663,
       "contractAddress": "0xa8eb3bccbf2017ee7cbfb652eb51cf2e1b153289",
       "companyName": "Xanadu Quantum Technologies Ltd",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "ZETA",
-      "chainId": 4663,
-      "contractAddress": "0xe674c5c071821f48bb2d12cadb83617eff438f9e",
-      "companyName": "Zeta Global Holdings Corp.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",

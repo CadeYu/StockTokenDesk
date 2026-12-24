@@ -1279,3 +1279,9 @@ RHJ 官方目录的 `logoUrl` 是该 **Token** 的图片候选，不自动证明
 Simple Icons 的 CC0 记录只描述图形文件的来源许可，不表示发行方授予商标许可，也不代表项目取得品牌背书。页面不得把品牌 Logo 当作证券身份或财报事实。没有完整证据闭环的资产继续返回身份级空状态。
 
 资产首页的 `editorialSceneSrc` 是 StockTokenDesk 自绘的业务插图，不是外部品牌素材。当前 201 个场景登记中，200 个正常资产实际渲染；SATS 因 RHJ 目录名称与证券主数据发行人身份冲突而被隔离，保持 `editorialSceneSrc=null`。背景覆盖和 Logo 证据分别验收，不能互相替代。
+
+## F16.7A-40 ZETA 品牌资料来源与许可状态
+
+`ZETA` 的 Logo 使用 Wikimedia Commons 文件 `Zeta_logoPrimary.svg`，来源名称为 `WIKIMEDIA_COMMONS_CC_BY_SA_4_0`，来源 URL 为 `https://commons.wikimedia.org/wiki/File:Zeta_logoPrimary.svg`。该资源的审核记录保存 `quality_status=VERIFIED`、`review_status=APPROVED`、本地 `logoSrc` 和发行人 CIK `0001851003`。
+
+CC BY-SA 4.0 与 CC0、公共领域来源分开统计。首页可以展示已满足署名和相同方式共享条件的资源，但该许可不表示 Zeta Global 授予商标许可或对页面进行背书。后续如果无法保留许可要求，应将该展示资料降级为身份级空状态，而不是复制未经许可的替代 Logo。
