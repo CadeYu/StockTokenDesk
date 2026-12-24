@@ -1291,3 +1291,17 @@ CC BY-SA 4.0 与 CC0、公共领域来源分开统计。首页可以展示已满
 `ZS` 的展示资料使用本地 PNG `/assets/brands/zscaler.png`。迁移保存 `WIKIMEDIA_COMMONS_PUBLIC_DOMAIN` 来源名称、来源 URL、原始资源 SHA-256、发行人 CIK `0001713683`、`quality_status=VERIFIED` 和 `review_status=APPROVED`。PNG 是来源的原始资源形态，项目不把栅格文件自动转换为 SVG，以免改变 Logo 形状或来源证据。
 
 Logo 资源仍只服务于资产首页展示。它不改变证券身份、财报数据、池发现结果或交易资格。
+
+## F16.7A-42 剩余 Logo 缺口的闭环规则
+
+2026-12-24 起，未发布 Logo 清单以实时首页接口返回的 `IDENTITY_ONLY` 资产为分母重新生成，避免历史批次中的已发布资产继续出现在缺口报告中。当前清单为 71 个资产，另有 1 个身份冲突资产处于 `UNAVAILABLE`。
+
+清单中的 `checkedSources` 只表示已经查看过的来源。只有同时满足以下条件，资产才可以从 `IDENTITY_ONLY` 升级为 `PUBLISHED_VERIFIED`：
+
+1. Logo 与当前证券身份和 Token 地址能完成匹配；
+2. 资源可以固定到可追溯的来源版本或文件；
+3. 许可或展示依据足以支持项目使用方式；
+4. 本地资源通过安全检查并能在桌面和窄屏页面实际解码；
+5. 数据库审核状态、来源 URL、审核人和资源路径一起发布。
+
+如果候选只是管理人 Logo、同名公司 Logo、非自由使用文件或无法证明上传者有权许可的公司 artwork，不得用于填充首页。自绘背景可以表达业务语义，但不能替代公司 Logo 证据。
