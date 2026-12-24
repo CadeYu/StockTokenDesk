@@ -1,7 +1,7 @@
 {
   "scope": "Current unpublished brand evidence after V44; checked sources are not licensing grants.",
-  "generatedAt": "2026-12-24T03:44:21.868Z",
-  "count": 71,
+  "generatedAt": "2026-12-24T06:29:48.813Z",
+  "count": 70,
   "assets": [
     {
       "chainId": 4663,
@@ -160,19 +160,6 @@
         "https://en.wikipedia.org/wiki/File:Ciena_logo.svg",
         "https://commons.wikimedia.org/wiki/File:Ciena_Logo.svg",
         "https://commons.wikimedia.org/wiki/File:Ciena_Corporation_logo.svg"
-      ],
-      "issuerTokenImage": "PNG_HEADER_CONFIRMED"
-    },
-    {
-      "chainId": 4663,
-      "contractAddress": "0x62200915e7deab1ec7f79fb246dadbb80eacddd0",
-      "ticker": "CLOV",
-      "reason": "Clover Logo Green RGB.jpg is tagged CC BY-SA 4.0 by an own-work uploader. Independent authority to license the corporate artwork was not established.",
-      "checkedSources": [
-        "https://commons.wikimedia.org/wiki/Special:PermanentLink/1121182564",
-        "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=intitle%3A%22Clover+Health%22+logo&format=json&srlimit=35",
-        "https://commons.wikimedia.org/wiki/File:Clover_Logo_Green_RGB.jpg",
-        "https://en.wikipedia.org/wiki/File:Clover_Logo_Green_RGB.jpg"
       ],
       "issuerTokenImage": "PNG_HEADER_CONFIRMED"
     },

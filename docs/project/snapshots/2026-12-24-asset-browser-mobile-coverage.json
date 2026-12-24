@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-24T02:29:55.332Z",
+  "checkedAt": "2026-12-24T06:29:31.953Z",
   "viewportWidth": 390,
   "total": 205,
   "assets": [
@@ -296,7 +296,7 @@
       "contractAddress": "0x62200915e7deab1ec7f79fb246dadbb80eacddd0",
       "ticker": "CLOV",
       "background": "EDITORIAL_ILLUSTRATION",
-      "logo": "IDENTITY_MARK",
+      "logo": "DECODED",
       "browser": "PASS"
     },
     {

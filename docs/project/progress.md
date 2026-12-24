@@ -1504,3 +1504,20 @@ V41 补齐四个上一批因下载限流而暂缓的公司 Logo。每个本地 S
 本批结论是“证据闭环尚未完成”，不是“全网不存在 Logo”。在获得可验证的发行人身份、资源来源和展示许可之前，页面继续显示身份级标识，不伪造 Logo。背景系统不再重复扩展，因为所有没有身份冲突的资产已经拥有项目自绘场景。
 
 当前缺口明细见 [2026-12-24 未发布 Logo 复核清单](snapshots/2026-12-24-unpublished-logo-reviews.json)。
+
+## F16.7A-43 · Clover Health 品牌证据发布（2026-12-24）
+
+本 feature 发布 `CLOV` 的受控品牌资料。Logo 使用 Wikimedia Commons 的 `Clover_Logo_Green_RGB.jpg`，来源记录为 `WIKIMEDIA_COMMONS_CC_BY_SA_4_0`，并保留来源页面、CC BY-SA 4.0 说明、本地 JPEG 资源和审核事件。证券身份通过已核验的 SEC CIK `0001801170` 绑定；Logo 证据不改变证券身份、财报和交易资格状态。
+
+本批验收结果：
+
+```text
+PUBLISHED_VERIFIED  134
+IDENTITY_ONLY        70
+UNAVAILABLE           1
+homepage             205 / 205
+browser 1280px       205 / 205
+browser 390px        205 / 205
+```
+
+Logo 来源仍不表示取得 Clover Health 的商标授权。没有新增可追溯来源的资产继续保持 `IDENTITY_ONLY`，不使用猜测 Logo、RHJ Token 图像或基金管理人 Logo 代替资产自身 Logo。

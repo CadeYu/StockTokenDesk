@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-24T02:29:56.885Z",
-  "baseUrl": "http://127.0.0.1:18091",
+  "generatedAt": "2026-12-24T06:28:08.961Z",
+  "baseUrl": "http://127.0.0.1:8080",
   "total": 205,
   "passed": 205,
   "failed": [],
   "brandEvidenceStatusCounts": {
-    "IDENTITY_ONLY": 71,
-    "PUBLISHED_VERIFIED": 133,
+    "IDENTITY_ONLY": 70,
+    "PUBLISHED_VERIFIED": 134,
     "UNAVAILABLE": 1
   },
   "assets": [
@@ -592,12 +592,12 @@
       "contractAddress": "0x62200915e7deab1ec7f79fb246dadbb80eacddd0",
       "valid": true,
       "error": null,
-      "brandEvidenceStatus": "IDENTITY_ONLY",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "presentationSource": "SECURITY_MASTER_REVIEW",
-      "presentationSourceUrl": "internal://security-master-review",
-      "logoSource": null,
+      "brandEvidenceStatus": "PUBLISHED_VERIFIED",
+      "presentationQuality": "VERIFIED",
+      "presentationReviewStatus": "APPROVED",
+      "presentationSource": "WIKIMEDIA_COMMONS_CC_BY_SA_4_0",
+      "presentationSourceUrl": "https://commons.wikimedia.org/wiki/File:Clover_Logo_Green_RGB.jpg",
+      "logoSource": "/assets/brands/clover-health.jpg",
       "companyProfileQuality": "VERIFIED",
       "companyProfileSource": "SECURITY_MASTER_REVIEW",
       "companyProfileSourceUrl": "internal://security-master-review"
