@@ -1285,3 +1285,9 @@ Simple Icons 的 CC0 记录只描述图形文件的来源许可，不表示发�
 `ZETA` 的 Logo 使用 Wikimedia Commons 文件 `Zeta_logoPrimary.svg`，来源名称为 `WIKIMEDIA_COMMONS_CC_BY_SA_4_0`，来源 URL 为 `https://commons.wikimedia.org/wiki/File:Zeta_logoPrimary.svg`。该资源的审核记录保存 `quality_status=VERIFIED`、`review_status=APPROVED`、本地 `logoSrc` 和发行人 CIK `0001851003`。
 
 CC BY-SA 4.0 与 CC0、公共领域来源分开统计。首页可以展示已满足署名和相同方式共享条件的资源，但该许可不表示 Zeta Global 授予商标许可或对页面进行背书。后续如果无法保留许可要求，应将该展示资料降级为身份级空状态，而不是复制未经许可的替代 Logo。
+
+## F16.7A-41 ZS 品牌资料与 PNG 资源
+
+`ZS` 的展示资料使用本地 PNG `/assets/brands/zscaler.png`。迁移保存 `WIKIMEDIA_COMMONS_PUBLIC_DOMAIN` 来源名称、来源 URL、原始资源 SHA-256、发行人 CIK `0001713683`、`quality_status=VERIFIED` 和 `review_status=APPROVED`。PNG 是来源的原始资源形态，项目不把栅格文件自动转换为 SVG，以免改变 Logo 形状或来源证据。
+
+Logo 资源仍只服务于资产首页展示。它不改变证券身份、财报数据、池发现结果或交易资格。

@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-24T02:13:32.824Z",
+  "generatedAt": "2026-12-24T02:29:56.885Z",
   "baseUrl": "http://127.0.0.1:18091",
   "total": 205,
   "passed": 205,
   "failed": [],
   "brandEvidenceStatusCounts": {
-    "IDENTITY_ONLY": 72,
-    "PUBLISHED_VERIFIED": 132,
+    "IDENTITY_ONLY": 71,
+    "PUBLISHED_VERIFIED": 133,
     "UNAVAILABLE": 1
   },
   "assets": [
@@ -3280,12 +3280,12 @@
       "contractAddress": "0x7dc013eb55e436f30d7ed1afe4e36d6e45e3c3f7",
       "valid": true,
       "error": null,
-      "brandEvidenceStatus": "IDENTITY_ONLY",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "presentationSource": "SECURITY_MASTER_REVIEW",
-      "presentationSourceUrl": "internal://security-master-review",
-      "logoSource": null,
+      "brandEvidenceStatus": "PUBLISHED_VERIFIED",
+      "presentationQuality": "VERIFIED",
+      "presentationReviewStatus": "APPROVED",
+      "presentationSource": "WIKIMEDIA_COMMONS_PUBLIC_DOMAIN",
+      "presentationSourceUrl": "https://commons.wikimedia.org/wiki/File:Zscaler_logo.png",
+      "logoSource": "/assets/brands/zscaler.png",
       "companyProfileQuality": "VERIFIED",
       "companyProfileSource": "SECURITY_MASTER_REVIEW",
       "companyProfileSourceUrl": "internal://security-master-review"

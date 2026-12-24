@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-24T02:13:34.382Z",
+  "generatedAt": "2026-12-24T02:29:58.357Z",
   "baseUrl": "http://127.0.0.1:18091",
   "totalAssets": 205,
-  "identityOnlyAssets": 72,
+  "identityOnlyAssets": 71,
   "missingCounts": {
-    "verifiedPresentation": 72,
-    "approvedReview": 72,
-    "logoResource": 72
+    "verifiedPresentation": 71,
+    "approvedReview": 71,
+    "logoResource": 71
   },
   "assets": [
     {
@@ -1204,23 +1204,6 @@
       "chainId": 4663,
       "contractAddress": "0xa8eb3bccbf2017ee7cbfb652eb51cf2e1b153289",
       "companyName": "Xanadu Quantum Technologies Ltd",
-      "profileQuality": "VERIFIED",
-      "presentationQuality": "FALLBACK",
-      "presentationReviewStatus": "RETIRED",
-      "sourceName": "SECURITY_MASTER_REVIEW",
-      "sourceUrl": "internal://security-master-review",
-      "logoSrc": null,
-      "missing": [
-        "verifiedPresentation",
-        "approvedReview",
-        "logoResource"
-      ]
-    },
-    {
-      "ticker": "ZS",
-      "chainId": 4663,
-      "contractAddress": "0x7dc013eb55e436f30d7ed1afe4e36d6e45e3c3f7",
-      "companyName": "Zscaler, Inc.",
       "profileQuality": "VERIFIED",
       "presentationQuality": "FALLBACK",
       "presentationReviewStatus": "RETIRED",
