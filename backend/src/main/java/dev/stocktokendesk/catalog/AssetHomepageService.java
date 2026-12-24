@@ -133,12 +133,18 @@ final class AssetHomepageService {
         String companyName = firstNonBlank(profile.displayName(), profile.legalName(), presentation.companyName());
         String exchange = firstNonBlank(profile.exchange(), presentation.exchange());
         String sector = firstNonBlank(profile.sector(), presentation.sector());
-        String summary = "Verified company identity is available from " + profile.source()
-                + ". Brand assets and descriptive profile are pending curation.";
+        boolean generatedMark = "STOCKTOKENDESK_GENERATED_MARK".equals(presentation.sourceName());
+        String summary = generatedMark
+                ? "Verified company identity is available from " + profile.source()
+                        + ". The page uses an internal ticker mark until an external Logo source is approved."
+                : "Verified company identity is available from " + profile.source()
+                        + ". Brand assets and descriptive profile are pending curation.";
+        String sourceName = generatedMark ? presentation.sourceName() : profile.source();
+        String sourceUrl = generatedMark ? presentation.sourceUrl() : profile.sourceUrl();
         return new AssetPresentation(presentation.chainId(), presentation.contractAddress(), presentation.ticker(),
                 companyName, exchange, sector, summary, presentation.motif(), presentation.logoSrc(), presentation.theme(),
-                presentation.filingLabel(), profile.observedAt(), presentation.qualityStatus(), profile.source(),
-                profile.sourceUrl(), presentation.reviewStatus(), presentation.reviewedAt(), presentation.reviewedBy());
+                presentation.filingLabel(), profile.observedAt(), presentation.qualityStatus(), sourceName,
+                sourceUrl, presentation.reviewStatus(), presentation.reviewedAt(), presentation.reviewedBy());
     }
 
     private static String firstNonBlank(String first, String second) {
@@ -173,10 +179,13 @@ final class AssetHomepageService {
         AssetHomepageContext.Status status = presentation.qualityStatus() == AssetPresentation.QualityStatus.VERIFIED
                 && presentation.reviewStatus() == AssetPresentation.ReviewStatus.APPROVED
                 ? AssetHomepageContext.Status.VERIFIED : AssetHomepageContext.Status.FALLBACK;
+        String reason = status == AssetHomepageContext.Status.VERIFIED
+                ? "The presentation passed the controlled review gate."
+                : "GENERATED_MARK".equals(presentation.motif())
+                        ? "The page uses an internal ticker mark. External brand evidence is not approved."
+                        : "Brand presentation is not approved. The page uses a generic theme and does not infer company branding.";
         return new AssetHomepageContext.SectionStatus(status, presentation.sourceName(), presentation.sourceUrl(),
-                presentation.reviewedAt(), status == AssetHomepageContext.Status.VERIFIED
-                        ? "The presentation passed the controlled review gate."
-                        : "Brand presentation is not approved. The page uses a generic theme and does not infer company branding.");
+                presentation.reviewedAt(), reason);
     }
 
     private static AssetHomepageContext.SectionStatus companyProfileStatus(CompanyProfileObservation profile) {

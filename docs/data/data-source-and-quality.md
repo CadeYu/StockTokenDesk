@@ -1324,3 +1324,11 @@ MVP 不新增复杂的品牌证据包、许可状态机、自动运营审核队�
 ETF 不要求拥有独立基金 Logo。没有基金自身 Logo 时，页面显示 ticker、基金名称和 sponsor 文本，但不能用 sponsor Logo 冒充基金 Logo。
 
 后续如果取得明确来源，只需新增一条幂等 Flyway seed，补充 `asset_presentation` 的 Logo 和来源字段。没有可靠来源的资产不再为了视觉完整性反复扩展资料模型。
+
+## F16.7A-45 资产视觉标识批量补全
+
+对没有可发布外部 Logo 来源的资产，首页使用 StockTokenDesk 生成的 ticker mark SVG。生成标识只表达资产 ticker，不宣称是发行方 Logo，也不改变证券身份、财报质量或交易资格。
+
+生成器位于 `scripts/brand/generate-missing-asset-marks.cjs`。它读取当前品牌缺口快照，为每个资产生成稳定的 SVG 文件和 Flyway 更新。主题色由 ticker 和资产类别确定，保证同一资产在不同环境中得到相同结果。首页继续显示 `FALLBACK` 质量状态，外部 Logo 来源出现后再单独替换。
+
+正常资产已经有自绘 editorial scene。F16.7A-45 只补充缺失的视觉标识和主题配置，不重复生成背景场景。`SATS` 的身份冲突仍然不渲染品牌标识和背景。

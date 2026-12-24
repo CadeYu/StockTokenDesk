@@ -1545,3 +1545,26 @@ MVP 只保留两条展示路径：
 ```
 
 后续只在获得明确来源时，以单条幂等 Flyway seed 补充 Logo。品牌素材不再作为 MVP 的主阻塞项。
+
+## F16.7A-45 · 资产视觉标识批量补全（2026-12-24）
+
+本批为剩余 70 个 `IDENTITY_ONLY` 资产生成 ticker mark SVG，并通过 `V46__generated_asset_marks.sql` 和 `V47__generated_asset_marks.sql` 写入对应的 `logo_src`、主题色和 `GENERATED_MARK` motif。生成标识是 StockTokenDesk 的内部视觉标识，不是发行方官方 Logo。数据库仍保留 `quality_status = FALLBACK` 和空 `source_url`，因此品牌证据报告不会把它们错误统计为外部品牌资料已验证。
+
+生成器：
+
+```sh
+node scripts/brand/generate-missing-asset-marks.cjs
+```
+
+本批结果：
+
+```text
+生成 ticker mark     70 / 70
+XML 资源检查         70 / 70
+Flyway migration     V46 + V47
+后端测试             通过
+前端 typecheck       通过
+前端 production build 通过
+```
+
+正常资产的 200 个自绘背景场景继续复用。每个生成 mark 使用独立的稳定主题色，市场页不再因为缺少外部 Logo 而显示空白品牌区域。后续取得可验证的官方或开放来源时，只替换单个资产的 Logo 和来源字段，不改变生成器或其他资产。
