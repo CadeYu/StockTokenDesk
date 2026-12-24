@@ -1309,3 +1309,18 @@ Logo 资源仍只服务于资产首页展示。它不改变证券身份、财报
 ### F16.7A-43 品牌资料来源补充：CLOV
 
 `CLOV` 使用 Wikimedia Commons `Clover_Logo_Green_RGB.jpg` 作为可追溯展示资源，记录来源名称 `WIKIMEDIA_COMMONS_CC_BY_SA_4_0`、来源 URL、本地资源路径和审核状态。该来源按 CC BY-SA 4.0 处理，产品仍不把资源发布解释为取得发行方商标授权。CLOV 的公司身份由 `security_master.cik = 0001801170` 独立核验；品牌资料、证券身份和财报数据继续分开验收。
+
+## MVP 品牌资料最小规则
+
+资产首页不以“205 个资产全部拥有真实 Logo”作为 MVP 交付条件。MVP 只要求每个资产都有正确身份、可渲染页面和明确的品牌展示结果。
+
+品牌展示只保留两条路径：
+
+1. 有已核验的 Logo 来源时，使用 `asset_presentation.logo_src`、来源 URL 和审核状态；
+2. 没有可靠 Logo 来源时，使用 ticker 首字母、自绘业务背景和已核验的公司或基金资料。
+
+MVP 不新增复杂的品牌证据包、许可状态机、自动运营审核队列或多级发布状态。`IDENTITY_ONLY` 是合法的首页展示状态，不阻塞资产页面、搜索、市场详情和交易功能开发。
+
+ETF 不要求拥有独立基金 Logo。没有基金自身 Logo 时，页面显示 ticker、基金名称和 sponsor 文本，但不能用 sponsor Logo 冒充基金 Logo。
+
+后续如果取得明确来源，只需新增一条幂等 Flyway seed，补充 `asset_presentation` 的 Logo 和来源字段。没有可靠来源的资产不再为了视觉完整性反复扩展资料模型。
