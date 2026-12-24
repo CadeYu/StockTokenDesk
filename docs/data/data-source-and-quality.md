@@ -1271,3 +1271,11 @@ Wikimedia Commons 文件元数据显示 `Public domain`，并同时显示 `trade
 RHJ 官方目录的 `logoUrl` 是该 **Token** 的图片候选，不自动证明它是底层公司或 ETF 的官方 Logo，也不证明项目可以复制、展示或再分发。`scripts/research/audit-rhj-logo-candidates.cjs` 按 `uid`、链、完整合约和 ticker 做对账，仅对匹配的 RHJ CDN 地址发出 HEAD 请求。脚本不下载图片，不在用户浏览器加载远程资源，不修改审核状态。可访问性、公司身份和素材许可是三项独立证据。
 
 若首页识别到发行人身份冲突，`issuerIdentityConflict=true` 优先于插图和品牌配置；财报返回 `ISSUER_REVIEW_REQUIRED`，页面不请求发行人公告。`editorialSceneSrc=null` 本身不说明冲突，也可能是该资产尚无原创场景。
+
+## F16.7A-39 Simple Icons 品牌资料批次
+
+2026-12-24 发布的 V42 批次包含 `AMD`、`AVGO`、`BB`、`NET`、`DELL`、`F`、`GOOGL`、`INTC`、`INTU`、`MDB`、`PLTR`、`RDDT`、`SHOP`、`SPCX`、`TSLA`、`UPS`、`V`、`ZM` 和 `NVDA`。每条记录同时保存：已审核证券身份、发行人 CIK、Simple Icons 固定版本来源 URL、本地 SVG 路径、来源名称 `SIMPLE_ICONS_CC0`、`quality_status=VERIFIED` 和 `review_status=APPROVED`。
+
+Simple Icons 的 CC0 记录只描述图形文件的来源许可，不表示发行方授予商标许可，也不代表项目取得品牌背书。页面不得把品牌 Logo 当作证券身份或财报事实。没有完整证据闭环的资产继续返回身份级空状态。
+
+资产首页的 `editorialSceneSrc` 是 StockTokenDesk 自绘的业务插图，不是外部品牌素材。当前 201 个场景登记中，200 个正常资产实际渲染；SATS 因 RHJ 目录名称与证券主数据发行人身份冲突而被隔离，保持 `editorialSceneSrc=null`。背景覆盖和 Logo 证据分别验收，不能互相替代。

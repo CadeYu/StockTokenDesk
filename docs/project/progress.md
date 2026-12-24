@@ -1434,3 +1434,21 @@ V41 补齐四个上一批因下载限流而暂缓的公司 Logo。每个本地 S
 | 页面背景 | 200 个项目自绘场景、4 个原有专属背景。SATS 因发行人冲突不渲染场景 |
 
 本批没有新增背景，因为 201 个已登记场景已经覆盖正常资产。Logo 与背景继续分开验收。逐资产报告见 [2026-12-24 品牌证据](/Users/cadeyu/dev/StockTokenDesk/docs/project/snapshots/2026-12-24-asset-brand-evidence.json) 和 [浏览器验收](/Users/cadeyu/dev/StockTokenDesk/docs/project/snapshots/2026-12-24-asset-browser-coverage.json)。
+
+## F16.7A-39 · Simple Icons 第六批品牌资料与背景覆盖核验（2026-12-24）
+
+本批发布 19 个已完成公司身份、Logo 名称、来源 URL、本地 SVG 和展示审核闭环的资产：`AMD`、`AVGO`、`BB`、`NET`、`DELL`、`F`、`GOOGL`、`INTC`、`INTU`、`MDB`、`PLTR`、`RDDT`、`SHOP`、`SPCX`、`TSLA`、`UPS`、`V`、`ZM`、`NVDA`。资料由 Simple Icons `16.41.0` 生成的本地 SVG 提供，迁移记录 `SIMPLE_ICONS_CC0`、来源 URL、发行人 CIK、审核状态和本地资源路径。
+
+`CC0` 仅说明图形文件的来源许可记录，不等于取得发行方商标授权。品牌资料仍只影响首页展示质量，不改变证券身份、财报适用性、池发现或交易资格。没有达到同等证据闭环的资产继续保持 `IDENTITY_ONLY`，不使用 ticker 猜测或 RHJ Token 图片替代发行人 Logo。
+
+| 验收项 | 结果 |
+| --- | --- |
+| 首页 HTTP 接口 | 205/205 通过 |
+| 已发布品牌资料 | 131/205，V42 迁移已执行 |
+| 身份占位 | 73 个 |
+| 发行人身份冲突 | 1 个，SATS 继续隔离 |
+| 自绘背景插图 | 200 个实际渲染，201 个场景登记 |
+| 背景覆盖 | 正常资产 200/200；SATS 因身份冲突不渲染 |
+| SVG 安全检查 | 19 个资源通过，无脚本、外部 HTTP、`foreignObject` 或实体声明 |
+
+本批没有新增背景。背景系统已经覆盖全部可正常展示的资产；SATS 的空背景是身份冲突的保护行为，不是缺失资料。下一批只继续处理能够取得独立来源和身份证据的 Logo，不为达到数量而发布未经证明的素材。
