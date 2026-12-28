@@ -106,8 +106,12 @@ public final class PoolLedger {
             if (tip != null && block.height() <= tip.height()) {
                 if (!block.equals(at(block.height()))) throw new SQLException("Conflicting block replay");
                 List<CanonicalSwap> stored = committedReport(block.height(), block.height()).swaps();
-                List<CanonicalSwap> replay = swaps.stream().sorted(Comparator.comparingInt(Swap::logIndex))
-                        .map(s -> canonical(block, s)).toList();
+                List<Swap> orderedSwaps = new ArrayList<>(swaps);
+                orderedSwaps.sort(Comparator.comparingInt(Swap::logIndex));
+                List<CanonicalSwap> replay = new ArrayList<>();
+                for (Swap swap : orderedSwaps) {
+                    replay.add(canonical(block, swap));
+                }
                 if (!stored.equals(replay)) throw new SQLException("Conflicting swap replay");
                 return;
             }

@@ -27,7 +27,11 @@ final class FinancialMetricService {
         }
         CatalogSearch.Candidate token = result.candidates().getFirst();
         String normalizedAddress = token.contractAddress().toLowerCase(Locale.ROOT);
-        return mapper.findAll(token.chainId(), normalizedAddress).stream().map(FinancialMetricService::toObservation).toList();
+        List<FinancialMetricObservation> observations = new java.util.ArrayList<>();
+        for (FinancialMetricMapper.Row row : mapper.findAll(token.chainId(), normalizedAddress)) {
+            observations.add(toObservation(row));
+        }
+        return observations;
     }
 
     private static FinancialMetricObservation toObservation(FinancialMetricMapper.Row row) {

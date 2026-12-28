@@ -51,8 +51,14 @@ class PoolSyncCoordinatorTest {
 
             coordinator.ensure(query, List.of(route));
 
-            assertTrue(jobs.jobs.stream().anyMatch(job -> job.jobType() == PoolSyncJobType.RECENT));
-            assertTrue(jobs.jobs.stream().anyMatch(job -> job.jobType() == PoolSyncJobType.BACKFILL));
+            boolean recentFound = false;
+            boolean backfillFound = false;
+            for (PoolSyncJob job : jobs.jobs) {
+                if (job.jobType() == PoolSyncJobType.RECENT) recentFound = true;
+                if (job.jobType() == PoolSyncJobType.BACKFILL) backfillFound = true;
+            }
+            assertTrue(recentFound);
+            assertTrue(backfillFound);
             assertEquals(PoolSyncJobType.RECENT, jobs.jobs.getLast().jobType());
             PoolSyncJob recent = jobs.jobs.getLast();
             assertEquals(NOW.minusSeconds(24 * 3600L), recent.windowStart());
@@ -78,10 +84,14 @@ class PoolSyncCoordinatorTest {
 
             coordinator.ensure(staleQuery, List.of(route));
 
-            PoolSyncJob recent = jobs.jobs.stream()
-                    .filter(job -> job.jobType() == PoolSyncJobType.RECENT)
-                    .findFirst()
-                    .orElseThrow();
+            PoolSyncJob recent = null;
+            for (PoolSyncJob job : jobs.jobs) {
+                if (job.jobType() == PoolSyncJobType.RECENT) {
+                    recent = job;
+                    break;
+                }
+            }
+            if (recent == null) throw new AssertionError("Expected RECENT job");
             assertEquals(NOW.minusSeconds(24 * 3600L), recent.windowStart());
             assertEquals(NOW, recent.windowEnd());
         } finally {

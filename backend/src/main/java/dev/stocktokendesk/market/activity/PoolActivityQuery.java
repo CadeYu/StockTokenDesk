@@ -15,8 +15,10 @@ public record PoolActivityQuery(int chainId, String tokenAddress, List<String> p
             throw new IllegalArgumentException("tokenAddress must not be blank");
         }
         Objects.requireNonNull(poolIds, "poolIds");
-        if (poolIds.stream().anyMatch(poolId -> poolId == null || poolId.isBlank())) {
-            throw new IllegalArgumentException("poolIds must not contain blank values");
+        for (String poolId : poolIds) {
+            if (poolId == null || poolId.isBlank()) {
+                throw new IllegalArgumentException("poolIds must not contain blank values");
+            }
         }
         poolIds = List.copyOf(poolIds);
         Objects.requireNonNull(startTime, "startTime");

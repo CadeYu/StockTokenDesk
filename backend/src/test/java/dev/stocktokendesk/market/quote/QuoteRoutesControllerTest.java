@@ -60,10 +60,20 @@ class QuoteRoutesControllerTest {
         assertEquals("AAPL", book.stock().symbol());
         assertEquals(VerifiedRoutes.metadata(), book.metadata());
         assertEquals(144, book.routes().size());
-        assertEquals(4L, book.routes().stream().filter(r -> r.protocol().equals("v3")).count());
-        assertEquals(51L, book.routes().stream().filter(QuoteRoutesService.Route::quoteSupported).count());
-        assertEquals(59L, book.routes().stream().filter(r -> r.feePips() == 8388608).count());
-        assertFalse(book.routes().stream().anyMatch(QuoteRoutesService.Route::executionReviewed));
+        int v3Count = 0;
+        int quoteSupportedCount = 0;
+        int dynamicFeeCount = 0;
+        boolean executionReviewed = false;
+        for (QuoteRoutesService.Route route : book.routes()) {
+            if (route.protocol().equals("v3")) v3Count++;
+            if (route.quoteSupported()) quoteSupportedCount++;
+            if (route.feePips() == 8388608) dynamicFeeCount++;
+            if (route.executionReviewed()) executionReviewed = true;
+        }
+        assertEquals(4, v3Count);
+        assertEquals(51, quoteSupportedCount);
+        assertEquals(59, dynamicFeeCount);
+        assertFalse(executionReviewed);
         assertFalse(book.mainnetExecution());
         assertFalse(book.localFork());
     }
@@ -72,15 +82,26 @@ class QuoteRoutesControllerTest {
         QuoteRoutesController controller = new QuoteRoutesController(new QuoteRoutesService(false, true));
         QuoteRoutesService.Routes book = controller.routes(V3Quoter.CHAIN_ID, V3Quoter.RBLX);
         assertEquals(V3Quoter.POOL, book.routes().getFirst().poolId());
-        assertEquals(java.util.List.of(V3Quoter.POOL, V4Quoter.POOL_ID), book.routes().stream()
-                .filter(QuoteRoutesService.Route::executionReviewed).map(QuoteRoutesService.Route::poolId).toList());
-        assertTrue(book.routes().stream().anyMatch(r -> r.quoteSupported() && !r.executionReviewed()));
+        java.util.List<String> reviewedPools = new java.util.ArrayList<>();
+        boolean unreviewedQuoteSupported = false;
+        for (QuoteRoutesService.Route route : book.routes()) {
+            if (route.executionReviewed()) reviewedPools.add(route.poolId());
+            if (route.quoteSupported() && !route.executionReviewed()) unreviewedQuoteSupported = true;
+        }
+        assertEquals(java.util.List.of(V3Quoter.POOL, V4Quoter.POOL_ID), reviewedPools);
+        assertTrue(unreviewedQuoteSupported);
         for (QuoteRoutesService.Route route : book.routes()) {
             assertEquals(route.protocol().equals("v3") ? V3Quoter.QUOTER : V4Quoter.QUOTER, route.quoter());
         }
         String hookedPool = "0x12d4c9006f5547c66a1fe8735f0d0a146f46e1b53f443cbef9813b8a6eaff9af";
-        QuoteRoutesService.Route hooked = book.routes().stream().filter(r -> r.poolId().equals(hookedPool))
-                .findFirst().orElseThrow();
+        QuoteRoutesService.Route hooked = null;
+        for (QuoteRoutesService.Route route : book.routes()) {
+            if (route.poolId().equals(hookedPool)) {
+                hooked = route;
+                break;
+            }
+        }
+        if (hooked == null) throw new AssertionError("Expected hooked pool");
         assertEquals(8388608, hooked.feePips());
         assertNotEquals(V4Quoter.HOOKS, hooked.hooks());
         assertFalse(hooked.quoteSupported());

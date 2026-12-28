@@ -33,7 +33,11 @@ class PoolActivityAdapterTest {
         assertEquals("9007199254741000", window.pools().getFirst().volumeRaw().getFirst());
         assertEquals(2, window.pools().getFirst().swapCount().getFirst());
         assertEquals(24, window.coverage().size());
-        assertEquals(24, window.coverage().stream().filter(Boolean::booleanValue).count());
+        int covered = 0;
+        for (Boolean value : window.coverage()) {
+            if (value) covered++;
+        }
+        assertEquals(24, covered);
     }
 
     @Test

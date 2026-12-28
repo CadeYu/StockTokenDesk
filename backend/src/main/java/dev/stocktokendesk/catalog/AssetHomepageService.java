@@ -231,7 +231,7 @@ final class AssetHomepageService {
                     "SEC Company Facts", "https://data.sec.gov/api/xbrl/companyfacts/", null);
         }
         FinancialMetricObservation latest = metrics.getFirst();
-        boolean allVerified = metrics.stream().allMatch(item -> item.qualityStatus() == FinancialMetricObservation.QualityStatus.VERIFIED);
+        boolean allVerified = allMetricsVerified(metrics);
         return new AssetHomepageContext.FinancialPresentation(
                 allVerified ? AssetHomepageContext.DisplayStatus.AVAILABLE : AssetHomepageContext.DisplayStatus.DATA_STALE,
                 "Confirmed operating metrics",
@@ -253,7 +253,7 @@ final class AssetHomepageService {
                     "No confirmed financial observations are stored for this token.");
         }
         FinancialMetricObservation latest = metrics.getFirst();
-        boolean allVerified = metrics.stream().allMatch(item -> item.qualityStatus() == FinancialMetricObservation.QualityStatus.VERIFIED);
+        boolean allVerified = allMetricsVerified(metrics);
         return new AssetHomepageContext.SectionStatus(allVerified ? AssetHomepageContext.Status.VERIFIED : AssetHomepageContext.Status.REVIEW_REQUIRED,
                 latest.source(), latest.sourceUrl(), latest.observedAt(),
                 allVerified ? "The page contains confirmed reported or derived observations."
@@ -275,6 +275,15 @@ final class AssetHomepageService {
         return new AssetHomepageContext.SectionStatus(AssetHomepageContext.Status.VERIFIED,
                 latest.source(), latest.sourceUrl(), latest.observedAt(),
                 "The latest stored financial observations are linked to filing facts.");
+    }
+
+    private static boolean allMetricsVerified(List<FinancialMetricObservation> metrics) {
+        for (FinancialMetricObservation metric : metrics) {
+            if (metric.qualityStatus() != FinancialMetricObservation.QualityStatus.VERIFIED) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static AssetHomepageContext.SectionStatus fundProfileAvailableStatus(

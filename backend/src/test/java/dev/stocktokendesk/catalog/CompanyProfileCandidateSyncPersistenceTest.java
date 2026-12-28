@@ -55,10 +55,13 @@ class CompanyProfileCandidateSyncPersistenceTest {
                 assertEquals(first, second);
                 List<CompanyProfileCandidateMapper.Row> rows = mapper.findAll();
                 assertEquals(2, rows.size());
-                CompanyProfileCandidateMapper.Row aaplRow = rows.stream()
-                        .filter(row -> row.ticker().equals("AAPL")).findFirst().orElseThrow();
-                CompanyProfileCandidateMapper.Row etfRow = rows.stream()
-                        .filter(row -> row.ticker().equals("SPY")).findFirst().orElseThrow();
+                CompanyProfileCandidateMapper.Row aaplRow = null;
+                CompanyProfileCandidateMapper.Row etfRow = null;
+                for (CompanyProfileCandidateMapper.Row row : rows) {
+                    if (row.ticker().equals("AAPL")) aaplRow = row;
+                    if (row.ticker().equals("SPY")) etfRow = row;
+                }
+                if (aaplRow == null || etfRow == null) throw new AssertionError("Expected AAPL and SPY rows");
                 assertEquals("VERIFIED", aaplRow.candidateStatus());
                 assertEquals("0000320193", aaplRow.cik());
                 assertEquals("Apple Inc.", aaplRow.legalName());

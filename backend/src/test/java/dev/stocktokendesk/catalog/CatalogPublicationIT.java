@@ -49,10 +49,13 @@ class CatalogPublicationIT {
         CountDownLatch start = new CountDownLatch(1);
         long version;
         try (ExecutorService workers = Executors.newFixedThreadPool(2)) {
-            List<Future<Long>> publishers = java.util.stream.IntStream.range(0, 2).mapToObj(i -> workers.submit(() -> {
-                start.await();
-                return service.publish(first);
-            })).toList();
+            List<Future<Long>> publishers = new java.util.ArrayList<>();
+            for (int index = 0; index < 2; index++) {
+                publishers.add(workers.submit(() -> {
+                    start.await();
+                    return service.publish(first);
+                }));
+            }
             start.countDown();
             version = publishers.getFirst().get(20, TimeUnit.SECONDS);
             assertEquals(version, publishers.getLast().get(20, TimeUnit.SECONDS));

@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.sql.SQLException;
-import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -39,8 +39,11 @@ public final class CatalogService {
         if (rows.isEmpty()) return new CatalogSearch.Result(null, CatalogSearch.Status.NO_SNAPSHOT, List.of());
         CatalogMapper.Row first = rows.getFirst();
         if (first.contractAddress() == null) return CatalogSearch.Result.noMatch(first.observedDate());
-        List<CatalogSearch.Candidate> candidates = rows.stream().map(row -> new CatalogSearch.Candidate(row.chainId(), row.contractAddress(),
-                row.rhjUid(), row.ticker(), row.tokenName(), mappingStatus(row.mappingStatus()))).toList();
+        List<CatalogSearch.Candidate> candidates = new ArrayList<>();
+        for (CatalogMapper.Row row : rows) {
+            candidates.add(new CatalogSearch.Candidate(row.chainId(), row.contractAddress(), row.rhjUid(),
+                    row.ticker(), row.tokenName(), mappingStatus(row.mappingStatus())));
+        }
         return new CatalogSearch.Result(first.observedDate(), CatalogSearch.Status.FOUND, candidates);
     }
 
@@ -61,14 +64,18 @@ public final class CatalogService {
             throw new AssertionError(impossible);
         }
         append(digest, snapshot.observedDate().toString());
-        snapshot.tokens().stream().sorted(Comparator.comparingInt(RhjSnapshot.Token::chainId)
-                .thenComparing(RhjSnapshot.Token::contractAddress)).forEach(token -> {
+        List<RhjSnapshot.Token> tokens = new ArrayList<>(snapshot.tokens());
+        tokens.sort((left, right) -> {
+            int chainComparison = Integer.compare(left.chainId(), right.chainId());
+            return chainComparison != 0 ? chainComparison : left.contractAddress().compareTo(right.contractAddress());
+        });
+        for (RhjSnapshot.Token token : tokens) {
                     append(digest, Integer.toString(token.chainId()));
                     append(digest, token.contractAddress());
                     append(digest, token.rhjUid());
                     append(digest, token.ticker());
                     append(digest, token.tokenName());
-                });
+        }
         return digest.digest();
     }
 

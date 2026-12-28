@@ -18,9 +18,10 @@ final class FinancialCoverageService {
 
     FinancialCoverageReport latest() throws SQLException {
         List<FinancialCoverageMapper.Row> rows = mapper.findLatest();
-        List<FinancialCoverageReport.Asset> assets = rows.stream()
-                .map(FinancialCoverageService::asset)
-                .toList();
+        List<FinancialCoverageReport.Asset> assets = new java.util.ArrayList<>();
+        for (FinancialCoverageMapper.Row row : rows) {
+            assets.add(asset(row));
+        }
         return new FinancialCoverageReport(
                 assets.size(),
                 count(assets, FinancialCoverageReport.Status.FINANCIAL_READY),
@@ -74,6 +75,12 @@ final class FinancialCoverageService {
     }
 
     private static int count(List<FinancialCoverageReport.Asset> assets, FinancialCoverageReport.Status status) {
-        return (int) assets.stream().filter(asset -> asset.status() == status).count();
+        int total = 0;
+        for (FinancialCoverageReport.Asset asset : assets) {
+            if (asset.status() == status) {
+                total++;
+            }
+        }
+        return total;
     }
 }

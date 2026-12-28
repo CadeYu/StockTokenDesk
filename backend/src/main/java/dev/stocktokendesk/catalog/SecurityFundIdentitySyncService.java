@@ -45,12 +45,15 @@ final class SecurityFundIdentitySyncService {
         }
         Map<String, List<SecMutualFundReference>> references = index(referenceClient.fetch());
         Map<String, RhjSnapshot.Token> tokens = tokenIndex(latest.get().tokens());
-        List<CompanyProfileCandidateMapper.Row> candidates = candidateMapper.findAll().stream()
-                .filter(row -> "REVIEW_REQUIRED".equals(row.candidateStatus()))
-                .sorted(Comparator.comparing(CompanyProfileCandidateMapper.Row::ticker)
-                        .thenComparing(CompanyProfileCandidateMapper.Row::chainId)
-                        .thenComparing(CompanyProfileCandidateMapper.Row::contractAddress))
-                .toList();
+        List<CompanyProfileCandidateMapper.Row> candidates = new ArrayList<>();
+        for (CompanyProfileCandidateMapper.Row row : candidateMapper.findAll()) {
+            if ("REVIEW_REQUIRED".equals(row.candidateStatus())) {
+                candidates.add(row);
+            }
+        }
+        candidates.sort(Comparator.comparing(CompanyProfileCandidateMapper.Row::ticker)
+                .thenComparing(CompanyProfileCandidateMapper.Row::chainId)
+                .thenComparing(CompanyProfileCandidateMapper.Row::contractAddress));
         Instant observedAt = clock.instant();
         List<SecurityFundIdentity> identities = new ArrayList<>();
         int ambiguous = 0;

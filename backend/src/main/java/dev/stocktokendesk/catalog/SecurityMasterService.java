@@ -12,7 +12,11 @@ final class SecurityMasterService {
     }
 
     List<SecurityMaster> findAll() {
-        return mapper.findAll().stream().map(SecurityMasterService::toSecurityMaster).toList();
+        List<SecurityMaster> result = new java.util.ArrayList<>();
+        for (SecurityMasterMapper.Row row : mapper.findAll()) {
+            result.add(toSecurityMaster(row));
+        }
+        return result;
     }
 
     Optional<SecurityMaster> find(int chainId, String contractAddress) {

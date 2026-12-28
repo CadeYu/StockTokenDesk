@@ -54,9 +54,17 @@ final class PoolActivityAdapter {
                     entry.getValue().swapCounts()));
         }
         resultPools.sort((left, right) -> left.poolId().compareTo(right.poolId()));
-        boolean completeCoverage = coverage.stream().allMatch(Boolean::booleanValue);
+        boolean completeCoverage = true;
+        boolean hasCoverage = false;
+        for (Boolean covered : coverage) {
+            if (covered) {
+                hasCoverage = true;
+            } else {
+                completeCoverage = false;
+            }
+        }
         PoolActivityStatus status = result.lastIndexedAt().equals(Instant.EPOCH)
-                ? (coverage.stream().anyMatch(Boolean::booleanValue) ? PoolActivityStatus.EMPTY : PoolActivityStatus.SYNCING)
+                ? (hasCoverage ? PoolActivityStatus.EMPTY : PoolActivityStatus.SYNCING)
                 : result.recentWindowPending() ? PoolActivityStatus.SYNCING
                 : result.recentWindowStarted() && !result.recentWindowComplete() ? PoolActivityStatus.SYNCING
                 : now.isAfter(result.lastIndexedAt().plus(STALE_AFTER)) ? PoolActivityStatus.STALE
@@ -114,7 +122,11 @@ final class PoolActivityAdapter {
         }
 
         private List<String> volumeStrings() {
-            return volumeRaw.stream().map(BigInteger::toString).toList();
+            List<String> values = new ArrayList<>();
+            for (BigInteger value : volumeRaw) {
+                values.add(value.toString());
+            }
+            return values;
         }
 
         private List<Integer> swapCounts() {

@@ -2,8 +2,6 @@ package dev.stocktokendesk.api;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.sql.SQLException;
-import java.util.Arrays;
-import java.util.stream.Collectors;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataAccessException;
@@ -69,9 +67,22 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
                 break;
             }
         }
-        return diagnostic + "@" + Arrays.stream(ex.getStackTrace())
-                .filter(frame -> frame.getClassName().startsWith("dev.stocktokendesk."))
-                .limit(6).map(StackTraceElement::toString).collect(Collectors.joining(" <- "));
+        StringBuilder frames = new StringBuilder();
+        int appended = 0;
+        for (StackTraceElement frame : ex.getStackTrace()) {
+            if (!frame.getClassName().startsWith("dev.stocktokendesk.")) {
+                continue;
+            }
+            if (appended > 0) {
+                frames.append(" <- ");
+            }
+            frames.append(frame);
+            appended++;
+            if (appended == 6) {
+                break;
+            }
+        }
+        return diagnostic + "@" + frames;
     }
 
     private static ResponseEntity<Object> problem(HttpServletRequest request, HttpStatusCode status, HttpHeaders headers,

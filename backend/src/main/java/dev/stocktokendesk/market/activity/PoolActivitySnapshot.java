@@ -7,6 +7,7 @@ import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import dev.stocktokendesk.market.quote.VerifiedRoute;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import java.io.IOException;
 import java.io.InputStream;
@@ -59,8 +60,14 @@ final class PoolActivitySnapshot {
                     && Instant.parse(anchor.cutoffTime()).equals(Instant.parse(capture.source().inventoryEndTime()))
                     && !Instant.parse(capture.endTime()).isAfter(Instant.parse(capture.source().inventoryEndTime())));
             for (Series series : capture.pools()) {
-                require(VerifiedRoutes.REGISTRY.forStock(MAINNET_ID, series.token()).stream()
-                        .anyMatch(route -> route.poolId().equals(series.poolId())));
+                boolean knownPool = false;
+                for (VerifiedRoute route : VerifiedRoutes.REGISTRY.forStock(MAINNET_ID, series.token())) {
+                    if (route.poolId().equals(series.poolId())) {
+                        knownPool = true;
+                        break;
+                    }
+                }
+                require(knownPool);
             }
             return new PoolActivitySnapshot(capture);
         }
@@ -95,7 +102,14 @@ final class PoolActivitySnapshot {
         List<Pool> result = new ArrayList<>();
         for (Series series : byToken.getOrDefault(address, List.of())) {
             List<Integer> counts = series.swapCount().subList(start, HOURS_PER_WEEK);
-            if (counts.stream().anyMatch(count -> count > 0)) {
+            boolean hasSwap = false;
+            for (Integer count : counts) {
+                if (count > 0) {
+                    hasSwap = true;
+                    break;
+                }
+            }
+            if (hasSwap) {
                 result.add(new Pool(series.poolId(), series.volumeRaw().subList(start, HOURS_PER_WEEK), counts));
             }
         }

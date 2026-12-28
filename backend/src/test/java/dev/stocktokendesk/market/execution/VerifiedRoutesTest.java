@@ -44,8 +44,12 @@ class VerifiedRoutesTest {
 
     @Test void unreviewedPoolsOfReviewedStockCannotPrepareExecutionPlans() {
         List<VerifiedRoute> reviewed = VerifiedRoutes.EXECUTION.forStock(4663, V3Quoter.RBLX);
-        List<VerifiedRoute> unreviewed = VerifiedRoutes.REGISTRY.forStock(4663, V3Quoter.RBLX).stream()
-                .filter(route -> !reviewed.contains(route)).toList();
+        List<VerifiedRoute> unreviewed = new java.util.ArrayList<>();
+        for (VerifiedRoute route : VerifiedRoutes.REGISTRY.forStock(4663, V3Quoter.RBLX)) {
+            if (!reviewed.contains(route)) {
+                unreviewed.add(route);
+            }
+        }
         assertFalse(unreviewed.isEmpty());
         for (VerifiedRoute route : unreviewed) {
             ExecutionPlans.Request request = new ExecutionPlans.Request(route.protocol().wireName(), route.poolId(),

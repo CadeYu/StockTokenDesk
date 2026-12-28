@@ -124,10 +124,11 @@ public final class PoolSyncCoordinator {
     private long nextBlock(int chainId, VerifiedRoute route) {
         List<PoolActivityRepository.PoolCheckpointObservation> checkpoints = activity.findCheckpoints(chainId,
                 List.of(route.poolId()));
-        return checkpoints.stream()
-                .mapToLong(PoolActivityRepository.PoolCheckpointObservation::lastScannedBlock)
-                .max()
-                .orElse(cutoffBlock) + 1;
+        long lastScannedBlock = cutoffBlock;
+        for (PoolActivityRepository.PoolCheckpointObservation checkpoint : checkpoints) {
+            lastScannedBlock = Math.max(lastScannedBlock, checkpoint.lastScannedBlock());
+        }
+        return lastScannedBlock + 1;
     }
 
     private long headBlock() throws IOException {

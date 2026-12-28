@@ -31,7 +31,11 @@ final class AssetPresentationReviewService {
 
     List<AssetPresentationReview> queue() throws SQLException {
         try {
-            return mapper.queue().stream().map(row -> toReview(row, mapper.events(row.chainId(), row.contractAddress()))).toList();
+            List<AssetPresentationReview> reviews = new java.util.ArrayList<>();
+            for (AssetPresentationReviewMapper.QueueRow row : mapper.queue()) {
+                reviews.add(toReview(row, mapper.events(row.chainId(), row.contractAddress())));
+            }
+            return reviews;
         } catch (DataAccessException failure) {
             throw new SQLException("Asset presentation review queue failed", failure);
         }
@@ -40,9 +44,13 @@ final class AssetPresentationReviewService {
     AssetPresentationReview find(int chainId, String address) throws SQLException {
         String normalizedAddress = normalizeAddress(address);
         try {
-            AssetPresentationReviewMapper.QueueRow row = mapper.queue().stream()
-                    .filter(item -> item.chainId() == chainId && item.contractAddress().equals(normalizedAddress))
-                    .findFirst().orElse(null);
+            AssetPresentationReviewMapper.QueueRow row = null;
+            for (AssetPresentationReviewMapper.QueueRow candidate : mapper.queue()) {
+                if (candidate.chainId() == chainId && candidate.contractAddress().equals(normalizedAddress)) {
+                    row = candidate;
+                    break;
+                }
+            }
             if (row == null) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Asset presentation not found");
             }
@@ -98,17 +106,27 @@ final class AssetPresentationReviewService {
     }
 
     private AssetPresentationReview findUnchecked(int chainId, String address) {
-        AssetPresentationReviewMapper.QueueRow row = mapper.queue().stream()
-                .filter(item -> item.chainId() == chainId && item.contractAddress().equals(address))
-                .findFirst().orElseThrow(() -> new IllegalStateException("Review state disappeared during transition"));
+        AssetPresentationReviewMapper.QueueRow row = null;
+        for (AssetPresentationReviewMapper.QueueRow candidate : mapper.queue()) {
+            if (candidate.chainId() == chainId && candidate.contractAddress().equals(address)) {
+                row = candidate;
+                break;
+            }
+        }
+        if (row == null) {
+            throw new IllegalStateException("Review state disappeared during transition");
+        }
         return toReview(row, mapper.events(chainId, address));
     }
 
     private static AssetPresentationReview toReview(AssetPresentationReviewMapper.QueueRow row,
                                                     List<AssetPresentationReviewMapper.EventRow> events) {
-        List<AssetPresentationReview.Event> history = events.stream().map(event -> new AssetPresentationReview.Event(
-                event.eventId(), event.previousStatus(), AssetPresentation.ReviewStatus.valueOf(event.nextStatus()),
-                event.reviewer(), event.reason(), event.occurredAt().toInstant())).toList();
+        List<AssetPresentationReview.Event> history = new java.util.ArrayList<>();
+        for (AssetPresentationReviewMapper.EventRow event : events) {
+            history.add(new AssetPresentationReview.Event(event.eventId(), event.previousStatus(),
+                    AssetPresentation.ReviewStatus.valueOf(event.nextStatus()), event.reviewer(), event.reason(),
+                    event.occurredAt().toInstant()));
+        }
         return new AssetPresentationReview(row.chainId(), row.contractAddress(), row.ticker(), row.companyName(),
                 AssetPresentation.ReviewStatus.valueOf(row.reviewStatus()), row.sourceName(), row.sourceUrl(),
                 toInstant(row.reviewedAt()), row.reviewedBy(), toInstant(row.updatedAt()), history);

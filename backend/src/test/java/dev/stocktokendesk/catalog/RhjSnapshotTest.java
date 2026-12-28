@@ -18,7 +18,10 @@ class RhjSnapshotTest {
         RhjSnapshot snapshot = RhjSnapshot.read(FIXTURE);
         assertEquals(205, snapshot.tokens().size());
         JsonNode sets = new JsonMapper().readTree(FIXTURE.toFile()).path("sets");
-        List<String> addresses = snapshot.tokens().stream().map(RhjSnapshot.Token::contractAddress).toList();
+        List<String> addresses = new java.util.ArrayList<>();
+        for (RhjSnapshot.Token token : snapshot.tokens()) {
+            addresses.add(token.contractAddress());
+        }
         for (String group : java.util.List.of("presentInBoth", "rhjDirectoryOnly", "uniswapStocksCategoryOnly")) {
             for (JsonNode row : sets.path(group)) {
                 assertEquals(!group.equals("uniswapStocksCategoryOnly"),

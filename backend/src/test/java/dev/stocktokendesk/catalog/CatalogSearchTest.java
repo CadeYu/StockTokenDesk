@@ -39,20 +39,31 @@ class CatalogSearchTest {
                 assertEquals(CatalogSearch.Status.NO_MATCH, service.token(1, rblx.contractAddress()).status());
                 assertEquals(CatalogSearch.MappingStatus.VERIFIED,
                         result.candidates().getFirst().mappingStatus());
-                RhjSnapshot.Token unmapped = snapshot.tokens().stream()
-                        .filter(token -> !java.util.Set.of(
-                                "0xaf3d76f1834a1d425780943c99ea8a608f8a93f9",
-                                "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8",
-                                "0x5e81213613b6b86eab4c6c50d718d34359459786")
-                                .contains(token.contractAddress()))
-                        .findFirst().orElseThrow();
+                RhjSnapshot.Token unmapped = null;
+                for (RhjSnapshot.Token token : snapshot.tokens()) {
+                    if (!java.util.Set.of(
+                            "0xaf3d76f1834a1d425780943c99ea8a608f8a93f9",
+                            "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8",
+                            "0x5e81213613b6b86eab4c6c50d718d34359459786")
+                            .contains(token.contractAddress())) {
+                        unmapped = token;
+                        break;
+                    }
+                }
+                if (unmapped == null) throw new AssertionError("Expected an unmapped token");
                 assertEquals(CatalogSearch.MappingStatus.REVIEW_REQUIRED,
                         service.token(unmapped.chainId(), unmapped.contractAddress()).candidates().getFirst().mappingStatus());
                 assertEquals(snapshot.observedDate(), result.observedDate());
                 assertTrue(service.directory("does-not-exist").candidates().isEmpty());
                 ArrayList<RhjSnapshot.Token> changed = new java.util.ArrayList<>(snapshot.tokens());
-                int index = java.util.stream.IntStream.range(0, changed.size())
-                        .filter(i -> changed.get(i).ticker().equals("RBLX")).findFirst().orElseThrow();
+                int index = -1;
+                for (int candidateIndex = 0; candidateIndex < changed.size(); candidateIndex++) {
+                    if (changed.get(candidateIndex).ticker().equals("RBLX")) {
+                        index = candidateIndex;
+                        break;
+                    }
+                }
+                if (index < 0) throw new AssertionError("Expected RBLX token");
                 RhjSnapshot.Token original = changed.get(index);
                 changed.set(index, new RhjSnapshot.Token(original.chainId(), original.contractAddress(), original.rhjUid(), "ZZZ", original.tokenName()));
                 service.publish(new RhjSnapshot(snapshot.observedDate().plusDays(1), changed));

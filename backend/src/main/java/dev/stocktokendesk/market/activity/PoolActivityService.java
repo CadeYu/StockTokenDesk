@@ -13,8 +13,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.Locale;
+import java.util.HashSet;
 import java.util.Set;
-import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,11 +55,13 @@ final class PoolActivityService {
         };
         Instant end = clock.instant().truncatedTo(ChronoUnit.HOURS);
         Instant start = end.minusSeconds((long) hours * PoolActivitySnapshot.HOUR_SECONDS);
-        List<String> poolIds = VerifiedRoutes.REGISTRY.forStock(chainId, address).stream()
-                .map(route -> route.poolId().toLowerCase(Locale.ROOT)).toList();
+        List<String> poolIds = new java.util.ArrayList<>();
+        for (dev.stocktokendesk.market.quote.VerifiedRoute route : VerifiedRoutes.REGISTRY.forStock(chainId, address)) {
+            poolIds.add(route.poolId().toLowerCase(Locale.ROOT));
+        }
         PoolActivityQuery query = new PoolActivityQuery(chainId, address, poolIds, start, end,
                 PoolActivitySnapshot.HOUR_SECONDS);
-        Set<String> reviewedPoolIds = poolIds.stream().collect(Collectors.toUnmodifiableSet());
+        Set<String> reviewedPoolIds = Set.copyOf(new HashSet<>(poolIds));
         try {
             PoolActivityResult result = readIndexedActivity(query);
             PoolActivitySnapshot.Window snapshot = PoolActivityAdapter.adapt(query, result, clock.instant(), reviewedPoolIds);
@@ -91,18 +93,28 @@ final class PoolActivityService {
                 query.poolIds());
         List<PoolActivityRepository.RecentCoverageObservation> recentCoverage = repository.findRecentCoverage(
                 query.chainId(), query.poolIds(), query.startTime(), query.endTime());
-        long lastIndexedBlock = checkpoints.stream()
-                .mapToLong(PoolActivityRepository.PoolCheckpointObservation::lastScannedBlock).max().orElse(0L);
-        Instant lastIndexedAt = checkpoints.stream()
-                .map(PoolActivityRepository.PoolCheckpointObservation::lastScannedAt)
-                .max(Instant::compareTo).orElse(Instant.EPOCH);
+        long lastIndexedBlock = 0L;
+        Instant lastIndexedAt = Instant.EPOCH;
+        for (PoolActivityRepository.PoolCheckpointObservation checkpoint : checkpoints) {
+            lastIndexedBlock = Math.max(lastIndexedBlock, checkpoint.lastScannedBlock());
+            if (checkpoint.lastScannedAt().isAfter(lastIndexedAt)) {
+                lastIndexedAt = checkpoint.lastScannedAt();
+            }
+        }
         boolean recentWindowStarted = !recentCoverage.isEmpty();
-        boolean recentWindowComplete = query.poolIds().stream().allMatch(poolId -> {
-            List<PoolActivityRepository.RecentCoverageObservation> poolCoverage = recentCoverage.stream()
-                    .filter(observation -> observation.poolId().equalsIgnoreCase(poolId))
-                    .toList();
-            return coversCompleteRecentWindow(poolCoverage);
-        });
+        boolean recentWindowComplete = true;
+        for (String poolId : query.poolIds()) {
+            List<PoolActivityRepository.RecentCoverageObservation> poolCoverage = new java.util.ArrayList<>();
+            for (PoolActivityRepository.RecentCoverageObservation observation : recentCoverage) {
+                if (observation.poolId().equalsIgnoreCase(poolId)) {
+                    poolCoverage.add(observation);
+                }
+            }
+            if (!coversCompleteRecentWindow(poolCoverage)) {
+                recentWindowComplete = false;
+                break;
+            }
+        }
         for (PoolActivityRepository.RecentCoverageObservation observation : recentCoverage) {
             if (observation.status() == PoolSyncJobStatus.SUCCEEDED) {
                 lastIndexedBlock = Math.max(lastIndexedBlock, observation.toBlock());
@@ -111,11 +123,11 @@ final class PoolActivityService {
                 }
             }
         }
-        List<PoolActivityResult.Swap> swaps = observations.stream()
-                .map(observation -> new PoolActivityResult.Swap(observation.id(), observation.poolId(),
-                        observation.protocol(), observation.observedAt(), observation.blockNumber(),
-                        observation.settlementAmountRaw()))
-                .toList();
+        List<PoolActivityResult.Swap> swaps = new java.util.ArrayList<>();
+        for (PoolActivityRepository.PoolSwapObservation observation : observations) {
+            swaps.add(new PoolActivityResult.Swap(observation.id(), observation.poolId(), observation.protocol(),
+                    observation.observedAt(), observation.blockNumber(), observation.settlementAmountRaw()));
+        }
         boolean recentWindowPending = query.durationHours() == PoolActivitySnapshot.HOURS_PER_DAY
                 && !recentWindowComplete;
         return new PoolActivityResult(INDEX_SOURCE, lastIndexedBlock, lastIndexedAt, swaps,
@@ -128,10 +140,12 @@ final class PoolActivityService {
         if (observations.isEmpty()) {
             return false;
         }
-        long expectedStart = observations.stream().mapToLong(
-                PoolActivityRepository.RecentCoverageObservation::fromBlock).min().orElse(Long.MAX_VALUE);
-        long expectedEnd = observations.stream().mapToLong(
-                PoolActivityRepository.RecentCoverageObservation::toBlock).max().orElse(Long.MIN_VALUE);
+        long expectedStart = Long.MAX_VALUE;
+        long expectedEnd = Long.MIN_VALUE;
+        for (PoolActivityRepository.RecentCoverageObservation observation : observations) {
+            expectedStart = Math.min(expectedStart, observation.fromBlock());
+            expectedEnd = Math.max(expectedEnd, observation.toBlock());
+        }
         long cursor = expectedStart;
         for (PoolActivityRepository.RecentCoverageObservation observation : observations) {
             if (observation.status() != PoolSyncJobStatus.SUCCEEDED) {

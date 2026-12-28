@@ -33,8 +33,15 @@ public final class QuoteRoutesService {
         VerifiedRoutes.Metadata cutoff = chainId == MAINNET_ID ? VerifiedRoutes.metadata() : null;
         if (!matches.isEmpty()) {
             VerifiedRoute first = matches.getFirst();
-            List<Route> routes = matches.stream().map(Route::new).toList();
-            boolean reviewed = routes.stream().anyMatch(Route::executionReviewed);
+            List<Route> routes = new java.util.ArrayList<>();
+            boolean reviewed = false;
+            for (VerifiedRoute match : matches) {
+                Route route = new Route(match);
+                routes.add(route);
+                if (route.executionReviewed()) {
+                    reviewed = true;
+                }
+            }
             return new Routes(localFork && reviewed,
                     mainnetExecution && reviewed, chainId, first.stock(), first.settlement(),
                     routes, cutoff);

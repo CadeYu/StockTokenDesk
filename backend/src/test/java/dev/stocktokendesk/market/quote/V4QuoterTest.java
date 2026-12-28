@@ -153,8 +153,15 @@ class V4QuoterTest {
         for (BigInteger invalid : new BigInteger[]{null, BigInteger.ZERO, BigInteger.ONE.negate(), limit}) {
             assertThrows(IllegalArgumentException.class, () -> quoter.quote(false, invalid));
         }
-        String sell = sample.path("calls").findValues("data").stream().map(JsonNode::asText)
-                .filter(data -> data.startsWith("0xaa9d21cb") && data.contains("0de0b6b3a7640000")).findFirst().orElseThrow();
+        String sell = null;
+        for (JsonNode value : sample.path("calls").findValues("data")) {
+            String data = value.asText();
+            if (data.startsWith("0xaa9d21cb") && data.contains("0de0b6b3a7640000")) {
+                sell = data;
+                break;
+            }
+        }
+        if (sell == null) throw new AssertionError("Expected a sell calldata sample");
         String maxInput = sell.replace("0".repeat(48) + "0de0b6b3a7640000", "0".repeat(32) + "f".repeat(32));
         edit = (request, reply) -> {
             if (request.at("/params/0/data").asText().equals(maxInput)) reply.put("result", "0x" + "%064x%064x".formatted(1, 1));

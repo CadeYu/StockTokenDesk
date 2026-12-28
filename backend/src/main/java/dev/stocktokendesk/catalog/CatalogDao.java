@@ -59,9 +59,13 @@ final class CatalogDao {
     Optional<RhjSnapshot> latest() throws SQLException {
         List<CatalogMapper.Row> rows = database(mapper::latest);
         if (rows.isEmpty()) return Optional.empty();
-        List<RhjSnapshot.Token> tokens = rows.stream().filter(row -> row.contractAddress() != null)
-                .map(row -> new RhjSnapshot.Token(row.chainId(), row.contractAddress(), row.rhjUid(),
-                        row.ticker(), row.tokenName())).toList();
+        List<RhjSnapshot.Token> tokens = new java.util.ArrayList<>();
+        for (CatalogMapper.Row row : rows) {
+            if (row.contractAddress() != null) {
+                tokens.add(new RhjSnapshot.Token(row.chainId(), row.contractAddress(), row.rhjUid(),
+                        row.ticker(), row.tokenName()));
+            }
+        }
         return Optional.of(new RhjSnapshot(rows.getFirst().observedDate(), tokens));
     }
 

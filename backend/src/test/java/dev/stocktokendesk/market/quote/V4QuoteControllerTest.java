@@ -17,8 +17,14 @@ class V4QuoteControllerTest {
     }
 
     @Test void hookedPoolIsVisibleButCannotRequestAQuote() {
-        VerifiedRoute hooked = VerifiedRoutes.REGISTRY.forStock(4663, V3Quoter.RBLX).stream()
-                .filter(route -> !route.quoteSupported()).findFirst().orElseThrow();
+        VerifiedRoute hooked = null;
+        for (VerifiedRoute route : VerifiedRoutes.REGISTRY.forStock(4663, V3Quoter.RBLX)) {
+            if (!route.quoteSupported()) {
+                hooked = route;
+                break;
+            }
+        }
+        if (hooked == null) throw new AssertionError("Expected a hooked pool");
         assertEquals(422, status(hooked.poolId(), "1"));
     }
 

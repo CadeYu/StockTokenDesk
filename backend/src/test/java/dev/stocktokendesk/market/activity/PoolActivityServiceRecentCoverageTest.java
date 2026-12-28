@@ -28,7 +28,7 @@ class PoolActivityServiceRecentCoverageTest {
         PoolActivitySnapshot.Window snapshot = service.window(4663, firstToken(), "24h");
 
         assertEquals(PoolActivityStatus.SYNCING, snapshot.status());
-        assertFalse(snapshot.coverage().stream().allMatch(Boolean::booleanValue));
+        assertFalse(allCovered(snapshot));
     }
 
     @Test
@@ -41,7 +41,7 @@ class PoolActivityServiceRecentCoverageTest {
         PoolActivitySnapshot.Window snapshot = service.window(4663, firstToken(), "24h");
 
         assertEquals(PoolActivityStatus.AVAILABLE, snapshot.status());
-        assertTrue(snapshot.coverage().stream().allMatch(Boolean::booleanValue));
+        assertTrue(allCovered(snapshot));
         assertEquals("299", snapshot.indexedThroughBlock());
     }
 
@@ -56,7 +56,7 @@ class PoolActivityServiceRecentCoverageTest {
         PoolActivitySnapshot.Window snapshot = service.window(4663, firstToken(), "24h");
 
         assertEquals(PoolActivityStatus.SYNCING, snapshot.status());
-        assertFalse(snapshot.coverage().stream().allMatch(Boolean::booleanValue));
+        assertFalse(allCovered(snapshot));
     }
 
     @Test
@@ -69,7 +69,7 @@ class PoolActivityServiceRecentCoverageTest {
         PoolActivitySnapshot.Window snapshot = service.window(4663, firstToken(), "7d");
 
         assertEquals(PoolActivityStatus.SYNCING, snapshot.status());
-        assertFalse(snapshot.coverage().stream().allMatch(Boolean::booleanValue));
+        assertFalse(allCovered(snapshot));
     }
 
     private static String firstToken() {
@@ -124,8 +124,20 @@ class PoolActivityServiceRecentCoverageTest {
         @Override
         public List<RecentCoverageObservation> findRecentCoverage(int chainId, List<String> poolIds,
                 Instant windowStart, Instant windowEnd) {
-            return coverage.stream().filter(observation -> observation.windowStart().equals(windowStart)
-                    && observation.windowEnd().equals(windowEnd)).toList();
+            List<RecentCoverageObservation> result = new java.util.ArrayList<>();
+            for (RecentCoverageObservation observation : coverage) {
+                if (observation.windowStart().equals(windowStart) && observation.windowEnd().equals(windowEnd)) {
+                    result.add(observation);
+                }
+            }
+            return result;
         }
+    }
+
+    private static boolean allCovered(PoolActivitySnapshot.Window snapshot) {
+        for (Boolean covered : snapshot.coverage()) {
+            if (!covered) return false;
+        }
+        return true;
     }
 }

@@ -44,14 +44,15 @@ class SecCompanyFactsNormalizerTest {
                 .normalize(security, document, Instant.parse("2026-12-21T01:00:00Z"));
 
         assertEquals(4, observations.size());
-        FinancialMetricObservation margin = observations.stream()
-                .filter(observation -> observation.metric() == FinancialMetricObservation.Metric.OPERATING_MARGIN)
-                .findFirst().orElseThrow();
+        FinancialMetricObservation margin = findMetric(observations, FinancialMetricObservation.Metric.OPERATING_MARGIN);
         assertEquals("-18.002545", margin.value());
         assertEquals("%", margin.unit());
         assertEquals(FinancialMetricObservation.SourceType.DERIVED, margin.sourceType());
-        assertTrue(observations.stream().filter(observation -> observation.metric() != FinancialMetricObservation.Metric.OPERATING_MARGIN)
-                .allMatch(observation -> observation.sourceType() == FinancialMetricObservation.SourceType.REPORTED));
+        for (FinancialMetricObservation observation : observations) {
+            if (observation.metric() != FinancialMetricObservation.Metric.OPERATING_MARGIN) {
+                assertEquals(FinancialMetricObservation.SourceType.REPORTED, observation.sourceType());
+            }
+        }
     }
     @Test
     void acceptsForeignIssuerAnnualFactsFromTwentyFiling() throws Exception {
@@ -77,8 +78,8 @@ class SecCompanyFactsNormalizerTest {
         List<FinancialMetricObservation> observations = new SecCompanyFactsNormalizer()
                 .normalize(security, JSON.readTree(payload), Instant.parse("2026-12-21T01:00:00Z"));
 
-        assertTrue(observations.stream().anyMatch(item -> item.metric() == FinancialMetricObservation.Metric.REVENUE));
-        assertTrue(observations.stream().anyMatch(item -> item.metric() == FinancialMetricObservation.Metric.NET_INCOME));
+        assertMetricPresent(observations, FinancialMetricObservation.Metric.REVENUE);
+        assertMetricPresent(observations, FinancialMetricObservation.Metric.NET_INCOME);
     }
 
     @Test
@@ -112,9 +113,7 @@ class SecCompanyFactsNormalizerTest {
                 .normalize(security, JSON.readTree(payload), Instant.parse("2026-12-22T01:00:00Z"));
 
         assertEquals(4, observations.size());
-        assertEquals("20", observations.stream()
-                .filter(item -> item.metric() == FinancialMetricObservation.Metric.OPERATING_MARGIN)
-                .findFirst().orElseThrow().value());
+        assertEquals("20", findMetric(observations, FinancialMetricObservation.Metric.OPERATING_MARGIN).value());
     }
 
     @Test
@@ -145,8 +144,25 @@ class SecCompanyFactsNormalizerTest {
                 .normalize(security, JSON.readTree(payload), Instant.parse("2026-12-23T01:00:00Z"));
 
         assertEquals(2, observations.size());
-        assertTrue(observations.stream().noneMatch(item -> item.metric() == FinancialMetricObservation.Metric.REVENUE));
-        assertTrue(observations.stream().allMatch(item -> item.periodEnd().equals(java.time.LocalDate.parse("2026-09-30"))));
+        for (FinancialMetricObservation observation : observations) {
+            assertTrue(observation.metric() != FinancialMetricObservation.Metric.REVENUE);
+            assertEquals(java.time.LocalDate.parse("2026-09-30"), observation.periodEnd());
+        }
+    }
+
+    private static FinancialMetricObservation findMetric(List<FinancialMetricObservation> observations,
+                                                         FinancialMetricObservation.Metric metric) {
+        for (FinancialMetricObservation observation : observations) {
+            if (observation.metric() == metric) {
+                return observation;
+            }
+        }
+        throw new AssertionError("Missing metric " + metric);
+    }
+
+    private static void assertMetricPresent(List<FinancialMetricObservation> observations,
+                                            FinancialMetricObservation.Metric metric) {
+        findMetric(observations, metric);
     }
 
 }

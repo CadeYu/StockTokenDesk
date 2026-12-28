@@ -11,6 +11,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.HashSet;
+import java.util.Set;
 
 final class SecCompanyFactsNormalizer {
     private static final List<String> US_GAAP_REVENUE_TAGS = List.of(
@@ -43,11 +45,19 @@ final class SecCompanyFactsNormalizer {
         collectFacts(factsByMetric, document, "ifrs-full", FinancialMetricObservation.Metric.OPERATING_MARGIN,
                 List.of(IFRS_OPERATING_INCOME_TAG), false);
 
-        Optional<ReportingPeriod> latestPeriod = factsByMetric.values().stream()
-                .flatMap(List::stream)
-                .map(Fact::period)
-                .distinct()
-                .max(ReportingPeriod::compareTo);
+        Set<ReportingPeriod> periods = new HashSet<>();
+        for (List<Fact> facts : factsByMetric.values()) {
+            for (Fact fact : facts) {
+                periods.add(fact.period());
+            }
+        }
+        ReportingPeriod latest = null;
+        for (ReportingPeriod period : periods) {
+            if (latest == null || period.compareTo(latest) > 0) {
+                latest = period;
+            }
+        }
+        Optional<ReportingPeriod> latestPeriod = Optional.ofNullable(latest);
         if (latestPeriod.isEmpty()) return List.of();
 
         ReportingPeriod period = latestPeriod.get();
@@ -85,10 +95,21 @@ final class SecCompanyFactsNormalizer {
 
     private static Fact selectWithinPeriod(Map<FinancialMetricObservation.Metric, List<Fact>> factsByMetric,
                                            FinancialMetricObservation.Metric metric, ReportingPeriod period) {
-        return factsByMetric.getOrDefault(metric, List.of()).stream()
-                .filter(fact -> fact.period().equals(period))
-                .max(Comparator.comparingInt(Fact::namespacePriority).thenComparing(Fact::orderKey))
-                .orElse(null);
+        Fact selected = null;
+        for (Fact fact : factsByMetric.getOrDefault(metric, List.of())) {
+            if (!fact.period().equals(period)) {
+                continue;
+            }
+            if (selected == null || compareFactPriority(fact, selected) > 0) {
+                selected = fact;
+            }
+        }
+        return selected;
+    }
+
+    private static int compareFactPriority(Fact left, Fact right) {
+        int namespaceComparison = Integer.compare(left.namespacePriority(), right.namespacePriority());
+        return namespaceComparison != 0 ? namespaceComparison : left.orderKey().compareTo(right.orderKey());
     }
 
     private static Fact parseFact(String namespace, String tag, String unit, JsonNode fact, boolean perShare) {

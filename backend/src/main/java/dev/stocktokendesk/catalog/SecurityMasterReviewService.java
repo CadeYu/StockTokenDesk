@@ -47,7 +47,11 @@ final class SecurityMasterReviewService {
 
     List<SecurityMasterReview> queue() throws SQLException {
         try {
-            return reviewMapper.queue().stream().map(this::toReview).toList();
+            List<SecurityMasterReview> reviews = new java.util.ArrayList<>();
+            for (SecurityMasterReviewMapper.QueueRow row : reviewMapper.queue()) {
+                reviews.add(toReview(row));
+            }
+            return reviews;
         } catch (DataAccessException failure) {
             throw new SQLException("Security master review queue failed", failure);
         }
@@ -73,9 +77,13 @@ final class SecurityMasterReviewService {
         int skipped = 0;
         List<SecurityMasterReview> queue = queue();
         for (SecurityFundReviewEvidence item : evidence) {
-            SecurityMasterReview candidate = queue.stream()
-                    .filter(value -> value.ticker().equalsIgnoreCase(item.ticker()))
-                    .findFirst().orElse(null);
+            SecurityMasterReview candidate = null;
+            for (SecurityMasterReview value : queue) {
+                if (value.ticker().equalsIgnoreCase(item.ticker())) {
+                    candidate = value;
+                    break;
+                }
+            }
             if (!isEligibleEtfCandidate(candidate, item)) {
                 skipped++;
                 continue;
@@ -220,13 +228,17 @@ final class SecurityMasterReviewService {
     }
 
     private SecurityMasterReview toReview(SecurityMasterReviewMapper.QueueRow row) {
+        List<SecurityMasterReview.Event> events = new java.util.ArrayList<>();
+        for (SecurityMasterReviewMapper.EventRow event : reviewMapper.events(row.chainId(), row.contractAddress())) {
+            events.add(toEvent(event));
+        }
         return new SecurityMasterReview(row.chainId(), row.contractAddress(), row.ticker(), row.tokenName(),
                 CompanyProfileCandidate.CandidateStatus.valueOf(row.candidateStatus()), row.candidateCik(),
                 row.candidateLegalName(), row.fundRegistrantCik(), row.fundSeriesId(), row.fundClassId(),
                 row.fundQualityStatus(), row.securityType(), row.cik(), row.legalName(), row.displayName(), row.exchange(),
                 row.sector(), row.industry(), row.website(), parseSourceSet(row.sourceSetJson()),
                 parseStatus(row.reviewStatus()), row.reviewer(), row.reason(), instant(row.reviewedAt()), instant(row.updatedAt()),
-                reviewMapper.events(row.chainId(), row.contractAddress()).stream().map(this::toEvent).toList());
+                events);
     }
 
     private SecurityMasterReview.Event toEvent(SecurityMasterReviewMapper.EventRow row) {
@@ -244,9 +256,19 @@ final class SecurityMasterReviewService {
 
     private String sourceSetJson(List<String> sourceSet) {
         try {
-            List<String> values = sourceSet == null ? List.of()
-                    : sourceSet.stream().filter(Objects::nonNull).map(String::trim)
-                    .filter(item -> !item.isEmpty()).distinct().toList();
+            List<String> values = new java.util.ArrayList<>();
+            if (sourceSet != null) {
+                java.util.Set<String> seen = new java.util.HashSet<>();
+                for (String source : sourceSet) {
+                    if (source == null) {
+                        continue;
+                    }
+                    String value = source.trim();
+                    if (!value.isEmpty() && seen.add(value)) {
+                        values.add(value);
+                    }
+                }
+            }
             return objectMapper.writeValueAsString(values);
         } catch (JsonProcessingException failure) {
             throw new IllegalArgumentException("Security review source set cannot be serialized", failure);
@@ -320,8 +342,15 @@ final class SecurityMasterReviewService {
     }
 
     private static boolean containsSource(List<String> sourceSet, String source) {
-        return sourceSet != null && sourceSet.stream().filter(Objects::nonNull)
-                .map(String::trim).anyMatch(source::equals);
+        if (sourceSet == null) {
+            return false;
+        }
+        for (String value : sourceSet) {
+            if (value != null && source.equals(value.trim())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void validate(ReviewRequest request) {
