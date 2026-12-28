@@ -2,6 +2,7 @@ package dev.stocktokendesk.catalog;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/catalog")
 final class CatalogController {
     private static final int MAX_QUERY_LENGTH = 256;
+    private static final Pattern TOKEN_ADDRESS = Pattern.compile("0x[0-9a-fA-F]{40}");
     private final CatalogService service;
     private final AssetPresentationService presentationService;
     private final AssetCoverageService coverageService;
@@ -50,32 +52,26 @@ final class CatalogController {
     @GetMapping("/{chainId}/{address}/presentation")
     AssetPresentation presentation(@PathVariable("chainId") int chainId,
                                    @PathVariable("address") String address) throws SQLException {
-        if (chainId <= 0 || !address.matches("0x[0-9a-fA-F]{40}")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
-        }
+        validateIdentity(chainId, address);
         return presentationService.find(chainId, address);
     }
 
     @GetMapping("/{chainId}/{address}/company-profile")
     CompanyProfileObservation companyProfile(@PathVariable("chainId") int chainId,
                                              @PathVariable("address") String address) throws SQLException {
-        if (chainId <= 0 || !address.matches("0x[0-9a-fA-F]{40}")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
-        }
+        validateIdentity(chainId, address);
         return companyProfileService.find(chainId, address);
     }
 
     @GetMapping("/{chainId}/{address}/financial-metrics")
     List<FinancialMetricObservation> financialMetrics(@PathVariable("chainId") int chainId,
                                                      @PathVariable("address") String address) throws SQLException {
-        if (chainId <= 0 || !address.matches("0x[0-9a-fA-F]{40}")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
-        }
+        validateIdentity(chainId, address);
         return financialMetricService.findAll(chainId, address);
     }
 
     private static void validateIdentity(int chainId, String address) {
-        if (chainId <= 0 || !address.matches("0x[0-9a-fA-F]{40}")) {
+        if (chainId <= 0 || address == null || !TOKEN_ADDRESS.matcher(address).matches()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
         }
     }
@@ -83,9 +79,7 @@ final class CatalogController {
     @GetMapping("/{chainId}/{address}")
     ResponseEntity<CatalogSearch.Result> detail(@PathVariable("chainId") int chainId,
                                                @PathVariable("address") String address) throws SQLException {
-        if (chainId <= 0 || !address.matches("0x[0-9a-fA-F]{40}")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
-        }
+        validateIdentity(chainId, address);
         CatalogSearch.Result result = service.token(chainId, address);
         return ResponseEntity.status(result.status() == CatalogSearch.Status.NO_MATCH ? HttpStatus.NOT_FOUND : HttpStatus.OK).body(result);
     }

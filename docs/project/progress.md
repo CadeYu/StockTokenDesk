@@ -2384,3 +2384,16 @@ git diff --check
 将 `CompanyProfileMapper.Row.qualityStatus` 从字符串改为 `CompanyProfileObservation.QualityStatus`。数据库边界直接完成闭集状态转换，`CompanyProfileService` 不再在业务层调用 `valueOf`，公开响应结构保持不变。
 
 验证结果：Java 编译和 `git diff --check` 通过。`CompanyProfilePersistenceTest` 未能连接本地 MySQL，因为当前 shell 没有 `CATALOG_TEST_*` 凭据，失败发生在数据库连接建立前，不是映射断言失败。
+
+## F18.13 · Catalog 身份校验收敛（已完成，2026-12-28）
+
+将 Catalog Controller 的五处链和地址校验收敛到一个边界方法。地址正则现在由命名 `TOKEN_ADDRESS` 常量维护，所有详情、首页、展示资料、公司资料和财报入口使用同一校验路径。
+
+接口路径、状态码和错误文案保持不变。重复打开或新增入口时，不需要复制一套地址校验条件。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
