@@ -2116,3 +2116,25 @@ Activity unavailable. Coverage and freshness unknown. POOL_ACTIVITY_UNAVAILABLE:
 ```sh
 cd frontend && npm run typecheck && npx playwright test tests/pool-tape.spec.ts
 ```
+
+## F17.15 · Rolling Goldsky deployment 与多池真实验收工具（进行中，2026-12-28）
+
+为避免原 deployment 从创世区块回填过慢，本步新增 rolling deployment：
+
+- deployment：`stocktokendesk-rhj-pool-activity-rolling/1.0.1`；
+- 起始区块：`143034890`，对应已核验 RHJ/USDG 池库存的截止区块；
+- V3 生成 365 个静态已核验池数据源；
+- V4 生成 10,907 个已核验 Pool ID 的 USDG 方向映射，并在 `Swap` handler 中先用 `Map.has` 守卫缺失键；
+- 本地 `graph codegen` 和 `graph build` 均通过；
+- Goldsky deployment 已创建并报告 `healthy`，但仍处于历史回填，尚未追平当前链头，因此没有打开 `GOLDSKY_POOL_ACTIVITY_ENABLED`。
+
+新增脚本能力：
+
+- `scripts/verify-goldsky-pool-activity.mjs` 仍支持 `GOLDSKY_POOL_ID` 单池模式；
+- 新增 `GOLDSKY_POOL_IDS` 逗号分隔多池模式；
+- 输出每个池的 `swapCount` 和 `latestSwapAt`，同时输出全局 `indexedBlock`、`freshnessBasis` 和 `freshnessStatus`；
+- GraphQL errors、非法池 ID、缺少 `_meta.block` 或不可证明新鲜度都会失败，不把回填中的空结果当成实时零成交。
+
+2026-12-28 07:49 UTC 左右的真实观察：rolling deployment `1.0.1` 已追到区块 `143039469`，状态为 `healthy`，但对 V3 样本 `0xa9188730fe85be88ad499d7d52b099e800fb0334` 和 V4 样本 `0x387bf619da4d3fb62bb276482693dba1b9b3520f573cabdfe033384a24125982` 的 24h 查询仍为 `swapCount=0`、`freshnessStatus=UNPROVEN`。这只证明 deployment 正在工作，不能证明当前窗口已覆盖。
+
+下一步：继续轮询 deployment，达到当前链头后重新执行 24h/7d、V3/V4 多池验证，再用临时 Spring Boot 端口和浏览器完成 API/UI 验收；在此之前保持静态快照降级。

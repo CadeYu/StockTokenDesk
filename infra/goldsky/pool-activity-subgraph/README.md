@@ -71,8 +71,8 @@ The query response must be checked before enabling the frontend against this pro
 
 ```sh
 GOLDSKY_SUBGRAPH_URL="$GOLDSKY_SUBGRAPH_URL" \
-GOLDSKY_POOL_ID='0xa9188730fe85be88ad499d7d52b099e800fb0334' \
+GOLDSKY_POOL_IDS='0xa9188730fe85be88ad499d7d52b099e800fb0334,0x387bf619da4d3fb62bb276482693dba1b9b3520f573cabdfe033384a24125982' \
 node scripts/verify-goldsky-pool-activity.mjs
 ```
 
-`UNPROVEN` is a failed freshness check, not an empty market. The current deployment returns a nullable `_meta.block.timestamp`; when that happens, the backend only uses the newest Swap timestamp as a conservative freshness anchor. A window with no Swap and no metadata timestamp must remain unavailable.
+`GOLDSKY_POOL_IDS` accepts a comma-separated list; `GOLDSKY_POOL_ID` remains supported for one pool. `UNPROVEN` is a failed freshness check, not an empty market. The current deployment returns a nullable `_meta.block.timestamp`; when that happens, the backend only uses the newest Swap timestamp as a conservative freshness anchor. A window with no Swap and no metadata timestamp must remain unavailable.

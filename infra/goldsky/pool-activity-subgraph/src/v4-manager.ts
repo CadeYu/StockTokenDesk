@@ -1,6 +1,7 @@
 import { Initialize, Swap as SwapEvent } from "../generated/V4PoolManager/PoolManager";
 import { Pool, Swap } from "../generated/schema";
 import { absolute, asBytes, isUsdgPair, USDG } from "./constants";
+import { KNOWN_V4_SETTLEMENT_IS_CURRENCY0 } from "./known-pool-activity";
 
 export function handleInitialize(event: Initialize): void {
   if (!isUsdgPair(event.params.currency0, event.params.currency1)) {
@@ -19,14 +20,19 @@ export function handleInitialize(event: Initialize): void {
 }
 
 export function handleSwap(event: SwapEvent): void {
-  let pool = Pool.load(event.params.id.toHexString());
-  if (pool == null) {
+  let poolId = event.params.id.toHexString();
+  let pool = Pool.load(poolId);
+  let knownPool = KNOWN_V4_SETTLEMENT_IS_CURRENCY0.has(poolId);
+  if (pool == null && !knownPool) {
     return;
   }
+  let settlementIsCurrency0 = knownPool ? KNOWN_V4_SETTLEMENT_IS_CURRENCY0.get(poolId) : false;
 
-  let settlementAmount = pool.token0.equals(USDG) ? absolute(event.params.amount0) : absolute(event.params.amount1);
+  let settlementAmount = pool != null
+    ? pool.token0.equals(USDG) ? absolute(event.params.amount0) : absolute(event.params.amount1)
+    : settlementIsCurrency0 ? absolute(event.params.amount0) : absolute(event.params.amount1);
   let swap = new Swap(event.transaction.hash.toHex() + "-" + event.logIndex.toString());
-  swap.poolId = pool.poolId;
+  swap.poolId = event.params.id.toHexString();
   swap.protocol = "V4";
   swap.timestamp = event.block.timestamp;
   swap.blockNumber = event.block.number;
