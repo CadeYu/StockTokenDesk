@@ -7,6 +7,20 @@ import java.math.BigInteger;
 
 /** Canonical ABI for the two supported exact-input routes. */
 final class RouterCall {
+    private static final int HEX_PREFIX_LENGTH = 2;
+    private static final int ABI_WORD_BYTES = 32;
+    private static final int ABI_WORD_HEX_LENGTH = 64;
+    private static final int V3_BYTE_ARRAY_OFFSET_BYTES = 64;
+    private static final int V4_POOL_KEY_OFFSET_BYTES = 32;
+    private static final int V4_HOOK_DATA_OFFSET_BYTES = 320;
+    private static final int V4_ACTION_INPUTS_OFFSET_BYTES = 64;
+    private static final int V4_ACTIONS_ARRAY_OFFSET_BYTES = 128;
+    private static final int V4_COMMANDS_OFFSET_BYTES = 96;
+    private static final int V4_INPUTS_OFFSET_BYTES = 160;
+    private static final int ZERO_VALUE = 0;
+    private static final int ZERO_FOR_ONE_FALSE = 0;
+    private static final int ZERO_FOR_ONE_TRUE = 1;
+    private static final String NATIVE_TRANSACTION_VALUE = "0x0";
     private static final String EXACT_INPUT_SINGLE_SELECTOR = "04e45aaf";
     private static final String MULTICALL_WITH_DEADLINE_SELECTOR = "5ae401dc";
     private static final String EXECUTE_WITH_DEADLINE_SELECTOR = "3593564c";
@@ -24,16 +38,23 @@ final class RouterCall {
         String amount = word(new BigInteger(raw)), min = word(new BigInteger(minimum));
         String data;
         if (v3) {
-            String swap = EXACT_INPUT_SINGLE_SELECTOR + address(input) + address(output) + word(route.feePips()) + address(account) + amount + min + word(0);
-            data = MULTICALL_WITH_DEADLINE_SELECTOR + word(deadline) + word(64) + byteArray(swap);
+            String swap = EXACT_INPUT_SINGLE_SELECTOR + address(input) + address(output) + word(route.feePips())
+                    + address(account) + amount + min + word(ZERO_VALUE);
+            data = MULTICALL_WITH_DEADLINE_SELECTOR + word(deadline) + word(V3_BYTE_ARRAY_OFFSET_BYTES)
+                    + byteArray(swap);
         } else {
             if (new BigInteger(minimum).bitLength() > 128) throw new IllegalArgumentException("Minimum output exceeds uint128");
             String pool = route.encodedKey();
-            String swap = word(32) + pool + word(route.zeroForOne(buy) ? 1 : 0) + amount + min + word(0) + word(320) + word(0);
-            String actions = word(64) + word(128) + bytes(SWAP_SETTLE_ALL_TAKE_ALL_ACTIONS) + byteArray(swap, address(input) + amount, address(output) + min);
-            data = EXECUTE_WITH_DEADLINE_SELECTOR + word(96) + word(160) + word(deadline) + bytes(V4_SWAP_COMMAND) + byteArray(actions);
+            String swap = word(V4_POOL_KEY_OFFSET_BYTES) + pool
+                    + word(route.zeroForOne(buy) ? ZERO_FOR_ONE_TRUE : ZERO_FOR_ONE_FALSE) + amount + min
+                    + word(ZERO_VALUE) + word(V4_HOOK_DATA_OFFSET_BYTES) + word(ZERO_VALUE);
+            String actions = word(V4_ACTION_INPUTS_OFFSET_BYTES) + word(V4_ACTIONS_ARRAY_OFFSET_BYTES)
+                    + bytes(SWAP_SETTLE_ALL_TAKE_ALL_ACTIONS)
+                    + byteArray(swap, address(input) + amount, address(output) + min);
+            data = EXECUTE_WITH_DEADLINE_SELECTOR + word(V4_COMMANDS_OFFSET_BYTES) + word(V4_INPUTS_OFFSET_BYTES)
+                    + word(deadline) + bytes(V4_SWAP_COMMAND) + byteArray(actions);
         }
-        return new Transaction(account, v3 ? SWAP_ROUTER : UNIVERSAL_ROUTER, "0x0", "0x" + data,
+        return new Transaction(account, v3 ? SWAP_ROUTER : UNIVERSAL_ROUTER, NATIVE_TRANSACTION_VALUE, "0x" + data,
                 "0x" + Integer.toHexString(signingChain));
     }
 
@@ -41,13 +62,16 @@ final class RouterCall {
         StringBuilder offsets = new StringBuilder();
         StringBuilder payload = new StringBuilder();
         for (String value : values) {
-            offsets.append(word(values.length * 32L + payload.length() / 2));
+            offsets.append(word(values.length * (long) ABI_WORD_BYTES + payload.length() / HEX_PREFIX_LENGTH));
             payload.append(bytes(value));
         }
         return word(values.length) + offsets + payload;
     }
-    private static String bytes(String hex) { return word(hex.length() / 2) + hex + "0".repeat((64 - hex.length() % 64) % 64); }
-    private static String address(String hex) { return word(new BigInteger(hex.substring(2), 16)); }
+    private static String bytes(String hex) {
+        int padding = (ABI_WORD_HEX_LENGTH - hex.length() % ABI_WORD_HEX_LENGTH) % ABI_WORD_HEX_LENGTH;
+        return word(hex.length() / HEX_PREFIX_LENGTH) + hex + "0".repeat(padding);
+    }
+    private static String address(String hex) { return word(new BigInteger(hex.substring(HEX_PREFIX_LENGTH), 16)); }
     private static String word(long value) { return word(BigInteger.valueOf(value)); }
-    private static String word(BigInteger value) { return "%064x".formatted(value); }
+    private static String word(BigInteger value) { return ("%0" + ABI_WORD_HEX_LENGTH + "x").formatted(value); }
 }
