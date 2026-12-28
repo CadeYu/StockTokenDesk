@@ -57,6 +57,7 @@ final class PoolActivityAdapter {
         boolean completeCoverage = coverage.stream().allMatch(Boolean::booleanValue);
         PoolActivityStatus status = result.lastIndexedAt().equals(Instant.EPOCH)
                 ? (coverage.stream().anyMatch(Boolean::booleanValue) ? PoolActivityStatus.EMPTY : PoolActivityStatus.SYNCING)
+                : result.recentWindowPending() ? PoolActivityStatus.SYNCING
                 : result.recentWindowStarted() && !result.recentWindowComplete() ? PoolActivityStatus.SYNCING
                 : now.isAfter(result.lastIndexedAt().plus(STALE_AFTER)) ? PoolActivityStatus.STALE
                 : !completeCoverage ? PoolActivityStatus.SYNCING

@@ -62,6 +62,48 @@ class PoolSyncCoordinatorTest {
         }
     }
 
+    @Test
+    void reanchorsAStaleRequestToTheCurrentHourlyWindow() throws Exception {
+        VerifiedRoute route = findAnyRoute();
+        long cutoff = VerifiedRoutes.metadata().cutoffBlock();
+        HttpServer server = rpcServer(cutoff, cutoff + 4_000);
+        try {
+            CapturingJobs jobs = new CapturingJobs();
+            PoolActivityRepository activity = emptyActivityRepository();
+            PoolSyncCoordinator coordinator = new PoolSyncCoordinator(jobs, activity,
+                    new MarketRpc(URI.create("http://127.0.0.1:" + server.getAddress().getPort())),
+                    Runnable::run, 1_000, Clock.fixed(NOW, ZoneOffset.UTC));
+            PoolActivityQuery staleQuery = new PoolActivityQuery(4663, route.stock().address(),
+                    List.of(route.poolId()), NOW.minusSeconds(25 * 3600L), NOW.minusSeconds(3600L), 3600);
+
+            coordinator.ensure(staleQuery, List.of(route));
+
+            PoolSyncJob recent = jobs.jobs.stream()
+                    .filter(job -> job.jobType() == PoolSyncJobType.RECENT)
+                    .findFirst()
+                    .orElseThrow();
+            assertEquals(NOW.minusSeconds(24 * 3600L), recent.windowStart());
+            assertEquals(NOW, recent.windowEnd());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    private static PoolActivityRepository emptyActivityRepository() {
+        return new PoolActivityRepository() {
+            @Override
+            public List<PoolSwapObservation> findSwaps(int chainId, String tokenAddress, List<String> poolIds,
+                    Instant startTime, Instant endTime) { return List.of(); }
+            @Override
+            public List<PoolCheckpointObservation> findCheckpoints(int chainId, List<String> poolIds) {
+                return List.of();
+            }
+            @Override
+            public List<RecentCoverageObservation> findRecentCoverage(int chainId, List<String> poolIds,
+                    Instant windowStart, Instant windowEnd) { return List.of(); }
+        };
+    }
+
     private static VerifiedRoute findAnyRoute() {
         List<VerifiedRoute> routes = VerifiedRoutes.REGISTRY.forStock(4663,
                 "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8");

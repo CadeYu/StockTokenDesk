@@ -46,6 +46,20 @@ class PoolActivityServiceRecentCoverageTest {
     }
 
     @Test
+    void marksTheCurrentTwentyFourHourWindowSyncingWhenOnlyAnOlderCheckpointExists() {
+        List<VerifiedRoute> routes = VerifiedRoutes.REGISTRY.forStock(4663, firstToken());
+        FakeRepository repository = new FakeRepository(List.of(), List.of(
+                new PoolActivityRepository.PoolCheckpointObservation(routes.getFirst().poolId(), 299,
+                        NOW.minusSeconds(3 * 3600L), NOW.minusSeconds(3 * 3600L))));
+        PoolActivityService service = new PoolActivityService(repository, Optional.empty(), fixedClock());
+
+        PoolActivitySnapshot.Window snapshot = service.window(4663, firstToken(), "24h");
+
+        assertEquals(PoolActivityStatus.SYNCING, snapshot.status());
+        assertFalse(snapshot.coverage().stream().allMatch(Boolean::booleanValue));
+    }
+
+    @Test
     void doesNotUseRecentCoverageToCompleteSevenDayWindow() {
         List<VerifiedRoute> routes = VerifiedRoutes.REGISTRY.forStock(4663, firstToken());
         FakeRepository repository = new FakeRepository(coverage(routes, PoolSyncJobStatus.SUCCEEDED,
@@ -84,9 +98,16 @@ class PoolActivityServiceRecentCoverageTest {
 
     private static final class FakeRepository implements PoolActivityRepository {
         private final List<RecentCoverageObservation> coverage;
+        private final List<PoolCheckpointObservation> checkpoints;
 
         private FakeRepository(List<RecentCoverageObservation> coverage) {
+            this(coverage, List.of());
+        }
+
+        private FakeRepository(List<RecentCoverageObservation> coverage,
+                List<PoolCheckpointObservation> checkpoints) {
             this.coverage = List.copyOf(coverage);
+            this.checkpoints = List.copyOf(checkpoints);
         }
 
         @Override
@@ -97,7 +118,7 @@ class PoolActivityServiceRecentCoverageTest {
 
         @Override
         public List<PoolCheckpointObservation> findCheckpoints(int chainId, List<String> poolIds) {
-            return List.of();
+            return checkpoints;
         }
 
         @Override

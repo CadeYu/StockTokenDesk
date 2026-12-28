@@ -2272,3 +2272,21 @@ https://api.goldsky.com/api/public/project_cmy6vyt6g4l3j01tnfkhgez40/subgraphs/s
 最近窗口按整点生成稳定的 `window_start`/`window_end`，因此重复刷新不会按秒创建无穷新任务。最近窗口超过 RPC 单次日志范围时仍按区块分段；API 聚合每个池的 RECENT 成功区间，只有所有分段连续覆盖后才把 24h 标记为完整。7d 不会因为 RECENT 任务完成而被误标为完整。
 
 RECENT 事件与任务完成在同一事务中写入，但 RECENT 不推进全局 checkpoint。旧历史任务仍负责连续 checkpoint，最近窗口完成也不等于全历史完成。checkpoint 额外保存 `last_scanned_at`，覆盖判断使用目标区块的链上时间，而不是任务写入时间，避免刚完成的短任务把 7d 误标为完整。新增测试覆盖：分段未全部成功时保持 `SYNCING`、全部成功后 24h 变为 `AVAILABLE`，以及 7d 不使用 RECENT 覆盖结论。
+
+## F18.6 · 当前 24 小时窗口整点续接（已完成，2026-12-28）
+
+修复整点切换后的窗口续接问题。页面每次按当前 UTC 整点生成 24 小时查询窗口；如果数据库只有上一窗口的 checkpoint，服务现在把当前窗口标记为 `SYNCING`，并异步调用 Coordinator 创建当前整点窗口的 `RECENT` 任务。接口不等待 RPC，先返回已有成交和覆盖缺口。
+
+`PoolActivityResult` 新增 `recentWindowPending`，将“当前 24 小时窗口尚未完成索引”与旧 checkpoint 的时间分开表达。`STALE` 只会为当前 24 小时请求触发续接；7 天请求仍不会因为旧数据过期而误创建最近窗口任务。Coordinator 继续按当前时钟整点生成 `window_start`/`window_end`，数据库唯一键保证重复刷新不会产生重复任务。
+
+新增行为测试覆盖：
+
+- 只有旧 checkpoint 时，当前 24 小时窗口返回 `SYNCING`，不显示完整覆盖；
+- 一个旧窗口请求进入 Coordinator 后，任务窗口被重新锚定到当前整点的最近 24 小时；
+- 现有 RECENT 分段成功、未完成和 7 天隔离行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,PoolActivityServiceRecentCoverageTest,PoolSyncCoordinatorTest test
+```

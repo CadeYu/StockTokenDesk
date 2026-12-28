@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.activity;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
 
@@ -26,5 +27,9 @@ public record PoolActivityQuery(int chainId, String tokenAddress, List<String> p
         if (bucketSeconds <= 0) {
             throw new IllegalArgumentException("bucketSeconds must be positive");
         }
+    }
+
+    public long durationHours() {
+        return startTime.until(endTime, ChronoUnit.HOURS);
     }
 }

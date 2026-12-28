@@ -63,7 +63,7 @@ final class PoolActivityService {
         try {
             PoolActivityResult result = readIndexedActivity(query);
             PoolActivitySnapshot.Window snapshot = PoolActivityAdapter.adapt(query, result, clock.instant(), reviewedPoolIds);
-            if (snapshot.status() == PoolActivityStatus.EMPTY || snapshot.status() == PoolActivityStatus.SYNCING) {
+            if (shouldEnsure(query, snapshot)) {
                 coordinator.ifPresent(value -> value.ensure(query, VerifiedRoutes.REGISTRY.forStock(chainId, address)));
             }
             return snapshot;
@@ -72,6 +72,13 @@ final class PoolActivityService {
             throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "POOL_ACTIVITY_UNAVAILABLE",
                     "Indexed pool activity unavailable", "activity.repository", failure);
         }
+    }
+
+    private static boolean shouldEnsure(PoolActivityQuery query, PoolActivitySnapshot.Window snapshot) {
+        return snapshot.status() == PoolActivityStatus.EMPTY
+                || snapshot.status() == PoolActivityStatus.SYNCING
+                || (query.durationHours() == PoolActivitySnapshot.HOURS_PER_DAY
+                        && snapshot.status() == PoolActivityStatus.STALE);
     }
 
     private PoolActivityResult readIndexedActivity(PoolActivityQuery query) {
@@ -109,8 +116,11 @@ final class PoolActivityService {
                         observation.protocol(), observation.observedAt(), observation.blockNumber(),
                         observation.settlementAmountRaw()))
                 .toList();
+        boolean recentWindowPending = query.durationHours() == PoolActivitySnapshot.HOURS_PER_DAY
+                && !recentWindowComplete;
         return new PoolActivityResult(INDEX_SOURCE, lastIndexedBlock, lastIndexedAt, swaps,
-                PoolActivityFreshnessBasis.INDEXED_BLOCK, recentWindowComplete, recentWindowStarted);
+                PoolActivityFreshnessBasis.INDEXED_BLOCK, recentWindowComplete, recentWindowStarted,
+                recentWindowPending);
     }
 
     private static boolean coversCompleteRecentWindow(

@@ -112,3 +112,16 @@ Worker -> RPC eth_getLogs -> V3/V4 decoder -> MySQL
 - 最近窗口完成不等于全历史完成；`indexed through block` 是 API 已知的最大成功区块，不替代历史 checkpoint 的连续覆盖语义。
 
 不引入 MQ。MySQL 任务表继续承担持久化队列职责，RECENT 优先级通过 SQL `ORDER BY` 表达，跨进程安全仍由租约、唯一键和事务保证。
+
+## 10. 整点窗口续接
+
+24 小时页面查询窗口使用当前 UTC 整点作为 `window_end`。不能使用上一窗口的 checkpoint 时间代替当前窗口的索引状态：整点切换后，上一窗口可能已经有数据，但当前窗口仍未创建任何 `RECENT` 任务。
+
+服务读取当前窗口的 RECENT 覆盖记录，并把状态分成两类：
+
+- `recentWindowComplete`：当前 24 小时窗口的每个池都已由成功分段连续覆盖；
+- `recentWindowPending`：当前 24 小时窗口尚未完整覆盖。旧 checkpoint 不会清除这个状态。
+
+`recentWindowPending` 时，API 立即返回 `SYNCING`，同时异步调用 Coordinator。`STALE` 只作为当前 24 小时窗口的兼容触发条件；7 天查询不会因为旧 checkpoint 过期而创建 RECENT 任务。
+
+Coordinator 不使用页面传入的旧窗口作为 RECENT 的身份。它以自己的当前 UTC 整点重新计算最近 24 小时的 `window_start` 和 `window_end`，再通过数据库唯一键去重。这样页面刷新、并发请求和整点重试都会收敛到同一个任务窗口。
