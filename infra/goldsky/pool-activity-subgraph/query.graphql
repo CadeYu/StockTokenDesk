@@ -1,8 +1,9 @@
-query PoolSwaps($poolIds: [String!], $startTime: BigInt!, $endTime: BigInt!) {
+query PoolSwaps($poolIds: [String!], $startTime: BigInt!, $endTime: BigInt!, $first: Int!, $skip: Int!) {
   swaps(
-    first: 1000
+    first: $first
+    skip: $skip
     where: { poolId_in: $poolIds, timestamp_gte: $startTime, timestamp_lt: $endTime }
-    orderBy: timestamp
+    orderBy: id
     orderDirection: asc
   ) {
     id

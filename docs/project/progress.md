@@ -1951,3 +1951,16 @@ npm run build
 ```
 
 本步只证明 Subgraph manifest、ABI 和映射能够编译，不证明已经连接真实 Goldsky deployment。由于尚未配置真实 endpoint、凭据、schema 和响应 fixture，`GOLDSKY_POOL_ACTIVITY_ENABLED` 继续保持关闭；生产切换仍需先完成 F17.7 的真实 deployment 验证。
+
+
+## F17.7 · Goldsky 历史 Swap 分页与截断保护（进行中，2026-12-28）
+
+复核 Subgraph 查询后发现，固定 `first: 1000` 会在高交易量窗口静默截断结果，页面可能把不完整数据误当成完整覆盖。本步改为：
+
+- Goldsky 查询声明 `$first` 和 `$skip`；
+- 客户端按每页 1000 条继续读取，直到返回不足一页；
+- 最多读取 100 页，超过上限直接返回不可用，不伪造完整结果；
+- Subgraph 查询按唯一实体 `id` 排序，避免同一时间戳的 Swap 在分页边界不稳定；
+- 新增满页分页测试和缺少分页变量的配置校验。
+
+当前改动已完成代码和测试，下一步需要重新执行后端、前端与 Subgraph 全量相关验证，并在真实 Goldsky deployment 上确认 `skip`、`first` 和 `orderBy: id` 均被支持。

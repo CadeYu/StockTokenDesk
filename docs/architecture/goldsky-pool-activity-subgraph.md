@@ -99,7 +99,7 @@ Spring Boot 自己按小时桶聚合 Swap，并根据 `_meta.block.timestamp` �
 
 - `data.swaps` 获取 Swap 实体；
 - `data._meta.block` 获取最后索引区块、索引时间；
-- `poolId_in`、时间范围和升序时间排序由 API 请求参数控制。
+- `poolId_in` 和时间范围由 API 请求参数控制；结果按唯一实体 `id` 升序分页，服务端再按事件时间聚合。
 
 查询不能假设 `data.poolActivity` 这样的自定义聚合根字段。若真实 Goldsky deployment 使用不同实体名或字段名，必须先运行 schema probe，保存真实响应 fixture，再修改客户端契约；不能凭猜测开启生产开关。
 
@@ -129,6 +129,6 @@ npm run build
 
 - 未部署到 Goldsky；
 - 未确认 Robinhood Chain 上该部署的真实 schema 和索引覆盖；
-- `first: 1000` 是当前 MVP 查询上限，生产前需要根据真实池数量和时间窗口验证分页策略；
+- 客户端以每页 1000 条、最多 100 页的上限分页；达到上限会返回不可用，而不是静默丢弃后续 Swap；真实部署前仍需用响应规模验证上限；
 - Subgraph 只记录 USDG 池的 Swap，不提供当前流动性、报价或交易 calldata；
 - 生产凭据不得进入仓库、前端或日志。

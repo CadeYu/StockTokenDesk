@@ -8,7 +8,9 @@ import dev.stocktokendesk.http.ProviderHttp;
 import java.io.IOException;
 import java.net.URI;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -20,9 +22,19 @@ import reactor.core.publisher.Mono;
 class GoldskyPoolActivityClientTest {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final URI ENDPOINT = URI.create("https://goldsky.test/graphql");
-    private static final String QUERY = "query Swaps { swaps { id poolId protocol timestamp blockNumber settlementAmountRaw } _meta { block { number timestamp } } }";
+    private static final String QUERY = "query Swaps($first: Int!, $skip: Int!) { swaps(first: $first, skip: $skip) { id poolId protocol timestamp blockNumber settlementAmountRaw } _meta { block { number timestamp } } }";
     private static final PoolActivityQuery REQUEST = new PoolActivityQuery(4663, "0xToken", List.of("0xPool"),
             Instant.parse("2026-12-24T00:00:00Z"), Instant.parse("2026-12-24T01:00:00Z"), 3600);
+
+    @Test
+    void requiresPaginationVariablesInTheConfiguredQuery() {
+        WebClient.Builder builder = WebClient.builder();
+
+        IllegalArgumentException failure = assertThrows(IllegalArgumentException.class,
+                () -> GoldskyPoolActivityClient.create(builder, JSON, ENDPOINT, "query Swaps { swaps { id } }"));
+
+        assertEquals("graphQlQuery must declare $first and $skip pagination variables", failure.getMessage());
+    }
 
     @Test
     void parsesStandardSwapEntitiesAndMeta() throws Exception {
@@ -93,6 +105,43 @@ class GoldskyPoolActivityClientTest {
         GoldskyPoolActivityResult result = client.query(REQUEST);
 
         assertEquals("9007199254740993", result.swaps().getFirst().settlementAmountRaw());
+    }
+
+    @Test
+    void fetchesAdditionalPagesWhenTheProviderReturnsAFullPage() throws Exception {
+        AtomicInteger requests = new AtomicInteger();
+        WebClient.Builder builder = WebClient.builder().exchangeFunction(request -> {
+            int page = requests.getAndIncrement();
+            String swaps = swapPage(page);
+            String body = "{\"data\":{\"swaps\":" + swaps
+                    + ",\"_meta\":{\"block\":{\"number\":145631520,\"timestamp\":1798073940}}}}";
+            return Mono.just(ClientResponse.create(HttpStatus.OK)
+                    .header(HttpHeaders.CONTENT_TYPE, "application/json")
+                    .body(body)
+                    .build());
+        });
+        GoldskyPoolActivityClient client = GoldskyPoolActivityClient.create(builder, JSON, ENDPOINT, QUERY);
+
+        GoldskyPoolActivityResult result = client.fetch(REQUEST);
+
+        assertEquals(2, requests.get());
+        assertEquals(1000, result.swaps().size());
+    }
+
+    private static String swapPage(int skip) {
+        if (skip != 0) {
+            return "[]";
+        }
+        StringBuilder swaps = new StringBuilder("[");
+        for (int index = 0; index < 1000; index++) {
+            if (index > 0) {
+                swaps.append(',');
+            }
+            swaps.append("{\"id\":\"0xswap-").append(index)
+                    .append("\",\"poolId\":\"0xPool\",\"protocol\":\"V4\",\"timestamp\":1798073940,")
+                    .append("\"blockNumber\":145631520,\"settlementAmountRaw\":\"42\"}");
+        }
+        return swaps.append(']').toString();
     }
 
     @Test

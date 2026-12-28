@@ -18,6 +18,8 @@ public final class GoldskyPoolActivityClient {
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
     private static final int MAX_RESPONSE_BYTES = 32 * 1024 * 1024;
+    private static final int PAGE_SIZE = 1000;
+    private static final int MAX_PAGES = 100;
     private static final Pattern RAW_AMOUNT = Pattern.compile("0|[1-9][0-9]*");
     private static final Pattern INTEGER_TEXT = Pattern.compile("[0-9]+");
 
@@ -42,16 +44,32 @@ public final class GoldskyPoolActivityClient {
     }
 
     public GoldskyPoolActivityResult fetch(PoolActivityQuery query) throws IOException {
-        String payload = requestPayload(query);
-        byte[] response = ProviderHttp.await(client.query(endpoint, payload), REQUEST_TIMEOUT);
-        return parseResponse(response);
+        List<GoldskyPoolActivityResult.Swap> swaps = new ArrayList<>();
+        long lastIndexedBlock = 0;
+        Instant lastIndexedAt = Instant.EPOCH;
+        for (int page = 0; page < MAX_PAGES; page++) {
+            String payload = requestPayload(query, page * PAGE_SIZE);
+            byte[] response = ProviderHttp.await(client.query(endpoint, payload), REQUEST_TIMEOUT);
+            GoldskyPoolActivityResult result = parseResponse(response);
+            if (result.lastIndexedBlock() > lastIndexedBlock) {
+                lastIndexedBlock = result.lastIndexedBlock();
+            }
+            if (result.lastIndexedAt().isAfter(lastIndexedAt)) {
+                lastIndexedAt = result.lastIndexedAt();
+            }
+            swaps.addAll(result.swaps());
+            if (result.swaps().size() < PAGE_SIZE) {
+                return new GoldskyPoolActivityResult("GOLDSKY", lastIndexedBlock, lastIndexedAt, swaps);
+            }
+        }
+        throw new IOException("Goldsky GraphQL pagination limit exceeded");
     }
 
     public GoldskyPoolActivityResult query(PoolActivityQuery query) throws IOException {
         return fetch(query);
     }
 
-    private String requestPayload(PoolActivityQuery query) throws JsonProcessingException {
+    private String requestPayload(PoolActivityQuery query, int skip) throws JsonProcessingException {
         ObjectNode variables = objectMapper.createObjectNode();
         variables.put("chainId", query.chainId());
         variables.put("tokenAddress", query.tokenAddress());
@@ -59,6 +77,8 @@ public final class GoldskyPoolActivityClient {
         variables.put("startTime", query.startTime().getEpochSecond());
         variables.put("endTime", query.endTime().getEpochSecond());
         variables.put("bucketSeconds", query.bucketSeconds());
+        variables.put("first", PAGE_SIZE);
+        variables.put("skip", skip);
         ObjectNode request = objectMapper.createObjectNode();
         request.put("query", graphQlQuery);
         request.set("variables", variables);
@@ -159,6 +179,9 @@ public final class GoldskyPoolActivityClient {
     private static String requireQuery(String graphQlQuery) {
         if (graphQlQuery == null || graphQlQuery.isBlank()) {
             throw new IllegalArgumentException("graphQlQuery must not be blank");
+        }
+        if (!graphQlQuery.contains("$first") || !graphQlQuery.contains("$skip")) {
+            throw new IllegalArgumentException("graphQlQuery must declare $first and $skip pagination variables");
         }
         return graphQlQuery;
     }
