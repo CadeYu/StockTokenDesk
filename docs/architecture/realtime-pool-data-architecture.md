@@ -358,13 +358,13 @@ last indexed block
 
 ## 14. 后续顺序
 
-1. 获取 Goldsky 项目 endpoint、访问凭据和实际 schema。
-2. 用 schema 探针确认 query root、V3/V4 实体、Swap 字段和 `_meta` 索引信息。
-3. 用一个已核验 RHJ Token、一个 V3 池和一个 V4 池做只读查询样本。
-4. 保存真实响应 fixture，并把供应商字段映射到 `PoolActivityResult`。
-5. 在开发环境开启 Goldsky，核验 `lastIndexedAt`、覆盖范围和 API 失败语义。
-6. 用浏览器验收当前池状态、历史活动、自动刷新和 `STALE` 状态。
-7. 只有供应商方案无法满足要求时，才建立最小自有索引器。
+1. 获取并验证 Goldsky 项目 endpoint、访问凭据和实际 schema。已完成。
+2. 用 schema 探针确认 query root、V3/V4 实体、Swap 字段和 `_meta` 索引信息。已完成。
+3. 用已核验 RHJ Token、V3 池和 V4 Pool ID 做只读查询样本。已完成。
+4. 保存真实响应 fixture，并把供应商字段映射到 `PoolActivityResult`。已完成。
+5. 部署 rolling Subgraph，等待它追平当前链头后，在临时 Spring Boot 端口开启 Goldsky。
+6. 用浏览器验收 24h、7d、V3/V4、自动刷新、`STALE`、`EMPTY` 和 `UNAVAILABLE` 状态。
+7. 只有 Goldsky 覆盖或延迟无法满足 MVP 时，才建立最小自有索引器。
 
 ## Goldsky 配置边界
 
@@ -377,8 +377,9 @@ Goldsky HTTP Service Client       已完成
 站内 PoolActivity 适配器          已完成
 静态快照 stale 语义               已完成
 Goldsky 来源自动刷新              已完成
-真实 Robinhood Chain endpoint     待配置
-真实 V3/V4 GraphQL schema         待核验
+真实 Robinhood Chain endpoint     已部署
+真实 V3/V4 GraphQL schema         已核验
+rolling deployment 历史回填       进行中
 生产实时数据切换                  待完成
 ```
 
@@ -394,7 +395,7 @@ GOLDSKY_POOL_ACTIVITY_QUERY=<validated GraphQL query>
 
 私有 Goldsky endpoint 还可以设置 `GOLDSKY_SUBGRAPH_API_KEY`。API key 只作为 `Authorization: Bearer` 请求头发送，不进入日志、JSON 响应或前端。未启用或配置不完整时，应用继续使用当前受校验的静态快照，并且不能把该快照称为实时数据。
 
-Robinhood Chain `4663` 已在 Goldsky 官方支持网络列表中标记为支持 Subgraphs，但这只证明网络可用，不证明某个 Uniswap V3/V4 subgraph 已经部署、覆盖目标池或具备所需实体字段。真实 endpoint、schema 和 V3/V4 响应 fixture 已经验证。历史回填完成并通过当前窗口验收后，才能切换 `PoolActivityService` 的生产开关。
+Robinhood Chain `4663` 已在 Goldsky 官方支持网络列表中标记为支持 Subgraphs，但这只证明网络可用，不证明某个 Uniswap V3/V4 subgraph 已经部署、覆盖目标池或具备所需实体字段。真实 endpoint、schema 和 V3/V4 响应 fixture 已经验证。当前 rolling deployment `stocktokendesk-rhj-pool-activity-rolling/1.0.1` 已创建并处于 `healthy`，但仍在从区块 `143034890` 回填；历史回填完成并通过当前窗口验收后，才能切换 `PoolActivityService` 的生产开关。
 
 ## 8. F17.12 运行时配置与真实窗口验收
 
