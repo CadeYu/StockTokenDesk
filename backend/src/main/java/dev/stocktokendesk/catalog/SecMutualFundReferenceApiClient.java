@@ -50,7 +50,7 @@ final class SecMutualFundReferenceApiClient implements SecMutualFundReferenceCli
                 if (!row.isArray() || row.size() < 4) {
                     continue;
                 }
-                String registrantCik = normalizeCik(row.get(0));
+                String registrantCik = SecIdentifierFormat.normalizeCik(row.get(0));
                 String seriesId = text(row.get(1));
                 String classId = text(row.get(2));
                 String ticker = normalizeTicker(row.get(3));
@@ -67,17 +67,6 @@ final class SecMutualFundReferenceApiClient implements SecMutualFundReferenceCli
         } catch (com.fasterxml.jackson.core.JsonProcessingException malformed) {
             throw new IOException("SEC mutual fund reference is not valid JSON", malformed);
         }
-    }
-
-    private static String normalizeCik(JsonNode value) {
-        if (!value.isIntegralNumber() || !value.canConvertToLong()) {
-            return null;
-        }
-        long number = value.longValue();
-        if (number < 0 || number > 9_999_999_999L) {
-            return null;
-        }
-        return String.format(Locale.ROOT, "%010d", number);
     }
 
     private static String normalizeTicker(JsonNode value) {

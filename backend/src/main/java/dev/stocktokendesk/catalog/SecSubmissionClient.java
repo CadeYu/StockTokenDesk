@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.time.Duration;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.service.annotation.GetExchange;
@@ -39,8 +38,9 @@ final class SecSubmissionClient {
                 || !root.path("data").isArray()) throw new IOException("Invalid SEC exchange directory");
         Map<SecCompanyMapper.Target, String> result = new HashMap<>();
         for (JsonNode row : root.path("data")) {
-            if (!row.path(0).isIntegralNumber() || !row.path(2).isTextual() || !row.path(3).isTextual()) continue;
-            String cik = String.format(Locale.ROOT, "%010d", row.get(0).longValue());
+            if (!row.path(2).isTextual() || !row.path(3).isTextual()) continue;
+            String cik = SecIdentifierFormat.normalizeCik(row.path(0));
+            if (cik == null) continue;
             result.merge(new SecCompanyMapper.Target(cik, row.get(2).textValue()), row.get(3).textValue(),
                     (first, next) -> first.equals(next) ? first : "");
         }
