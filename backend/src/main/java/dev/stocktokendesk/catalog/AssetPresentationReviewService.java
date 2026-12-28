@@ -123,12 +123,12 @@ final class AssetPresentationReviewService {
                                                     List<AssetPresentationReviewMapper.EventRow> events) {
         List<AssetPresentationReview.Event> history = new java.util.ArrayList<>();
         for (AssetPresentationReviewMapper.EventRow event : events) {
-            history.add(new AssetPresentationReview.Event(event.eventId(), event.previousStatus(),
-                    AssetPresentation.ReviewStatus.valueOf(event.nextStatus()), event.reviewer(), event.reason(),
+            history.add(new AssetPresentationReview.Event(event.eventId(), event.previousStatus().name(),
+                    event.nextStatus(), event.reviewer(), event.reason(),
                     event.occurredAt().toInstant()));
         }
         return new AssetPresentationReview(row.chainId(), row.contractAddress(), row.ticker(), row.companyName(),
-                AssetPresentation.ReviewStatus.valueOf(row.reviewStatus()), row.sourceName(), row.sourceUrl(),
+                row.reviewStatus(), row.sourceName(), row.sourceUrl(),
                 toInstant(row.reviewedAt()), row.reviewedBy(), toInstant(row.updatedAt()), history);
     }
 

@@ -6,12 +6,12 @@ import org.apache.ibatis.annotations.Param;
 
 interface AssetPresentationReviewMapper {
     record QueueRow(int chainId, String contractAddress, String ticker, String companyName,
-                    String reviewStatus, String sourceName, String sourceUrl, Timestamp reviewedAt,
+                    AssetPresentation.ReviewStatus reviewStatus, String sourceName, String sourceUrl, Timestamp reviewedAt,
                     String reviewedBy, Timestamp updatedAt) {
     }
 
-    record EventRow(long eventId, int chainId, String contractAddress, String previousStatus,
-                    String nextStatus, String reviewer, String reason, Timestamp occurredAt) {
+    record EventRow(long eventId, int chainId, String contractAddress, AssetPresentation.ReviewStatus previousStatus,
+                    AssetPresentation.ReviewStatus nextStatus, String reviewer, String reason, Timestamp occurredAt) {
     }
 
     List<QueueRow> queue();
