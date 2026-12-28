@@ -2542,3 +2542,14 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=AssetPresentationReviewServiceTest test
 ```
+
+## F18.25 · SEC 来源 URL 默认值复用（已完成，2026-12-29）
+
+将公司证券目录和共同基金目录同步服务中的来源 URL 改为复用 `SecHttpDefaults`。HTTP Client、同步服务和证据记录现在共享同一份 SEC URL 默认值，避免数据来源标识与实际请求地址漂移。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
