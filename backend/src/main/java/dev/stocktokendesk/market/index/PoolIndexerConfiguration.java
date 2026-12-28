@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -27,7 +28,8 @@ class PoolIndexerConfiguration {
 
     @Bean
     PoolSyncCoordinator poolSyncCoordinator(PoolSyncJobRepository jobs, PoolActivityRepository activity,
-            MarketRpc rpc, Executor executor, @Value("${POOL_INDEXER_MAX_BLOCK_RANGE:2000}") long maxBlockRange) {
+            MarketRpc rpc, @Qualifier("poolIndexerExecutor") Executor executor,
+            @Value("${POOL_INDEXER_MAX_BLOCK_RANGE:2000}") long maxBlockRange) {
         return new PoolSyncCoordinator(jobs, activity, rpc, executor, maxBlockRange);
     }
 
