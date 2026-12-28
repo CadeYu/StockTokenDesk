@@ -17,7 +17,7 @@ StockTokenDesk 把“当前池状态”和“历史活动”分成两条数据�
 页面：Next.js -> Spring Boot API
 ```
 
-MVP 不使用 Goldsky、The Graph、Kafka、RabbitMQ 或 Redis Streams。MySQL 既是历史账本，也是持久化任务队列。未来数据规模超过单体 Worker 的边界时，可以在任务表和 RPC 扫描器之间增加 MQ，不改变 API 和领域模型。
+MVP 不使用第三方托管索引、Kafka、RabbitMQ 或 Redis Streams。MySQL 既是历史账本，也是持久化任务队列。未来数据规模超过单体 Worker 的边界时，可以在任务表和 RPC 扫描器之间增加 MQ，不改变 API 和领域模型。
 
 ## 3. 页面打开流程
 
