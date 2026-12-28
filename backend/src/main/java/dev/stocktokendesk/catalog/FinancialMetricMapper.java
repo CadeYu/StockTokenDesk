@@ -6,10 +6,10 @@ import java.util.List;
 import org.apache.ibatis.annotations.Param;
 
 interface FinancialMetricMapper {
-    record Row(Integer chainId, String contractAddress, String metric, String value, String unit,
-               Date periodStart, Date periodEnd, String fiscalPeriod, String source, String sourceType,
+    record Row(Integer chainId, String contractAddress, FinancialMetricObservation.Metric metric, String value, String unit,
+               Date periodStart, Date periodEnd, String fiscalPeriod, String source, FinancialMetricObservation.SourceType sourceType,
                String rawFactName, String accessionNumber, String sourceUrl, Timestamp observedAt,
-               String qualityStatus) {
+               FinancialMetricObservation.QualityStatus qualityStatus) {
     }
 
     record UpsertRow(int chainId, String contractAddress, String metric, String value, String unit,

@@ -36,10 +36,10 @@ final class FinancialMetricService {
 
     private static FinancialMetricObservation toObservation(FinancialMetricMapper.Row row) {
         return new FinancialMetricObservation(row.chainId(), row.contractAddress(),
-                FinancialMetricObservation.Metric.valueOf(row.metric()), row.value(), row.unit(),
-                toLocalDate(row.periodStart()), toLocalDate(row.periodEnd()), row.fiscalPeriod(), row.source(), FinancialMetricObservation.SourceType.valueOf(row.sourceType()),
+                row.metric(), row.value(), row.unit(),
+                toLocalDate(row.periodStart()), toLocalDate(row.periodEnd()), row.fiscalPeriod(), row.source(), row.sourceType(),
                 row.rawFactName(), row.accessionNumber(), row.sourceUrl(), Optional.ofNullable(row.observedAt()).map(timestamp -> timestamp.toInstant()).orElse(null),
-                FinancialMetricObservation.QualityStatus.valueOf(row.qualityStatus()));
+                row.qualityStatus());
     }
 
     private static LocalDate toLocalDate(java.sql.Date date) {
