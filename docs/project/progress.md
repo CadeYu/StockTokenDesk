@@ -2364,3 +2364,17 @@ mvn -q -f backend/pom.xml -Dtest=SecCompanyFactsNormalizerTest,SecCompanyFactsCl
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.11 · 财报覆盖分类的闭集状态收敛（已完成，2026-12-28）
+
+将 `FinancialCoverageMapper.Row` 的证券状态、基金身份状态和证券类型从字符串改为对应枚举。`FinancialCoverageService` 的分类规则现在只比较领域状态，不再通过 `name().equals(...)` 解析闭集值。报表 JSON 仍输出原有字符串字段，保持前端契约不变。
+
+数据库映射仍在边界把 `UNAVAILABLE` 等默认状态转换为枚举。未知证券类型保持 `null`，不会被推断成 ETF 或普通证券。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=FinancialCoverageServiceTest test
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
