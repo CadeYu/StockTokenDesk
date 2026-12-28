@@ -15,7 +15,7 @@ const tape = (page: Page, panel = 'trade') => page.locator(`#${panel}-panel`).ge
 
 type ActivityFault = 'unavailable' | 'foreign pool' | 'wrong duration' | 'missing bucket' | 'short series';
 
-async function openMarket(page: Page, reviewed = leader, fault?: ActivityFault) {
+async function openMarket(page: Page, reviewed = leader, fault?: ActivityFault, source = 'TEST_FIXTURE') {
   const quotes: string[] = [], windows: string[] = [], unexpected: string[] = [];
   await page.route('**/api/**', async route => {
     const req = route.request();
@@ -36,7 +36,7 @@ async function openMarket(page: Page, reviewed = leader, fault?: ActivityFault) 
       const day = window === '24h';
       const activity = {chainId: 4663, token: stock.address, window,
         startTime: day ? '2026-12-15T00:00:00Z' : '2026-12-09T00:00:00Z', endTime: '2026-12-16T00:00:00Z',
-        bucketSeconds: day ? 43200 : 302400, coverage: [true, !day], source: 'TEST_FIXTURE', lastIndexedAt: '2026-12-16T00:00:00Z', status: 'AVAILABLE',
+        bucketSeconds: day ? 43200 : 302400, coverage: [true, !day], source, lastIndexedAt: '2026-12-16T00:00:00Z', status: 'AVAILABLE',
         pools: pools.slice(0, -1).map((p, i) => ({poolId: p.poolId,
           volumeRaw: [String((20 - i) * 1_000_000), day ? '123456789' : '1000000'], swapCount: [1, 1]}))};
       if (windows.length === 1) {
@@ -130,6 +130,17 @@ for (const reviewed of [leader, best]) test(`quotes only visible supported pools
   await page.locator('#trade-refresh').click();
   await expect(page.locator('#trade-status')).toContainText('5 of 5 pools quoted');
   expect([...quotes].sort()).toEqual(pools.slice(8, -1).map(p => p.poolId).sort());
+  expect(unexpected).toEqual([]);
+});
+
+test('Goldsky activity exposes live source controls', async ({page}) => {
+  const {windows, unexpected} = await openMarket(page, leader, undefined, 'GOLDSKY');
+  const region = tape(page);
+  await expect(region.getByRole('status')).toContainText('Source: GOLDSKY');
+  await expect(region.getByRole('button', {name: 'Refresh activity', exact: true})).toBeVisible();
+  await region.getByRole('button', {name: 'Refresh activity', exact: true}).click();
+  await expect(region.getByRole('status')).toContainText('Source: GOLDSKY');
+  expect(windows).toEqual(['24h', '24h']);
   expect(unexpected).toEqual([]);
 });
 
