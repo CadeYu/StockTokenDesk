@@ -14,7 +14,6 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 final class PoolActivityAdapter {
-    private static final Duration STALE_AFTER = Duration.ofHours(2);
     private static final Pattern POOL = Pattern.compile("0x(?:[0-9a-f]{40}|[0-9a-f]{64})");
     private static final Pattern RAW = Pattern.compile("0|[1-9][0-9]{0,99}");
 
@@ -64,7 +63,7 @@ final class PoolActivityAdapter {
                 ? (hasCoverage ? PoolActivityStatus.EMPTY : PoolActivityStatus.SYNCING)
                 : result.recentWindowPending() ? PoolActivityStatus.SYNCING
                 : result.recentWindowStarted() && !result.recentWindowComplete() ? PoolActivityStatus.SYNCING
-                : now.isAfter(result.lastIndexedAt().plus(STALE_AFTER)) ? PoolActivityStatus.STALE
+                : now.isAfter(result.lastIndexedAt().plus(PoolActivitySnapshot.STALE_AFTER)) ? PoolActivityStatus.STALE
                 : !completeCoverage ? PoolActivityStatus.SYNCING
                 : PoolActivityStatus.AVAILABLE;
         return new PoolActivitySnapshot.Window(query.chainId(), query.tokenAddress().toLowerCase(Locale.ROOT),
