@@ -16,7 +16,6 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/admin/asset-presentations")
 final class AssetPresentationReviewController {
-    private static final String ADMIN_TOKEN_HEADER = "X-Asset-Review-Token";
     private final AssetPresentationReviewService service;
 
     AssetPresentationReviewController(AssetPresentationReviewService service) {
@@ -24,7 +23,7 @@ final class AssetPresentationReviewController {
     }
 
     @GetMapping("/queue")
-    List<AssetPresentationReview> queue(@RequestHeader(name = ADMIN_TOKEN_HEADER, required = false) String token)
+    List<AssetPresentationReview> queue(@RequestHeader(name = CatalogHttpHeaders.ASSET_REVIEW_TOKEN, required = false) String token)
             throws SQLException {
         requireToken(token);
         return service.queue();
@@ -32,7 +31,7 @@ final class AssetPresentationReviewController {
 
     @GetMapping("/{chainId}/{address}")
     AssetPresentationReview find(@PathVariable int chainId, @PathVariable String address,
-                                 @RequestHeader(name = ADMIN_TOKEN_HEADER, required = false) String token)
+                                 @RequestHeader(name = CatalogHttpHeaders.ASSET_REVIEW_TOKEN, required = false) String token)
             throws SQLException {
         requireToken(token);
         return service.find(chainId, address);
@@ -41,7 +40,7 @@ final class AssetPresentationReviewController {
     @PostMapping("/{chainId}/{address}/review")
     AssetPresentationReview review(@PathVariable int chainId, @PathVariable String address,
                                    @RequestBody ReviewRequest request,
-                                   @RequestHeader(name = ADMIN_TOKEN_HEADER, required = false) String token)
+                                   @RequestHeader(name = CatalogHttpHeaders.ASSET_REVIEW_TOKEN, required = false) String token)
             throws SQLException {
         requireToken(token);
         AssetPresentation.ReviewStatus targetStatus;

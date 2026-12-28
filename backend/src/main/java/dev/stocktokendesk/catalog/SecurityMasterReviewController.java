@@ -16,7 +16,6 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/admin/security-master-reviews")
 final class SecurityMasterReviewController {
-    private static final String ADMIN_TOKEN_HEADER = "X-Asset-Review-Token";
     private final SecurityMasterReviewService service;
 
     SecurityMasterReviewController(SecurityMasterReviewService service) {
@@ -24,7 +23,7 @@ final class SecurityMasterReviewController {
     }
 
     @GetMapping("/queue")
-    List<SecurityMasterReview> queue(@RequestHeader(name = ADMIN_TOKEN_HEADER, required = false) String token)
+    List<SecurityMasterReview> queue(@RequestHeader(name = CatalogHttpHeaders.ASSET_REVIEW_TOKEN, required = false) String token)
             throws SQLException {
         requireToken(token);
         return service.queue();
@@ -32,7 +31,7 @@ final class SecurityMasterReviewController {
 
     @GetMapping("/{chainId}/{address}")
     SecurityMasterReview find(@PathVariable int chainId, @PathVariable String address,
-                              @RequestHeader(name = ADMIN_TOKEN_HEADER, required = false) String token)
+                              @RequestHeader(name = CatalogHttpHeaders.ASSET_REVIEW_TOKEN, required = false) String token)
             throws SQLException {
         requireToken(token);
         return service.find(chainId, address);
@@ -41,7 +40,7 @@ final class SecurityMasterReviewController {
     @PostMapping("/{chainId}/{address}/review")
     SecurityMasterReview review(@PathVariable int chainId, @PathVariable String address,
                                 @RequestBody SecurityMasterReviewService.ReviewRequest request,
-                                @RequestHeader(name = ADMIN_TOKEN_HEADER, required = false) String token)
+                                @RequestHeader(name = CatalogHttpHeaders.ASSET_REVIEW_TOKEN, required = false) String token)
             throws SQLException {
         requireToken(token);
         return service.review(chainId, address, request);

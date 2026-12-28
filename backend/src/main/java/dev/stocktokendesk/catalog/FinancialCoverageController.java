@@ -11,7 +11,6 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/admin/financial-coverage")
 final class FinancialCoverageController {
-    private static final String ADMIN_TOKEN_HEADER = "X-Asset-Review-Token";
     private final FinancialCoverageService service;
 
     FinancialCoverageController(FinancialCoverageService service) {
@@ -19,7 +18,7 @@ final class FinancialCoverageController {
     }
 
     @GetMapping
-    FinancialCoverageReport report(@RequestHeader(name = ADMIN_TOKEN_HEADER, required = false) String token)
+    FinancialCoverageReport report(@RequestHeader(name = CatalogHttpHeaders.ASSET_REVIEW_TOKEN, required = false) String token)
             throws SQLException {
         if (!service.isAuthorized(token)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Asset review authorization required");
