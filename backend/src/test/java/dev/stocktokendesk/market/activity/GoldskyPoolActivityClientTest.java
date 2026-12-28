@@ -49,7 +49,7 @@ class GoldskyPoolActivityClientTest {
                 }
                 """);
 
-        GoldskyPoolActivityResult result = client.fetch(REQUEST);
+        PoolActivityResult result = client.fetch(REQUEST);
 
         assertEquals("GOLDSKY", result.source());
         assertEquals(145631520L, result.lastIndexedBlock());
@@ -57,6 +57,23 @@ class GoldskyPoolActivityClientTest {
         assertEquals("0xswap-1", result.swaps().getFirst().id());
         assertEquals("0xPool", result.swaps().getFirst().poolId());
         assertEquals("42", result.swaps().getFirst().settlementAmountRaw());
+    }
+
+    @Test
+    void parsesRealGoldskyRobinhoodFixtureWithNullableMetaTimestamp() throws Exception {
+        String response = new String(getClass().getResourceAsStream(
+                "/market/goldsky/pool-activity-response.json").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        GoldskyPoolActivityClient client = client(response);
+
+        PoolActivityResult result = client.fetch(REQUEST);
+
+        assertEquals(112, result.swaps().size());
+        assertEquals(589429L, result.lastIndexedBlock());
+        assertEquals(Instant.ofEpochSecond(1782830696L), result.lastIndexedAt());
+        assertEquals("V3", result.swaps().stream().filter(swap -> swap.protocol().equals("V3")).findFirst()
+                .orElseThrow().protocol());
+        assertEquals("V4", result.swaps().stream().filter(swap -> swap.protocol().equals("V4")).findFirst()
+                .orElseThrow().protocol());
     }
 
     @Test
@@ -102,7 +119,7 @@ class GoldskyPoolActivityClientTest {
                 }
                 """);
 
-        GoldskyPoolActivityResult result = client.query(REQUEST);
+        PoolActivityResult result = client.query(REQUEST);
 
         assertEquals("9007199254740993", result.swaps().getFirst().settlementAmountRaw());
     }
@@ -122,7 +139,7 @@ class GoldskyPoolActivityClientTest {
         });
         GoldskyPoolActivityClient client = GoldskyPoolActivityClient.create(builder, JSON, ENDPOINT, QUERY);
 
-        GoldskyPoolActivityResult result = client.fetch(REQUEST);
+        PoolActivityResult result = client.fetch(REQUEST);
 
         assertEquals(2, requests.get());
         assertEquals(1000, result.swaps().size());

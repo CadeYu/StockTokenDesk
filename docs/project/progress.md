@@ -2010,3 +2010,55 @@ goldsky subgraph deploy stocktokendesk-rhj-pool-activity/1.0.0 --path .
 ```
 
 本步没有自动登录、没有写入 token、没有执行部署。生产切换仍需项目凭据和真实 deployment endpoint。
+
+
+## F17.10 · Goldsky 真实 deployment 与响应契约验收（进行中，2026-12-28）
+
+本步已完成 Goldsky 登录和首次部署：
+
+- Goldsky CLI `13.21.2` 登录到 `Default Project`；
+- deployment 名称为 `stocktokendesk-rhj-pool-activity/1.0.0`；
+- Goldsky 返回的 GraphQL endpoint 为：
+
+```text
+https://api.goldsky.com/api/public/project_cmy6vyt6g4l3j01tnfkhgez40/subgraphs/stocktokendesk-rhj-pool-activity/1.0.0/gn
+```
+
+- deployment 的链标识为 `robinhood-mainnet`；
+- 真实 schema 暴露 `pools`、`swaps` 和 `_meta`；
+- 已用一个 V3 池 `0xa9188730fe85be88ad499d7d52b099e800fb0334` 和一个 V4 Pool ID `0x387bf619da4d3fb62bb276482693dba1b9b3520f573cabdfe033384a24125982` 查询到真实 Swap；
+- 真实响应 fixture 保存到 `backend/src/test/resources/market/goldsky/`；
+- 发现 `_meta.block.timestamp` 在该 deployment 返回 `null`，客户端已改为在非空 Swap 响应中使用最大事件时间作为新鲜度锚点；空页仍拒绝，避免伪造索引时间。
+
+已通过：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=GoldskyPoolActivityClientTest test
+```
+
+当前仍未完成：
+
+- deployment 正在历史回填，尚未达到当前链头；
+- `GOLDSKY_POOL_ACTIVITY_ENABLED` 仍为 `false`；
+- 需要等待同步后，用 Spring Boot API 和浏览器验证当前 24h、7d、V3/V4、失败和 `STALE` 状态。
+
+
+## F17.11 · 抽象池活动索引供应商边界（已完成，2026-12-28）
+
+本步把 Goldsky 从业务服务中隔离：
+
+- 新增 `PoolActivityProvider`，作为历史池活动索引的稳定接口；
+- 新增通用 `PoolActivityResult` 和 `PoolActivityResult.Swap`，不携带 GraphQL 或 Goldsky 类型；
+- `GoldskyPoolActivityClient` 只负责实现 provider、请求 GraphQL 和解析供应商响应；
+- `PoolActivityService` 只依赖 `PoolActivityProvider`；
+- `PoolActivityAdapter` 只消费通用结果；
+- 新增服务级测试，证明业务服务可以使用非 Goldsky provider。
+
+未来迁移到其他索引服务时，替换边界外的 provider adapter 即可。Controller、业务服务、页面 API 和站内活动模型不需要跟着供应商改名。
+
+验证：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,GoldskyPoolActivityClientTest,GoldskySchemaProbeTest,PoolActivitySnapshotTest test
+```

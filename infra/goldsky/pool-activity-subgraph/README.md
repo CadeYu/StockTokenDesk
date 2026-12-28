@@ -11,7 +11,7 @@ Subgraph 不负责识别 RHJ 发行方。Spring Boot 仍然使用自己的 RHJ �
 
 `Swap.settlementAmountRaw` 是按 USDG 最小单位计算的绝对成交数量。API 不使用 token0/token1 的混合数量来替代 USDG 成交量。
 
-`_meta.block` 用于计算历史覆盖和数据新鲜度。
+`_meta.block.number` 用于记录索引区块。Robinhood deployment 当前返回 `_meta.block.timestamp = null`，客户端优先使用该字段，缺失时使用本页 Swap 的最大事件时间。空页没有可证明的索引时间，客户端会拒绝该响应。
 
 ## 本地检查
 
@@ -44,4 +44,10 @@ npm run build
 7. 确认 `query.graphql` 的 `$first`、`$skip` 和 `orderBy: id` 在真实 deployment 中可用。
 8. 把验证后的查询文本设置为 `GOLDSKY_POOL_ACTIVITY_QUERY`，再运行后端 schema probe 和定向测试。
 
-没有 endpoint、凭据和真实响应 fixture 前，不打开生产 `GOLDSKY_POOL_ACTIVITY_ENABLED`。
+当前已部署并验证的 endpoint：
+
+```text
+https://api.goldsky.com/api/public/project_cmy6vyt6g4l3j01tnfkhgez40/subgraphs/stocktokendesk-rhj-pool-activity/1.0.0/gn
+```
+
+真实响应 fixture 位于 `backend/src/test/resources/market/goldsky/`。deployment 仍在历史回填，完成同步和当前窗口浏览器验收前，不打开生产 `GOLDSKY_POOL_ACTIVITY_ENABLED`。

@@ -13,7 +13,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 @ConditionalOnProperty(name = "GOLDSKY_POOL_ACTIVITY_ENABLED", havingValue = "true")
 class GoldskyActivityConfiguration {
     @Bean
-    GoldskyPoolActivityClient goldskyPoolActivityClient(Environment environment, WebClient.Builder builder,
+    PoolActivityProvider poolActivityProvider(Environment environment, WebClient.Builder builder,
                                                          ObjectMapper objectMapper) {
         String endpointValue = required(environment, "GOLDSKY_SUBGRAPH_URL");
         String query = required(environment, "GOLDSKY_POOL_ACTIVITY_QUERY");

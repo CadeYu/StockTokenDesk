@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.web.reactive.function.client.WebClient;
 
-public final class GoldskyPoolActivityClient {
+public final class GoldskyPoolActivityClient implements PoolActivityProvider {
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
     private static final int MAX_RESPONSE_BYTES = 32 * 1024 * 1024;
@@ -43,14 +43,14 @@ public final class GoldskyPoolActivityClient {
         return new GoldskyPoolActivityClient(client, objectMapper, endpoint, graphQlQuery);
     }
 
-    public GoldskyPoolActivityResult fetch(PoolActivityQuery query) throws IOException {
-        List<GoldskyPoolActivityResult.Swap> swaps = new ArrayList<>();
+    public PoolActivityResult fetch(PoolActivityQuery query) throws IOException {
+        List<PoolActivityResult.Swap> swaps = new ArrayList<>();
         long lastIndexedBlock = 0;
         Instant lastIndexedAt = Instant.EPOCH;
         for (int page = 0; page < MAX_PAGES; page++) {
             String payload = requestPayload(query, page * PAGE_SIZE);
             byte[] response = ProviderHttp.await(client.query(endpoint, payload), REQUEST_TIMEOUT);
-            GoldskyPoolActivityResult result = parseResponse(response);
+            PoolActivityResult result = parseResponse(response);
             if (result.lastIndexedBlock() > lastIndexedBlock) {
                 lastIndexedBlock = result.lastIndexedBlock();
             }
@@ -59,13 +59,13 @@ public final class GoldskyPoolActivityClient {
             }
             swaps.addAll(result.swaps());
             if (result.swaps().size() < PAGE_SIZE) {
-                return new GoldskyPoolActivityResult("GOLDSKY", lastIndexedBlock, lastIndexedAt, swaps);
+                return new PoolActivityResult("GOLDSKY", lastIndexedBlock, lastIndexedAt, swaps);
             }
         }
         throw new IOException("Goldsky GraphQL pagination limit exceeded");
     }
 
-    public GoldskyPoolActivityResult query(PoolActivityQuery query) throws IOException {
+    public PoolActivityResult query(PoolActivityQuery query) throws IOException {
         return fetch(query);
     }
 
@@ -85,7 +85,7 @@ public final class GoldskyPoolActivityClient {
         return objectMapper.writeValueAsString(request);
     }
 
-    private GoldskyPoolActivityResult parseResponse(byte[] response) throws IOException {
+    private PoolActivityResult parseResponse(byte[] response) throws IOException {
         JsonNode document;
         try {
             document = objectMapper.readTree(response);
@@ -120,12 +120,24 @@ public final class GoldskyPoolActivityClient {
             throw invalidShape();
         }
         long lastIndexedBlock = requiredLong(block, "number");
-        Instant lastIndexedAt = Instant.ofEpochSecond(requiredLong(block, "timestamp"));
-        return new GoldskyPoolActivityResult("GOLDSKY", lastIndexedBlock, lastIndexedAt, requiredSwaps(swaps));
+        List<PoolActivityResult.Swap> parsedSwaps = requiredSwaps(swaps);
+        Instant lastIndexedAt = indexedAt(block, parsedSwaps);
+        return new PoolActivityResult("GOLDSKY", lastIndexedBlock, lastIndexedAt, parsedSwaps);
     }
 
-    private static List<GoldskyPoolActivityResult.Swap> requiredSwaps(JsonNode values) throws IOException {
-        List<GoldskyPoolActivityResult.Swap> result = new ArrayList<>();
+    private static Instant indexedAt(JsonNode block, List<PoolActivityResult.Swap> swaps) throws IOException {
+        JsonNode timestamp = block.get("timestamp");
+        if (timestamp != null && !timestamp.isNull()) {
+            return Instant.ofEpochSecond(requiredLong(block, "timestamp"));
+        }
+        return swaps.stream()
+                .map(PoolActivityResult.Swap::observedAt)
+                .max(Instant::compareTo)
+                .orElseThrow(GoldskyPoolActivityClient::invalidShape);
+    }
+
+    private static List<PoolActivityResult.Swap> requiredSwaps(JsonNode values) throws IOException {
+        List<PoolActivityResult.Swap> result = new ArrayList<>();
         for (JsonNode value : values) {
             if (!value.isObject()) {
                 throw invalidShape();
@@ -139,7 +151,7 @@ public final class GoldskyPoolActivityClient {
             if (!RAW_AMOUNT.matcher(settlementAmountRaw).matches()) {
                 throw invalidShape();
             }
-            result.add(new GoldskyPoolActivityResult.Swap(id, poolId, protocol, observedAt, blockNumber,
+            result.add(new PoolActivityResult.Swap(id, poolId, protocol, observedAt, blockNumber,
                     settlementAmountRaw));
         }
         return List.copyOf(result);

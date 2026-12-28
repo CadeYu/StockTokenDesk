@@ -25,7 +25,7 @@ import org.springframework.stereotype.Service;
 final class PoolActivityService {
     private final String snapshotFile;
     private final Clock clock;
-    private final GoldskyPoolActivityClient goldskyClient;
+    private final PoolActivityProvider activityProvider;
     private volatile PoolActivitySnapshot loaded;
 
     PoolActivityService(@Value("${POOL_ACTIVITY_SNAPSHOT:}") String snapshotFile) {
@@ -34,18 +34,18 @@ final class PoolActivityService {
 
     @Autowired
     PoolActivityService(@Value("${POOL_ACTIVITY_SNAPSHOT:}") String snapshotFile,
-            Optional<GoldskyPoolActivityClient> goldskyClient) {
-        this(snapshotFile, Clock.systemUTC(), goldskyClient.orElse(null));
+            Optional<PoolActivityProvider> activityProvider) {
+        this(snapshotFile, Clock.systemUTC(), activityProvider.orElse(null));
     }
 
     PoolActivityService(String snapshotFile, Clock clock) {
         this(snapshotFile, clock, null);
     }
 
-    PoolActivityService(String snapshotFile, Clock clock, GoldskyPoolActivityClient goldskyClient) {
+    PoolActivityService(String snapshotFile, Clock clock, PoolActivityProvider activityProvider) {
         this.snapshotFile = snapshotFile;
         this.clock = clock;
-        this.goldskyClient = goldskyClient;
+        this.activityProvider = activityProvider;
     }
 
     PoolActivitySnapshot.Window window(int chainId, String token, String window) {
@@ -58,7 +58,7 @@ final class PoolActivityService {
             case "7d" -> PoolActivitySnapshot.HOURS_PER_WEEK;
             default -> throw new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_WINDOW", "Choose 24h or 7d", "activity.window", null);
         };
-        if (goldskyClient != null) {
+        if (activityProvider != null) {
             return liveWindow(chainId, address, window, hours);
         }
         PoolActivitySnapshot current = loaded;
@@ -74,11 +74,11 @@ final class PoolActivityService {
                 PoolActivitySnapshot.HOUR_SECONDS);
         Set<String> reviewedPoolIds = poolIds.stream().collect(Collectors.toUnmodifiableSet());
         try {
-            GoldskyPoolActivityResult result = goldskyClient.fetch(query);
-            return GoldskyPoolActivityAdapter.adapt(query, result, clock.instant(), reviewedPoolIds);
+            PoolActivityResult result = activityProvider.fetch(query);
+            return PoolActivityAdapter.adapt(query, result, clock.instant(), reviewedPoolIds);
         } catch (IOException | RuntimeException failure) {
             throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "POOL_ACTIVITY_UNAVAILABLE",
-                    "Pool activity provider unavailable", "activity.goldsky", failure);
+                    "Pool activity provider unavailable", "activity.provider", failure);
         }
     }
 

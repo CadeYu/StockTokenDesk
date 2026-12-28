@@ -32,7 +32,7 @@ MVP 选用 **Goldsky Subgraph** 作为历史成交和图表的索引方案。这
 - Spring Boot 通过 HTTP Service Client 调用 Goldsky，不让浏览器直接暴露第三方 endpoint；
 - 当前池价格、tick、流动性和交易前报价仍然直接读取 RPC 或调用 Uniswap 合约。
 
-这个方案已经确定为目标架构，但真实 endpoint、V3/V4 schema、Robinhood Chain `4663` 覆盖和数据延迟仍需 F17.1 验收。验收完成前，不能把内置快照称为 Goldsky 实时数据。
+这个方案已经确定为目标架构。Goldsky deployment 和标准实体 schema 已经获得真实响应证据，但 deployment 仍在历史回填，数据延迟和当前窗口浏览器验收完成前，不能把内置快照称为 Goldsky 实时数据。
 
 ## 3. 删除的复杂度
 
@@ -47,7 +47,7 @@ MVP 选用 **Goldsky Subgraph** 作为历史成交和图表的索引方案。这
 | RPC 日志扫描 Worker | 删除 | 避免维护限流、分段扫描和恢复逻辑 |
 | Kafka、Flink、ClickHouse | 删除 | 当前数据量和查询模式不需要 |
 | WebSocket 推送 | 延后 | 先用短轮询和明确的新鲜度 |
-| 统一多供应商抽象 | 延后 | 第一个真实供应商接入前不创建空接口 |
+| 统一多供应商抽象 | 已完成 | `PoolActivityProvider` 隔离索引供应商，Goldsky 只是一个 adapter |
 
 如果 Goldsky Subgraph 无法覆盖 Robinhood Chain，或其覆盖和延迟无法满足页面需求，才重新评估一个只覆盖 RHJ/USDG、V3/V4 Swap 的最小索引器。这个索引器不是当前架构的默认组成部分。
 
@@ -77,7 +77,7 @@ flowchart TB
 
     subgraph Sources[External data sources]
         RPC[RPC provider]
-        INDEXER[Goldsky Subgraph<br/>endpoint to be verified]
+        INDEXER[Activity provider]
         CHAIN[Robinhood Chain 4663<br/>Uniswap V3 and V4]
     end
 
@@ -119,7 +119,8 @@ flowchart LR
 ```
 
 - RPC 是当前池状态的来源，不负责提供页面历史图表。
-- Goldsky Subgraph 是已经选定的历史成交和聚合数据来源。Spring Boot 已接入可选的 HTTP Service Client、结果适配器和新鲜度状态；在真实 endpoint、schema、V3/V4 覆盖和延迟核验完成前，生产环境仍保持静态快照降级，不视为已启用实时数据。
+- 历史索引通过 `PoolActivityProvider` 接入。Goldsky 是当前实现，未来可以替换为其他索引服务或自建 Worker，而不改变 `PoolActivityService`、站内活动模型或前端 API。
+- Goldsky Subgraph 是当前历史成交和聚合数据来源。Spring Boot 通过 Goldsky adapter、结果适配器和新鲜度状态接入；真实 endpoint 已部署，但同步和浏览器验收完成前，生产环境仍保持静态快照降级，不视为已启用实时数据。
 - MySQL 是应用已发布资产资料的来源，不是链上池状态的来源。
 - API 是唯一的业务过滤和对外展示边界。
 
@@ -147,7 +148,7 @@ V3 使用池地址读取状态。V4 使用 Pool ID 和已核验的 PoolManager �
 
 ## 6. 历史成交
 
-历史成交使用 Goldsky Subgraph。Spring Boot 已具备可选的 HTTP Service Client 和站内适配边界；在真实 endpoint、schema 和 V3/V4 覆盖核验完成前，生产环境继续使用明确标记为 `STALE` 的静态快照。Goldsky 返回标准 `swaps` 实体和 `_meta` 区块信息，StockTokenDesk API 在边界校验后按小时聚合，不依赖供应商提供不存在的自定义 `poolActivity` 根字段。StockTokenDesk 只查询 RHJ Token 和 USDG 的目标池，并在 API 边界重新核对：
+历史成交通过 `PoolActivityProvider` 接入，当前实现是 Goldsky Subgraph。Spring Boot 已具备 HTTP Service Client 和站内适配边界；deployment 仍在历史回填且尚未完成当前窗口浏览器验收，生产环境继续使用明确标记为 `STALE` 的静态快照。Goldsky 返回标准 `swaps` 实体和 `_meta` 区块信息，StockTokenDesk API 在边界校验后按小时聚合，不依赖供应商提供不存在的自定义 `poolActivity` 根字段。StockTokenDesk 只查询 RHJ Token 和 USDG 的目标池，并在 API 边界重新核对：
 
 - 链必须是 Robinhood Chain `4663`。
 - Token 必须来自 RHJ 目录。
@@ -203,7 +204,7 @@ sequenceDiagram
     API-->>Browser: Activity data plus status and timestamps
 ```
 
-Goldsky Subgraph 查询结果必须携带标准 `_meta.block.number` 和 `_meta.block.timestamp`。每条 `Swap` 实体必须包含池身份、协议、事件时间、区块号和已按 USDG 精度转换的 `settlementAmountRaw`。API 根据 `_meta` 时间计算覆盖桶，再聚合成页面需要的成交量和 Swap 数量。`24h` 是查询窗口，不等于数据一定已经覆盖到当前时刻。
+供应商结果必须携带可用的索引区块号。若 `_meta.block.timestamp` 为空，adapter 使用当前响应中最大 Swap 事件时间作为新鲜度锚点；空响应不能伪造索引时间。每条 `Swap` 实体必须包含池身份、协议、事件时间、区块号和已按 USDG 精度转换的 `settlementAmountRaw`。API 根据 `_meta` 时间计算覆盖桶，再聚合成页面需要的成交量和 Swap 数量。`24h` 是查询窗口，不等于数据一定已经覆盖到当前时刻。
 
 ### 7.3 一次市场页请求的合并流程
 
@@ -393,4 +394,4 @@ GOLDSKY_POOL_ACTIVITY_QUERY=<validated GraphQL query>
 
 私有 Goldsky endpoint 还可以设置 `GOLDSKY_SUBGRAPH_API_KEY`。API key 只作为 `Authorization: Bearer` 请求头发送，不进入日志、JSON 响应或前端。未启用或配置不完整时，应用继续使用当前受校验的静态快照，并且不能把该快照称为实时数据。
 
-Robinhood Chain `4663` 已在 Goldsky 官方支持网络列表中标记为支持 Subgraphs，但这只证明网络可用，不证明某个 Uniswap V3/V4 subgraph 已经部署、覆盖目标池或具备所需实体字段。真实 endpoint、schema、历史覆盖和索引延迟仍需用实际响应 fixture 验证后，才能切换 `PoolActivityService`。
+Robinhood Chain `4663` 已在 Goldsky 官方支持网络列表中标记为支持 Subgraphs，但这只证明网络可用，不证明某个 Uniswap V3/V4 subgraph 已经部署、覆盖目标池或具备所需实体字段。真实 endpoint、schema 和 V3/V4 响应 fixture 已经验证。历史回填完成并通过当前窗口验收后，才能切换 `PoolActivityService` 的生产开关。

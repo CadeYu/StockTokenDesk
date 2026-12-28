@@ -12,16 +12,16 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-final class GoldskyPoolActivityAdapter {
+final class PoolActivityAdapter {
     private static final Duration STALE_AFTER = Duration.ofHours(2);
     private static final Pattern POOL = Pattern.compile("0x(?:[0-9a-f]{40}|[0-9a-f]{64})");
     private static final Pattern RAW = Pattern.compile("0|[1-9][0-9]{0,99}");
     private static final Set<String> PROTOCOLS = Set.of("V3", "V4");
 
-    private GoldskyPoolActivityAdapter() {
+    private PoolActivityAdapter() {
     }
 
-    static PoolActivitySnapshot.Window adapt(PoolActivityQuery query, GoldskyPoolActivityResult result, Instant now,
+    static PoolActivitySnapshot.Window adapt(PoolActivityQuery query, PoolActivityResult result, Instant now,
             Set<String> reviewedPoolIds) {
         int bucketCount = bucketCount(query);
         Map<String, MutablePool> pools = new HashMap<>();
@@ -29,7 +29,7 @@ final class GoldskyPoolActivityAdapter {
         Instant coverageEnd = result.lastIndexedAt().isBefore(query.endTime()) ? result.lastIndexedAt() : query.endTime();
         List<Boolean> coverage = coverage(query, coverageEnd, bucketCount);
 
-        for (GoldskyPoolActivityResult.Swap swap : result.swaps()) {
+        for (PoolActivityResult.Swap swap : result.swaps()) {
             String poolId = swap.poolId().toLowerCase(Locale.ROOT);
             String protocol = swap.protocol().toUpperCase(Locale.ROOT);
             if (!POOL.matcher(poolId).matches() || !reviewedPoolIds.contains(poolId) || !PROTOCOLS.contains(protocol)
@@ -90,7 +90,7 @@ final class GoldskyPoolActivityAdapter {
     }
 
     private static IllegalArgumentException invalidResult() {
-        return new IllegalArgumentException("Invalid Goldsky pool activity result");
+        return new IllegalArgumentException("Invalid pool activity result");
     }
 
     private static final class MutablePool {
