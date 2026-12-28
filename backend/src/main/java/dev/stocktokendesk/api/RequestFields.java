@@ -4,7 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import org.springframework.http.HttpMethod;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerMapping;
 
@@ -12,13 +12,16 @@ final class RequestFields {
     static final String BODY = RequestFields.class.getName() + ".body";
     private static final List<String> QUERY = List.of("q", "direction", "amountInRaw", "slippageBps", "height", "fromBlock",
             "toBlock", "fromTime", "toTime", "lower", "upper", "blockHash", "transactionHash");
-    private static final Set<String> METHODS = Set.of("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE");
+    private static final String OTHER_METHOD = "OTHER";
 
     private RequestFields() {}
 
     static String method(HttpServletRequest request) {
-        String method = request.getMethod();
-        return METHODS.contains(method) ? method : "OTHER";
+        try {
+            return HttpMethod.valueOf(request.getMethod()).name();
+        } catch (IllegalArgumentException invalid) {
+            return OTHER_METHOD;
+        }
     }
 
     static String path(HttpServletRequest request) {
@@ -38,7 +41,7 @@ final class RequestFields {
 
     static Map<String, String> parameters(HttpServletRequest request) {
         Map<String, String> fields = new LinkedHashMap<>();
-        if ("GET".equals(request.getMethod())) {
+        if (HttpMethod.GET.matches(request.getMethod())) {
             for (String key : QUERY) {
                 String input = request.getParameter(key);
                 if (input != null) fields.put(key, value(key, input));
