@@ -2476,3 +2476,26 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=FinancialCoverageServiceTest test
 ```
+
+## F18.19 · Asset Presentation 审核历史状态类型化（已完成，2026-12-29）
+
+将审核队列和不可变事件历史的数据库读模型状态改为 `AssetPresentation.ReviewStatus`。审核服务直接消费枚举，只有 HTTP 请求和数据库写入参数保留字符串边界；对外事件 JSON 仍输出原有字符串字段。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=AssetPresentationReviewServiceTest test
+```
+
+## F18.20 · Catalog CLI 命令常量化（已完成，2026-12-29）
+
+将 `CatalogCli` 中的命令名集中到命名常量，避免同一命令字符串在条件判断和使用说明之间散落。命令名称、参数数量和执行行为保持不变，没有引入额外命令路由层。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
