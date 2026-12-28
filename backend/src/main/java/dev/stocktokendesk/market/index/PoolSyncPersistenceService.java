@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
 
-final class PoolSyncPersistenceService {
+public class PoolSyncPersistenceService {
     private final PoolSyncJobRepository repository;
 
     PoolSyncPersistenceService(PoolSyncJobRepository repository) {
@@ -12,7 +12,7 @@ final class PoolSyncPersistenceService {
     }
 
     @Transactional
-    void commit(PoolSyncJob job, List<PoolSwapEvent> events, PoolCheckpoint checkpoint, Instant now, String owner) {
+    public void commit(PoolSyncJob job, List<PoolSwapEvent> events, PoolCheckpoint checkpoint, Instant now, String owner) {
         for (PoolSwapEvent event : events) {
             repository.insertEvent(event);
         }
