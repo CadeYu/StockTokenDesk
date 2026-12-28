@@ -119,7 +119,7 @@ flowchart LR
 ```
 
 - RPC 是当前池状态的来源，不负责提供页面历史图表。
-- Goldsky Subgraph 是已经选定的历史成交和聚合数据来源；在真实 endpoint、schema、V3/V4 覆盖和延迟核验完成前，不视为已接入。
+- Goldsky Subgraph 是已经选定的历史成交和聚合数据来源。Spring Boot 已接入可选的 HTTP Service Client、结果适配器和新鲜度状态；在真实 endpoint、schema、V3/V4 覆盖和延迟核验完成前，生产环境仍保持静态快照降级，不视为已启用实时数据。
 - MySQL 是应用已发布资产资料的来源，不是链上池状态的来源。
 - API 是唯一的业务过滤和对外展示边界。
 
@@ -357,15 +357,30 @@ last indexed block
 
 ## 14. 后续顺序
 
-1. 核验 Goldsky Subgraph 在 Robinhood Chain `4663` 上的 endpoint、schema 和覆盖范围。
-2. 用一个已核验 RHJ Token、一个 V3 池和一个 V4 池做只读查询样本。
-3. 定义 `PoolActivityResult` 和 `CurrentPoolState` 的最小 API 模型。
-4. 接入 Goldsky Subgraph HTTP Service Client。
-5. 接入当前池状态 RPC 读取。
-6. 用页面的真实 `lastIndexedAt` 和 `observedBlock` 验收。
+1. 获取 Goldsky 项目 endpoint、访问凭据和实际 schema。
+2. 用 schema 探针确认 query root、V3/V4 实体、Swap 字段和 `_meta` 索引信息。
+3. 用一个已核验 RHJ Token、一个 V3 池和一个 V4 池做只读查询样本。
+4. 保存真实响应 fixture，并把供应商字段映射到 `PoolActivityResult`。
+5. 在开发环境开启 Goldsky，核验 `lastIndexedAt`、覆盖范围和 API 失败语义。
+6. 用浏览器验收当前池状态、历史活动、自动刷新和 `STALE` 状态。
 7. 只有供应商方案无法满足要求时，才建立最小自有索引器。
 
 ## Goldsky 配置边界
+
+### 当前实现状态
+
+```text
+Goldsky HTTP Service Client       已完成
+外部响应边界校验                 已完成
+站内 PoolActivity 适配器          已完成
+静态快照 stale 语义               已完成
+Goldsky 来源自动刷新              已完成
+真实 Robinhood Chain endpoint     待配置
+真实 V3/V4 GraphQL schema         待核验
+生产实时数据切换                  待完成
+```
+
+当 `source=GOLDSKY` 时，前端每 30 秒重新请求活动数据；当 `source=STATIC_SNAPSHOT` 时，不轮询，并明确显示 `STALE`。Goldsky 查询失败不会回退成静态成功，而是返回历史活动不可用。
 
 Goldsky 客户端是显式 opt-in 的。只有同时设置以下环境变量，Spring Boot 才会创建客户端：
 
