@@ -6,7 +6,7 @@ schema:
 dataSources:
   - kind: ethereum
     name: V3Factory
-    network: robinhood
+    network: robinhood-mainnet
     source:
       address: "0x1f7d7550b1b028f7571e69a784071f0205fd2efa"
       abi: UniswapV3Factory
@@ -27,7 +27,7 @@ dataSources:
 
   - kind: ethereum
     name: V4PoolManager
-    network: robinhood
+    network: robinhood-mainnet
     source:
       address: "0x8366a39cc670b4001a1121b8f6a443a643e40951"
       abi: PoolManager
@@ -52,7 +52,7 @@ dataSources:
 templates:
   - kind: ethereum/contract
     name: V3Pool
-    network: robinhood
+    network: robinhood-mainnet
     source:
       abi: UniswapV3Pool
     mapping:

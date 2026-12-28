@@ -1964,3 +1964,22 @@ npm run build
 - 新增满页分页测试和缺少分页变量的配置校验。
 
 当前改动已完成代码和测试，下一步需要重新执行后端、前端与 Subgraph 全量相关验证，并在真实 Goldsky deployment 上确认 `skip`、`first` 和 `orderBy: id` 均被支持。
+
+
+## F17.8 · 修正 Goldsky Robinhood Chain 网络标识（已完成，2026-12-28）
+
+查阅 Goldsky 官方支持网络文档后确认，Robinhood Chain 主网的 Subgraph network 名称是 `robinhood-mainnet`。此前 Subgraph manifest 使用 `robinhood`，部署时会造成网络标识不匹配。
+
+本步已：
+
+- 将 V3 Factory、V4 PoolManager 和 V3 Pool template 的 manifest 网络名统一改为 `robinhood-mainnet`；
+- 在 Subgraph README 和架构文档中区分链 ID `4663`、Subgraph network `robinhood-mainnet` 与 Turbo slug `robinhood_mainnet`；
+- 保持真实 deployment endpoint、登录凭据和 schema probe 作为生产切换前置条件。
+
+验证：
+
+```sh
+cd infra/goldsky/pool-activity-subgraph
+npm run codegen
+npm run build
+```

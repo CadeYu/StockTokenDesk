@@ -23,7 +23,7 @@ npm run codegen
 npm run build
 ```
 
-`subgraph.yaml` 使用 `robinhood` 作为 Goldsky 网络名。第一次部署前必须用 Goldsky 项目实际支持的网络名和一个已确认的真实 endpoint 做一次 schema probe；如果平台要求不同的 network alias，只改这一份 manifest。
+`subgraph.yaml` 使用 Goldsky 官方的 `robinhood-mainnet` Subgraph 网络名。这个名称不同于链 ID `4663`，也不能写成 `robinhood`。第一次部署前仍必须用 Goldsky 项目的真实 endpoint 做一次 schema probe。
 
 ## 部署前检查
 
