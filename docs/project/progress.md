@@ -1568,3 +1568,386 @@ Flyway migration     V46 + V47
 ```
 
 正常资产的 200 个自绘背景场景继续复用。每个生成 mark 使用独立的稳定主题色，市场页不再因为缺少外部 Logo 而显示空白品牌区域。后续取得可验证的官方或开放来源时，只替换单个资产的 Logo 和来源字段，不改变生成器或其他资产。
+
+## F16.7A-46 · MVP 品牌展示规则简化（2026-12-24）
+
+根据 MVP 范围调整，资产首页不再要求 205 个资产全部使用官方或开放来源 Logo，也不再要求在首页改造完成前取得发行方品牌展示授权。
+
+当前采用最小展示规则：
+
+```text
+有可用 Logo       -> 使用该 Logo 展示
+没有可用 Logo     -> 使用内部 ticker mark
+所有正常资产     -> 使用稳定主题和自绘背景
+身份冲突资产     -> 保持 UNAVAILABLE，不强行补品牌资源
+```
+
+外部 Logo 如果有来源，继续记录来源 URL 和来源名称；没有来源时也可以作为 MVP 展示资源使用，但页面不得将其标记为“官方 Logo”或“已取得发行方授权”。内部 ticker mark 同样只表示 StockTokenDesk 的视觉资源，不代表发行方品牌。
+
+本次调整后，资产首页的完成标准是工程和体验标准，而不是品牌授权覆盖率：
+
+```text
+首页接口                 205 / 205
+桌面浏览器               205 / 205
+窄屏浏览器               205 / 205
+正常资产可渲染品牌区域   204 / 204
+身份冲突资产明确隔离     SATS
+```
+
+后续可以按产品需要替换或优化视觉资源，但不再追踪官方品牌资料覆盖率或品牌授权覆盖率。
+
+
+## F16.7A-47 · 移除官方品牌资料与授权目标（2026-12-24）
+
+项目决定不再追踪以下两个目标：
+
+```text
+205 个资产全部使用官方或开放来源 Logo
+205 个资产全部取得发行方品牌展示授权
+```
+
+它们不再属于资产首页 MVP 的未完成项、发布阻塞项或后续必做 feature。资产首页只保证稳定、清晰和不误导的视觉展示：有可用 Logo 时可以使用，没有可用 Logo 时使用内部 ticker mark 和自绘背景。
+
+历史 feature 记录中出现的“官方 Logo 全量覆盖”“品牌授权确认”仅保留为当时的决策背景，不代表当前项目仍需完成这些事项。当前资产首页剩余工作应回到真实业务数据、池发现、报价、交易和用户体验，不再继续扩展品牌授权流程。
+
+## F16.7A-48 · 70 个内部 ticker mark 的网页 Logo 复核（2026-12-24）
+
+此前将 70 个资产全部归为“没有外部 Logo”是不准确的。新的批量复核脚本访问公司或基金网站，下载 Logo、wordmark、favicon 或网页候选资源，并保存候选 URL、资源哈希和结果快照。
+
+复核结果：
+
+```text
+候选资源已找到       56
+需要人工视觉复核     13
+当前没有候选资源      1
+```
+
+`AAOI` 已找到 Applied Optoelectronics 网站上的 Logo 资源。其余候选中也有多个公司官网的 Logo 或 wordmark。需要人工视觉复核的记录包括：社交分享图、基金 sponsor Logo、子品牌 Logo、网页 HTML 被误识别成图片，以及与资产身份不匹配的候选资源。`P` 和 `WYFI` 当前不能直接发布，分别出现了与资产身份不一致的 Pentair 和 Supermicro 资源。
+
+本批先完成“网页上是否存在可下载候选”的事实复核，没有直接覆盖生产中的 70 个内部 mark，避免把社交图片、基金管理人 Logo 或错误同名品牌发布到页面。报告见 [2026-12-24 Logo 网页复核](snapshots/2026-12-24-logo-web-review.json)，脚本见 `scripts/brand/review-missing-asset-logos.cjs`。
+
+## F16.7A-49 · 网页 Logo 候选批量发布（2026-12-24）
+
+> 历史中间状态：本节的 56/13/1 结果已由 F16.7A-50 的最终批量复核覆盖。
+
+
+按照 MVP 的简化规则，本批将网页复核中 56 个没有明显身份冲突的 Logo 候选下载到本地前端资源目录，并通过 Flyway V48 更新 `asset_presentation.logo_src`、`motif`、来源 URL 和审核事件。
+
+```text
+已发布网页 Logo 候选       56
+保留内部 ticker mark        13
+仍无候选                     1
+```
+
+资源目录为 `frontend/public/assets/brands/web-review/`，迁移为 `backend/src/main/resources/db/migration/V48__publish_web_logo_candidates.sql`。13 个候选被明确排除，原因包括社交分享图、基金 sponsor 标识、子品牌、错误同名公司和无法确认的资产身份。它们继续使用内部 ticker mark，不把可疑图片直接写入生产展示。
+
+后端 Flyway 已验证 48 个迁移，`mvn -q -f backend/pom.xml test` 通过。网页 Logo 来源只表示 StockTokenDesk 记录了一个可用展示资源，不表示发行方授权或官方品牌声明。
+
+## F16.7A-50 · 剩余 70 个网页 Logo 候选全部补齐（2026-12-24）
+
+按照 MVP 的极简规则，重新复核此前保留的 13 个候选，并为它们选择可下载且与资产身份匹配的网页资源：
+
+- `AUR`、`GLXY`、`P`、`QUBT` 使用对应公司域名的 Google favicon 资源；
+- `AXTI`、`CCL`、`CLSK`、`WYFI` 使用公司网站上的独立 Logo 或 favicon 资源；
+- `BND`、`QQQ`、`SPMO`、`USO`、`VTI` 使用基金管理人或 sponsor 的视觉资源，并在产品语义上继续按基金展示，不把 sponsor Logo 解释成基金法律身份；
+- `VICR` 使用 Vicor 的可下载网页搜索图片候选。
+
+本批重新生成审计报告和 V48 迁移，保持 `(chainId, contractAddress)` 绑定，未发现 `undefined` 地址，也未把 HTML 响应写入图片资源。
+
+真实结果：
+
+```text
+网页 Logo 候选已找到       70 / 70
+需要人工复核               0
+没有候选                   0
+V48 UPDATE 语句            70
+```
+
+当前 70 个资产页面都可以使用本地网页 Logo 候选。该结果只表示 MVP 已记录并下载可用展示资源，不表示发行方授权、官方 Logo 认证或证券身份变更。仍保持项目既定规则：如果未来发现某资源明显不匹配，只替换对应资源和迁移，不引入复杂品牌许可流程。
+
+## F16.7A-51 · 移除手绘 ticker mark 运行时路径（2026-12-24）
+
+在 F16.7A-50 完成 70 个网页 Logo 候选补齐后，继续清理旧的内部手绘 Logo 运行时路径：
+
+- 删除 `frontend/public/assets/brands/generated/` 下的 70 个生成 SVG；
+- 删除 `scripts/brand/generate-missing-asset-marks.cjs` 和旧的生成资源校验器；
+- 移除后端对 `STOCKTOKENDESK_GENERATED_MARK` 和 `GENERATED_MARK` 的特殊分支；
+- 保留 V46/V47 作为历史 Flyway 迁移，不重写已发布历史；
+- 新增 `scripts/verify/web-logo-candidates.cjs`，验证审计报告、70 个本地文件和 V48 路径一致。
+
+当前运行时代码不再主动引用手绘 ticker mark。若没有可用 presentation，后端只返回通用 fallback，不伪造公司 Logo；已覆盖的 70 个资产统一读取 V48 发布的网页 Logo。
+
+## F16.7A-52 · SEC 公司资料和近期申报（2026-12-24）
+
+首页通过 `secCompany` 读取 V49 的 `sec_company_snapshot`，不再把历史事件样本当作最新申报。`/events` 保留原有历史用途。证券审核、公司名称、品牌和 Company Facts 财务指标不被本任务覆盖。先迁移，再发布后端和前端。回滚应用时可保留新表。
+
+本地 205 个首页接口中，188 个提供交易所、SIC 和报告，15 个使用基金身份。SPY 有交易所但没有 SIC 或所选表单。SATS 的证券映射与 RHJ 冲突，首页不返回该发行人的快照。入库的 190 个 CIK 与 ticker 组合不等同于可展示数。此次没有可展示的官网字段。抽查 AEHR 的 10-Q 和 8-K；上述统计为接口覆盖，非全量浏览器验收。
+
+沿用 `CATALOG_DB_URL`、`CATALOG_DB_USER`、`CATALOG_DB_PASSWORD`，设置含有效联系方式的 `SEC_USER_AGENT`。首次同步与手动刷新使用相同命令：
+
+```sh
+mvn -q -f backend/pom.xml compile exec:java -Dexec.mainClass=dev.stocktokendesk.catalog.CatalogCli -Dexec.args=migrate
+mvn -q -f backend/pom.xml exec:java -Dexec.mainClass=dev.stocktokendesk.catalog.CatalogCli -Dexec.args=company-profile-sec-sync
+```
+
+默认读取 SEC `company_tickers_exchange.json`。本次直连目录返回 403，使用已下载的同日 SEC 文件，`SEC_EXCHANGE_FILE` 指向本地 JSON 绝对路径。文件模式不自动更新目录，Submissions 仍在线读取。未配置定时任务时仅手动更新。仅在一个实例设置 `SEC_COMPANY_REFRESH_ENABLED=true` 和 `SEC_USER_AGENT` 可启用每日 UTC 03:00 全量刷新；`SEC_COMPANY_REFRESH_CRON` 可调整。刷新任务不运行 `financial-sync`，财务指标仍独立刷新。
+
+## F16.7A-53 · 资产主题下的市场工作台可读性修正（2026-12-24）
+
+在 791px 浏览器验收中发现，部分浅色资产主题会把交易和池活动模块放在浅色背景上，而模块内部沿用深色主题的浅绿色文字与深色控件，导致 `Compare pool quotes`、`Pool activity tape` 和池选择状态难以阅读。
+
+本次修正不改变资产品牌主题，只把交互性最强的 `ON-CHAIN MARKET` 区域提升为统一的深色工作台：交易表单、报价结果、池发现、活动时间带和池选择控件共享高对比度背景；资产首页上方的公司资料和财报区域继续使用各自资产主题。对 205 个资产页以 791px 视口逐页检查后，没有发现除已选中筛选按钮深色文字之外的低对比度市场内容；该按钮文字与薄荷色按钮背景是有意的状态配色。
+
+验证：
+
+```sh
+cd frontend
+npm run typecheck
+node .audit/check-market-contrast.cjs
+```
+
+审计结果：205 个资产均渲染市场工作台；除 `24h`、`All` 两个选中筛选按钮的预期深色文字外，没有发现市场模块低于普通正文对比度阈值的文本。
+
+## F16.7A-54 · 市场工作台与资产品牌主题统一（2026-12-24）
+
+F16.7A-53 将市场区域固定为深色工作台，虽然提升了浅色背景下的可读性，却造成交易区与资产首页品牌主题割裂。本次改为让 `ON-CHAIN MARKET`、报价表单、Pool Tape、池列表和筛选按钮统一继承当前资产的 `primary/accent/background/panel/border/text/muted` 变量，只增加与当前主题混合的面板层，不再切换到固定黑色配色。
+
+验证：
+
+```sh
+cd frontend
+npm run typecheck
+npm run test:e2e -- catalog.spec.ts --workers=2
+cd ..
+node .audit/check-market-contrast.cjs
+```
+
+结果：前端类型检查通过，10 个目录与资产首页 Playwright 用例通过，205 个资产的市场工作台均通过对比度检查。交易按钮和选中筛选状态也改为资产主题混合色，不再继承全局固定深色按钮。
+
+## F16.7A-55 · 池活动窗口新鲜度语义修正（2026-12-24）
+
+用户验收发现，页面把 `2026-12-20T02:00Z` 至 `2026-12-21T02:00Z` 的固定证据快照直接称为活动窗口，容易被理解为当前滚动 24 小时。实际窗口终点由已核验链上活动快照决定，而不是浏览器当前时间；当前快照已落后当前链头。
+
+本次不伪造实时数据：页面改为显示 `Indexed window`、`Latest indexed bucket ends`，并在快照超过两小时未更新时明确提示“不是当前 rolling 24h window”。刷新按钮改为 `Reload snapshot`，避免让用户误以为会直接重新扫描链上日志。后续接入能够完成全量日志回填的生产 RPC 后，更新快照生成流程，窗口才可以恢复为真正当前的滚动 24 小时。
+
+验证：
+
+```sh
+cd frontend
+npm run typecheck
+npm run test:e2e -- catalog.spec.ts --workers=2
+```
+
+10 个目录与资产首页用例通过。当前内置快照的真实窗口仍为 `2026-12-20T02:00:00Z` 至 `2026-12-21T02:00:00Z`，未将它错误标记为最新数据。
+
+## F17 · 实时池数据架构收敛（2026-12-24）
+
+重新审查实时池数据设计后，删除 MVP 不需要的自建基础设施：原始 Swap 事件表、小时聚合表、checkpoint、重组恢复 Worker、Kafka、Flink、ClickHouse 和预先创建的多供应商抽象。
+
+当前目标架构只保留三个边界：
+
+```text
+当前池状态       RPC
+历史成交与图表   Goldsky Subgraph
+RHJ 过滤与新鲜度 StockTokenDesk API
+```
+
+MySQL 继续保存 RHJ 目录、证券映射、公司资料和审核结果，不在 MVP 阶段复制全部链上 Swap。项目已选定 Goldsky Subgraph 作为历史成交和图表来源；只有在 Goldsky 无法覆盖 Robinhood Chain，或其覆盖和延迟无法满足页面需求时，才重新设计一个只覆盖 RHJ/USDG、V3/V4 Swap 的最小索引器。
+
+架构图和流程图已补齐：
+
+- 总体架构图：前端只访问 StockTokenDesk API，API 分别读取 RPC、待核验的 Goldsky Subgraph 和 MySQL。
+- 当前池状态流程图：RPC 读取 V3/V4 当前状态，适配器完成单位转换并返回观察区块。
+- 历史活动流程图：Goldsky Subgraph 返回成交、聚合、最后索引区块和时间，API 再做 RHJ、USDG、协议和新鲜度校验。
+- 市场页合并流程图：当前状态、历史活动和资产资料并行加载，页面按数据块分别展示 `AVAILABLE`、`STALE`、`UNAVAILABLE` 或明确空结果。
+
+图中的 Goldsky Subgraph 仍是待核验依赖，不代表已经完成真实 endpoint 接入。完整设计见 [实时池数据架构](../architecture/realtime-pool-data-architecture.md)。
+
+## F17.1 · Goldsky Subgraph 客户端边界（进行中，2026-12-28）
+
+已完成第一小步：后端新增 Goldsky GraphQL HTTP Service Client 和明确的数据形状，但暂未接入现有 `PoolActivityService`。这一阶段不猜测 Uniswap V3/V4 的 Goldsky schema，GraphQL 查询文本由配置/构造函数传入，外部响应在边界校验后转换为应用数据。
+
+已新增：
+
+```text
+PoolActivityQuery
+GoldskyPoolActivityResult
+GoldskyPoolActivityHttpClient
+GoldskyPoolActivityClient
+```
+
+已覆盖：
+
+- GraphQL `errors` 响应；
+- 缺失或错误的 `data.poolActivity`；
+- `lastIndexedBlock` 和 `lastIndexedAt`；
+- `coverage`、`volumeRaw` 和 `swapCount`；
+- `9007199254740993` 原始数量不丢精度；
+- HTTP 429 等供应商错误。
+
+验证：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=GoldskyPoolActivityClientTest test
+```
+
+本次继续完成配置边界：新增 `GoldskyActivityConfiguration`。Goldsky 只有在 `GOLDSKY_POOL_ACTIVITY_ENABLED=true` 且同时提供 endpoint 与 GraphQL 查询时才会创建客户端；API key 仅作为 `Authorization: Bearer` 请求头使用，不写入日志或响应。配置不完整时应用不会创建 Goldsky 客户端，现有快照路径保持不变。
+
+仍未完成真实接入：真实 Goldsky endpoint、访问权限、Robinhood Chain `4663` 覆盖、V3/V4 schema、真实响应 fixture 和延迟核验。下一步仍然是拿到真实 schema 后，先补 fixture 和边界测试，再把 `PoolActivityService` 从固定快照切换到 Goldsky 数据，并为页面增加 `source`、`lastIndexedAt` 和 `STALE` 状态。
+
+## F17.2 · 池活动状态契约（进行中，2026-12-28）
+
+继续实时数据改造时，先把静态证据的事实边界接入 API 和页面。`pool-activity` 响应现在增加：
+
+```text
+source         数据来源，例如 STATIC_SNAPSHOT
+lastIndexedAt  该活动窗口的最后索引时间
+status         AVAILABLE、STALE 或 EMPTY
+```
+
+后端根据固定时钟边界计算状态，默认超过两小时的活动窗口标记为 `STALE`。前端不再自行使用浏览器时间猜测是否过期，而是展示 API 返回的来源、最后索引时间和状态。`STALE` 仍然可以查看历史数据，但页面明确说明它不是当前滚动 24 小时窗口。没有成交记录的资产返回 `EMPTY`，不把它伪装成零成交的完整实时窗口。
+
+验证：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=PoolActivitySnapshotTest,GoldskyPoolActivityClientTest test
+cd frontend && npm run typecheck
+```
+
+Goldsky 真实数据仍未切换进 `PoolActivityService`。必须先拿到真实 endpoint、V3/V4 schema 和响应 fixture，再实现 Goldsky 结果到该状态契约的适配。
+
+## F17.3 · Goldsky schema 探针（进行中，2026-12-28）
+
+由于真实 Goldsky endpoint 和项目凭据尚未配置，本轮先实现一个可重复运行的 schema 探针，而不是猜测 Uniswap V3/V4 的 GraphQL 实体名。
+
+新增：
+
+```text
+GoldskySchemaProbeHttpClient
+GoldskySchemaProbeResult
+GoldskySchemaProbe
+GoldskySchemaProbeCli
+```
+
+探针执行两步：
+
+1. 读取 GraphQL introspection，列出 query root fields 和所有已声明类型及字段；
+2. 只有 schema 暴露 `_meta` 时，才读取最后索引区块、区块时间、区块哈希和 deployment。
+
+它不会假设 `Swap`、`swaps`、V3 或 V4 字段存在。缺少 `_meta` 会在结果中记录为 `metaError`，不会把 endpoint 判定为可用的活动数据源。没有 `GOLDSKY_SUBGRAPH_URL` 时，CLI 会直接失败，不会输出伪造结果。
+
+运行方式：
+
+```sh
+GOLDSKY_SUBGRAPH_URL=https://... \\
+GOLDSKY_SUBGRAPH_API_KEY=... \\
+mvn -q -f backend/pom.xml \\
+  -Dexec.mainClass=dev.stocktokendesk.market.activity.GoldskySchemaProbeCli \\
+  exec:java
+```
+
+验证：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=GoldskySchemaProbeTest,GoldskyPoolActivityClientTest,PoolActivitySnapshotTest test
+mvn -q -f backend/pom.xml -DskipTests compile
+```
+
+真实 endpoint 返回的 schema 仍需要人工核对，下一步再根据探针结果编写真实 GraphQL fixture 和 Goldsky 到 `PoolActivityWindow` 的适配，不提前修改生产活动读取路径。
+
+## F17.3-1 · Goldsky 探针真实 endpoint 验证记录（2026-12-28）
+
+本机没有 `GOLDSKY_SUBGRAPH_URL` 或 `GOLDSKY_SUBGRAPH_API_KEY`。因此没有 Robinhood Chain 的真实项目 endpoint 可以直接核验。
+
+我使用 Goldsky 文档示例中的公开 Uniswap endpoint 做了真实 HTTP 检查。该 URL 当前返回 HTTP `404`，响应表示示例 subgraph 已不存在。这个结果说明：文档中的示例 URL 不能作为 StockTokenDesk 的生产配置，也不能据此判断 Goldsky 数据可用。
+
+当前结论：
+
+```text
+Goldsky 网络支持          不等于项目已有 subgraph
+公开示例 URL              不等于当前可访问 endpoint
+schema probe              已完成
+Robinhood Chain schema    仍待真实项目 endpoint
+```
+
+探针 CLI 已增强为安全诊断，只记录 provider reason 和 HTTP status，不打印完整 endpoint、Authorization 或响应正文。
+
+## F17.4 · Goldsky 结果适配与可选历史数据接入（2026-12-28）
+
+本步完成了 Goldsky 结果到站内 `PoolActivitySnapshot.Window` 的适配，但没有猜测任何 V3/V4 GraphQL 实体名。
+
+新增 `GoldskyPoolActivityAdapter`，在外部结果进入业务层前校验：
+
+- 查询窗口与小时桶数量一致；
+- 池地址属于已核验的 RHJ/USDG 池目录；
+- 同一池不重复；
+- 原始数量保持十进制字符串；
+- `swapCount`、`volumeRaw` 和覆盖数组长度一致；
+- 由供应商 `lastIndexedAt` 计算 `AVAILABLE`、`STALE` 或 `EMPTY`。
+
+`PoolActivityService` 现在支持可选的 Goldsky client：
+
+- 默认未启用 Goldsky 时，继续读取已校验的静态快照；
+- 启用并配置 Goldsky 后，按当前完整小时窗口请求 `24h` 或 `7d` 活动；
+- Goldsky 请求失败或结果不符合契约时返回 `POOL_ACTIVITY_UNAVAILABLE`，不降级成静态成功；
+- API 仍只返回站内活动模型，不泄漏 GraphQL 响应结构。
+
+前端池活动面板在收到 `source=GOLDSKY` 后，每 30 秒自动刷新，并显示这是索引源数据；静态快照仍不会被轮询或伪装成实时数据。
+
+验证：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+mvn -q -f backend/pom.xml -Dtest=GoldskyPoolActivityAdapterTest,GoldskyPoolActivityClientTest,PoolActivitySnapshotTest test
+cd frontend && npm run typecheck
+```
+
+仍未完成真实数据切换的前置条件：真实 Robinhood Chain Goldsky endpoint、访问凭据、V3/V4 schema 和真实响应 fixture。拿到这些证据后，下一步才是编写真实 GraphQL query fixture，并对生产页面做端到端验收。
+
+补充验收结果：前端 `npm run typecheck` 和 `npm run test:e2e` 已通过，后端实时数据定向测试已通过。全量 Maven 测试仍有 12 个既有数据库集成测试因测试代码直接使用无密码 root 连接而失败；这与 F17.4 代码路径无关，未将其伪装为全量通过。
+
+
+## F17.5 · 对齐标准 Goldsky Subgraph 响应形状（2026-12-28）
+
+复核 F17.4 后发现，之前的 client 假设供应商返回自定义 `data.poolActivity` 聚合根字段。这不是普通 Goldsky Subgraph 生成的标准实体查询形状，不能作为真实部署契约。
+
+本步已修正为：
+
+- Goldsky client 读取标准 `data.swaps` 实体列表；
+- 从标准 `data._meta.block.number` 和 `data._meta.block.timestamp` 获取索引锚点；
+- 每条 Swap 记录包含 `id`、`poolId`、`protocol`、`timestamp`、`blockNumber` 和 `settlementAmountRaw`；
+- API 适配器按小时桶聚合 USDG 原始数量和 Swap 数量；
+- 根据 `_meta` 时间计算完整覆盖和缺口；
+- 重复 Swap、未知池、非法协议、越界时间和未覆盖桶都会被拒绝；
+- 原始金额使用 `BigInteger` 聚合，继续保留超过 JavaScript 安全整数的精度。
+
+这一步删除了对不存在的自定义 `poolActivity` 根字段的依赖。真实 subgraph 仍需提供与该契约一致的 V3/V4 Swap 实体字段，真实 endpoint 配置后再做 fixture 和生产查询验收。
+
+验证：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=GoldskyPoolActivityAdapterTest,GoldskyPoolActivityClientTest,PoolActivitySnapshotTest test
+mvn -q -f backend/pom.xml -DskipTests compile
+```
+
+## F17.6 · Goldsky 池活动 Subgraph 工程骨架（已完成，2026-12-28）
+
+本步新增 `infra/goldsky/pool-activity-subgraph/`，提供 Goldsky Subgraph 的最小可编译工程：
+
+- V3 Factory 监听 `PoolCreated`，只为包含 USDG 的池创建 Pool template；
+- V3 Pool template 监听 `Swap`；
+- V4 PoolManager 监听 `Initialize` 和 `Swap`，只保存包含 USDG 的池；
+- 统一写入 `Pool` 与 `Swap` 实体，使用 `settlementAmountRaw` 表示 USDG 最小单位绝对成交量；
+- `query.graphql` 使用标准 `swaps` 与 `_meta.block` 查询形状；
+- `README.md` 和架构文档记录部署前置条件、生产开关和当前限制。
+
+验证已通过：
+
+```sh
+cd infra/goldsky/pool-activity-subgraph
+npm ci
+npm run codegen
+npm run build
+```
+
+本步只证明 Subgraph manifest、ABI 和映射能够编译，不证明已经连接真实 Goldsky deployment。由于尚未配置真实 endpoint、凭据、schema 和响应 fixture，`GOLDSKY_POOL_ACTIVITY_ENABLED` 继续保持关闭；生产切换仍需先完成 F17.7 的真实 deployment 验证。

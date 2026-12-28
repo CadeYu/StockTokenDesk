@@ -1,0 +1,21 @@
+query PoolSwaps($poolIds: [String!], $startTime: BigInt!, $endTime: BigInt!) {
+  swaps(
+    first: 1000
+    where: { poolId_in: $poolIds, timestamp_gte: $startTime, timestamp_lt: $endTime }
+    orderBy: timestamp
+    orderDirection: asc
+  ) {
+    id
+    poolId
+    protocol
+    timestamp
+    blockNumber
+    settlementAmountRaw
+  }
+  _meta {
+    block {
+      number
+      timestamp
+    }
+  }
+}
