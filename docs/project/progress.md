@@ -2224,3 +2224,19 @@ https://api.goldsky.com/api/public/project_cmy6vyt6g4l3j01tnfkhgez40/subgraphs/s
 - 不执行当前窗口的 `24h`、`7d` 成功验收；
 - 不把空 Swap 结果展示为零成交；
 - 后续必须先确认 `_meta.block` 追平链头，再运行 V3/V4、24h/7d 验证和 Spring Boot/浏览器验收。
+
+### F17.15-4 · `1.0.2` 连续索引速度监测（进行中，2026-12-28）
+
+对 `stocktokendesk-rhj-pool-activity-rolling/1.0.2` 连续约 4 分钟轮询 `_meta.block.number`：
+
+| UTC | 索引区块 |
+| --- | ---: |
+| 08:24:46 | 143091751 |
+| 08:25:47 | 143099260 |
+| 08:26:48 | 143110326 |
+| 08:27:48 | 143131631 |
+| 08:28:49 | 143153610 |
+
+区块增量约 `61,859`，平均约 `255 blocks/s`；最后一分钟约 `366 blocks/s`。在当前链头约 `148226601` 下，剩余约 `5.07M` 个区块，按观测区间估算约需 4 至 6 小时。该估算只用于监控，不作为完成承诺；最终以 `_meta.block` 追平链头为准。
+
+当前仍未打开 `GOLDSKY_POOL_ACTIVITY_ENABLED`，也未执行最终窗口验收。
