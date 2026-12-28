@@ -62,7 +62,7 @@ public final class PoolSyncCoordinator {
         try {
             long head = headBlock();
             Instant now = clock.instant();
-            Instant recentWindowEnd = now.truncatedTo(ChronoUnit.HOURS);
+            Instant recentWindowEnd = query.endTime().truncatedTo(ChronoUnit.HOURS);
             Instant recentWindowStart = recentWindowEnd.minus(RECENT_WINDOW);
             long recentStart = recentStartBlock(head, recentWindowStart);
             for (VerifiedRoute route : routes) {

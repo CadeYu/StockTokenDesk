@@ -93,20 +93,21 @@ class PoolSyncCoordinatorTest {
     }
 
     @Test
-    void reanchorsAStaleRequestToTheCurrentHourlyWindow() throws Exception {
+    void keepsRecentJobAlignedWithTheRequestWindowWhenEnqueueRunsLater() throws Exception {
         VerifiedRoute route = findAnyRoute();
         long cutoff = VerifiedRoutes.metadata().cutoffBlock();
         HttpServer server = rpcServer(cutoff, cutoff + 4_000);
         try {
             CapturingJobs jobs = new CapturingJobs();
             PoolActivityRepository activity = emptyActivityRepository();
+            Instant requestEnd = NOW.minusSeconds(3600L);
             PoolSyncCoordinator coordinator = new PoolSyncCoordinator(jobs, activity,
                     new MarketRpc(URI.create("http://127.0.0.1:" + server.getAddress().getPort())),
                     Runnable::run, 1_000, Clock.fixed(NOW, ZoneOffset.UTC));
-            PoolActivityQuery staleQuery = new PoolActivityQuery(4663, route.stock().address(),
-                    List.of(route.poolId()), NOW.minusSeconds(25 * 3600L), NOW.minusSeconds(3600L), 3600);
+            PoolActivityQuery request = new PoolActivityQuery(4663, route.stock().address(),
+                    List.of(route.poolId()), requestEnd.minusSeconds(25 * 3600L), requestEnd, 3600);
 
-            coordinator.ensure(staleQuery, List.of(route));
+            coordinator.ensure(request, List.of(route));
 
             PoolSyncJob recent = null;
             for (PoolSyncJob job : jobs.jobs) {
@@ -116,8 +117,8 @@ class PoolSyncCoordinatorTest {
                 }
             }
             if (recent == null) throw new AssertionError("Expected RECENT job");
-            assertEquals(NOW.minusSeconds(24 * 3600L), recent.windowStart());
-            assertEquals(NOW, recent.windowEnd());
+            assertEquals(requestEnd.minusSeconds(24 * 3600L), recent.windowStart());
+            assertEquals(requestEnd, recent.windowEnd());
         } finally {
             server.stop(0);
         }
