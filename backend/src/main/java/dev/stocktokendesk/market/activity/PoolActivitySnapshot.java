@@ -45,7 +45,7 @@ final class PoolActivitySnapshot {
     record Series(String token, String poolId, List<String> volumeRaw, List<Integer> swapCount) {}
     record Pool(String poolId, List<String> volumeRaw, List<Integer> swapCount) {}
     record Window(int chainId, String token, String window, String startTime, String endTime, int bucketSeconds,
-                  List<Boolean> coverage, List<Pool> pools, String source, String lastIndexedAt,
+                  List<Boolean> coverage, List<Pool> pools, String source, String lastIndexedAt, String lastSyncedAt,
                   String indexedThroughBlock, String freshnessBasis, PoolActivityStatus status) {}
 
     private final Instant end;
@@ -117,7 +117,7 @@ final class PoolActivitySnapshot {
                 : now.isAfter(end.plus(STALE_AFTER)) ? PoolActivityStatus.STALE : PoolActivityStatus.AVAILABLE;
         return new Window(MAINNET_ID, address, window, end.minusSeconds((long) hours * HOUR_SECONDS).toString(),
                 end.toString(), HOUR_SECONDS, coverage.subList(start, HOURS_PER_WEEK), result, SOURCE, end.toString(),
-                Long.toString(0L), PoolActivityFreshnessBasis.STATIC_SNAPSHOT.name(), status);
+                end.toString(), Long.toString(0L), PoolActivityFreshnessBasis.STATIC_SNAPSHOT.name(), status);
     }
 
     private static void require(boolean valid) {

@@ -47,6 +47,26 @@ class PoolActivityServiceRecentCoverageTest {
     }
 
     @Test
+    void reportsTheWorkerSyncTimeSeparatelyFromTheStableCoverageBoundary() {
+        List<VerifiedRoute> routes = VerifiedRoutes.REGISTRY.forStock(4663, firstToken());
+        Instant syncedAt = NON_ALIGNED_NOW.minusSeconds(30);
+        List<PoolActivityRepository.RecentCoverageObservation> observations = new java.util.ArrayList<>();
+        for (VerifiedRoute route : routes) {
+            observations.add(recent(route, NOW.minusSeconds(24 * 3600L), NOW, 100, 199,
+                    PoolSyncJobStatus.SUCCEEDED, syncedAt));
+            observations.add(recent(route, NOW.minusSeconds(24 * 3600L), NOW, 200, 299,
+                    PoolSyncJobStatus.SUCCEEDED, syncedAt));
+        }
+        PoolActivityService service = new PoolActivityService(new FakeRepository(observations), Optional.empty(),
+                fixedClock());
+
+        PoolActivitySnapshot.Window snapshot = service.window(4663, firstToken(), "24h");
+
+        assertEquals(NOW, Instant.parse(snapshot.lastIndexedAt()));
+        assertEquals(syncedAt, Instant.parse(snapshot.lastSyncedAt()));
+    }
+
+    @Test
     void marksTheCurrentTwentyFourHourWindowSyncingWhenOnlyAnOlderCheckpointExists() {
         List<VerifiedRoute> routes = VerifiedRoutes.REGISTRY.forStock(4663, firstToken());
         FakeRepository repository = new FakeRepository(List.of(), List.of(
@@ -106,8 +126,13 @@ class PoolActivityServiceRecentCoverageTest {
 
     private static PoolActivityRepository.RecentCoverageObservation recent(VerifiedRoute route, long fromBlock,
             long toBlock, PoolSyncJobStatus status) {
-        return new PoolActivityRepository.RecentCoverageObservation(route.poolId().toLowerCase(),
-                NOW.minusSeconds(24 * 3600L), NOW, fromBlock, toBlock, status, NOW);
+        return recent(route, NOW.minusSeconds(24 * 3600L), NOW, fromBlock, toBlock, status, NOW);
+    }
+
+    private static PoolActivityRepository.RecentCoverageObservation recent(VerifiedRoute route, Instant windowStart,
+            Instant windowEnd, long fromBlock, long toBlock, PoolSyncJobStatus status, Instant completedAt) {
+        return new PoolActivityRepository.RecentCoverageObservation(route.poolId().toLowerCase(), windowStart,
+                windowEnd, fromBlock, toBlock, status, completedAt);
     }
 
     private static Clock fixedClock() {

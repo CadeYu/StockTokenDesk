@@ -88,7 +88,8 @@ final class PoolActivityService {
 
     private PoolActivityResult readIndexedActivity(PoolActivityQuery query) {
         if (query.poolIds().isEmpty()) {
-            return new PoolActivityResult(INDEX_SOURCE, 0, Instant.EPOCH, List.of());
+            return new PoolActivityResult(INDEX_SOURCE, 0, Instant.EPOCH, Instant.EPOCH, List.of(),
+                    PoolActivityFreshnessBasis.INDEXED_BLOCK, false, false, false);
         }
         List<PoolActivityRepository.PoolSwapObservation> observations = repository.findSwaps(query.chainId(),
                 query.tokenAddress(), query.poolIds(), query.startTime(), query.endTime());
@@ -97,10 +98,14 @@ final class PoolActivityService {
         List<PoolActivityRepository.RecentCoverageObservation> recentCoverage = recentCoverage(query);
         long lastIndexedBlock = 0L;
         Instant lastIndexedAt = Instant.EPOCH;
+        Instant lastSyncedAt = Instant.EPOCH;
         for (PoolActivityRepository.PoolCheckpointObservation checkpoint : checkpoints) {
             lastIndexedBlock = Math.max(lastIndexedBlock, checkpoint.lastScannedBlock());
             if (checkpoint.lastScannedAt().isAfter(lastIndexedAt)) {
                 lastIndexedAt = checkpoint.lastScannedAt();
+            }
+            if (checkpoint.updatedAt().isAfter(lastSyncedAt)) {
+                lastSyncedAt = checkpoint.updatedAt();
             }
         }
         boolean recentWindowStarted = !recentCoverage.isEmpty();
@@ -123,6 +128,9 @@ final class PoolActivityService {
                 if (recentWindowComplete && observation.windowEnd().isAfter(lastIndexedAt)) {
                     lastIndexedAt = observation.windowEnd();
                 }
+                if (observation.completedAt() != null && observation.completedAt().isAfter(lastSyncedAt)) {
+                    lastSyncedAt = observation.completedAt();
+                }
             }
         }
         List<PoolActivityResult.Swap> swaps = new java.util.ArrayList<>();
@@ -133,7 +141,7 @@ final class PoolActivityService {
         }
         boolean recentWindowPending = query.durationHours() == PoolActivityWindow.DAY.hours()
                 && !recentWindowComplete;
-        return new PoolActivityResult(INDEX_SOURCE, lastIndexedBlock, lastIndexedAt, swaps,
+        return new PoolActivityResult(INDEX_SOURCE, lastIndexedBlock, lastIndexedAt, lastSyncedAt, swaps,
                 PoolActivityFreshnessBasis.INDEXED_BLOCK, recentWindowComplete, recentWindowStarted,
                 recentWindowPending);
     }

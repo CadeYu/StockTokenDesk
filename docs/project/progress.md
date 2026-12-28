@@ -2330,3 +2330,23 @@ mvn -q -f backend/pom.xml -Dtest=PoolSyncCoordinatorTest,PoolActivityServiceRece
 git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 ```
+
+## F18.9 · 索引覆盖时间与同步完成时间分离（已完成，2026-12-29）
+
+修复池活动响应把稳定 RECENT 任务窗口误当成 Worker 最近同步时间的问题。接口继续使用请求时刻作为 24h/7d 的滚动边界，RECENT 任务继续使用 UTC 整点窗口去重。
+
+现在响应分别返回：
+
+- `lastIndexedAt`：已覆盖到的链上时间。它不会因为 Worker 晚于整点提交而被改成数据库写入时间；
+- `lastSyncedAt`：Worker 最近一次成功把事件或 checkpoint 写入 MySQL 的时间。
+
+页面同时显示两个时间。用户可以区分“数据覆盖到哪里”和“索引服务最近何时成功同步”。没有覆盖证据时，页面仍保留 `SYNCING` 或 `STALE`，不会用当前时间伪装成最新数据。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,PoolActivityServiceRecentCoverageTest,PoolActivitySnapshotTest,PoolSyncCoordinatorTest,PoolSyncWorkerConcurrencyTest test
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+cd frontend && npm run typecheck && npm run build
+```

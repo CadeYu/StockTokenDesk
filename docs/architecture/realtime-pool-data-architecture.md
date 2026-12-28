@@ -129,6 +129,6 @@ Worker -> RPC eth_getLogs -> V3/V4 decoder -> MySQL
 - `recentWindowComplete`：当前整点之前的 24 小时区块范围已由成功分段连续覆盖；
 - `recentWindowPending`：该稳定覆盖窗口尚未完整覆盖，或者当前请求仍包含未完成的部分小时。
 
-API 先返回已经提交的 MySQL 数据，再异步调用 Coordinator。`indexedThroughBlock` 和 coverage 说明索引实际追到哪里；旧 checkpoint 不会把当前滚动窗口错误标记为完整。7 天查询不会因为 RECENT 任务完成而误标为完整。
+API 先返回已经提交的 MySQL 数据，再异步调用 Coordinator。`lastIndexedAt` 表示覆盖到的链上时间，`lastSyncedAt` 表示 Worker 最近一次成功写入 MySQL 的时间。`indexedThroughBlock` 和 coverage 说明索引实际追到哪里；旧 checkpoint 不会把当前滚动窗口错误标记为完整。7 天查询不会因为 RECENT 任务完成而误标为完整。
 
 Coordinator 不使用页面传入的旧窗口作为 RECENT 的身份，而是基于自己的当前 UTC 整点计算 `window_start` 和 `window_end`，再通过数据库唯一键去重。这样页面刷新、并发请求和整点重试都会收敛到同一个任务窗口，同时 API 的时间边界仍然保持实时。

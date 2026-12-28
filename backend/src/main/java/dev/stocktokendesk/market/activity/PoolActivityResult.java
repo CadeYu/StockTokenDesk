@@ -4,16 +4,17 @@ import dev.stocktokendesk.market.index.PoolProtocol;
 import java.time.Instant;
 import java.util.List;
 
-public record PoolActivityResult(String source, long lastIndexedBlock, Instant lastIndexedAt, List<Swap> swaps,
-        PoolActivityFreshnessBasis freshnessBasis, boolean recentWindowComplete, boolean recentWindowStarted,
-        boolean recentWindowPending) {
+public record PoolActivityResult(String source, long lastIndexedBlock, Instant lastIndexedAt, Instant lastSyncedAt,
+        List<Swap> swaps, PoolActivityFreshnessBasis freshnessBasis, boolean recentWindowComplete,
+        boolean recentWindowStarted, boolean recentWindowPending) {
     public PoolActivityResult(String source, long lastIndexedBlock, Instant lastIndexedAt, List<Swap> swaps,
             PoolActivityFreshnessBasis freshnessBasis) {
-        this(source, lastIndexedBlock, lastIndexedAt, swaps, freshnessBasis, false, false, false);
+        this(source, lastIndexedBlock, lastIndexedAt, lastIndexedAt, swaps, freshnessBasis, false, false, false);
     }
 
     public PoolActivityResult(String source, long lastIndexedBlock, Instant lastIndexedAt, List<Swap> swaps) {
-        this(source, lastIndexedBlock, lastIndexedAt, swaps, PoolActivityFreshnessBasis.INDEXED_BLOCK, false, false, false);
+        this(source, lastIndexedBlock, lastIndexedAt, lastIndexedAt, swaps,
+                PoolActivityFreshnessBasis.INDEXED_BLOCK, false, false, false);
     }
     public PoolActivityResult {
         if (source == null || source.isBlank()) {
@@ -24,6 +25,9 @@ public record PoolActivityResult(String source, long lastIndexedBlock, Instant l
         }
         if (lastIndexedAt == null) {
             throw new IllegalArgumentException("lastIndexedAt must not be null");
+        }
+        if (lastSyncedAt == null) {
+            throw new IllegalArgumentException("lastSyncedAt must not be null");
         }
         if (swaps == null) {
             throw new IllegalArgumentException("swaps must not be null");

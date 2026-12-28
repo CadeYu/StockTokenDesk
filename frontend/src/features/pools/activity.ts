@@ -6,7 +6,7 @@ export type PoolActivityStatus = 'AVAILABLE' | 'SYNCING' | 'STALE' | 'EMPTY';
 export type PoolActivityFreshnessBasis = 'INDEXED_BLOCK' | 'LATEST_SWAP' | 'STATIC_SNAPSHOT';
 interface Activity {
   startTime: string; endTime: string; bucketSeconds: number; coverage: boolean[]; covered: number;
-  source: string; lastIndexedAt: string; indexedThroughBlock: string; freshnessBasis: PoolActivityFreshnessBasis; status: PoolActivityStatus;
+  source: string; lastIndexedAt: string; lastSyncedAt: string; indexedThroughBlock: string; freshnessBasis: PoolActivityFreshnessBasis; status: PoolActivityStatus;
   series: Map<string, PoolSeries>;
 }
 function check(valid: unknown): asserts valid {
@@ -16,14 +16,16 @@ function record(value: unknown): value is Record<string, unknown> { return !!val
 export function parseActivity(value: unknown, book: RouteBook, window: TapeWindow): Activity {
   check(record(value) && value.chainId === book.chainId && typeof value.token === 'string' && value.token.toLowerCase() === book.stock.address.toLowerCase() && value.window === window);
   const { startTime, endTime, bucketSeconds, coverage, pools, source, lastIndexedAt, status } = value;
+  const lastSyncedAt = typeof value.lastSyncedAt === 'string' ? value.lastSyncedAt : lastIndexedAt;
   const configuredFreshnessBasis = value.freshnessBasis;
   const freshnessBasis = configuredFreshnessBasis === undefined
     ? source === 'RPC_INDEXER' ? 'INDEXED_BLOCK' : 'STATIC_SNAPSHOT'
     : configuredFreshnessBasis;
   check(typeof startTime === 'string' && typeof endTime === 'string' && typeof source === 'string' && source.length > 0
-    && typeof lastIndexedAt === 'string' && (freshnessBasis === 'INDEXED_BLOCK' || freshnessBasis === 'LATEST_SWAP' || freshnessBasis === 'STATIC_SNAPSHOT')
+    && typeof lastIndexedAt === 'string' && typeof lastSyncedAt === 'string' && (freshnessBasis === 'INDEXED_BLOCK' || freshnessBasis === 'LATEST_SWAP' || freshnessBasis === 'STATIC_SNAPSHOT')
     && typeof bucketSeconds === 'number' && Number.isSafeInteger(bucketSeconds) && bucketSeconds > 0);
-  check(Date.parse(endTime) > Date.parse(startTime) && Number.isFinite(Date.parse(lastIndexedAt)));
+  check(Date.parse(endTime) > Date.parse(startTime) && Number.isFinite(Date.parse(lastIndexedAt))
+    && Number.isFinite(Date.parse(lastSyncedAt)));
   check(status === 'AVAILABLE' || status === 'SYNCING' || status === 'STALE' || status === 'EMPTY');
   const windowSeconds = (window === '24h' ? 24 : 7 * 24) * 3600;
   check(Date.parse(endTime) - Date.parse(startTime) === windowSeconds * 1000 && windowSeconds % bucketSeconds === 0);
@@ -45,7 +47,7 @@ export function parseActivity(value: unknown, book: RouteBook, window: TapeWindo
   }
   const indexedThroughBlock = value.indexedThroughBlock === undefined ? '0' : value.indexedThroughBlock;
   check(typeof indexedThroughBlock === 'string' && /^(0|[1-9][0-9]*)$/.test(indexedThroughBlock));
-  return { startTime, endTime, bucketSeconds, coverage, covered: coverage.filter(Boolean).length, source, lastIndexedAt, indexedThroughBlock, freshnessBasis, status, series };
+  return { startTime, endTime, bucketSeconds, coverage, covered: coverage.filter(Boolean).length, source, lastIndexedAt, lastSyncedAt, indexedThroughBlock, freshnessBasis, status, series };
 }
 export async function readActivity(book: RouteBook, window: TapeWindow, signal: AbortSignal) {
   await Promise.resolve(); signal.throwIfAborted();
