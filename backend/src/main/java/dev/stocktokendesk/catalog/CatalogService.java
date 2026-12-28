@@ -48,12 +48,7 @@ public final class CatalogService {
     }
 
     private static CatalogSearch.MappingStatus mappingStatus(String value) {
-        if (value == null || value.isBlank()) return CatalogSearch.MappingStatus.REVIEW_REQUIRED;
-        try {
-            return CatalogSearch.MappingStatus.valueOf(value);
-        } catch (IllegalArgumentException invalidStatus) {
-            return CatalogSearch.MappingStatus.REVIEW_REQUIRED;
-        }
+        return CatalogSearch.MappingStatus.parse(value);
     }
 
     private static byte[] fingerprint(RhjSnapshot snapshot) {
