@@ -13,19 +13,23 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 final class AssetPresentationService {
+    private static final String DARK_CONTRAST_MODE = "DARK";
+    private static final String FALLBACK_MOTIF = "GENERIC_MARKET";
+    private static final String FALLBACK_SOURCE = "StockTokenDesk fallback";
+    private static final String FALLBACK_FILING_LABEL = "Latest filing data is not connected";
     private static final List<AssetPresentation.AssetTheme> FALLBACK_THEMES = List.of(
             new AssetPresentation.AssetTheme("generic-blue", "#b8d8ff", "#7dd3fc", "#0b1220",
-                    "rgba(15, 27, 46, 0.84)", "rgba(184, 216, 255, 0.23)", "#edf5ff", "#9eb1c8", "DARK"),
+                    "rgba(15, 27, 46, 0.84)", "rgba(184, 216, 255, 0.23)", "#edf5ff", "#9eb1c8", DARK_CONTRAST_MODE),
             new AssetPresentation.AssetTheme("generic-violet", "#d8b4fe", "#a78bfa", "#160f2d",
-                    "rgba(36, 24, 70, 0.84)", "rgba(216, 180, 254, 0.24)", "#f5efff", "#b9a9d1", "DARK"),
+                    "rgba(36, 24, 70, 0.84)", "rgba(216, 180, 254, 0.24)", "#f5efff", "#b9a9d1", DARK_CONTRAST_MODE),
             new AssetPresentation.AssetTheme("generic-teal", "#99f6e4", "#2dd4bf", "#071d1c",
-                    "rgba(11, 45, 43, 0.84)", "rgba(153, 246, 228, 0.23)", "#e8fffb", "#9bc8c1", "DARK"),
+                    "rgba(11, 45, 43, 0.84)", "rgba(153, 246, 228, 0.23)", "#e8fffb", "#9bc8c1", DARK_CONTRAST_MODE),
             new AssetPresentation.AssetTheme("generic-amber", "#fde68a", "#fbbf24", "#21180a",
-                    "rgba(60, 43, 14, 0.84)", "rgba(253, 230, 138, 0.24)", "#fff9e6", "#d3bd82", "DARK"),
+                    "rgba(60, 43, 14, 0.84)", "rgba(253, 230, 138, 0.24)", "#fff9e6", "#d3bd82", DARK_CONTRAST_MODE),
             new AssetPresentation.AssetTheme("generic-rose", "#fecdd3", "#fb7185", "#260f18",
-                    "rgba(62, 24, 36, 0.84)", "rgba(254, 205, 211, 0.24)", "#fff1f3", "#d6a8af", "DARK"),
+                    "rgba(62, 24, 36, 0.84)", "rgba(254, 205, 211, 0.24)", "#fff1f3", "#d6a8af", DARK_CONTRAST_MODE),
             new AssetPresentation.AssetTheme("generic-slate", "#cbd5e1", "#94a3b8", "#111827",
-                    "rgba(31, 41, 55, 0.86)", "rgba(203, 213, 225, 0.22)", "#f8fafc", "#a8b4c5", "DARK"));
+                    "rgba(31, 41, 55, 0.86)", "rgba(203, 213, 225, 0.22)", "#f8fafc", "#a8b4c5", DARK_CONTRAST_MODE));
 
     private record Identity(int chainId, String contractAddress) {
         Identity {
@@ -77,8 +81,8 @@ final class AssetPresentationService {
         return new AssetPresentation(token.chainId(), token.contractAddress(), token.ticker(),
                 "Underlying company context unavailable", "Exchange unavailable", "Asset context pending",
                 "This market page is showing verified token identity while company context is being reviewed.",
-                "GENERIC_MARKET", null, theme, "Latest filing data is not connected", null,
-                AssetPresentation.QualityStatus.FALLBACK, "StockTokenDesk fallback", null,
+                FALLBACK_MOTIF, null, theme, FALLBACK_FILING_LABEL, null,
+                AssetPresentation.QualityStatus.FALLBACK, FALLBACK_SOURCE, null,
                 AssetPresentation.ReviewStatus.RETIRED, null, null);
     }
 
