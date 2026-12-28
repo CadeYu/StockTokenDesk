@@ -2241,13 +2241,13 @@ https://api.goldsky.com/api/public/project_cmy6vyt6g4l3j01tnfkhgez40/subgraphs/s
 
 当前仍未打开 `GOLDSKY_POOL_ACTIVITY_ENABLED`，也未执行最终窗口验收。
 
-## F18.1 · 自建 RPC 索引基础模型（进行中，2026-12-28）
+## F18.1 · 自建 RPC 索引基础模型（已完成，2026-12-28）
 
 本阶段开始从 Goldsky 迁移到轻量自建索引服务。新增 `pool_swap_event`、`pool_activity_checkpoint` 和 `pool_activity_sync_job` 三张表，定义 V3/V4 协议、任务状态、任务类型、事件和 checkpoint 领域类型。池活动 API 已从 Goldsky/静态快照读取路径切换为 MySQL 索引账本读取路径，数据源标识为 `RPC_INDEXER`。
 
-页面仍然只读取已提交历史数据；Worker 尚未接入日志扫描，因此没有历史记录时会保持明确的空状态，不伪造成交数据。下一步实现 RPC `eth_getLogs` provider、V3/V4 解码器和幂等事务写入。
+页面只读取已提交历史数据；Worker 已接入 RPC `eth_getLogs`、V3/V4 解码器和幂等事务写入。没有历史记录时仍保持明确的空状态，不伪造成交数据。
 
-## F18.2 · RPC 日志 provider 与异步 Worker（进行中，2026-12-28）
+## F18.2 · RPC 日志 provider 与异步 Worker（已完成，2026-12-28）
 
 新增 `PoolLogProvider`、V3/V4 Swap decoder、任务租约和有界线程池 Worker。Worker 领取 `PENDING`、`RETRY_WAIT` 或已过期 `RUNNING` 任务，扫描 RPC 日志，按区块读取时间，写入事件并在同一事务中更新 checkpoint 和完成任务。重复事件由唯一键幂等，失败任务最多退避重试五次。
 
@@ -2256,3 +2256,11 @@ https://api.goldsky.com/api/public/project_cmy6vyt6g4l3j01tnfkhgez40/subgraphs/s
 ## F18.3 · 页面非阻塞回填与区块进度（已完成，2026-12-28）
 
 市场页在历史覆盖不足时通过后台协调器按 `POOL_INDEXER_MAX_BLOCK_RANGE` 切分增量任务。任务使用 `INCREMENTAL` 类型和 `(from_block, to_block)` 唯一性，重复打开页面不会重复执行同一段扫描。API 响应新增 `indexedThroughBlock`，前端在 `SYNCING` 状态下展示已索引区块，不要求用户等待整段历史完成。
+
+## F18.4 · RPC 索引真实 E2E 验收（已完成，2026-12-28）
+
+真实验收覆盖 `Robinhood RPC -> Spring Boot -> MySQL 9.7 -> Pool Activity API -> Next.js -> Chrome`。页面请求在历史未完成时立即返回 `RPC_INDEXER` 和 `indexedThroughBlock`，后台任务继续执行；完成任务写入 checkpoint，真实 V3 Swap 日志完成解码并写入 `pool_swap_event`。同一任务重放不会增加事件数量，事件唯一键保持幂等。
+
+验收过程中修复了三个真实问题：Spring 环境变量与 `application.properties` 的循环占位符、Worker 领取数量超过线程池容量导致的 `RUNNING` 堆积，以及 MyBatis checkpoint 参数缺少显式名称。现在租约领取由信号量与 worker 数对齐，页面补齐 executor 与扫描 executor 分离。真实 RPC 受到限流时任务进入 `RETRY_WAIT`，不会阻塞页面或伪造历史成交。
+
+验证结果：后端 MySQL 集成测试通过，前端池活动 Playwright 9 个场景通过，真实浏览器页面检查 API 响应均为 200，并确认 `RPC_INDEXER`、`Pool activity tape`、`indexedThroughBlock` 和同步状态可见。

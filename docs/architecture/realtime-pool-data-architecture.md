@@ -66,11 +66,14 @@ flowchart LR
 ## 6. 并发与线程安全
 
 - Worker 使用有界线程池，不为每个请求创建新线程。
+- Worker 用 `Semaphore` 把数据库租约数量限制在实际 worker 数以内；任务只有在拿到线程执行名额后才会从 `PENDING` 变为 `RUNNING`，避免已领取但排不上线程的任务。
+- 页面触发的任务切分使用独立的 enqueue executor，不与 RPC 扫描 executor 争抢线程。
 - 跨进程互斥依赖数据库租约和唯一约束，不依赖 JVM 内存锁。
 - 同一池、同一任务窗口有唯一键，重复投递是幂等的。
 - 同一事件使用 `(chain_id, protocol, pool_id, transaction_hash, log_index)` 唯一键。
 - RPC 调用有端到端超时；临时错误只做有限退避重试。
 - 页面读取永远不等待 Worker 完成；Worker 失败只影响历史覆盖，不影响当前池状态展示。
+- MySQL 任务表承担持久化队列职责；MVP 不要求 MQ。只有当任务生产者、消费者或部署规模超过单体 Worker 边界时，才考虑把该边界替换为 MQ。
 
 ## 7. 新鲜度语义
 

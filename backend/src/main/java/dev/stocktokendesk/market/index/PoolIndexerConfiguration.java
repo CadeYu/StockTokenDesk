@@ -13,7 +13,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 @Configuration(proxyBeanMethods = false)
 @EnableScheduling
-@ConditionalOnProperty(name = "POOL_INDEXER_ENABLED", havingValue = "true")
+@ConditionalOnProperty(name = "POOL_INDEXER_ENABLED", havingValue = "true", matchIfMissing = true)
 @ConditionalOnBean(MarketRpc.class)
 class PoolIndexerConfiguration {
     @Bean
@@ -28,9 +28,20 @@ class PoolIndexerConfiguration {
 
     @Bean
     PoolSyncCoordinator poolSyncCoordinator(PoolSyncJobRepository jobs, PoolActivityRepository activity,
-            MarketRpc rpc, @Qualifier("poolIndexerExecutor") Executor executor,
+            MarketRpc rpc, @Qualifier("poolSyncCoordinatorExecutor") Executor executor,
             @Value("${POOL_INDEXER_MAX_BLOCK_RANGE:2000}") long maxBlockRange) {
         return new PoolSyncCoordinator(jobs, activity, rpc, executor, maxBlockRange);
+    }
+
+    @Bean(destroyMethod = "shutdown")
+    Executor poolSyncCoordinatorExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(1);
+        executor.setMaxPoolSize(1);
+        executor.setQueueCapacity(100);
+        executor.setThreadNamePrefix("pool-index-enqueue-");
+        executor.initialize();
+        return executor;
     }
 
     @Bean(destroyMethod = "shutdown")

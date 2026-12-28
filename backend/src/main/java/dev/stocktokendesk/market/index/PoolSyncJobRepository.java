@@ -14,7 +14,7 @@ public interface PoolSyncJobRepository {
 
     int insertEvent(PoolSwapEvent event);
 
-    int upsertCheckpoint(PoolCheckpoint checkpoint, @Param("updatedAt") Instant updatedAt);
+    int upsertCheckpoint(@Param("checkpoint") PoolCheckpoint checkpoint, @Param("updatedAt") Instant updatedAt);
 
     int complete(@Param("id") long id, @Param("owner") String owner, @Param("updatedAt") Instant updatedAt);
 
