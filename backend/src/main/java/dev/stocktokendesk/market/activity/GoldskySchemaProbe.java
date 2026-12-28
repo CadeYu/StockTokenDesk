@@ -32,9 +32,17 @@ public final class GoldskySchemaProbe {
     }
 
     public static GoldskySchemaProbe create(WebClient.Builder builder, ObjectMapper objectMapper, URI endpoint) {
+        requireEndpoint(endpoint);
         GoldskySchemaProbeHttpClient client = ProviderHttp.create(GoldskySchemaProbeHttpClient.class, builder,
                 CONNECT_TIMEOUT, MAX_RESPONSE_BYTES);
         return new GoldskySchemaProbe(client, objectMapper, endpoint);
+    }
+
+    private static void requireEndpoint(URI endpoint) {
+        if (endpoint == null || endpoint.getHost() == null
+                || !("http".equalsIgnoreCase(endpoint.getScheme()) || "https".equalsIgnoreCase(endpoint.getScheme()))) {
+            throw new IllegalArgumentException("Goldsky endpoint must use an HTTP or HTTPS host");
+        }
     }
 
     public GoldskySchemaProbeResult probe() throws IOException {
