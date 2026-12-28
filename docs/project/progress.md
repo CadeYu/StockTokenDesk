@@ -2350,3 +2350,17 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 cd frontend && npm run typecheck && npm run build
 ```
+
+## F18.10 · SEC Company Facts normalizer 规则收敛（已完成，2026-12-28）
+
+将 SEC Company Facts normalizer 中重复的 namespace、指标标签和申报表单判断收敛为单一 `FactDefinition` 注册表。`XbrlNamespace` 统一管理 JSON 路径和优先级，`FilingForm` 统一管理支持的申报表单及季度/年度排序，百分比计算精度和倍率也使用命名常量。
+
+采集、表单过滤、报告期比较和事实优先级现在复用同一套领域定义。未知申报表单在 SEC 响应边界直接丢弃，不进入后续业务计算。原有 US GAAP、IFRS、10-Q、10-K、20-F 和经营利润率样例保持相同结果。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=SecCompanyFactsNormalizerTest,SecCompanyFactsClientTest test
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
