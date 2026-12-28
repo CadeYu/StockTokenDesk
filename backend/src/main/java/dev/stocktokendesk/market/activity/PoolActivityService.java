@@ -89,6 +89,7 @@ final class PoolActivityService {
         Instant lastIndexedAt = checkpoints.stream()
                 .map(PoolActivityRepository.PoolCheckpointObservation::lastScannedAt)
                 .max(Instant::compareTo).orElse(Instant.EPOCH);
+        boolean recentWindowStarted = !recentCoverage.isEmpty();
         boolean recentWindowComplete = query.poolIds().stream().allMatch(poolId -> {
             List<PoolActivityRepository.RecentCoverageObservation> poolCoverage = recentCoverage.stream()
                     .filter(observation -> observation.poolId().equalsIgnoreCase(poolId))
@@ -109,7 +110,7 @@ final class PoolActivityService {
                         observation.settlementAmountRaw()))
                 .toList();
         return new PoolActivityResult(INDEX_SOURCE, lastIndexedBlock, lastIndexedAt, swaps,
-                PoolActivityFreshnessBasis.INDEXED_BLOCK, recentWindowComplete);
+                PoolActivityFreshnessBasis.INDEXED_BLOCK, recentWindowComplete, recentWindowStarted);
     }
 
     private static boolean coversCompleteRecentWindow(

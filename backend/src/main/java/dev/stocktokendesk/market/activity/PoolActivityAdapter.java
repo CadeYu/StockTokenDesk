@@ -41,9 +41,8 @@ final class PoolActivityAdapter {
             }
             long offsetSeconds = Duration.between(query.startTime(), swap.observedAt()).getSeconds();
             int bucket = Math.toIntExact(offsetSeconds / query.bucketSeconds());
-            if (!coverage.get(bucket)) {
-                throw invalidResult();
-            }
+            // A partial index may already contain valid swaps in buckets whose absence is not yet proven.
+            // Keep those observations visible and let the coverage/status fields explain the limitation.
             MutablePool pool = pools.computeIfAbsent(poolId, ignored -> new MutablePool(bucketCount));
             pool.volumeRaw.set(bucket, pool.volumeRaw.get(bucket).add(new BigInteger(swap.settlementAmountRaw())));
             pool.swapCount.set(bucket, pool.swapCount.get(bucket) + 1);
@@ -58,6 +57,7 @@ final class PoolActivityAdapter {
         boolean completeCoverage = coverage.stream().allMatch(Boolean::booleanValue);
         PoolActivityStatus status = result.lastIndexedAt().equals(Instant.EPOCH)
                 ? (coverage.stream().anyMatch(Boolean::booleanValue) ? PoolActivityStatus.EMPTY : PoolActivityStatus.SYNCING)
+                : result.recentWindowStarted() && !result.recentWindowComplete() ? PoolActivityStatus.SYNCING
                 : now.isAfter(result.lastIndexedAt().plus(STALE_AFTER)) ? PoolActivityStatus.STALE
                 : !completeCoverage ? PoolActivityStatus.SYNCING
                 : PoolActivityStatus.AVAILABLE;

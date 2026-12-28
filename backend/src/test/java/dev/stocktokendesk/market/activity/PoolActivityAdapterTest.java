@@ -50,7 +50,7 @@ class PoolActivityAdapterTest {
     }
 
     @Test
-    void rejectsUnknownPoolsDuplicateSwapsAndUncoveredBuckets() {
+    void rejectsUnknownPoolsAndDuplicateSwapsButKeepsKnownPartialSwaps() {
         PoolActivityResult unknownPool = new PoolActivityResult("RPC_INDEXER", 1,
                 Instant.parse("2026-12-24T23:59:00Z"), List.of(
                         new PoolActivityResult.Swap("0xswap-1", "0x" + "b".repeat(64), "V4",
@@ -65,11 +65,13 @@ class PoolActivityAdapterTest {
         assertThrows(IllegalArgumentException.class, () -> PoolActivityAdapter.adapt(QUERY, duplicateSwap,
                 Instant.parse("2026-12-25T00:00:00Z"), Set.of(POOL)));
 
-        PoolActivityResult uncoveredBucket = new PoolActivityResult("RPC_INDEXER", 1,
+        PoolActivityResult partialCoverage = new PoolActivityResult("RPC_INDEXER", 1,
                 Instant.parse("2026-12-24T01:00:00Z"), List.of(
-                        swap("0xswap-1", "2026-12-24T01:10:00Z", "1")));
-        assertThrows(IllegalArgumentException.class, () -> PoolActivityAdapter.adapt(QUERY, uncoveredBucket,
-                Instant.parse("2026-12-24T01:30:00Z"), Set.of(POOL)));
+                        swap("0xswap-3", "2026-12-24T01:10:00Z", "1")));
+        PoolActivitySnapshot.Window partial = PoolActivityAdapter.adapt(QUERY, partialCoverage,
+                Instant.parse("2026-12-24T01:30:00Z"), Set.of(POOL));
+        assertEquals(PoolActivityStatus.SYNCING, partial.status());
+        assertEquals(1, partial.pools().getFirst().swapCount().get(1));
     }
 
     private static PoolActivityResult.Swap swap(String id, String timestamp, String amount) {

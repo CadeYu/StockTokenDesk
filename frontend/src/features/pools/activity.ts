@@ -23,7 +23,7 @@ export function parseActivity(value: unknown, book: RouteBook, window: TapeWindo
   check(typeof startTime === 'string' && typeof endTime === 'string' && typeof source === 'string' && source.length > 0
     && typeof lastIndexedAt === 'string' && (freshnessBasis === 'INDEXED_BLOCK' || freshnessBasis === 'LATEST_SWAP' || freshnessBasis === 'STATIC_SNAPSHOT')
     && typeof bucketSeconds === 'number' && Number.isSafeInteger(bucketSeconds) && bucketSeconds > 0);
-  check(Date.parse(endTime) > Date.parse(startTime) && Date.parse(lastIndexedAt) >= Date.parse(startTime));
+  check(Date.parse(endTime) > Date.parse(startTime) && Number.isFinite(Date.parse(lastIndexedAt)));
   check(status === 'AVAILABLE' || status === 'SYNCING' || status === 'STALE' || status === 'EMPTY');
   const windowSeconds = (window === '24h' ? 24 : 7 * 24) * 3600;
   check(Date.parse(endTime) - Date.parse(startTime) === windowSeconds * 1000 && windowSeconds % bucketSeconds === 0);
