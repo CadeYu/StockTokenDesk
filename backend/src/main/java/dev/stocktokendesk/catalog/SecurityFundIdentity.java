@@ -18,6 +18,14 @@ public record SecurityFundIdentity(
     public enum QualityStatus {
         VERIFIED,
         REVIEW_REQUIRED,
-        UNAVAILABLE
+        UNAVAILABLE;
+
+        static QualityStatus fromDatabase(String value) {
+            try {
+                return valueOf(value);
+            } catch (IllegalArgumentException | NullPointerException failure) {
+                throw new IllegalStateException("Unknown security fund identity quality status", failure);
+            }
+        }
     }
 }

@@ -318,7 +318,8 @@ final class SecurityMasterReviewService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "ETF approval requires SEC mutual fund evidence in sourceSet");
         }
-        if (SecurityFundIdentity.QualityStatus.UNAVAILABLE.name().equals(fundIdentity.qualityStatus())) {
+        if (SecurityFundIdentity.QualityStatus.fromDatabase(fundIdentity.qualityStatus())
+                == SecurityFundIdentity.QualityStatus.UNAVAILABLE) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "ETF approval cannot use unavailable fund identity evidence");
         }
