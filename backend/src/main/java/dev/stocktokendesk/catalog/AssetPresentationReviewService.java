@@ -138,7 +138,7 @@ final class AssetPresentationReviewService {
     }
 
     private static String normalizeAddress(String address) {
-        if (address == null || !address.matches("0x[0-9a-fA-F]{40}")) {
+        if (!CatalogIdentity.isTokenAddress(address)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
         }
         return address.toLowerCase(Locale.ROOT);

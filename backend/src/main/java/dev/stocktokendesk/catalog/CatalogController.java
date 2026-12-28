@@ -2,7 +2,6 @@ package dev.stocktokendesk.catalog;
 
 import java.sql.SQLException;
 import java.util.List;
-import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,7 +11,6 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/catalog")
 final class CatalogController {
     private static final int MAX_QUERY_LENGTH = 256;
-    private static final Pattern TOKEN_ADDRESS = Pattern.compile("0x[0-9a-fA-F]{40}");
     private final CatalogService service;
     private final AssetPresentationService presentationService;
     private final AssetCoverageService coverageService;
@@ -71,7 +69,7 @@ final class CatalogController {
     }
 
     private static void validateIdentity(int chainId, String address) {
-        if (chainId <= 0 || address == null || !TOKEN_ADDRESS.matcher(address).matches()) {
+        if (chainId <= 0 || !CatalogIdentity.isTokenAddress(address)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
         }
     }
