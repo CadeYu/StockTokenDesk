@@ -51,7 +51,7 @@ public final class PoolSyncCoordinator {
                     long end = Math.min(head, start + maxBlockRange - 1);
                     jobs.enqueue(new PoolSyncJob(0, query.chainId(), toProtocol(route.protocol()), route.poolId(),
                             route.stock().address(), route.settlement().address().compareTo(route.stock().address()) < 0,
-                            PoolSyncJobType.BACKFILL, query.startTime(), query.endTime(), start, end,
+                            PoolSyncJobType.INCREMENTAL, Instant.EPOCH, Instant.EPOCH, start, end,
                             PoolSyncJobStatus.PENDING, 0, now, null, null, null));
                     start = end + 1;
                 }

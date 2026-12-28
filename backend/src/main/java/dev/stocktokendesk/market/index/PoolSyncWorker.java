@@ -14,6 +14,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
 
 @Component
 @ConditionalOnProperty(name = "POOL_INDEXER_ENABLED", havingValue = "true")
@@ -28,28 +29,31 @@ final class PoolSyncWorker {
     private final MarketRpc rpc;
     private final PoolSyncPersistenceService persistence;
     private final Executor executor;
+    private final int workerCount;
     private final Clock clock;
     private final String owner = UUID.randomUUID().toString();
 
     PoolSyncWorker(PoolSyncJobRepository jobs, PoolLogProvider logs, MarketRpc rpc,
-            PoolSyncPersistenceService persistence, Executor executor) {
-        this(jobs, logs, rpc, persistence, executor, Clock.systemUTC());
+            PoolSyncPersistenceService persistence, Executor executor,
+            @Value("${POOL_INDEXER_WORKER_COUNT:2}") int workerCount) {
+        this(jobs, logs, rpc, persistence, executor, workerCount, Clock.systemUTC());
     }
 
     PoolSyncWorker(PoolSyncJobRepository jobs, PoolLogProvider logs, MarketRpc rpc,
-            PoolSyncPersistenceService persistence, Executor executor, Clock clock) {
+            PoolSyncPersistenceService persistence, Executor executor, int workerCount, Clock clock) {
         this.jobs = jobs;
         this.logs = logs;
         this.rpc = rpc;
         this.persistence = persistence;
         this.executor = executor;
+        this.workerCount = workerCount;
         this.clock = clock;
     }
 
     @Scheduled(fixedDelayString = "${POOL_INDEXER_POLL_INTERVAL_MS:30000}")
     void dispatch() {
         Instant now = clock.instant();
-        for (PoolSyncJob candidate : jobs.findClaimable(now, 8)) {
+        for (PoolSyncJob candidate : jobs.findClaimable(now, workerCount)) {
             Instant leaseUntil = now.plus(LEASE);
             if (jobs.claim(candidate.id(), owner, now, leaseUntil) == 1) {
                 executor.execute(() -> process(candidate, now));

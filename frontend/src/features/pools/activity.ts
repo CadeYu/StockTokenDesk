@@ -6,7 +6,7 @@ export type PoolActivityStatus = 'AVAILABLE' | 'SYNCING' | 'STALE' | 'EMPTY';
 export type PoolActivityFreshnessBasis = 'INDEXED_BLOCK' | 'LATEST_SWAP' | 'STATIC_SNAPSHOT';
 interface Activity {
   startTime: string; endTime: string; bucketSeconds: number; coverage: boolean[]; covered: number;
-  source: string; lastIndexedAt: string; freshnessBasis: PoolActivityFreshnessBasis; status: PoolActivityStatus;
+  source: string; lastIndexedAt: string; indexedThroughBlock: string; freshnessBasis: PoolActivityFreshnessBasis; status: PoolActivityStatus;
   series: Map<string, PoolSeries>;
 }
 function check(valid: unknown): asserts valid {
@@ -43,7 +43,9 @@ export function parseActivity(value: unknown, book: RouteBook, window: TapeWindo
     });
     series.set(pool.poolId.toLowerCase(), { volume, swaps: swapCount, observed, count, peak });
   }
-  return { startTime, endTime, bucketSeconds, coverage, covered: coverage.filter(Boolean).length, source, lastIndexedAt, freshnessBasis, status, series };
+  const indexedThroughBlock = value.indexedThroughBlock === undefined ? '0' : value.indexedThroughBlock;
+  check(typeof indexedThroughBlock === 'string' && /^(0|[1-9][0-9]*)$/.test(indexedThroughBlock));
+  return { startTime, endTime, bucketSeconds, coverage, covered: coverage.filter(Boolean).length, source, lastIndexedAt, indexedThroughBlock, freshnessBasis, status, series };
 }
 export async function readActivity(book: RouteBook, window: TapeWindow, signal: AbortSignal) {
   await Promise.resolve(); signal.throwIfAborted();

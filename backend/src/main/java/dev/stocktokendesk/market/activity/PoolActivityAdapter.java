@@ -61,7 +61,7 @@ final class PoolActivityAdapter {
         return new PoolActivitySnapshot.Window(query.chainId(), query.tokenAddress().toLowerCase(Locale.ROOT),
                 windowName(query), query.startTime().toString(), query.endTime().toString(), query.bucketSeconds(),
                 coverage, resultPools, result.source(), result.lastIndexedAt().toString(),
-                result.freshnessBasis().name(), status);
+                Long.toString(result.lastIndexedBlock()), result.freshnessBasis().name(), status);
     }
 
     private static List<Boolean> coverage(PoolActivityQuery query, Instant coverageEnd, int bucketCount) {
