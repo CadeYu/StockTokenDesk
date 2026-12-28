@@ -2175,3 +2175,21 @@ npx playwright test tests/pool-tape.spec.ts
 ```
 
 结果：后端通过，前端类型检查通过，Pool tape Playwright 9 个用例全部通过。远端新 deployment 尚未创建，因此不能宣称实时数据已经可用。
+
+### F17.15-2 · 当前健康 deployment 的真实窗口验证（进行中，2026-12-28）
+
+对 `stocktokendesk-rhj-pool-activity-rolling/1.0.1` 执行了真实 GraphQL 验证：
+
+```sh
+GOLDSKY_SUBGRAPH_URL='<rolling-1.0.1-endpoint>' \\
+GOLDSKY_POOL_IDS='0xa918...,0x387b...' \\
+GOLDSKY_POOL_ACTIVITY_WINDOW='24h' \\
+node scripts/verify-goldsky-pool-activity.mjs
+
+GOLDSKY_SUBGRAPH_URL='<rolling-1.0.1-endpoint>' \\
+GOLDSKY_POOL_IDS='0xa918...,0x387b...' \\
+GOLDSKY_POOL_ACTIVITY_WINDOW='7d' \\
+node scripts/verify-goldsky-pool-activity.mjs
+```
+
+两次查询均返回合法 `_meta.block.number`，当前索引区块约为 `143131634`，但 V3 与 V4 样本均为 `swapCount=0`，`freshnessStatus=UNPROVEN`。这证明当前 deployment 的 GraphQL endpoint 可访问，但历史覆盖仍未追平，不能把空结果展示为零成交，也不能打开 `GOLDSKY_POOL_ACTIVITY_ENABLED`。
