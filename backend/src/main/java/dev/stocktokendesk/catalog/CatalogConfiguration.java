@@ -49,7 +49,7 @@ class CatalogConfiguration {
         return new AssetPresentationReviewService(mapper,
                 new TransactionTemplate(new DataSourceTransactionManager(dataSource)),
                 java.time.Clock.systemUTC(),
-                environment.getProperty("ASSET_REVIEW_ADMIN_TOKEN", ""));
+                environment.getProperty(CatalogPropertyKeys.ADMIN_TOKEN, ""));
     }
 
     @Bean
@@ -61,11 +61,11 @@ class CatalogConfiguration {
     SecCompanyTickerReferenceClient secCompanyTickerReferenceClient(Environment environment,
                                                                       WebClient.Builder builder,
                                                                       ObjectMapper objectMapper) {
-        String configuredUrl = environment.getProperty("SEC_COMPANY_TICKERS_URL",
+        String configuredUrl = environment.getProperty(CatalogPropertyKeys.SEC_COMPANY_TICKERS_URL,
                 SecHttpDefaults.COMPANY_TICKERS_URL);
         return SecCompanyTickerReferenceApiClient.create(
                 builder.defaultHeader("User-Agent",
-                        environment.getProperty("SEC_USER_AGENT", SecHttpDefaults.USER_AGENT)),
+                        environment.getProperty(CatalogPropertyKeys.SEC_USER_AGENT, SecHttpDefaults.USER_AGENT)),
                 objectMapper, URI.create(configuredUrl));
     }
 
@@ -86,11 +86,11 @@ class CatalogConfiguration {
     SecMutualFundReferenceClient secMutualFundReferenceClient(Environment environment,
                                                                WebClient.Builder builder,
                                                                ObjectMapper objectMapper) {
-        String configuredUrl = environment.getProperty("SEC_MUTUAL_FUNDS_URL",
+        String configuredUrl = environment.getProperty(CatalogPropertyKeys.SEC_MUTUAL_FUNDS_URL,
                 SecHttpDefaults.MUTUAL_FUNDS_URL);
         return SecMutualFundReferenceApiClient.create(
                 builder.defaultHeader("User-Agent",
-                        environment.getProperty("SEC_USER_AGENT", SecHttpDefaults.USER_AGENT)),
+                        environment.getProperty(CatalogPropertyKeys.SEC_USER_AGENT, SecHttpDefaults.USER_AGENT)),
                 objectMapper, URI.create(configuredUrl));
     }
 
@@ -120,7 +120,7 @@ class CatalogConfiguration {
         return new SecurityMasterReviewService(reviewMapper, securityMasterMapper, companyProfileMapper,
                 fundIdentityMapper,
                 new TransactionTemplate(new DataSourceTransactionManager(dataSource)), java.time.Clock.systemUTC(),
-                objectMapper, environment.getProperty("ASSET_REVIEW_ADMIN_TOKEN", ""));
+                objectMapper, environment.getProperty(CatalogPropertyKeys.ADMIN_TOKEN, ""));
     }
 
     @Bean
@@ -140,7 +140,7 @@ class CatalogConfiguration {
 
     @Bean
     FinancialCoverageService financialCoverageService(FinancialCoverageMapper mapper, Environment environment) {
-        return new FinancialCoverageService(mapper, environment.getProperty("ASSET_REVIEW_ADMIN_TOKEN", ""));
+        return new FinancialCoverageService(mapper, environment.getProperty(CatalogPropertyKeys.ADMIN_TOKEN, ""));
     }
 
     @Bean
@@ -175,11 +175,11 @@ class CatalogConfiguration {
 
     @Bean
     SecCompanyFactsClient secCompanyFactsClient(Environment environment, WebClient.Builder builder, ObjectMapper objectMapper) {
-        String configuredBaseUrl = environment.getProperty("SEC_COMPANY_FACTS_BASE_URL",
+        String configuredBaseUrl = environment.getProperty(CatalogPropertyKeys.SEC_COMPANY_FACTS_BASE_URL,
                 SecHttpDefaults.COMPANY_FACTS_BASE_URL);
         URI baseUrl = URI.create(configuredBaseUrl);
         return SecCompanyFactsClient.create(builder.defaultHeader("User-Agent",
-                environment.getProperty("SEC_USER_AGENT", SecHttpDefaults.USER_AGENT)),
+                environment.getProperty(CatalogPropertyKeys.SEC_USER_AGENT, SecHttpDefaults.USER_AGENT)),
                 objectMapper, baseUrl);
     }
 

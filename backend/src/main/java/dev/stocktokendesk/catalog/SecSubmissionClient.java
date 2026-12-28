@@ -32,7 +32,7 @@ final class SecSubmissionClient {
     }
 
     Map<SecCompanyMapper.Target, String> exchanges() throws IOException {
-        String file = System.getenv("SEC_EXCHANGE_FILE");
+        String file = System.getenv(CatalogPropertyKeys.SEC_EXCHANGE_FILE);
         JsonNode root = file == null ? get(SecHttpDefaults.EXCHANGE_DIRECTORY_URL)
                 : json.readTree(java.nio.file.Path.of(file).toFile());
         if (!root.path("fields").equals(json.valueToTree(java.util.List.of("cik", "name", "ticker", "exchange")))
