@@ -18,6 +18,13 @@ import org.springframework.http.HttpStatus;
 import dev.stocktokendesk.api.ApiFailure;
 
 final class MainnetExecutionService {
+    private static final String RPC_GET_BLOCK_METHOD = "eth_getBlockByNumber";
+    private static final String LATEST_BLOCK_TAG = "latest";
+    private static final String BLOCK_HASH_FIELD = "hash";
+    private static final String BLOCK_NUMBER_FIELD = "number";
+    private static final String BLOCK_TIMESTAMP_FIELD = "timestamp";
+    private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;
+    private static final String HEX_PREFIX = "0x";
     private static final int MAX_ACTIVE_PLANS = 8192;
 
     record Policy(int ttlSeconds, int maxBlockLag) {
@@ -84,15 +91,18 @@ final class MainnetExecutionService {
             throw unavailable("execution.chain." + MarketRpc.reason(failure), failure);
         }
         try {
-            JsonNode block = block("0x" + Long.toHexString(anchor.height()));
-            if (!anchor.hash().equalsIgnoreCase(MarketRpc.hash(block, "hash")) || anchor.height() != MarketRpc.quantity(block, "number", 63)) throw conflict("anchor_changed");
+            JsonNode block = block(HEX_PREFIX + Long.toHexString(anchor.height()));
+            if (!anchor.hash().equalsIgnoreCase(MarketRpc.hash(block, BLOCK_HASH_FIELD))
+                    || anchor.height() != MarketRpc.quantity(block, BLOCK_NUMBER_FIELD, BLOCK_NUMBER_MAX_BITS)) {
+                throw conflict("anchor_changed");
+            }
         } catch (IOException failure) {
             throw unavailable("execution.anchor." + MarketRpc.reason(failure), failure);
         }
         try {
-            JsonNode head = block("latest");
-            long height = MarketRpc.quantity(head, "number", 63);
-            long timestamp = MarketRpc.quantity(head, "timestamp", 63);
+            JsonNode head = block(LATEST_BLOCK_TAG);
+            long height = MarketRpc.quantity(head, BLOCK_NUMBER_FIELD, BLOCK_NUMBER_MAX_BITS);
+            long timestamp = MarketRpc.quantity(head, BLOCK_TIMESTAMP_FIELD, BLOCK_NUMBER_MAX_BITS);
             long now = clock.instant().getEpochSecond();
             long quoteTime = anchor.deadline() - policy.ttlSeconds();
             if (height < anchor.height() || height - anchor.height() > policy.maxBlockLag()) throw conflict("block_lag");
@@ -105,7 +115,7 @@ final class MainnetExecutionService {
     }
 
     private com.fasterxml.jackson.databind.JsonNode block(String tag) throws IOException {
-        return rpc.call("eth_getBlockByNumber", MarketRpc.JSON.createArrayNode().add(tag).add(false));
+        return rpc.call(RPC_GET_BLOCK_METHOD, MarketRpc.JSON.createArrayNode().add(tag).add(false));
     }
 
     boolean available() {
