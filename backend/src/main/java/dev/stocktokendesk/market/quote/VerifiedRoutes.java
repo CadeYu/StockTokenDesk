@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.api.ApiErrorCode;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import com.fasterxml.jackson.core.JsonParser;
@@ -91,18 +92,18 @@ public final class VerifiedRoutes {
         try {
             version = UniswapProtocol.parse(protocol);
         } catch (IllegalArgumentException invalid) {
-            throw new ApiFailure(HttpStatus.BAD_REQUEST, "UNSUPPORTED_PROTOCOL", "Unsupported protocol", "route.protocol.unsupported", null);
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.UNSUPPORTED_PROTOCOL.value(), "Unsupported protocol", "route.protocol.unsupported", null);
         }
         return forPool(chainId, version, pool);
     }
 
     public VerifiedRoute forPool(int chainId, UniswapProtocol protocol, String pool) {
         if (!protocol.accepts(pool)) {
-            throw new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_POOL", "Invalid pool identity", "route.pool.invalid", null);
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_POOL.value(), "Invalid pool identity", "route.pool.invalid", null);
         }
         VerifiedRoute route = pools.get(pool.toLowerCase(Locale.ROOT));
         if (route == null || route.chainId() != chainId || route.protocol() != protocol) {
-            throw new ApiFailure(HttpStatus.NOT_FOUND, "UNSUPPORTED_POOL", "Unsupported pool", "route.pool.unsupported", null);
+            throw new ApiFailure(HttpStatus.NOT_FOUND, ApiErrorCode.UNSUPPORTED_POOL.value(), "Unsupported pool", "route.pool.unsupported", null);
         }
         return route;
     }

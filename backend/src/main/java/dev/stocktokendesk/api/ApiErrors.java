@@ -29,13 +29,13 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
         if (ex instanceof ApiFailure failure) {
             ResponseEntity<Object> response = problem(servlet.getRequest(), status, headers, failure.code(),
                     failure.getReason(), failure.diagnostic());
-            if ("INSUFFICIENT_LIQUIDITY".equals(failure.code()) && response.getBody() instanceof ProblemDetail detail) {
+            if (ApiErrorCode.INSUFFICIENT_LIQUIDITY.value().equals(failure.code()) && response.getBody() instanceof ProblemDetail detail) {
                 detail.setProperty("reason", failure.code());
             }
             return response;
         }
         HttpStatus known = HttpStatus.resolve(status.value());
-        String code = known == null ? "HTTP_ERROR" : known.name();
+        String code = known == null ? ApiErrorCode.HTTP_ERROR.value() : known.name();
         String detail = known == null ? "Request failed" : known.getReasonPhrase();
         if (ex.getClass() == ResponseStatusException.class && ((ResponseStatusException) ex).getReason() != null) {
             detail = ((ResponseStatusException) ex).getReason();
@@ -45,13 +45,13 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler({SQLException.class, DataAccessException.class, org.apache.ibatis.exceptions.PersistenceException.class})
     ResponseEntity<Object> database(Exception ex, HttpServletRequest request) {
-        return problem(request, HttpStatus.SERVICE_UNAVAILABLE, HttpHeaders.EMPTY, "DATABASE_UNAVAILABLE",
+        return problem(request, HttpStatus.SERVICE_UNAVAILABLE, HttpHeaders.EMPTY, ApiErrorCode.DATABASE_UNAVAILABLE.value(),
                 "Data source unavailable", location(ex));
     }
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<Object> unexpected(Exception ex, HttpServletRequest request) {
-        return problem(request, HttpStatus.INTERNAL_SERVER_ERROR, HttpHeaders.EMPTY, "INTERNAL_ERROR",
+        return problem(request, HttpStatus.INTERNAL_SERVER_ERROR, HttpHeaders.EMPTY, ApiErrorCode.INTERNAL_ERROR.value(),
                 "Unexpected server error", location(ex));
     }
 

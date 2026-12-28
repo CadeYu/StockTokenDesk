@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.api.ApiErrorCode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import dev.stocktokendesk.market.rpc.MarketRpc;
@@ -35,7 +36,7 @@ public final class V4Quoter {
     public record Observation(long blockNumber, String blockHash, BigInteger amountOut) {}
 
     public static final class QuoteUnavailable extends IOException {
-        private QuoteUnavailable() { super("INSUFFICIENT_LIQUIDITY"); }
+        private QuoteUnavailable() { super(ApiErrorCode.INSUFFICIENT_LIQUIDITY.value()); }
         public String reason() { return getMessage(); }
     }
 

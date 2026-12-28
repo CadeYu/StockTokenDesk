@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.activity;
 
+import dev.stocktokendesk.api.ApiErrorCode;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import dev.stocktokendesk.api.ApiFailure;
@@ -45,14 +46,14 @@ final class PoolActivityService {
     PoolActivitySnapshot.Window window(int chainId, String token, String window) {
         String address = token.toLowerCase(Locale.ROOT);
         if (chainId != MAINNET_ID || !PoolActivitySnapshot.ADDRESS.matcher(address).matches()) {
-            throw new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_TOKEN", "Unsupported market identity",
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_TOKEN.value(), "Unsupported market identity",
                     "activity.identity", null);
         }
         PoolActivityWindow activityWindow;
         try {
             activityWindow = PoolActivityWindow.parse(window);
         } catch (IllegalArgumentException failure) {
-            throw new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_WINDOW", "Choose 24h or 7d",
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_WINDOW.value(), "Choose 24h or 7d",
                     "activity.window", failure);
         }
         Instant now = clock.instant();
@@ -73,7 +74,7 @@ final class PoolActivityService {
             return snapshot;
         } catch (RuntimeException failure) {
             LOGGER.warn("Pool activity read failed for chain {} and token {}", chainId, address, failure);
-            throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "POOL_ACTIVITY_UNAVAILABLE",
+            throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.POOL_ACTIVITY_UNAVAILABLE.value(),
                     "Indexed pool activity unavailable", "activity.repository", failure);
         }
     }

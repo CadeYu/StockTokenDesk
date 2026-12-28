@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.api.ApiErrorCode;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import dev.stocktokendesk.market.quote.V3QuoteService;
@@ -74,7 +75,7 @@ final class MainnetExecutionService {
         try {
             eligibility.require(anchor.account(), anchor.deadline());
         } catch (IOException failure) {
-            throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "ELIGIBILITY_UNAVAILABLE", "Mainnet execution checks unavailable",
+            throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.ELIGIBILITY_UNAVAILABLE.value(), "Mainnet execution checks unavailable",
                     "eligibility.request." + MarketRpc.reason(failure), failure);
         }
         try {
@@ -115,9 +116,9 @@ final class MainnetExecutionService {
         if (!available()) throw unavailable("execution.policy.not_configured", null);
     }
     private static ApiFailure conflict(String reason) {
-        return new ApiFailure(HttpStatus.CONFLICT, "MAINNET_PLAN_CONFLICT", "Request a new mainnet plan", "execution.recheck." + reason, null);
+        return new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.MAINNET_PLAN_CONFLICT.value(), "Request a new mainnet plan", "execution.recheck." + reason, null);
     }
     private static ApiFailure unavailable(String diagnostic, IOException cause) {
-        return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "EXECUTION_UNAVAILABLE", "Mainnet execution checks unavailable", diagnostic, cause);
+        return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.EXECUTION_UNAVAILABLE.value(), "Mainnet execution checks unavailable", diagnostic, cause);
     }
 }

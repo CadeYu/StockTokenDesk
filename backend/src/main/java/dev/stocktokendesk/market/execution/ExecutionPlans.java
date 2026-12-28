@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.api.ApiErrorCode;
 import dev.stocktokendesk.api.ApiFailure;
 import com.fasterxml.jackson.databind.JsonNode;
 import dev.stocktokendesk.api.TradeLogFields;
@@ -34,10 +35,10 @@ final class ExecutionPlans {
         long deadline;
         try {
             JsonNode block = rpc.call("eth_getBlockByNumber", MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(quote.blockNumber())).add(false));
-            if (!quote.blockHash().equalsIgnoreCase(MarketRpc.hash(block, "hash"))) throw new ApiFailure(HttpStatus.CONFLICT, "QUOTE_BLOCK_CHANGED", "Quote block changed", "execution.anchor.hash_mismatch", null);
+            if (!quote.blockHash().equalsIgnoreCase(MarketRpc.hash(block, "hash"))) throw new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.QUOTE_BLOCK_CHANGED.value(), "Quote block changed", "execution.anchor.hash_mismatch", null);
             deadline = Math.addExact(MarketRpc.quantity(block, "timestamp", 63), ttlSeconds);
         } catch (IOException failure) {
-            throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "EXECUTION_UNAVAILABLE",
+            throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.EXECUTION_UNAVAILABLE.value(),
                     signingChain == dev.stocktokendesk.RobinhoodChain.MAINNET_ID ? "Mainnet execution checks unavailable" : "Fork execution checks unavailable",
                     "execution.plan_anchor." + MarketRpc.reason(failure), failure);
         }
@@ -51,5 +52,5 @@ final class ExecutionPlans {
                 r.pool == null || r.direction == null || r.amountInRaw == null) throw invalid();
     }
 
-    private static ResponseStatusException invalid() { return new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_EXECUTION_REQUEST", "Invalid execution plan request", "execution.request.invalid", null); }
+    private static ResponseStatusException invalid() { return new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_EXECUTION_REQUEST.value(), "Invalid execution plan request", "execution.request.invalid", null); }
 }

@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.api.ApiErrorCode;
 import dev.stocktokendesk.api.ApiFailure;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
@@ -55,12 +56,12 @@ interface AccountEligibility {
         if (!account.equalsIgnoreCase(decision.get("account").textValue())) throw unavailable("account_mismatch");
         if (decision.get("chainId").intValue() != MAINNET_ID) throw unavailable("chain_mismatch");
         if (!decision.get("eligible").booleanValue()) {
-            throw new ApiFailure(HttpStatus.FORBIDDEN, "ACCOUNT_INELIGIBLE", "Account is ineligible", "eligibility.decision.denied", null);
+            throw new ApiFailure(HttpStatus.FORBIDDEN, ApiErrorCode.ACCOUNT_INELIGIBLE.value(), "Account is ineligible", "eligibility.decision.denied", null);
         }
         if (decision.get("expiresAt").longValue() < deadline) throw unavailable("insufficient_validity");
     }
     private static ApiFailure unavailable(String reason) {
-        return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "ELIGIBILITY_UNAVAILABLE", "Mainnet execution checks unavailable",
+        return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.ELIGIBILITY_UNAVAILABLE.value(), "Mainnet execution checks unavailable",
                 "eligibility.decision." + reason, null);
     }
 }
