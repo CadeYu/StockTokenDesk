@@ -19,6 +19,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 final class ExecutionPlans {
+    private static final String RPC_GET_BLOCK_METHOD = "eth_getBlockByNumber";
+    private static final String BLOCK_HASH_FIELD = "hash";
+    private static final String BLOCK_TIMESTAMP_FIELD = "timestamp";
+    private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;
+    private static final int ADDRESS_HEX_LENGTH = 40;
+    private static final String ZERO_ADDRESS = "0x" + "0".repeat(ADDRESS_HEX_LENGTH);
+    private static final java.util.regex.Pattern ADDRESS = java.util.regex.Pattern.compile(
+            "0x[0-9a-fA-F]{" + ADDRESS_HEX_LENGTH + "}");
+
     private ExecutionPlans() {}
 
     record Request(String protocol, String pool, QuoteTerms.Direction direction, String amountInRaw, int slippageBps, String account) implements TradeLogFields {}
@@ -34,9 +43,13 @@ final class ExecutionPlans {
                 : v4.quote(route, r.direction, r.amountInRaw, r.slippageBps);
         long deadline;
         try {
-            JsonNode block = rpc.call("eth_getBlockByNumber", MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(quote.blockNumber())).add(false));
-            if (!quote.blockHash().equalsIgnoreCase(MarketRpc.hash(block, "hash"))) throw new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.QUOTE_BLOCK_CHANGED.value(), "Quote block changed", "execution.anchor.hash_mismatch", null);
-            deadline = Math.addExact(MarketRpc.quantity(block, "timestamp", 63), ttlSeconds);
+            JsonNode block = rpc.call(RPC_GET_BLOCK_METHOD,
+                    MarketRpc.JSON.createArrayNode().add(quantityHex(quote.blockNumber())).add(false));
+            if (!quote.blockHash().equalsIgnoreCase(MarketRpc.hash(block, BLOCK_HASH_FIELD))) {
+                throw new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.QUOTE_BLOCK_CHANGED.value(), "Quote block changed",
+                        "execution.anchor.hash_mismatch", null);
+            }
+            deadline = Math.addExact(MarketRpc.quantity(block, BLOCK_TIMESTAMP_FIELD, BLOCK_NUMBER_MAX_BITS), ttlSeconds);
         } catch (IOException failure) {
             throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.EXECUTION_UNAVAILABLE.value(),
                     signingChain == dev.stocktokendesk.RobinhoodChain.MAINNET_ID ? "Mainnet execution checks unavailable" : "Fork execution checks unavailable",
@@ -48,9 +61,14 @@ final class ExecutionPlans {
     }
 
     private static void validate(Request r) {
-        if (r.protocol == null || r.account == null || !r.account.matches("0x[0-9a-fA-F]{40}") || r.account.matches("0x0{40}") ||
+        if (r.protocol == null || r.account == null || !ADDRESS.matcher(r.account).matches()
+                || r.account.equalsIgnoreCase(ZERO_ADDRESS) ||
                 r.pool == null || r.direction == null || r.amountInRaw == null) throw invalid();
     }
 
     private static ResponseStatusException invalid() { return new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_EXECUTION_REQUEST.value(), "Invalid execution plan request", "execution.request.invalid", null); }
+
+    private static String quantityHex(long value) {
+        return "0x" + Long.toHexString(value);
+    }
 }
