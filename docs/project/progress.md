@@ -2252,3 +2252,7 @@ https://api.goldsky.com/api/public/project_cmy6vyt6g4l3j01tnfkhgez40/subgraphs/s
 新增 `PoolLogProvider`、V3/V4 Swap decoder、任务租约和有界线程池 Worker。Worker 领取 `PENDING`、`RETRY_WAIT` 或已过期 `RUNNING` 任务，扫描 RPC 日志，按区块读取时间，写入事件并在同一事务中更新 checkpoint 和完成任务。重复事件由唯一键幂等，失败任务最多退避重试五次。
 
 前端池活动面板已改为 provider-neutral 的 `RPC_INDEXER` 语义，并保留 30 秒刷新、覆盖范围和同步状态展示。
+
+## F18.3 · 页面非阻塞回填与区块进度（已完成，2026-12-28）
+
+市场页在历史覆盖不足时通过后台协调器按 `POOL_INDEXER_MAX_BLOCK_RANGE` 切分增量任务。任务使用 `INCREMENTAL` 类型和 `(from_block, to_block)` 唯一性，重复打开页面不会重复执行同一段扫描。API 响应新增 `indexedThroughBlock`，前端在 `SYNCING` 状态下展示已索引区块，不要求用户等待整段历史完成。
