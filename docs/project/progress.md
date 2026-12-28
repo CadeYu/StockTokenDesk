@@ -2553,3 +2553,17 @@ mvn -q -f backend/pom.xml -Dtest=AssetPresentationReviewServiceTest test
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.26 · Catalog Token 身份校验集中化（已完成，2026-12-29）
+
+将 Catalog Controller、Security Master 审核和 Asset Presentation 审核中重复的 20-byte Token 地址格式规则收敛到 `CatalogIdentity`。调用方继续保留各自的 HTTP 错误文案和边界行为，地址正则只维护一份。
+
+新增单元测试覆盖大小写地址、空值和格式错误地址。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=CatalogIdentityTest test
+```
