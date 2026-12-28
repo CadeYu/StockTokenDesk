@@ -21,6 +21,13 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
 final class ApiErrors extends ResponseEntityExceptionHandler {
+    private static final int MAX_CAUSE_DEPTH = 6;
+    private static final int MAX_APPLICATION_FRAMES = 6;
+    private static final String SQL_STATE_PATTERN = "[A-Z0-9]{5}";
+    private static final String REASON_PROPERTY = "reason";
+    private static final String CODE_PROPERTY = "code";
+    private static final String REQUEST_ID_PROPERTY = "requestId";
+
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
             HttpStatusCode status, WebRequest context) {
@@ -30,7 +37,7 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
             ResponseEntity<Object> response = problem(servlet.getRequest(), status, headers, failure.code(),
                     failure.getReason(), failure.diagnostic());
             if (ApiErrorCode.INSUFFICIENT_LIQUIDITY.value().equals(failure.code()) && response.getBody() instanceof ProblemDetail detail) {
-                detail.setProperty("reason", failure.code());
+                detail.setProperty(REASON_PROPERTY, failure.code());
             }
             return response;
         }
@@ -59,10 +66,10 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
         // Keep the failing frames without exposing JDBC URLs, bind values or exception messages.
         StringBuilder diagnostic = new StringBuilder(ex.getClass().getSimpleName());
         Throwable cause = ex;
-        for (int depth = 0; cause != null && depth < 6; depth++, cause = cause.getCause()) {
+        for (int depth = 0; cause != null && depth < MAX_CAUSE_DEPTH; depth++, cause = cause.getCause()) {
             if (cause instanceof SQLException sql) {
                 String state = sql.getSQLState();
-                diagnostic.append(".sqlState=").append(state != null && state.matches("[A-Z0-9]{5}") ? state : "unknown")
+                diagnostic.append(".sqlState=").append(state != null && state.matches(SQL_STATE_PATTERN) ? state : "unknown")
                         .append(".vendorCode=").append(sql.getErrorCode());
                 break;
             }
@@ -78,7 +85,7 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
             }
             frames.append(frame);
             appended++;
-            if (appended == 6) {
+            if (appended == MAX_APPLICATION_FRAMES) {
                 break;
             }
         }
@@ -90,8 +97,8 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
         ProblemDetail body = ProblemDetail.forStatusAndDetail(status, detail);
         Object id = request.getAttribute(ApiRequestLog.ID);
         if (id != null) body.setInstance(java.net.URI.create("urn:uuid:" + id));
-        body.setProperty("code", code);
-        body.setProperty("requestId", id);
+        body.setProperty(CODE_PROPERTY, code);
+        body.setProperty(REQUEST_ID_PROPERTY, id);
         request.setAttribute(ApiRequestLog.FAILURE, new ApiRequestLog.Failure(code, diagnostic));
         return ResponseEntity.status(status).headers(headers).contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .cacheControl(org.springframework.http.CacheControl.noStore()).body(body);

@@ -19,6 +19,8 @@ final class ApiRequestLog extends OncePerRequestFilter {
     static final String HEADER = "X-Request-Id";
     static final String ID = ApiRequestLog.class.getName() + ".id";
     static final String FAILURE = ApiRequestLog.class.getName() + ".failure";
+    private static final int INTERNAL_SERVER_ERROR_STATUS = 500;
+    private static final int ERROR_STATUS_THRESHOLD = 500;
     private static final Logger LOG = LoggerFactory.getLogger(ApiRequestLog.class);
 
     record Failure(String code, String diagnostic) {}
@@ -41,9 +43,9 @@ final class ApiRequestLog extends OncePerRequestFilter {
                 chain.doFilter(request, response);
                 completed = true;
             } finally {
-                int status = completed ? response.getStatus() : 500;
+                int status = completed ? response.getStatus() : INTERNAL_SERVER_ERROR_STATUS;
                 Failure failure = (Failure) request.getAttribute(FAILURE);
-                Level level = status >= 500 ? Level.ERROR : Level.INFO;
+                Level level = status >= ERROR_STATUS_THRESHOLD ? Level.ERROR : Level.INFO;
                 LOG.atLevel(level).log("requestId={} method={} path={} params={} status={} code={} diagnostic={} elapsedMs={}",
                         id, RequestFields.method(request), RequestFields.path(request), RequestFields.parameters(request), status,
                         failure == null ? "-" : failure.code(), failure == null ? "-" : failure.diagnostic(),
