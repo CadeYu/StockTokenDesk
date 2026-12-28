@@ -2264,3 +2264,11 @@ https://api.goldsky.com/api/public/project_cmy6vyt6g4l3j01tnfkhgez40/subgraphs/s
 验收过程中修复了三个真实问题：Spring 环境变量与 `application.properties` 的循环占位符、Worker 领取数量超过线程池容量导致的 `RUNNING` 堆积，以及 MyBatis checkpoint 参数缺少显式名称。现在租约领取由信号量与 worker 数对齐，页面补齐 executor 与扫描 executor 分离。真实 RPC 受到限流时任务进入 `RETRY_WAIT`，不会阻塞页面或伪造历史成交。
 
 验证结果：后端 MySQL 集成测试通过，前端池活动 Playwright 9 个场景通过，真实浏览器页面检查 API 响应均为 200，并确认 `RPC_INDEXER`、`Pool activity tape`、`indexedThroughBlock` 和同步状态可见。
+
+## F18.5 · 最近 24 小时活动优先回填（已完成，2026-12-28）
+
+为避免全量历史回填期间用户看不到最新池活动，新增 `RECENT` 任务类型。市场页触发同步时，Coordinator 读取当前链头并通过区块时间定位最近 24 小时的起始区块，同时创建最近窗口任务和旧历史 `BACKFILL`/`INCREMENTAL` 任务。Worker 的领取排序始终优先 `RECENT`，不需要引入 MQ。
+
+最近窗口按整点生成稳定的 `window_start`/`window_end`，因此重复刷新不会按秒创建无穷新任务。最近窗口超过 RPC 单次日志范围时仍按区块分段；API 聚合每个池的 RECENT 成功区间，只有所有分段连续覆盖后才把 24h 标记为完整。7d 不会因为 RECENT 任务完成而被误标为完整。
+
+RECENT 事件与任务完成在同一事务中写入，但 RECENT 不推进全局 checkpoint。旧历史任务仍负责连续 checkpoint，最近窗口完成也不等于全历史完成。checkpoint 额外保存 `last_scanned_at`，覆盖判断使用目标区块的链上时间，而不是任务写入时间，避免刚完成的短任务把 7d 误标为完整。新增测试覆盖：分段未全部成功时保持 `SYNCING`、全部成功后 24h 变为 `AVAILABLE`，以及 7d 不使用 RECENT 覆盖结论。

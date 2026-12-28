@@ -4,9 +4,14 @@ import java.time.Instant;
 import java.util.List;
 
 public record PoolActivityResult(String source, long lastIndexedBlock, Instant lastIndexedAt, List<Swap> swaps,
-        PoolActivityFreshnessBasis freshnessBasis) {
+        PoolActivityFreshnessBasis freshnessBasis, boolean recentWindowComplete) {
+    public PoolActivityResult(String source, long lastIndexedBlock, Instant lastIndexedAt, List<Swap> swaps,
+            PoolActivityFreshnessBasis freshnessBasis) {
+        this(source, lastIndexedBlock, lastIndexedAt, swaps, freshnessBasis, false);
+    }
+
     public PoolActivityResult(String source, long lastIndexedBlock, Instant lastIndexedAt, List<Swap> swaps) {
-        this(source, lastIndexedBlock, lastIndexedAt, swaps, PoolActivityFreshnessBasis.INDEXED_BLOCK);
+        this(source, lastIndexedBlock, lastIndexedAt, swaps, PoolActivityFreshnessBasis.INDEXED_BLOCK, false);
     }
     public PoolActivityResult {
         if (source == null || source.isBlank()) {

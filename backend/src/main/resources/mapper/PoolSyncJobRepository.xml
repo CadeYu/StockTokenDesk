@@ -20,7 +20,8 @@
         FROM pool_activity_sync_job
         WHERE next_attempt_at &lt;= #{now}
           AND (status IN ('PENDING', 'RETRY_WAIT') OR (status = 'RUNNING' AND lease_until &lt; #{now}))
-        ORDER BY next_attempt_at, id
+        ORDER BY CASE job_type WHEN 'RECENT' THEN 0 WHEN 'INCREMENTAL' THEN 1 ELSE 2 END,
+                 next_attempt_at, id
         LIMIT #{limit}
     </select>
 
@@ -46,14 +47,15 @@
 
     <insert id="upsertCheckpoint">
         INSERT INTO pool_activity_checkpoint (
-            chain_id, protocol, pool_id, last_scanned_block, last_scanned_block_hash, updated_at
+            chain_id, protocol, pool_id, last_scanned_block, last_scanned_block_hash, last_scanned_at, updated_at
         ) VALUES (
             #{checkpoint.chainId}, #{checkpoint.protocol}, #{checkpoint.poolId},
-            #{checkpoint.lastScannedBlock}, #{checkpoint.lastScannedBlockHash}, #{updatedAt}
+            #{checkpoint.lastScannedBlock}, #{checkpoint.lastScannedBlockHash}, #{checkpoint.lastScannedAt}, #{updatedAt}
         )
         ON DUPLICATE KEY UPDATE
             last_scanned_block = IF(last_scanned_block &lt;= VALUES(last_scanned_block), VALUES(last_scanned_block), last_scanned_block),
             last_scanned_block_hash = IF(last_scanned_block &lt;= VALUES(last_scanned_block), VALUES(last_scanned_block_hash), last_scanned_block_hash),
+            last_scanned_at = IF(last_scanned_block &lt;= VALUES(last_scanned_block), VALUES(last_scanned_at), last_scanned_at),
             updated_at = IF(last_scanned_block &lt;= VALUES(last_scanned_block), VALUES(updated_at), updated_at)
     </insert>
 

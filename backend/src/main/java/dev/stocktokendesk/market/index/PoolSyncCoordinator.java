@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.index;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import dev.stocktokendesk.market.activity.PoolActivityQuery;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
@@ -7,11 +8,16 @@ import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import dev.stocktokendesk.market.rpc.MarketRpc;
 import java.io.IOException;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.concurrent.Executor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class PoolSyncCoordinator {
+    private static final Logger LOGGER = LoggerFactory.getLogger(PoolSyncCoordinator.class);
     private final PoolSyncJobRepository jobs;
     private final PoolActivityRepository activity;
     private final MarketRpc rpc;
@@ -43,24 +49,76 @@ public final class PoolSyncCoordinator {
         executor.execute(() -> enqueue(query, routes));
     }
 
+    private static final Duration RECENT_WINDOW = Duration.ofHours(24);
+
     private void enqueue(PoolActivityQuery query, List<VerifiedRoute> routes) {
         try {
             long head = headBlock();
             Instant now = clock.instant();
+            Instant recentWindowEnd = now.truncatedTo(ChronoUnit.HOURS);
+            Instant recentWindowStart = recentWindowEnd.minus(RECENT_WINDOW);
+            long recentStart = recentStartBlock(head, recentWindowStart);
             for (VerifiedRoute route : routes) {
                 long start = Math.max(cutoffBlock + 1, nextBlock(query.chainId(), route));
+                boolean needsRecentPriority = start <= recentStart;
                 while (start <= head) {
                     long end = Math.min(head, start + maxBlockRange - 1);
+                    PoolSyncJobType jobType = start == cutoffBlock + 1
+                            ? PoolSyncJobType.BACKFILL
+                            : PoolSyncJobType.INCREMENTAL;
                     jobs.enqueue(new PoolSyncJob(0, query.chainId(), toProtocol(route.protocol()), route.poolId(),
                             route.stock().address(), route.settlement().address().compareTo(route.stock().address()) < 0,
-                            PoolSyncJobType.INCREMENTAL, INCREMENTAL_WINDOW_ANCHOR, INCREMENTAL_WINDOW_ANCHOR, start, end,
+                            jobType,
+                            INCREMENTAL_WINDOW_ANCHOR, INCREMENTAL_WINDOW_ANCHOR, start, end,
                             PoolSyncJobStatus.PENDING, 0, now, null, null, null));
                     start = end + 1;
                 }
+                if (needsRecentPriority) {
+                    enqueueRecent(route, query.chainId(), Math.max(cutoffBlock + 1, recentStart), head,
+                            recentWindowStart, recentWindowEnd, now);
+                }
             }
-        } catch (IOException | RuntimeException ignored) {
+        } catch (IOException | RuntimeException failure) {
+            LOGGER.warn("Pool activity sync enqueue failed for chain {} and token {}: {}", query.chainId(),
+                    query.tokenAddress(), failure.getMessage());
             // The page already returned its current data. A later page refresh retries task creation.
         }
+    }
+
+    private void enqueueRecent(VerifiedRoute route, int chainId, long start, long head,
+            Instant windowStart, Instant windowEnd, Instant now) {
+        long current = start;
+        while (current <= head) {
+            long end = Math.min(head, current + maxBlockRange - 1);
+            jobs.enqueue(new PoolSyncJob(0, chainId, toProtocol(route.protocol()), route.poolId(),
+                    route.stock().address(), route.settlement().address().compareTo(route.stock().address()) < 0,
+                    PoolSyncJobType.RECENT, windowStart, windowEnd, current, end,
+                    PoolSyncJobStatus.PENDING, 0, now, null, null, null));
+            current = end + 1;
+        }
+    }
+
+    private long recentStartBlock(long head, Instant target) throws IOException {
+        if (head <= cutoffBlock) {
+            return cutoffBlock + 1;
+        }
+        long low = cutoffBlock + 1;
+        long high = head;
+        while (low < high) {
+            long middle = low + (high - low) / 2;
+            if (blockTimestamp(middle).isBefore(target)) {
+                low = middle + 1;
+            } else {
+                high = middle;
+            }
+        }
+        return low;
+    }
+
+    private Instant blockTimestamp(long blockNumber) throws IOException {
+        JsonNode block = rpc.call("eth_getBlockByNumber",
+                MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(blockNumber)).add(false));
+        return Instant.ofEpochSecond(MarketRpc.quantity(block, "timestamp", 63));
     }
 
     private long nextBlock(int chainId, VerifiedRoute route) {

@@ -5,5 +5,6 @@ public record PoolCheckpoint(
         PoolProtocol protocol,
         String poolId,
         long lastScannedBlock,
-        String lastScannedBlockHash) {
+        String lastScannedBlockHash,
+        java.time.Instant lastScannedAt) {
 }

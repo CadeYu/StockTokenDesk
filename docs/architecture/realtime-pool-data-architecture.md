@@ -58,7 +58,7 @@ flowchart LR
 | 表 | 业务意义 |
 | --- | --- |
 | `pool_swap_event` | 已确认并解码的 V3/V4 Swap 原始事实，保存交易哈希、日志序号、区块、时间和原始金额 |
-| `pool_activity_checkpoint` | 每个链、协议和池已经扫描到的区块及更新时间 |
+| `pool_activity_checkpoint` | 每个链、协议和池已经扫描到的区块、该区块的链上时间及写入时间 |
 | `pool_activity_sync_job` | 历史回填和增量扫描任务，保存状态、租约、重试次数和错误 |
 
 `pool_id` 与 `protocol` 一起表达池身份：V3 使用 20 字节池地址，V4 使用 32 字节 PoolId。原始金额以十进制字符串保存，禁止使用 JavaScript Number 或数据库浮点数。
@@ -80,8 +80,35 @@ flowchart LR
 - `Current state` 表示本次请求从 RPC 读取的链上状态。
 - `Historical activity` 表示 MySQL 已提交的索引结果。
 - `indexed through block` 表示 checkpoint，不等同于当前链头。
+- 覆盖时间使用 checkpoint 的 `last_scanned_at`（目标区块的链上时间），不使用任务写入时间 `updated_at` 推断历史已覆盖。
 - 覆盖不足时显示 `SYNCING` 或 `GAP`；只有完整覆盖窗口才允许显示零笔成交。
 
 ## 8. 演进边界
 
 当前实现将 RPC 日志读取、V3/V4 解码、MySQL 账本、任务领取和 API 查询分开。将来更换 RPC、增加 MQ、迁移到其他索引存储或增加 WebSocket，只替换对应适配器和 Worker 调度边界，不让前端依赖具体供应商。
+
+## 9. 最近 24 小时优先调度
+
+历史回填和最近活动使用不同的任务类型，但仍共用 MySQL 任务表和 RPC Worker：
+
+```text
+页面读取 24h 活动
+        |
+        v
+Coordinator 读取当前链头并定位 24h 起始区块
+        |
+        +--> RECENT: 24h 区块窗口，优先领取
+        |
+        +--> BACKFILL / INCREMENTAL: 旧历史，后台继续回填
+        |
+        v
+Worker -> RPC eth_getLogs -> V3/V4 decoder -> MySQL
+```
+
+- `RECENT` 任务按整点窗口生成，窗口由 `window_start` 和 `window_end` 稳定标识；重复刷新不会因当前秒数变化而无限产生新任务。
+- 当 24 小时跨度超过单次 RPC 日志范围时，`RECENT` 仍按区块分段。API 只有在每个池的成功分段连续覆盖完整区块范围后，才把 24h coverage 标为完整。
+- `RECENT` 写入 Swap 事件，但不推进全局 `pool_activity_checkpoint`。因此最近旁路扫描不会把“最近完成”误认为“历史连续完成”。
+- `BACKFILL` 和 `INCREMENTAL` 继续推进池 checkpoint，最终负责证明 7d 或更长历史窗口的连续覆盖。
+- 最近窗口完成不等于全历史完成；`indexed through block` 是 API 已知的最大成功区块，不替代历史 checkpoint 的连续覆盖语义。
+
+不引入 MQ。MySQL 任务表继续承担持久化队列职责，RECENT 优先级通过 SQL `ORDER BY` 表达，跨进程安全仍由租约、唯一键和事务保证。

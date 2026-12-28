@@ -14,10 +14,20 @@ public interface PoolActivityRepository {
     List<PoolCheckpointObservation> findCheckpoints(@Param("chainId") int chainId,
             @Param("poolIds") List<String> poolIds);
 
+    List<RecentCoverageObservation> findRecentCoverage(@Param("chainId") int chainId,
+            @Param("poolIds") List<String> poolIds,
+            @Param("windowStart") Instant windowStart,
+            @Param("windowEnd") Instant windowEnd);
+
     record PoolSwapObservation(String id, String poolId, String protocol, Instant observedAt,
             long blockNumber, String settlementAmountRaw) {
     }
 
-    record PoolCheckpointObservation(String poolId, long lastScannedBlock, Instant updatedAt) {
+    record PoolCheckpointObservation(String poolId, long lastScannedBlock, Instant lastScannedAt,
+            Instant updatedAt) {
+    }
+
+    record RecentCoverageObservation(String poolId, Instant windowStart, Instant windowEnd,
+            long fromBlock, long toBlock, PoolSyncJobStatus status, Instant completedAt) {
     }
 }

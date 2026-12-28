@@ -27,7 +27,9 @@ final class PoolActivityAdapter {
         Map<String, MutablePool> pools = new HashMap<>();
         Set<String> seenSwapIds = new HashSet<>();
         Instant coverageEnd = result.lastIndexedAt().isBefore(query.endTime()) ? result.lastIndexedAt() : query.endTime();
-        List<Boolean> coverage = coverage(query, coverageEnd, bucketCount);
+        List<Boolean> coverage = Duration.between(query.startTime(), query.endTime()).toHours() == PoolActivitySnapshot.HOURS_PER_DAY && result.recentWindowComplete()
+                ? java.util.Collections.nCopies(bucketCount, Boolean.TRUE)
+                : coverage(query, coverageEnd, bucketCount);
 
         for (PoolActivityResult.Swap swap : result.swaps()) {
             String poolId = swap.poolId().toLowerCase(Locale.ROOT);
@@ -54,7 +56,8 @@ final class PoolActivityAdapter {
         }
         resultPools.sort((left, right) -> left.poolId().compareTo(right.poolId()));
         boolean completeCoverage = coverage.stream().allMatch(Boolean::booleanValue);
-        PoolActivityStatus status = result.lastIndexedAt().equals(Instant.EPOCH) ? PoolActivityStatus.EMPTY
+        PoolActivityStatus status = result.lastIndexedAt().equals(Instant.EPOCH)
+                ? (coverage.stream().anyMatch(Boolean::booleanValue) ? PoolActivityStatus.EMPTY : PoolActivityStatus.SYNCING)
                 : now.isAfter(result.lastIndexedAt().plus(STALE_AFTER)) ? PoolActivityStatus.STALE
                 : !completeCoverage ? PoolActivityStatus.SYNCING
                 : PoolActivityStatus.AVAILABLE;

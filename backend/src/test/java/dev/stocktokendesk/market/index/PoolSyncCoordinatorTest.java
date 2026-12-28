@@ -1,0 +1,127 @@
+package dev.stocktokendesk.market.index;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.sun.net.httpserver.HttpServer;
+import dev.stocktokendesk.market.activity.PoolActivityQuery;
+import dev.stocktokendesk.market.quote.VerifiedRoute;
+import dev.stocktokendesk.market.quote.VerifiedRoutes;
+import dev.stocktokendesk.market.rpc.MarketRpc;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executor;
+import org.junit.jupiter.api.Test;
+
+class PoolSyncCoordinatorTest {
+    private static final Instant NOW = Instant.parse("2026-12-28T12:00:00Z");
+
+    @Test
+    void enqueuesRecentBeforeHistoricalBackfillWithStableHourlyWindow() throws Exception {
+        VerifiedRoute route = findAnyRoute();
+        long cutoff = VerifiedRoutes.metadata().cutoffBlock();
+        long head = cutoff + 4_000;
+        HttpServer server = rpcServer(cutoff, head);
+        try {
+            CapturingJobs jobs = new CapturingJobs();
+            PoolActivityRepository activity = new PoolActivityRepository() {
+                @Override
+                public List<PoolSwapObservation> findSwaps(int chainId, String tokenAddress, List<String> poolIds,
+                        Instant startTime, Instant endTime) { return List.of(); }
+                @Override
+                public List<PoolCheckpointObservation> findCheckpoints(int chainId, List<String> poolIds) {
+                    return List.of();
+                }
+                @Override
+                public List<RecentCoverageObservation> findRecentCoverage(int chainId, List<String> poolIds,
+                        Instant windowStart, Instant windowEnd) { return List.of(); }
+            };
+            PoolSyncCoordinator coordinator = new PoolSyncCoordinator(jobs, activity,
+                    new MarketRpc(URI.create("http://127.0.0.1:" + server.getAddress().getPort())),
+                    Runnable::run, 1_000, Clock.fixed(NOW, ZoneOffset.UTC));
+            PoolActivityQuery query = new PoolActivityQuery(4663, route.stock().address(),
+                    List.of(route.poolId()), NOW.minusSeconds(24 * 3600L), NOW, 3600);
+
+            coordinator.ensure(query, List.of(route));
+
+            assertTrue(jobs.jobs.stream().anyMatch(job -> job.jobType() == PoolSyncJobType.RECENT));
+            assertTrue(jobs.jobs.stream().anyMatch(job -> job.jobType() == PoolSyncJobType.BACKFILL));
+            assertEquals(PoolSyncJobType.RECENT, jobs.jobs.getLast().jobType());
+            PoolSyncJob recent = jobs.jobs.getLast();
+            assertEquals(NOW.minusSeconds(24 * 3600L), recent.windowStart());
+            assertEquals(NOW, recent.windowEnd());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    private static VerifiedRoute findAnyRoute() {
+        List<VerifiedRoute> routes = VerifiedRoutes.REGISTRY.forStock(4663,
+                "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8");
+        if (routes.isEmpty()) throw new IllegalStateException("No verified route available");
+        return routes.getFirst();
+    }
+
+    private static HttpServer rpcServer(long cutoff, long head) throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", exchange -> {
+            String request = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            int idStart = request.indexOf("\"id\":") + 5;
+            int idEnd = request.indexOf(',', idStart);
+            String id = request.substring(idStart, idEnd < 0 ? request.length() : idEnd).trim();
+            String response;
+            if (request.contains("eth_blockNumber")) {
+                response = "{\"jsonrpc\":\"2.0\",\"id\":" + id + ",\"result\":\"0x"
+                        + Long.toHexString(head) + "\"}";
+            } else {
+                int marker = request.indexOf("0x", request.indexOf("eth_getBlockByNumber"));
+                int end = request.indexOf('"', marker + 2);
+                long block = Long.parseLong(request.substring(marker + 2, end), 16);
+                long timestamp = Instant.parse(VerifiedRoutes.metadata().cutoffTime()).getEpochSecond()
+                        + Math.max(0L, block - cutoff) * 60L;
+                response = "{\"jsonrpc\":\"2.0\",\"id\":" + id + ",\"result\":{\"timestamp\":\"0x"
+                        + Long.toHexString(timestamp) + "\"}}";
+            }
+            byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, bytes.length);
+            exchange.getResponseBody().write(bytes);
+            exchange.close();
+        });
+        server.start();
+        return server;
+    }
+
+    private static final class CapturingJobs implements PoolSyncJobRepository {
+        private final List<PoolSyncJob> jobs = new ArrayList<>();
+
+        @Override
+        public List<PoolSyncJob> findClaimable(Instant now, int limit) {
+            return List.of();
+        }
+
+        @Override
+        public int enqueue(PoolSyncJob job) {
+            jobs.add(job);
+            return 1;
+        }
+
+        @Override
+        public int claim(long id, String owner, Instant now, Instant leaseUntil) { return 0; }
+        @Override
+        public int insertEvent(PoolSwapEvent event) { return 0; }
+        @Override
+        public int upsertCheckpoint(PoolCheckpoint checkpoint, Instant updatedAt) { return 0; }
+        @Override
+        public int complete(long id, String owner, Instant updatedAt) { return 0; }
+        @Override
+        public int fail(long id, String owner, PoolSyncJobStatus status, int attemptCount,
+                Instant nextAttemptAt, String lastError, Instant updatedAt) { return 0; }
+    }
+}

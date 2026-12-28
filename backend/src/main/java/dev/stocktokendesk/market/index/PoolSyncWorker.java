@@ -97,8 +97,9 @@ final class PoolSyncWorker {
                 PoolSwapEvent decoded = decode(rawLog);
                 events.add(withTimestamp(decoded));
             }
-            String endHash = blockHash(job.toBlock());
-            PoolCheckpoint checkpoint = new PoolCheckpoint(job.chainId(), job.protocol(), job.poolId(), job.toBlock(), endHash);
+            BlockObservation endBlock = blockObservation(job.toBlock());
+            PoolCheckpoint checkpoint = new PoolCheckpoint(job.chainId(), job.protocol(), job.poolId(), job.toBlock(),
+                    endBlock.hash(), endBlock.timestamp());
             persistence.commit(job, events, checkpoint, clock.instant(), owner);
         } catch (IOException | RuntimeException failure) {
             int attempt = job.attemptCount() + 1;
@@ -126,11 +127,15 @@ final class PoolSyncWorker {
                 event.token0AmountRaw(), event.token1AmountRaw());
     }
 
-    private String blockHash(long blockNumber) throws IOException {
+    private BlockObservation blockObservation(long blockNumber) throws IOException {
         JsonNode block = rpc.call("eth_getBlockByNumber",
                 MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(blockNumber)).add(false));
         MarketRpc.require(MarketRpc.quantity(block, "number", 63) == blockNumber, "unexpected checkpoint block");
-        return MarketRpc.hash(block, "hash");
+        return new BlockObservation(MarketRpc.hash(block, "hash"),
+                Instant.ofEpochSecond(MarketRpc.quantity(block, "timestamp", 63)));
+    }
+
+    private record BlockObservation(String hash, Instant timestamp) {
     }
 
     private static String safeMessage(Throwable failure) {

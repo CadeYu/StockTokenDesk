@@ -16,7 +16,9 @@ public class PoolSyncPersistenceService {
         for (PoolSwapEvent event : events) {
             repository.insertEvent(event);
         }
-        repository.upsertCheckpoint(checkpoint, now);
+        if (job.jobType() != PoolSyncJobType.RECENT) {
+            repository.upsertCheckpoint(checkpoint, now);
+        }
         if (repository.complete(job.id(), owner, now) != 1) {
             throw new IllegalStateException("Pool sync job lease was lost");
         }

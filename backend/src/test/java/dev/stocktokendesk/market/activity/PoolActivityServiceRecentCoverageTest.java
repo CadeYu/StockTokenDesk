@@ -1,0 +1,110 @@
+package dev.stocktokendesk.market.activity;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.stocktokendesk.market.index.PoolActivityRepository;
+import dev.stocktokendesk.market.index.PoolSyncJobStatus;
+import dev.stocktokendesk.market.quote.VerifiedRoute;
+import dev.stocktokendesk.market.quote.VerifiedRoutes;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class PoolActivityServiceRecentCoverageTest {
+    private static final Instant NOW = Instant.parse("2026-12-28T12:00:00Z");
+
+    @Test
+    void keepsTwentyFourHourWindowSyncingUntilEveryBlockSegmentSucceeds() {
+        List<VerifiedRoute> routes = VerifiedRoutes.REGISTRY.forStock(4663, firstToken());
+        FakeRepository repository = new FakeRepository(coverage(routes, PoolSyncJobStatus.SUCCEEDED,
+                PoolSyncJobStatus.PENDING));
+        PoolActivityService service = new PoolActivityService(repository, Optional.empty(), fixedClock());
+
+        PoolActivitySnapshot.Window snapshot = service.window(4663, firstToken(), "24h");
+
+        assertEquals(PoolActivityStatus.SYNCING, snapshot.status());
+        assertFalse(snapshot.coverage().stream().allMatch(Boolean::booleanValue));
+    }
+
+    @Test
+    void marksTwentyFourHourWindowCompleteOnlyAfterAllSegmentsSucceed() {
+        List<VerifiedRoute> routes = VerifiedRoutes.REGISTRY.forStock(4663, firstToken());
+        FakeRepository repository = new FakeRepository(coverage(routes, PoolSyncJobStatus.SUCCEEDED,
+                PoolSyncJobStatus.SUCCEEDED));
+        PoolActivityService service = new PoolActivityService(repository, Optional.empty(), fixedClock());
+
+        PoolActivitySnapshot.Window snapshot = service.window(4663, firstToken(), "24h");
+
+        assertEquals(PoolActivityStatus.AVAILABLE, snapshot.status());
+        assertTrue(snapshot.coverage().stream().allMatch(Boolean::booleanValue));
+        assertEquals("299", snapshot.indexedThroughBlock());
+    }
+
+    @Test
+    void doesNotUseRecentCoverageToCompleteSevenDayWindow() {
+        List<VerifiedRoute> routes = VerifiedRoutes.REGISTRY.forStock(4663, firstToken());
+        FakeRepository repository = new FakeRepository(coverage(routes, PoolSyncJobStatus.SUCCEEDED,
+                PoolSyncJobStatus.SUCCEEDED));
+        PoolActivityService service = new PoolActivityService(repository, Optional.empty(), fixedClock());
+
+        PoolActivitySnapshot.Window snapshot = service.window(4663, firstToken(), "7d");
+
+        assertEquals(PoolActivityStatus.SYNCING, snapshot.status());
+        assertFalse(snapshot.coverage().stream().allMatch(Boolean::booleanValue));
+    }
+
+    private static String firstToken() {
+        return "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8";
+    }
+
+    private static List<PoolActivityRepository.RecentCoverageObservation> coverage(List<VerifiedRoute> routes,
+            PoolSyncJobStatus firstStatus, PoolSyncJobStatus secondStatus) {
+        List<PoolActivityRepository.RecentCoverageObservation> result = new java.util.ArrayList<>();
+        for (VerifiedRoute route : routes) {
+            result.add(recent(route, 100, 199, firstStatus));
+            result.add(recent(route, 200, 299, secondStatus));
+        }
+        return result;
+    }
+
+    private static PoolActivityRepository.RecentCoverageObservation recent(VerifiedRoute route, long fromBlock,
+            long toBlock, PoolSyncJobStatus status) {
+        return new PoolActivityRepository.RecentCoverageObservation(route.poolId().toLowerCase(),
+                NOW.minusSeconds(24 * 3600L), NOW, fromBlock, toBlock, status, NOW);
+    }
+
+    private static Clock fixedClock() {
+        return Clock.fixed(NOW, ZoneOffset.UTC);
+    }
+
+    private static final class FakeRepository implements PoolActivityRepository {
+        private final List<RecentCoverageObservation> coverage;
+
+        private FakeRepository(List<RecentCoverageObservation> coverage) {
+            this.coverage = List.copyOf(coverage);
+        }
+
+        @Override
+        public List<PoolSwapObservation> findSwaps(int chainId, String tokenAddress, List<String> poolIds,
+                Instant startTime, Instant endTime) {
+            return List.of();
+        }
+
+        @Override
+        public List<PoolCheckpointObservation> findCheckpoints(int chainId, List<String> poolIds) {
+            return List.of();
+        }
+
+        @Override
+        public List<RecentCoverageObservation> findRecentCoverage(int chainId, List<String> poolIds,
+                Instant windowStart, Instant windowEnd) {
+            return coverage.stream().filter(observation -> observation.windowStart().equals(windowStart)
+                    && observation.windowEnd().equals(windowEnd)).toList();
+        }
+    }
+}

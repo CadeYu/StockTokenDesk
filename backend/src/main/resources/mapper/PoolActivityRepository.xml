@@ -23,6 +23,7 @@
     <select id="findCheckpoints" resultType="dev.stocktokendesk.market.index.PoolActivityRepository$PoolCheckpointObservation">
         SELECT pool_id AS poolId,
                last_scanned_block AS lastScannedBlock,
+               last_scanned_at AS lastScannedAt,
                updated_at AS updatedAt
         FROM pool_activity_checkpoint
         WHERE chain_id = #{chainId}
@@ -31,4 +32,24 @@
               #{poolId}
           </foreach>
     </select>
+    <select id="findRecentCoverage" resultType="dev.stocktokendesk.market.index.PoolActivityRepository$RecentCoverageObservation">
+        SELECT pool_id AS poolId,
+               window_start AS windowStart,
+               window_end AS windowEnd,
+               from_block AS fromBlock,
+               to_block AS toBlock,
+               status,
+               updated_at AS completedAt
+        FROM pool_activity_sync_job
+        WHERE chain_id = #{chainId}
+          AND pool_id IN
+          <foreach collection="poolIds" item="poolId" open="(" separator="," close=")">
+              #{poolId}
+          </foreach>
+          AND job_type = 'RECENT'
+          AND window_start = #{windowStart}
+          AND window_end = #{windowEnd}
+        ORDER BY pool_id, from_block
+    </select>
+
 </mapper>
