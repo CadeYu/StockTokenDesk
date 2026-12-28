@@ -2410,3 +2410,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.15 · SEC 候选状态映射类型化（已完成，2026-12-28）
+
+将 `CompanyProfileCandidateMapper.Row.candidateStatus` 改为 `CompanyProfileCandidate.CandidateStatus`。基金身份同步服务现在直接比较候选状态枚举，不再依赖字符串状态名。数据库列和候选发布接口保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```

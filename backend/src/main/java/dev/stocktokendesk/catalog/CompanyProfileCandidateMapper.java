@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Param;
 
 interface CompanyProfileCandidateMapper {
     record Row(Integer chainId, String contractAddress, String ticker, String tokenName,
-               String candidateStatus, String cik, String legalName, String sourceName,
+               CompanyProfileCandidate.CandidateStatus candidateStatus, String cik, String legalName, String sourceName,
                String sourceUrl, Timestamp observedAt, String reason) {
     }
 
