@@ -14,7 +14,7 @@ import java.util.Optional;
 
 final class CompanyProfileCandidateSyncService {
     private static final String SOURCE_NAME = SecDataSource.COMPANY_TICKERS.key();
-    private static final String SOURCE_URL = "https://www.sec.gov/files/company_tickers.json";
+    private static final String SOURCE_URL = SecHttpDefaults.COMPANY_TICKERS_URL;
     private final CatalogService catalog;
     private final CompanyProfileCandidateMapper mapper;
     private final SecCompanyTickerReferenceClient referenceClient;

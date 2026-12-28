@@ -15,7 +15,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 final class SecurityFundIdentitySyncService {
     private static final String SOURCE_NAME = SecDataSource.COMPANY_TICKERS_MF.key();
-    private static final String SOURCE_URL = "https://www.sec.gov/files/company_tickers_mf.json";
+    private static final String SOURCE_URL = SecHttpDefaults.MUTUAL_FUNDS_URL;
     private static final String MATCH_REASON = "Exact ticker match in SEC company_tickers_mf.json. Registrant CIK, series ID, and class ID are recorded; fund identity still requires manual security review.";
     private final CatalogService catalog;
     private final CompanyProfileCandidateMapper candidateMapper;
