@@ -27,6 +27,6 @@ final class SecurityMasterService {
     private static SecurityMaster toSecurityMaster(SecurityMasterMapper.Row row) {
         return new SecurityMaster(row.chainId(), row.contractAddress(), row.cik(), row.legalName(), row.sourceName(),
                 row.sourceUrl(), Optional.ofNullable(row.observedAt()).map(timestamp -> timestamp.toInstant()).orElse(null),
-                SecurityMaster.QualityStatus.valueOf(row.qualityStatus()));
+                row.qualityStatus());
     }
 }

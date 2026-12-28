@@ -2421,3 +2421,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.16 · 证券主数据质量状态类型化（已完成，2026-12-28）
+
+将 `SecurityMasterMapper.Row.qualityStatus` 改为 `SecurityMaster.QualityStatus`。证券主数据服务和审核服务现在直接使用枚举状态，数据库字段和公开响应保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```

@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Param;
 
 interface SecurityMasterMapper {
     record Row(Integer chainId, String contractAddress, String cik, String legalName, String sourceName,
-               String sourceUrl, Timestamp observedAt, String qualityStatus) {
+               String sourceUrl, Timestamp observedAt, SecurityMaster.QualityStatus qualityStatus) {
     }
 
     List<Row> findAll();
