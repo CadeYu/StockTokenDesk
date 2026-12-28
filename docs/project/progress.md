@@ -2100,3 +2100,19 @@ cd frontend && npm run typecheck && npx playwright test tests/pool-tape.spec.ts
 ### F17.13-1 · 旧 API 响应兼容（已完成，2026-12-28）
 
 当前 8080 进程可能仍运行旧版本，静态快照响应没有 `freshnessBasis`。前端在字段缺失时按来源保守归一化：Goldsky 归为 `LATEST_SWAP`，其他来源归为 `STATIC_SNAPSHOT`；新后端返回的显式字段优先。已用当前 8080 + 3000 实际页面确认旧静态响应仍能正常渲染，并显示 `Snapshot captured at`，没有被误判为不可用。
+
+## F17.14 · 池活动依赖故障的 Problem Details 展示（已完成，2026-12-28）
+
+池活动 API 失败时，前端现在读取 Spring Problem Details 中的稳定 `code` 和 `detail`，而不是只显示 `HTTP 503`。例如 Goldsky 暂不可用时，市场页会显示：
+
+```text
+Activity unavailable. Coverage and freshness unknown. POOL_ACTIVITY_UNAVAILABLE: Pool activity provider unavailable
+```
+
+这仍然把系统故障和 `EMPTY` 业务结果分开；它只改善诊断文案，不会把失败转换成成功数据。
+
+验证：
+
+```sh
+cd frontend && npm run typecheck && npx playwright test tests/pool-tape.spec.ts
+```

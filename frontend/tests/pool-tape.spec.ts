@@ -32,7 +32,7 @@ async function openMarket(page: Page, reviewed = leader, fault?: ActivityFault, 
     if (pathname === `${base}/pool-activity`) {
       const window = searchParams.get('window')!;
       windows.push(window);
-      if (fault === 'unavailable' && windows.length === 1) return route.fulfill({status: 503});
+      if (fault === 'unavailable' && windows.length === 1) return route.fulfill({status: 503, contentType: 'application/problem+json', body: JSON.stringify({code: 'POOL_ACTIVITY_UNAVAILABLE', detail: 'Pool activity provider unavailable'})});
       const day = window === '24h';
       const activity = {chainId: 4663, token: stock.address, window,
         startTime: day ? '2026-12-15T00:00:00Z' : '2026-12-09T00:00:00Z', endTime: '2026-12-16T00:00:00Z',
@@ -151,7 +151,10 @@ for (const fault of ['unavailable', 'foreign pool', 'wrong duration', 'missing b
   test(`activity ${fault} leaves volume unknown until a successful retry`, async ({page}) => {
     const {windows, quotes, unexpected} = await openMarket(page, leader, fault);
     const region = tape(page);
-    await expect(region.getByRole('status')).toContainText('Activity unavailable');
+    const failureDetail = fault === 'unavailable'
+      ? 'POOL_ACTIVITY_UNAVAILABLE: Pool activity provider unavailable'
+      : 'Invalid pool activity response.';
+    await expect(region.getByRole('status')).toContainText(`Activity unavailable. Coverage and freshness unknown. ${failureDetail}`);
     await expect(region.getByText('Volume unknown', {exact: true})).toBeVisible();
     await expect(region.getByText('0 USDG', {exact: true})).toHaveCount(0);
     await region.getByRole('button', {name: 'Retry activity'}).click();

@@ -48,9 +48,33 @@ export function parseActivity(value: unknown, book: RouteBook, window: TapeWindo
 export async function readActivity(book: RouteBook, window: TapeWindow, signal: AbortSignal) {
   await Promise.resolve(); signal.throwIfAborted();
   const response = await fetch(`/api/chains/${book.chainId}/tokens/${book.stock.address}/pool-activity?window=${window}`, { signal, cache: 'no-store' });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return parseActivity(await response.json(), book, window);
+  const payload = await response.text();
+  if (!response.ok) throw activityFailure(response.status, payload);
+  let body: unknown;
+  try {
+    body = JSON.parse(payload);
+  } catch {
+    throw new Error('Invalid pool activity response.');
+  }
+  return parseActivity(body, book, window);
 }
+function activityFailure(status: number, payload: string): Error {
+  try {
+    const body: unknown = JSON.parse(payload);
+    if (body && typeof body === 'object') {
+      const record = body as Record<string, unknown>;
+      const code = typeof record.code === 'string' ? record.code : undefined;
+      const detail = typeof record.detail === 'string' ? record.detail : undefined;
+      if (code && detail) return new Error(`${code}: ${detail}`);
+      if (code) return new Error(code);
+      if (detail) return new Error(detail);
+    }
+  } catch {
+    // Fall back to the HTTP status when the dependency returned a non-JSON error.
+  }
+  return new Error(`HTTP ${status}`);
+}
+
 export function usdg(raw: bigint) {
   const fraction = (raw % 1000000n).toString().padStart(6, '0').replace(/0+$/, '');
   return `${(raw / 1000000n).toLocaleString('en-US')}${fraction ? `.${fraction}` : ''} USDG`;
