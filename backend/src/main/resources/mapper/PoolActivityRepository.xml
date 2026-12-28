@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.stocktokendesk.market.index.PoolActivityRepository">
+    <select id="findSwaps" resultType="dev.stocktokendesk.market.index.PoolActivityRepository$PoolSwapObservation">
+        SELECT CONCAT(LOWER(transaction_hash), ':', log_index) AS id,
+               pool_id AS poolId,
+               protocol,
+               observed_at AS observedAt,
+               block_number AS blockNumber,
+               settlement_amount_raw AS settlementAmountRaw
+        FROM pool_swap_event
+        WHERE chain_id = #{chainId}
+          AND token_address = #{tokenAddress}
+          AND pool_id IN
+          <foreach collection="poolIds" item="poolId" open="(" separator="," close=")">
+              #{poolId}
+          </foreach>
+          AND observed_at &gt;= #{startTime}
+          AND observed_at &lt; #{endTime}
+        ORDER BY observed_at, block_number, log_index
+    </select>
+
+    <select id="findCheckpoints" resultType="dev.stocktokendesk.market.index.PoolActivityRepository$PoolCheckpointObservation">
+        SELECT pool_id AS poolId,
+               last_scanned_block AS lastScannedBlock,
+               updated_at AS updatedAt
+        FROM pool_activity_checkpoint
+        WHERE chain_id = #{chainId}
+          AND pool_id IN
+          <foreach collection="poolIds" item="poolId" open="(" separator="," close=")">
+              #{poolId}
+          </foreach>
+    </select>
+</mapper>

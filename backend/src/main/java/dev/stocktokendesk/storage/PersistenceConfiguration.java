@@ -1,5 +1,6 @@
 package dev.stocktokendesk.storage;
 
+import dev.stocktokendesk.market.index.PoolActivityRepository;
 import dev.stocktokendesk.market.range.RangeAnalysisMapper;
 import dev.stocktokendesk.market.range.TimeRangeMapper;
 import dev.stocktokendesk.swapindex.SwapIndexMapper;
@@ -19,6 +20,11 @@ class PersistenceConfiguration {
     @Bean
     SqlSessionFactory mapperFactory(DataSource db) {
         return MapperSessions.factory(db);
+    }
+
+    @Bean
+    PoolActivityRepository poolActivityRepository(SqlSessionFactory factory) {
+        return new SqlSessionTemplate(factory).getMapper(PoolActivityRepository.class);
     }
 
     @Bean

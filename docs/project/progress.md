@@ -2240,3 +2240,9 @@ https://api.goldsky.com/api/public/project_cmy6vyt6g4l3j01tnfkhgez40/subgraphs/s
 区块增量约 `61,859`，平均约 `255 blocks/s`；最后一分钟约 `366 blocks/s`。在当前链头约 `148226601` 下，剩余约 `5.07M` 个区块，按观测区间估算约需 4 至 6 小时。该估算只用于监控，不作为完成承诺；最终以 `_meta.block` 追平链头为准。
 
 当前仍未打开 `GOLDSKY_POOL_ACTIVITY_ENABLED`，也未执行最终窗口验收。
+
+## F18.1 · 自建 RPC 索引基础模型（进行中，2026-12-28）
+
+本阶段开始从 Goldsky 迁移到轻量自建索引服务。新增 `pool_swap_event`、`pool_activity_checkpoint` 和 `pool_activity_sync_job` 三张表，定义 V3/V4 协议、任务状态、任务类型、事件和 checkpoint 领域类型。池活动 API 已从 Goldsky/静态快照读取路径切换为 MySQL 索引账本读取路径，数据源标识为 `RPC_INDEXER`。
+
+页面仍然只读取已提交历史数据；Worker 尚未接入日志扫描，因此没有历史记录时会保持明确的空状态，不伪造成交数据。下一步实现 RPC `eth_getLogs` provider、V3/V4 解码器和幂等事务写入。

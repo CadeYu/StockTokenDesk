@@ -17,7 +17,7 @@ class PoolActivityAdapterTest {
 
     @Test
     void aggregatesStandardSwapEntitiesWithoutLosingRawAmounts() {
-        PoolActivityResult result = new PoolActivityResult("GOLDSKY", 145631520,
+        PoolActivityResult result = new PoolActivityResult("RPC_INDEXER", 145631520,
                 Instant.parse("2026-12-25T00:00:00Z"), List.of(
                         swap("0xswap-1", "2026-12-24T00:10:00Z", "9007199254740993"),
                         swap("0xswap-2", "2026-12-24T00:20:00Z", "7")));
@@ -26,7 +26,7 @@ class PoolActivityAdapterTest {
                 Instant.parse("2026-12-25T00:00:00Z"), Set.of(POOL));
 
         assertEquals("24h", window.window());
-        assertEquals("GOLDSKY", window.source());
+        assertEquals("RPC_INDEXER", window.source());
         assertEquals(PoolActivityFreshnessBasis.INDEXED_BLOCK.name(), window.freshnessBasis());
         assertEquals(PoolActivityStatus.AVAILABLE, window.status());
         assertEquals(POOL, window.pools().getFirst().poolId());
@@ -38,7 +38,7 @@ class PoolActivityAdapterTest {
 
     @Test
     void marksProviderDataStaleFromTheProviderIndexTime() {
-        PoolActivityResult result = new PoolActivityResult("GOLDSKY", 145631520,
+        PoolActivityResult result = new PoolActivityResult("RPC_INDEXER", 145631520,
                 Instant.parse("2026-12-24T20:00:00Z"), List.of(
                         swap("0xswap-1", "2026-12-24T19:10:00Z", "1")));
 
@@ -51,21 +51,21 @@ class PoolActivityAdapterTest {
 
     @Test
     void rejectsUnknownPoolsDuplicateSwapsAndUncoveredBuckets() {
-        PoolActivityResult unknownPool = new PoolActivityResult("GOLDSKY", 1,
+        PoolActivityResult unknownPool = new PoolActivityResult("RPC_INDEXER", 1,
                 Instant.parse("2026-12-24T23:59:00Z"), List.of(
                         new PoolActivityResult.Swap("0xswap-1", "0x" + "b".repeat(64), "V4",
                                 Instant.parse("2026-12-24T00:10:00Z"), 1, "1")));
         assertThrows(IllegalArgumentException.class, () -> PoolActivityAdapter.adapt(QUERY, unknownPool,
                 Instant.parse("2026-12-25T00:00:00Z"), Set.of(POOL)));
 
-        PoolActivityResult duplicateSwap = new PoolActivityResult("GOLDSKY", 1,
+        PoolActivityResult duplicateSwap = new PoolActivityResult("RPC_INDEXER", 1,
                 Instant.parse("2026-12-24T23:59:00Z"), List.of(
                         swap("0xswap-1", "2026-12-24T00:10:00Z", "1"),
                         swap("0xswap-1", "2026-12-24T00:20:00Z", "1")));
         assertThrows(IllegalArgumentException.class, () -> PoolActivityAdapter.adapt(QUERY, duplicateSwap,
                 Instant.parse("2026-12-25T00:00:00Z"), Set.of(POOL)));
 
-        PoolActivityResult uncoveredBucket = new PoolActivityResult("GOLDSKY", 1,
+        PoolActivityResult uncoveredBucket = new PoolActivityResult("RPC_INDEXER", 1,
                 Instant.parse("2026-12-24T01:00:00Z"), List.of(
                         swap("0xswap-1", "2026-12-24T01:10:00Z", "1")));
         assertThrows(IllegalArgumentException.class, () -> PoolActivityAdapter.adapt(QUERY, uncoveredBucket,

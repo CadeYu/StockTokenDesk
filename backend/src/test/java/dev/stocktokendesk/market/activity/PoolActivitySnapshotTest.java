@@ -1,6 +1,5 @@
 package dev.stocktokendesk.market.activity;
 
-import dev.stocktokendesk.api.ApiFailure;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import java.io.InputStream;
 import java.time.Instant;
@@ -59,22 +58,5 @@ class PoolActivitySnapshotTest {
         }
     }
 
-    @Test void serviceDependsOnActivityProviderContract() {
-        PoolActivityProvider provider = query -> new PoolActivityResult("TEST_PROVIDER", 1,
-                Instant.parse("2026-12-24T23:00:00Z"), List.of());
-        PoolActivityService service = new PoolActivityService("/no/such/activity/snapshot",
-                java.time.Clock.fixed(Instant.parse("2026-12-25T00:00:00Z"), java.time.ZoneOffset.UTC), provider);
 
-        PoolActivitySnapshot.Window result = service.window(4663,
-                "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8", "24h");
-
-        assertEquals("TEST_PROVIDER", result.source());
-        assertEquals(PoolActivityStatus.EMPTY, result.status());
-    }
-
-    @Test void unavailableSnapshotNeverBecomesEmptySuccess() {
-        PoolActivityService unavailable = new PoolActivityService("/no/such/activity/snapshot");
-        assertEquals(503, assertThrows(ApiFailure.class, () -> unavailable.window(4663, STOCK, "24h")).getStatusCode().value());
-        assertEquals(400, assertThrows(ApiFailure.class, () -> unavailable.window(4663, STOCK, "1y")).getStatusCode().value());
-    }
 }
