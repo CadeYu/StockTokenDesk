@@ -2397,3 +2397,16 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.14 · 证券审核队列状态类型化（已完成，2026-12-28）
+
+将 `SecurityMasterReviewMapper.QueueRow` 和 `EventRow` 中的候选状态、审核状态、基金身份状态和证券类型改为枚举。审核服务不再为数据库返回的闭集状态重复调用 `valueOf`，审核流转仍由 `ReviewStatus` 状态机控制。
+
+外部 `ReviewRequest` 继续保留字符串输入，并在 HTTP 边界解析为 `ReviewStatus` 或 `SecurityType`。`SecurityMasterReview` 的 JSON 字段也保持原有字符串契约。当前工作区中其他模块仍依赖字符串型基金 Mapper 行，因此没有扩大本次改动范围。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```

@@ -108,7 +108,7 @@ final class SecurityMasterReviewService {
     private static boolean isEligibleEtfCandidate(SecurityMasterReview candidate, SecurityFundReviewEvidence evidence) {
         return candidate != null
                 && candidate.reviewStatus() == SecurityMasterReview.ReviewStatus.PENDING
-                && (candidate.securityType() == null || SecurityType.ETF.name().equals(candidate.securityType()))
+                && (candidate.securityType() == null || SecurityType.parse(candidate.securityType()) == SecurityType.ETF)
                 && evidence.ticker().equalsIgnoreCase(candidate.ticker())
                 && evidence.registrantCik().equals(candidate.fundRegistrantCik())
                 && evidence.seriesName() != null && !evidence.seriesName().isBlank()
@@ -150,7 +150,7 @@ final class SecurityMasterReviewService {
                     throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Security master candidate not found");
                 }
                 SecurityFundIdentityMapper.Row fundIdentity = fundIdentityMapper.findIdentity(chainId, normalizedAddress);
-                SecurityMasterReview.ReviewStatus previous = parseStatus(current.reviewStatus());
+                SecurityMasterReview.ReviewStatus previous = current.reviewStatus();
                 SecurityMasterReview.ReviewStatus next = parseStatus(request.targetStatus());
                 if (!canTransition(previous, next)) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -163,7 +163,7 @@ final class SecurityMasterReviewService {
                 String sourceSetJson = sourceSetJson(request.sourceSet());
                 SecurityMasterReviewMapper.ReviewWrite write = new SecurityMasterReviewMapper.ReviewWrite(
                         current.chainId(), current.contractAddress(), current.ticker(), current.tokenName(),
-                        current.candidateStatus(), current.candidateCik(), current.candidateLegalName(),
+                        current.candidateStatus().name(), current.candidateCik(), current.candidateLegalName(),
                         request.securityType(), request.cik(), request.legalName(), request.displayName(),
                         request.exchange(), request.sector(), request.industry(), request.website(), sourceSetJson,
                         next.name(), request.reviewer().trim(), request.reason().trim(), Timestamp.from(now));
@@ -202,7 +202,7 @@ final class SecurityMasterReviewService {
                 request.industry(), request.website(), REVIEW_SOURCE, REVIEW_SOURCE_URL, now,
                 CompanyProfileObservation.QualityStatus.VERIFIED);
         companyProfileMapper.upsert(profile);
-        if (isEtf(request.securityType())) {
+        if (isEtf(SecurityType.parse(request.securityType()))) {
             updateFundQualityStatus(current, fundIdentity, SecurityFundIdentity.QualityStatus.VERIFIED);
         }
     }
@@ -235,16 +235,16 @@ final class SecurityMasterReviewService {
             events.add(toEvent(event));
         }
         return new SecurityMasterReview(row.chainId(), row.contractAddress(), row.ticker(), row.tokenName(),
-                CompanyProfileCandidate.CandidateStatus.valueOf(row.candidateStatus()), row.candidateCik(),
+                row.candidateStatus(), row.candidateCik(),
                 row.candidateLegalName(), row.fundRegistrantCik(), row.fundSeriesId(), row.fundClassId(),
-                row.fundQualityStatus(), row.securityType(), row.cik(), row.legalName(), row.displayName(), row.exchange(),
-                row.sector(), row.industry(), row.website(), parseSourceSet(row.sourceSetJson()),
-                parseStatus(row.reviewStatus()), row.reviewer(), row.reason(), instant(row.reviewedAt()), instant(row.updatedAt()),
+                name(row.fundQualityStatus()), name(row.securityType()), row.cik(), row.legalName(), row.displayName(),
+                row.exchange(), row.sector(), row.industry(), row.website(), parseSourceSet(row.sourceSetJson()),
+                row.reviewStatus(), row.reviewer(), row.reason(), instant(row.reviewedAt()), instant(row.updatedAt()),
                 events);
     }
 
     private SecurityMasterReview.Event toEvent(SecurityMasterReviewMapper.EventRow row) {
-        return new SecurityMasterReview.Event(row.eventId(), row.previousStatus(), parseStatus(row.nextStatus()),
+        return new SecurityMasterReview.Event(row.eventId(), row.previousStatus().name(), row.nextStatus(),
                 row.reviewer(), row.reason(), instant(row.occurredAt()));
     }
 
@@ -299,7 +299,7 @@ final class SecurityMasterReviewService {
     private static void validateApprovedPublication(SecurityMasterReviewMapper.QueueRow current,
                                                     ReviewRequest request,
                                                     SecurityFundIdentityMapper.Row fundIdentity) {
-        if (!isEtf(request.securityType())) {
+        if (!isEtf(SecurityType.parse(request.securityType()))) {
             return;
         }
         if (fundIdentity == null || !ETF_SOURCE.equals(fundIdentity.sourceName())) {
@@ -339,8 +339,12 @@ final class SecurityMasterReviewService {
         }
     }
 
-    private static boolean isEtf(String securityType) {
-        return SecurityType.parse(securityType) == SecurityType.ETF;
+    private static boolean isEtf(SecurityType securityType) {
+        return securityType == SecurityType.ETF;
+    }
+
+    private static String name(Enum<?> value) {
+        return value == null ? null : value.name();
     }
 
     private static boolean containsSource(List<String> sourceSet, String source) {
