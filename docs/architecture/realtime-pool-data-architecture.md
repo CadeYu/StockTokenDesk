@@ -110,6 +110,7 @@ Worker -> RPC eth_getLogs -> V3/V4 decoder -> MySQL
 - `RECENT` 写入 Swap 事件，但不推进全局 `pool_activity_checkpoint`。因此最近旁路扫描不会把“最近完成”误认为“历史连续完成”。
 - `BACKFILL` 和 `INCREMENTAL` 继续推进池 checkpoint，最终负责证明 7d 或更长历史窗口的连续覆盖。
 - 最近窗口完成不等于全历史完成；`indexed through block` 是 API 已知的最大成功区块，不替代历史 checkpoint 的连续覆盖语义。
+- 即使历史 checkpoint 已经追平当前链头，Coordinator 仍会为当前整点窗口确保 `RECENT` 任务；否则历史回填完成后就不会继续索引新产生的 Swap。数据库唯一键使重复页面请求保持幂等。
 
 不引入 MQ。MySQL 任务表继续承担持久化队列职责，RECENT 优先级通过 SQL `ORDER BY` 表达，跨进程安全仍由租约、唯一键和事务保证。
 

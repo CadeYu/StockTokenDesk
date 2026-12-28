@@ -60,7 +60,6 @@ public final class PoolSyncCoordinator {
             long recentStart = recentStartBlock(head, recentWindowStart);
             for (VerifiedRoute route : routes) {
                 long start = Math.max(cutoffBlock + 1, nextBlock(query.chainId(), route));
-                boolean needsRecentPriority = start <= recentStart;
                 while (start <= head) {
                     long end = Math.min(head, start + maxBlockRange - 1);
                     PoolSyncJobType jobType = start == cutoffBlock + 1
@@ -73,10 +72,8 @@ public final class PoolSyncCoordinator {
                             PoolSyncJobStatus.PENDING, 0, now, null, null, null));
                     start = end + 1;
                 }
-                if (needsRecentPriority) {
-                    enqueueRecent(route, query.chainId(), Math.max(cutoffBlock + 1, recentStart), head,
-                            recentWindowStart, recentWindowEnd, now);
-                }
+                enqueueRecent(route, query.chainId(), Math.max(cutoffBlock + 1, recentStart), head,
+                        recentWindowStart, recentWindowEnd, now);
             }
         } catch (IOException | RuntimeException failure) {
             LOGGER.warn("Pool activity sync enqueue failed for chain {} and token {}: {}", query.chainId(),

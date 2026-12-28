@@ -2309,3 +2309,24 @@ mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,PoolActivityServiceRece
 ```sh
 mvn -q -f backend/pom.xml -Dtest=PoolActivityServiceRecentCoverageTest,PoolSyncCoordinatorTest,PoolActivitySnapshotTest test
 ```
+
+## F18.8 · 历史追平后的最近窗口持续索引（已完成，2026-12-28）
+
+修复索引器在历史 checkpoint 追平当前链头后停止更新的问题。旧实现只有在 `nextBlock` 仍落在最近 24 小时起点之前时才创建 `RECENT` 任务；历史回填完成后，`nextBlock` 会大于当前链头，后续页面刷新不再触发最近窗口扫描。
+
+现在历史任务和最近任务独立判断：
+
+- `BACKFILL` / `INCREMENTAL` 只在 checkpoint 仍有缺口时创建；
+- 每次确保同步都会为当前 UTC 整点的稳定 `RECENT` 窗口投递任务；
+- MySQL 唯一键继续合并相同窗口、相同区块段的重复投递，不会按页面刷新次数创建重复任务；
+- Worker 仍优先领取 `RECENT`，因此历史追平后也会持续索引新产生的 Swap。
+
+新增回归测试验证：当 checkpoint 已经等于当前链头且没有历史缺口时，Coordinator 仍会创建 `RECENT` 任务，并且不会创建多余的历史任务。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=PoolSyncCoordinatorTest,PoolActivityServiceRecentCoverageTest,PoolActivitySnapshotTest test
+git diff --check
+mvn -q -f backend/pom.xml -DskipTests compile
+```

@@ -69,6 +69,30 @@ class PoolSyncCoordinatorTest {
     }
 
     @Test
+    void keepsEnqueuingTheCurrentRecentWindowAfterHistoricalCheckpointReachesHead() throws Exception {
+        VerifiedRoute route = findAnyRoute();
+        long cutoff = VerifiedRoutes.metadata().cutoffBlock();
+        long head = cutoff + 4_000;
+        HttpServer server = rpcServer(cutoff, head);
+        try {
+            CapturingJobs jobs = new CapturingJobs();
+            PoolActivityRepository activity = activityWithCheckpoint(route, head);
+            PoolSyncCoordinator coordinator = new PoolSyncCoordinator(jobs, activity,
+                    new MarketRpc(URI.create("http://127.0.0.1:" + server.getAddress().getPort())),
+                    Runnable::run, 1_000, Clock.fixed(NOW, ZoneOffset.UTC));
+            PoolActivityQuery query = new PoolActivityQuery(4663, route.stock().address(),
+                    List.of(route.poolId()), NOW.minusSeconds(24 * 3600L), NOW, 3600);
+
+            coordinator.ensure(query, List.of(route));
+
+            assertEquals(1, jobs.jobs.size());
+            assertEquals(PoolSyncJobType.RECENT, jobs.jobs.getFirst().jobType());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
     void reanchorsAStaleRequestToTheCurrentHourlyWindow() throws Exception {
         VerifiedRoute route = findAnyRoute();
         long cutoff = VerifiedRoutes.metadata().cutoffBlock();
@@ -97,6 +121,22 @@ class PoolSyncCoordinatorTest {
         } finally {
             server.stop(0);
         }
+    }
+
+    private static PoolActivityRepository activityWithCheckpoint(VerifiedRoute route, long lastScannedBlock) {
+        return new PoolActivityRepository() {
+            @Override
+            public List<PoolSwapObservation> findSwaps(int chainId, String tokenAddress, List<String> poolIds,
+                    Instant startTime, Instant endTime) { return List.of(); }
+            @Override
+            public List<PoolCheckpointObservation> findCheckpoints(int chainId, List<String> poolIds) {
+                return List.of(new PoolCheckpointObservation(route.poolId(), lastScannedBlock,
+                        NOW, NOW));
+            }
+            @Override
+            public List<RecentCoverageObservation> findRecentCoverage(int chainId, List<String> poolIds,
+                    Instant windowStart, Instant windowEnd) { return List.of(); }
+        };
     }
 
     private static PoolActivityRepository emptyActivityRepository() {
