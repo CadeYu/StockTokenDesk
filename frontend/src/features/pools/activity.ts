@@ -18,7 +18,7 @@ export function parseActivity(value: unknown, book: RouteBook, window: TapeWindo
   const { startTime, endTime, bucketSeconds, coverage, pools, source, lastIndexedAt, status } = value;
   const configuredFreshnessBasis = value.freshnessBasis;
   const freshnessBasis = configuredFreshnessBasis === undefined
-    ? source === 'GOLDSKY' ? 'LATEST_SWAP' : 'STATIC_SNAPSHOT'
+    ? source === 'RPC_INDEXER' ? 'INDEXED_BLOCK' : 'STATIC_SNAPSHOT'
     : configuredFreshnessBasis;
   check(typeof startTime === 'string' && typeof endTime === 'string' && typeof source === 'string' && source.length > 0
     && typeof lastIndexedAt === 'string' && (freshnessBasis === 'INDEXED_BLOCK' || freshnessBasis === 'LATEST_SWAP' || freshnessBasis === 'STATIC_SNAPSHOT')

@@ -36,7 +36,7 @@ async function openMarket(page: Page, reviewed = leader, fault?: ActivityFault, 
       const day = window === '24h';
       const activity = {chainId: 4663, token: stock.address, window,
         startTime: day ? '2026-12-15T00:00:00Z' : '2026-12-09T00:00:00Z', endTime: '2026-12-16T00:00:00Z',
-        bucketSeconds: day ? 43200 : 302400, coverage: [true, !day], source, lastIndexedAt: '2026-12-15T12:00:00Z', ...(source === 'GOLDSKY' ? {freshnessBasis: 'LATEST_SWAP'} : {}), status: 'AVAILABLE',
+        bucketSeconds: day ? 43200 : 302400, coverage: [true, !day], source, lastIndexedAt: '2026-12-15T12:00:00Z', ...(source === 'RPC_INDEXER' ? {freshnessBasis: 'LATEST_SWAP'} : {}), status: 'AVAILABLE',
         pools: pools.slice(0, -1).map((p, i) => ({poolId: p.poolId,
           volumeRaw: [String((20 - i) * 1_000_000), day ? '123456789' : '1000000'], swapCount: [1, 1]}))};
       if (windows.length === 1) {
@@ -134,15 +134,15 @@ for (const reviewed of [leader, best]) test(`quotes only visible supported pools
   expect(unexpected).toEqual([]);
 });
 
-test('Goldsky activity exposes live source controls', async ({page}) => {
-  const {windows, unexpected} = await openMarket(page, leader, undefined, 'GOLDSKY');
+test('RPC index activity exposes live source controls', async ({page}) => {
+  const {windows, unexpected} = await openMarket(page, leader, undefined, 'RPC_INDEXER');
   const region = tape(page);
-  await expect(region.getByRole('status')).toContainText('Source: GOLDSKY');
+  await expect(region.getByRole('status')).toContainText('Source: RPC_INDEXER');
   await expect(region.getByRole('status')).toContainText('Latest observed swap: 2026-12-15T12:00:00Z');
   await expect(region.getByRole('status')).toContainText('index head timestamp is unavailable');
   await expect(region.getByRole('button', {name: 'Refresh activity', exact: true})).toBeVisible();
   await region.getByRole('button', {name: 'Refresh activity', exact: true}).click();
-  await expect(region.getByRole('status')).toContainText('Source: GOLDSKY');
+  await expect(region.getByRole('status')).toContainText('Source: RPC_INDEXER');
   expect(windows).toEqual(['24h', '24h']);
   expect(unexpected).toEqual([]);
 });

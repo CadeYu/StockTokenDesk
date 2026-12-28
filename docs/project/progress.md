@@ -2246,3 +2246,9 @@ https://api.goldsky.com/api/public/project_cmy6vyt6g4l3j01tnfkhgez40/subgraphs/s
 本阶段开始从 Goldsky 迁移到轻量自建索引服务。新增 `pool_swap_event`、`pool_activity_checkpoint` 和 `pool_activity_sync_job` 三张表，定义 V3/V4 协议、任务状态、任务类型、事件和 checkpoint 领域类型。池活动 API 已从 Goldsky/静态快照读取路径切换为 MySQL 索引账本读取路径，数据源标识为 `RPC_INDEXER`。
 
 页面仍然只读取已提交历史数据；Worker 尚未接入日志扫描，因此没有历史记录时会保持明确的空状态，不伪造成交数据。下一步实现 RPC `eth_getLogs` provider、V3/V4 解码器和幂等事务写入。
+
+## F18.2 · RPC 日志 provider 与异步 Worker（进行中，2026-12-28）
+
+新增 `PoolLogProvider`、V3/V4 Swap decoder、任务租约和有界线程池 Worker。Worker 领取 `PENDING`、`RETRY_WAIT` 或已过期 `RUNNING` 任务，扫描 RPC 日志，按区块读取时间，写入事件并在同一事务中更新 checkpoint 和完成任务。重复事件由唯一键幂等，失败任务最多退避重试五次。
+
+前端池活动面板已改为 provider-neutral 的 `RPC_INDEXER` 语义，并保留 30 秒刷新、覆盖范围和同步状态展示。

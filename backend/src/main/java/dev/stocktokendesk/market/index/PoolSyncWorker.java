@@ -1,0 +1,108 @@
+package dev.stocktokendesk.market.index;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import dev.stocktokendesk.market.rpc.MarketRpc;
+import java.io.IOException;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.Executor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+@Component
+@ConditionalOnProperty(name = "POOL_INDEXER_ENABLED", havingValue = "true")
+@ConditionalOnBean(MarketRpc.class)
+final class PoolSyncWorker {
+    private static final int MAX_RETRIES = 5;
+    private static final Duration LEASE = Duration.ofMinutes(2);
+    private static final Duration RETRY_DELAY = Duration.ofSeconds(30);
+
+    private final PoolSyncJobRepository jobs;
+    private final PoolLogProvider logs;
+    private final MarketRpc rpc;
+    private final PoolSyncPersistenceService persistence;
+    private final Executor executor;
+    private final Clock clock;
+    private final String owner = UUID.randomUUID().toString();
+
+    PoolSyncWorker(PoolSyncJobRepository jobs, PoolLogProvider logs, MarketRpc rpc,
+            PoolSyncPersistenceService persistence, Executor executor) {
+        this(jobs, logs, rpc, persistence, executor, Clock.systemUTC());
+    }
+
+    PoolSyncWorker(PoolSyncJobRepository jobs, PoolLogProvider logs, MarketRpc rpc,
+            PoolSyncPersistenceService persistence, Executor executor, Clock clock) {
+        this.jobs = jobs;
+        this.logs = logs;
+        this.rpc = rpc;
+        this.persistence = persistence;
+        this.executor = executor;
+        this.clock = clock;
+    }
+
+    @Scheduled(fixedDelayString = "${POOL_INDEXER_POLL_INTERVAL_MS:30000}")
+    void dispatch() {
+        Instant now = clock.instant();
+        for (PoolSyncJob candidate : jobs.findClaimable(now, 8)) {
+            Instant leaseUntil = now.plus(LEASE);
+            if (jobs.claim(candidate.id(), owner, now, leaseUntil) == 1) {
+                executor.execute(() -> process(candidate, now));
+            }
+        }
+    }
+
+    private void process(PoolSyncJob job, Instant claimedAt) {
+        try {
+            PoolLogQuery query = new PoolLogQuery(job.chainId(), job.protocol(), job.poolId(), job.tokenAddress(),
+                    job.settlementTokenIsToken0(), job.fromBlock(), job.toBlock());
+            List<RawPoolLog> rawLogs = logs.logs(query);
+            List<PoolSwapEvent> events = new ArrayList<>();
+            for (RawPoolLog rawLog : rawLogs) {
+                PoolSwapEvent decoded = decode(rawLog);
+                events.add(withTimestamp(decoded));
+            }
+            String endHash = blockHash(job.toBlock());
+            PoolCheckpoint checkpoint = new PoolCheckpoint(job.chainId(), job.protocol(), job.poolId(), job.toBlock(), endHash);
+            persistence.commit(job, events, checkpoint, clock.instant(), owner);
+        } catch (IOException | RuntimeException failure) {
+            int attempt = job.attemptCount() + 1;
+            PoolSyncJobStatus status = attempt >= MAX_RETRIES ? PoolSyncJobStatus.FAILED : PoolSyncJobStatus.RETRY_WAIT;
+            jobs.fail(job.id(), owner, status, attempt, clock.instant().plus(RETRY_DELAY),
+                    failure.getClass().getSimpleName() + ": " + safeMessage(failure), clock.instant());
+        }
+    }
+
+    private PoolSwapEvent decode(RawPoolLog rawLog) throws IOException {
+        return rawLog.protocol() == PoolProtocol.V3
+                ? new UniswapV3SwapLogDecoder().decode(rawLog)
+                : new UniswapV4SwapLogDecoder().decode(rawLog);
+    }
+
+    private PoolSwapEvent withTimestamp(PoolSwapEvent event) throws IOException {
+        JsonNode block = rpc.call("eth_getBlockByNumber",
+                MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(event.blockNumber())).add(false));
+        MarketRpc.require(MarketRpc.quantity(block, "number", 63) == event.blockNumber(), "unexpected block number");
+        return new PoolSwapEvent(event.chainId(), event.protocol(), event.poolId(), event.tokenAddress(),
+                event.transactionHash(), event.logIndex(), event.blockNumber(), event.blockHash(),
+                Instant.ofEpochSecond(MarketRpc.quantity(block, "timestamp", 63)), event.settlementAmountRaw(),
+                event.token0AmountRaw(), event.token1AmountRaw());
+    }
+
+    private String blockHash(long blockNumber) throws IOException {
+        JsonNode block = rpc.call("eth_getBlockByNumber",
+                MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(blockNumber)).add(false));
+        MarketRpc.require(MarketRpc.quantity(block, "number", 63) == blockNumber, "unexpected checkpoint block");
+        return MarketRpc.hash(block, "hash");
+    }
+
+    private static String safeMessage(Throwable failure) {
+        String message = failure.getMessage();
+        return message == null || message.isBlank() ? "unknown failure" : message.substring(0, Math.min(message.length(), 500));
+    }
+}

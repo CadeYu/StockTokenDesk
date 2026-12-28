@@ -34,6 +34,8 @@ CREATE TABLE pool_activity_sync_job (
     chain_id INT NOT NULL,
     protocol VARCHAR(8) CHARACTER SET ascii NOT NULL,
     pool_id VARCHAR(66) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    token_address CHAR(42) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    settlement_token_is_token0 BOOLEAN NOT NULL,
     job_type VARCHAR(16) CHARACTER SET ascii NOT NULL,
     window_start TIMESTAMP(6) NOT NULL,
     window_end TIMESTAMP(6) NOT NULL,

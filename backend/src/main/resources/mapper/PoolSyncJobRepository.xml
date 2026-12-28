@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.stocktokendesk.market.index.PoolSyncJobRepository">
+    <select id="findClaimable" resultType="dev.stocktokendesk.market.index.PoolSyncJob">
+        SELECT id, chain_id AS chainId, protocol, pool_id AS poolId, token_address AS tokenAddress,
+               settlement_token_is_token0 AS settlementTokenIsToken0, job_type AS jobType,
+               window_start AS windowStart, window_end AS windowEnd, from_block AS fromBlock, to_block AS toBlock,
+               status, attempt_count AS attemptCount, next_attempt_at AS nextAttemptAt,
+               lease_owner AS leaseOwner, lease_until AS leaseUntil, last_error AS lastError
+        FROM pool_activity_sync_job
+        WHERE next_attempt_at &lt;= #{now}
+          AND (status IN ('PENDING', 'RETRY_WAIT') OR (status = 'RUNNING' AND lease_until &lt; #{now}))
+        ORDER BY next_attempt_at, id
+        LIMIT #{limit}
+    </select>
+
+    <update id="claim">
+        UPDATE pool_activity_sync_job
+        SET status = 'RUNNING', lease_owner = #{owner}, lease_until = #{leaseUntil},
+            attempt_count = attempt_count + 1, updated_at = #{now}
+        WHERE id = #{id}
+          AND next_attempt_at &lt;= #{now}
+          AND (status IN ('PENDING', 'RETRY_WAIT') OR (status = 'RUNNING' AND lease_until &lt; #{now}))
+    </update>
+
+    <insert id="insertEvent" parameterType="dev.stocktokendesk.market.index.PoolSwapEvent">
+        INSERT INTO pool_swap_event (
+            chain_id, protocol, pool_id, token_address, transaction_hash, log_index,
+            block_number, block_hash, observed_at, settlement_amount_raw, token0_amount_raw, token1_amount_raw
+        ) VALUES (
+            #{chainId}, #{protocol}, #{poolId}, #{tokenAddress}, #{transactionHash}, #{logIndex},
+            #{blockNumber}, #{blockHash}, #{observedAt}, #{settlementAmountRaw}, #{token0AmountRaw}, #{token1AmountRaw}
+        )
+        ON DUPLICATE KEY UPDATE id = id
+    </insert>
+
+    <insert id="upsertCheckpoint">
+        INSERT INTO pool_activity_checkpoint (
+            chain_id, protocol, pool_id, last_scanned_block, last_scanned_block_hash, updated_at
+        ) VALUES (
+            #{checkpoint.chainId}, #{checkpoint.protocol}, #{checkpoint.poolId},
+            #{checkpoint.lastScannedBlock}, #{checkpoint.lastScannedBlockHash}, #{updatedAt}
+        )
+        ON DUPLICATE KEY UPDATE
+            last_scanned_block = IF(last_scanned_block &lt;= VALUES(last_scanned_block), VALUES(last_scanned_block), last_scanned_block),
+            last_scanned_block_hash = IF(last_scanned_block &lt;= VALUES(last_scanned_block), VALUES(last_scanned_block_hash), last_scanned_block_hash),
+            updated_at = IF(last_scanned_block &lt;= VALUES(last_scanned_block), VALUES(updated_at), updated_at)
+    </insert>
+
+    <update id="complete">
+        UPDATE pool_activity_sync_job
+        SET status = 'SUCCEEDED', lease_owner = NULL, lease_until = NULL, updated_at = #{updatedAt}
+        WHERE id = #{id} AND status = 'RUNNING' AND lease_owner = #{owner}
+    </update>
+
+    <update id="fail">
+        UPDATE pool_activity_sync_job
+        SET status = #{status}, lease_owner = NULL, lease_until = NULL,
+            attempt_count = #{attemptCount}, next_attempt_at = #{nextAttemptAt},
+            last_error = #{lastError}, updated_at = #{updatedAt}
+        WHERE id = #{id} AND status = 'RUNNING' AND lease_owner = #{owner}
+    </update>
+</mapper>

@@ -14,7 +14,7 @@ export function usePoolTape(book: RouteBook) {
   const [offset, setOffset] = useState(0);
   const query = useQuery({ queryKey: ['pool-activity', book.chainId, book.stock.address.toLowerCase(), window],
     queryFn: ({ signal }) => readActivity(book, window, signal), refetchOnWindowFocus: true,
-    refetchInterval: queryState => queryState.state.data?.source === 'GOLDSKY' ? 30_000 : false });
+    refetchInterval: queryState => queryState.state.data?.source === 'RPC_INDEXER' ? 30_000 : false });
   const activity = query.isError ? undefined : query.data;
   const { primary, other, peak, topVolume } = useMemo(() => {
     const primary: Route[] = [], other: Route[] = [];
@@ -63,9 +63,9 @@ export function PoolTape({ tape, selected, trade, action, onViewChange }: Props)
         {' '}Latest covered bucket ends: {activity.covered ? instant(activity.coverage.lastIndexOf(true) + 1) : 'unknown'}.
         {activity.freshnessBasis === 'LATEST_SWAP' && <><br /><small className="tape-freshness-note">The index head timestamp is unavailable; freshness is anchored to the latest observed Swap.</small></>}
         {activity.status === 'STALE' && <><br /><strong className="tape-stale">This data is stale. It is not the current rolling 24h window.</strong></>}
-        {activity.source === 'GOLDSKY' && <><br /><small className="tape-live-note">Live index source. The activity window refreshes automatically every 30 seconds while this page is open.</small></>}</>
+        {activity.source === 'RPC_INDEXER' && <><br /><small className="tape-live-note">Live indexed source. The activity window refreshes automatically every 30 seconds while this page is open.</small></>}</>
         : tape.query.isError ? `Activity unavailable. Coverage and freshness unknown. ${tape.query.error.message}` : 'Loading activity. Coverage and freshness unknown.'}
-      {' '}<button type="button" disabled={tape.query.isFetching} onClick={() => void tape.query.refetch()}>{tape.query.isError ? 'Retry activity' : activity?.source === 'GOLDSKY' ? 'Refresh activity' : 'Reload snapshot'}</button>
+      {' '}<button type="button" disabled={tape.query.isFetching} onClick={() => void tape.query.refetch()}>{tape.query.isError ? 'Retry activity' : activity?.source === 'RPC_INDEXER' ? 'Refresh activity' : 'Reload snapshot'}</button>
     </p>
     {tape.inventory && <small>Pool inventory through block {tape.inventory.cutoffBlock} · <time dateTime={tape.inventory.cutoffTime}>{tape.inventory.cutoffTime}</time></small>}
     <div className="tape-axis"><b>Pool / fee</b><div>USDG volume · UTC{activity && <span className="tape-ticks" aria-hidden="true">{[0, Math.floor(size / 2), size].map(i => <time key={i} dateTime={instant(i)}>{instant(i).slice(tape.window === '24h' ? 11 : 5, tape.window === '24h' ? 16 : 10)}</time>)}</span>}</div><b>Observed volume</b><b>{trade ? 'Order preview' : 'Research pool'}</b></div>

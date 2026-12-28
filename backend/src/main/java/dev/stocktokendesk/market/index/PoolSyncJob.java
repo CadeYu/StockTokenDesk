@@ -7,6 +7,8 @@ public record PoolSyncJob(
         int chainId,
         PoolProtocol protocol,
         String poolId,
+        String tokenAddress,
+        boolean settlementTokenIsToken0,
         PoolSyncJobType jobType,
         Instant windowStart,
         Instant windowEnd,
