@@ -2499,3 +2499,20 @@ mvn -q -f backend/pom.xml -Dtest=AssetPresentationReviewServiceTest test
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.21 · Catalog MappingStatus 解析规则集中化（已完成，2026-12-29）
+
+将目录映射状态的缺失值、未知值和大小写归一化规则移入 `CatalogSearch.MappingStatus.parse`。`CatalogService` 不再维护第二套解析分支，未知状态继续安全降级为 `REVIEW_REQUIRED`。
+
+新增纯单元测试覆盖空值、未知值和已知状态；依赖 MySQL 的 `CatalogSearchTest` 在本轮因本地 MySQL 未启动而无法建立连接，未将其误报为代码测试失败。
+
+## F18.22 · Catalog 管理接口 Header 常量化（已完成，2026-12-29）
+
+将财报覆盖、证券审核和资产展示审核三个管理接口重复声明的 `X-Asset-Review-Token` 收敛到 `CatalogHttpHeaders.ASSET_REVIEW_TOKEN`。HTTP 路径、认证行为和公开契约保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
