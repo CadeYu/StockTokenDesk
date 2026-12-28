@@ -7,10 +7,12 @@ import java.nio.ByteBuffer;
 public final class UniswapV4SwapLogDecoder {
     public static final String SWAP_TOPIC = "0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f";
     private static final int DATA_WORDS = 6;
+    private static final int TOPIC_COUNT = 3;
+    private static final int EVENT_TOPIC_POSITION = 0;
 
     public PoolSwapEvent decode(RawPoolLog log) throws IOException {
-        if (log.protocol() != PoolProtocol.V4 || log.topics().length != 3
-                || !SWAP_TOPIC.equalsIgnoreCase(log.topics()[0])) {
+        if (log.protocol() != PoolProtocol.V4 || log.topics().length != TOPIC_COUNT
+                || !SWAP_TOPIC.equalsIgnoreCase(log.topics()[EVENT_TOPIC_POSITION])) {
             throw new IOException("Unexpected Uniswap V4 Swap log");
         }
         byte[] payload = UniswapV3SwapLogDecoder.decodePayload(log.data(), DATA_WORDS);

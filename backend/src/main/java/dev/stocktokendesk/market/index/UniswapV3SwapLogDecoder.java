@@ -7,12 +7,16 @@ import java.util.HexFormat;
 
 public final class UniswapV3SwapLogDecoder {
     public static final String SWAP_TOPIC = "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67";
+    private static final int HEX_PREFIX_LENGTH = 2;
+    private static final int HEX_CHARS_PER_BYTE = 2;
     private static final int WORD_BYTES = 32;
     private static final int WORDS = 5;
+    private static final int TOPIC_COUNT = 3;
+    private static final int EVENT_TOPIC_POSITION = 0;
 
     public PoolSwapEvent decode(RawPoolLog log) throws IOException {
-        if (log.protocol() != PoolProtocol.V3 || log.topics().length != 3
-                || !SWAP_TOPIC.equalsIgnoreCase(log.topics()[0])) {
+        if (log.protocol() != PoolProtocol.V3 || log.topics().length != TOPIC_COUNT
+                || !SWAP_TOPIC.equalsIgnoreCase(log.topics()[EVENT_TOPIC_POSITION])) {
             throw new IOException("Unexpected Uniswap V3 Swap log");
         }
         byte[] payload = decodePayload(log.data(), WORDS);
@@ -30,11 +34,11 @@ public final class UniswapV3SwapLogDecoder {
 
     static byte[] decodePayload(String data, int words) throws IOException {
         if (data == null || !data.matches("0x[0-9a-fA-F]+")
-                || data.length() != 2 + words * WORD_BYTES * 2) {
+                || data.length() != HEX_PREFIX_LENGTH + words * WORD_BYTES * HEX_CHARS_PER_BYTE) {
             throw new IOException("Invalid Swap data length");
         }
         try {
-            return HexFormat.of().parseHex(data, 2, data.length());
+            return HexFormat.of().parseHex(data, HEX_PREFIX_LENGTH, data.length());
         } catch (IllegalArgumentException invalidHex) {
             throw new IOException("Invalid Swap data encoding", invalidHex);
         }
