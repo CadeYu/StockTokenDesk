@@ -2096,3 +2096,7 @@ cd ../backend && mvn -q -f pom.xml -Dtest=PoolActivityAdapterTest,GoldskyPoolAct
 mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,GoldskyPoolActivityClientTest,GoldskySchemaProbeTest,PoolActivitySnapshotTest test
 cd frontend && npm run typecheck && npx playwright test tests/pool-tape.spec.ts
 ```
+
+### F17.13-1 · 旧 API 响应兼容（已完成，2026-12-28）
+
+当前 8080 进程可能仍运行旧版本，静态快照响应没有 `freshnessBasis`。前端在字段缺失时按来源保守归一化：Goldsky 归为 `LATEST_SWAP`，其他来源归为 `STATIC_SNAPSHOT`；新后端返回的显式字段优先。已用当前 8080 + 3000 实际页面确认旧静态响应仍能正常渲染，并显示 `Snapshot captured at`，没有被误判为不可用。

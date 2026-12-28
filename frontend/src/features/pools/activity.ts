@@ -15,7 +15,11 @@ function check(valid: unknown): asserts valid {
 function record(value: unknown): value is Record<string, unknown> { return !!value && typeof value === 'object'; }
 export function parseActivity(value: unknown, book: RouteBook, window: TapeWindow): Activity {
   check(record(value) && value.chainId === book.chainId && typeof value.token === 'string' && value.token.toLowerCase() === book.stock.address.toLowerCase() && value.window === window);
-  const { startTime, endTime, bucketSeconds, coverage, pools, source, lastIndexedAt, freshnessBasis, status } = value;
+  const { startTime, endTime, bucketSeconds, coverage, pools, source, lastIndexedAt, status } = value;
+  const configuredFreshnessBasis = value.freshnessBasis;
+  const freshnessBasis = configuredFreshnessBasis === undefined
+    ? source === 'GOLDSKY' ? 'LATEST_SWAP' : 'STATIC_SNAPSHOT'
+    : configuredFreshnessBasis;
   check(typeof startTime === 'string' && typeof endTime === 'string' && typeof source === 'string' && source.length > 0
     && typeof lastIndexedAt === 'string' && (freshnessBasis === 'INDEXED_BLOCK' || freshnessBasis === 'LATEST_SWAP' || freshnessBasis === 'STATIC_SNAPSHOT')
     && typeof bucketSeconds === 'number' && Number.isSafeInteger(bucketSeconds) && bucketSeconds > 0);
