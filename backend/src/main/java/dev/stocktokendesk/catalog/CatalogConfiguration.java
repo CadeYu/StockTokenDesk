@@ -62,10 +62,10 @@ class CatalogConfiguration {
                                                                       WebClient.Builder builder,
                                                                       ObjectMapper objectMapper) {
         String configuredUrl = environment.getProperty("SEC_COMPANY_TICKERS_URL",
-                "https://www.sec.gov/files/company_tickers.json");
+                SecHttpDefaults.COMPANY_TICKERS_URL);
         return SecCompanyTickerReferenceApiClient.create(
                 builder.defaultHeader("User-Agent",
-                        environment.getProperty("SEC_USER_AGENT", "StockTokenDesk/0.1 (local development)")),
+                        environment.getProperty("SEC_USER_AGENT", SecHttpDefaults.USER_AGENT)),
                 objectMapper, URI.create(configuredUrl));
     }
 
@@ -87,10 +87,10 @@ class CatalogConfiguration {
                                                                WebClient.Builder builder,
                                                                ObjectMapper objectMapper) {
         String configuredUrl = environment.getProperty("SEC_MUTUAL_FUNDS_URL",
-                "https://www.sec.gov/files/company_tickers_mf.json");
+                SecHttpDefaults.MUTUAL_FUNDS_URL);
         return SecMutualFundReferenceApiClient.create(
                 builder.defaultHeader("User-Agent",
-                        environment.getProperty("SEC_USER_AGENT", "StockTokenDesk/0.1 (local development)")),
+                        environment.getProperty("SEC_USER_AGENT", SecHttpDefaults.USER_AGENT)),
                 objectMapper, URI.create(configuredUrl));
     }
 
@@ -176,10 +176,10 @@ class CatalogConfiguration {
     @Bean
     SecCompanyFactsClient secCompanyFactsClient(Environment environment, WebClient.Builder builder, ObjectMapper objectMapper) {
         String configuredBaseUrl = environment.getProperty("SEC_COMPANY_FACTS_BASE_URL",
-                "https://data.sec.gov/api/xbrl/companyfacts");
+                SecHttpDefaults.COMPANY_FACTS_BASE_URL);
         URI baseUrl = URI.create(configuredBaseUrl);
         return SecCompanyFactsClient.create(builder.defaultHeader("User-Agent",
-                environment.getProperty("SEC_USER_AGENT", "StockTokenDesk/0.1 (local development)")),
+                environment.getProperty("SEC_USER_AGENT", SecHttpDefaults.USER_AGENT)),
                 objectMapper, baseUrl);
     }
 

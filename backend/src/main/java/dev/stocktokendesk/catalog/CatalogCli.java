@@ -106,10 +106,10 @@ public final class CatalogCli {
         org.springframework.web.reactive.function.client.WebClient.Builder builder =
                 org.springframework.web.reactive.function.client.WebClient.builder();
         java.net.URI endpoint = java.net.URI.create(environment.getProperty("SEC_MUTUAL_FUNDS_URL",
-                "https://www.sec.gov/files/company_tickers_mf.json"));
+                SecHttpDefaults.MUTUAL_FUNDS_URL));
         SecMutualFundReferenceClient referenceClient = SecMutualFundReferenceApiClient.create(
                 builder.defaultHeader("User-Agent", environment.getProperty("SEC_USER_AGENT",
-                        "StockTokenDesk/0.1 (local development)")), objectMapper, endpoint);
+                        SecHttpDefaults.USER_AGENT)), objectMapper, endpoint);
         return new SecurityFundIdentitySyncService(new CatalogService(new CatalogDao(factory)),
                 sessions.getMapper(CompanyProfileCandidateMapper.class),
                 sessions.getMapper(SecurityFundIdentityMapper.class), referenceClient,
@@ -142,10 +142,10 @@ public final class CatalogCli {
         org.springframework.web.reactive.function.client.WebClient.Builder builder =
                 org.springframework.web.reactive.function.client.WebClient.builder();
         java.net.URI endpoint = java.net.URI.create(environment.getProperty("SEC_COMPANY_TICKERS_URL",
-                "https://www.sec.gov/files/company_tickers.json"));
+                SecHttpDefaults.COMPANY_TICKERS_URL));
         SecCompanyTickerReferenceClient referenceClient = SecCompanyTickerReferenceApiClient.create(
                 builder.defaultHeader("User-Agent",
-                        environment.getProperty("SEC_USER_AGENT", "StockTokenDesk/0.1 (local development)")),
+                        environment.getProperty("SEC_USER_AGENT", SecHttpDefaults.USER_AGENT)),
                 objectMapper, endpoint);
         return new CompanyProfileCandidateSyncService(new CatalogService(new CatalogDao(factory)),
                 sessions.getMapper(CompanyProfileCandidateMapper.class), referenceClient, Clock.systemUTC());
@@ -164,8 +164,8 @@ public final class CatalogCli {
         org.springframework.web.reactive.function.client.WebClient.Builder builder = org.springframework.web.reactive.function.client.WebClient.builder();
         org.springframework.core.env.StandardEnvironment environment = new org.springframework.core.env.StandardEnvironment();
         com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
-        java.net.URI baseUrl = java.net.URI.create(environment.getProperty("SEC_COMPANY_FACTS_BASE_URL", "https://data.sec.gov/api/xbrl/companyfacts"));
-        SecCompanyFactsClient client = SecCompanyFactsClient.create(builder.defaultHeader("User-Agent", environment.getProperty("SEC_USER_AGENT", "StockTokenDesk/0.1 (local development)")), objectMapper, baseUrl);
+        java.net.URI baseUrl = java.net.URI.create(environment.getProperty("SEC_COMPANY_FACTS_BASE_URL", SecHttpDefaults.COMPANY_FACTS_BASE_URL));
+        SecCompanyFactsClient client = SecCompanyFactsClient.create(builder.defaultHeader("User-Agent", environment.getProperty("SEC_USER_AGENT", SecHttpDefaults.USER_AGENT)), objectMapper, baseUrl);
         return new FinancialMetricSyncService(new SecurityMasterService(securityMapper), client,
                 new SecCompanyFactsNormalizer(), new FinancialMetricPersistenceService(metricMapper),
                 sessions.getMapper(SecurityFundIdentityMapper.class));
