@@ -136,7 +136,7 @@ final class SecCompanyFactsNormalizer {
         if (fact == null) return;
         observations.add(new FinancialMetricObservation(security.chainId(), security.contractAddress(), metric,
                 fact.value().toPlainString(), fact.unit(), fact.start(), fact.end(), fact.fiscalPeriod(),
-                "SEC_COMPANY_FACTS", FinancialMetricObservation.SourceType.REPORTED, fact.tag(),
+                SecDataSource.COMPANY_FACTS.key(), FinancialMetricObservation.SourceType.REPORTED, fact.tag(),
                 fact.accessionNumber(), security.sourceUrl(), observedAt, FinancialMetricObservation.QualityStatus.VERIFIED));
     }
 
@@ -148,7 +148,7 @@ final class SecCompanyFactsNormalizer {
                 .multiply(BigDecimal.valueOf(100));
         observations.add(new FinancialMetricObservation(security.chainId(), security.contractAddress(),
                 FinancialMetricObservation.Metric.OPERATING_MARGIN, margin.stripTrailingZeros().toPlainString(), "%",
-                revenue.start(), revenue.end(), revenue.fiscalPeriod(), "SEC_COMPANY_FACTS",
+                revenue.start(), revenue.end(), revenue.fiscalPeriod(), SecDataSource.COMPANY_FACTS.key(),
                 FinancialMetricObservation.SourceType.DERIVED, operatingIncome.tag() + "/" + revenue.tag(),
                 operatingIncome.accessionNumber(), security.sourceUrl(), observedAt, FinancialMetricObservation.QualityStatus.VERIFIED));
     }

@@ -17,7 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 final class SecurityMasterReviewService {
     private static final String REVIEW_SOURCE = "SECURITY_MASTER_REVIEW";
     private static final String REVIEW_SOURCE_URL = "internal://security-master-review";
-    private static final String ETF_SOURCE = "SEC_COMPANY_TICKERS_MF";
+    private static final String ETF_SOURCE = SecDataSource.COMPANY_TICKERS_MF.key();
     private final SecurityMasterReviewMapper reviewMapper;
     private final SecurityMasterMapper securityMasterMapper;
     private final CompanyProfileMapper companyProfileMapper;
@@ -97,7 +97,7 @@ final class SecurityMasterReviewService {
             ReviewRequest request = new ReviewRequest(SecurityMasterReview.ReviewStatus.APPROVED.name(),
                     SecurityType.ETF.name(), item.registrantCik(),
                     item.seriesName(), item.seriesName(), null, null, null, null,
-                    List.of("SEC_COMPANY_TICKERS_MF", "SEC_SUBMISSIONS"),
+                    List.of(SecDataSource.COMPANY_TICKERS_MF.key(), SecDataSource.SUBMISSIONS.key()),
                     "codex:sec-fund-audit", reason, candidate.ticker());
             review(candidate.chainId(), candidate.contractAddress(), request);
             approved++;
@@ -123,7 +123,7 @@ final class SecurityMasterReviewService {
         for (SecurityMasterReview candidate : queue()) {
             if (candidate.candidateStatus() != CompanyProfileCandidate.CandidateStatus.VERIFIED
                     || candidate.cik() != null || candidate.candidateCik() == null
-                    || candidate.candidateLegalName() == null || !"SEC_COMPANY_TICKERS".equals(candidate.sourceSet().getFirst())) {
+                    || candidate.candidateLegalName() == null || !SecDataSource.COMPANY_TICKERS.key().equals(candidate.sourceSet().getFirst())) {
                 skipped++;
                 continue;
             }
@@ -131,7 +131,7 @@ final class SecurityMasterReviewService {
             ReviewRequest request = new ReviewRequest(SecurityMasterReview.ReviewStatus.APPROVED.name(), null,
                     candidate.candidateCik(),
                     candidate.candidateLegalName(), candidate.candidateLegalName(), null, null, null, null,
-                    List.of("SEC_COMPANY_TICKERS"), "system:sec-exact-match",
+                    List.of(SecDataSource.COMPANY_TICKERS.key()), "system:sec-exact-match",
                     "Approved from a unique exact ticker match in SEC company_tickers.json; no exchange, sector, industry, or website inferred.",
                     candidate.ticker());
             review(candidate.chainId(), candidate.contractAddress(), request);

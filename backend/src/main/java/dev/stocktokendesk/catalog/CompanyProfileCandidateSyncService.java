@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 
 final class CompanyProfileCandidateSyncService {
-    private static final String SOURCE_NAME = "SEC_COMPANY_TICKERS";
+    private static final String SOURCE_NAME = SecDataSource.COMPANY_TICKERS.key();
     private static final String SOURCE_URL = "https://www.sec.gov/files/company_tickers.json";
     private final CatalogService catalog;
     private final CompanyProfileCandidateMapper mapper;
