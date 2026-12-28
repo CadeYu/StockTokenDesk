@@ -147,7 +147,7 @@ V3 使用池地址读取状态。V4 使用 Pool ID 和已核验的 PoolManager �
 
 ## 6. 历史成交
 
-历史成交使用 Goldsky Subgraph。当前先完成 endpoint、schema 和 V3/V4 覆盖核验，再接入 Spring Boot。StockTokenDesk 只查询 RHJ Token 和 USDG 的目标池，并在 API 边界重新核对：
+历史成交使用 Goldsky Subgraph。Spring Boot 已具备可选的 HTTP Service Client 和站内适配边界；在真实 endpoint、schema 和 V3/V4 覆盖核验完成前，生产环境继续使用明确标记为 `STALE` 的静态快照。StockTokenDesk 只查询 RHJ Token 和 USDG 的目标池，并在 API 边界重新核对：
 
 - 链必须是 Robinhood Chain `4663`。
 - Token 必须来自 RHJ 目录。
