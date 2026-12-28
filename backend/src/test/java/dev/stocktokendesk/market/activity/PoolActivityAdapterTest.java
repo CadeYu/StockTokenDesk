@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import dev.stocktokendesk.market.index.PoolProtocol;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -57,7 +58,7 @@ class PoolActivityAdapterTest {
     void rejectsUnknownPoolsAndDuplicateSwapsButKeepsKnownPartialSwaps() {
         PoolActivityResult unknownPool = new PoolActivityResult("RPC_INDEXER", 1,
                 Instant.parse("2026-12-24T23:59:00Z"), List.of(
-                        new PoolActivityResult.Swap("0xswap-1", "0x" + "b".repeat(64), "V4",
+                        new PoolActivityResult.Swap("0xswap-1", "0x" + "b".repeat(64), PoolProtocol.V4,
                                 Instant.parse("2026-12-24T00:10:00Z"), 1, "1")));
         assertThrows(IllegalArgumentException.class, () -> PoolActivityAdapter.adapt(QUERY, unknownPool,
                 Instant.parse("2026-12-25T00:00:00Z"), Set.of(POOL)));
@@ -79,6 +80,6 @@ class PoolActivityAdapterTest {
     }
 
     private static PoolActivityResult.Swap swap(String id, String timestamp, String amount) {
-        return new PoolActivityResult.Swap(id, POOL, "V4", Instant.parse(timestamp), 145631520, amount);
+        return new PoolActivityResult.Swap(id, POOL, PoolProtocol.V4, Instant.parse(timestamp), 145631520, amount);
     }
 }

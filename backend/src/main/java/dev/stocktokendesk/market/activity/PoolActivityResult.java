@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.activity;
 
+import dev.stocktokendesk.market.index.PoolProtocol;
 import java.time.Instant;
 import java.util.List;
 
@@ -33,7 +34,7 @@ public record PoolActivityResult(String source, long lastIndexedBlock, Instant l
         swaps = List.copyOf(swaps);
     }
 
-    public record Swap(String id, String poolId, String protocol, Instant observedAt, long blockNumber,
+    public record Swap(String id, String poolId, PoolProtocol protocol, Instant observedAt, long blockNumber,
                 String settlementAmountRaw) {
         public Swap {
             if (id == null || id.isBlank()) {
@@ -42,8 +43,8 @@ public record PoolActivityResult(String source, long lastIndexedBlock, Instant l
             if (poolId == null || poolId.isBlank()) {
                 throw new IllegalArgumentException("poolId must not be blank");
             }
-            if (protocol == null || protocol.isBlank()) {
-                throw new IllegalArgumentException("protocol must not be blank");
+            if (protocol == null) {
+                throw new IllegalArgumentException("protocol must not be null");
             }
             if (observedAt == null) {
                 throw new IllegalArgumentException("observedAt must not be null");

@@ -4,6 +4,7 @@ import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import dev.stocktokendesk.api.ApiFailure;
 import dev.stocktokendesk.market.index.PoolActivityRepository;
+import dev.stocktokendesk.market.index.PoolProtocol;
 import dev.stocktokendesk.market.index.PoolSyncCoordinator;
 import dev.stocktokendesk.market.index.PoolSyncJobStatus;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
@@ -125,8 +126,9 @@ final class PoolActivityService {
         }
         List<PoolActivityResult.Swap> swaps = new java.util.ArrayList<>();
         for (PoolActivityRepository.PoolSwapObservation observation : observations) {
-            swaps.add(new PoolActivityResult.Swap(observation.id(), observation.poolId(), observation.protocol(),
-                    observation.observedAt(), observation.blockNumber(), observation.settlementAmountRaw()));
+            swaps.add(new PoolActivityResult.Swap(observation.id(), observation.poolId(),
+                    PoolProtocol.parse(observation.protocol()), observation.observedAt(), observation.blockNumber(),
+                    observation.settlementAmountRaw()));
         }
         boolean recentWindowPending = query.durationHours() == PoolActivityWindow.DAY.hours()
                 && !recentWindowComplete;
