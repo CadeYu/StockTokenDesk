@@ -20,6 +20,11 @@ import org.springframework.web.reactive.function.client.WebClient;
 interface AccountEligibility {
     String ELIGIBILITY_URL_PROPERTY = "MAINNET_ELIGIBILITY_URL";
     String HTTPS_SCHEME = "https";
+    String EMPTY_VALUE = "";
+    String ACCOUNT_FIELD = "account";
+    String CHAIN_ID_FIELD = "chainId";
+    String ELIGIBLE_FIELD = "eligible";
+    String EXPIRES_AT_FIELD = "expiresAt";
     int CONNECT_TIMEOUT_SECONDS = 3;
     int REQUEST_TIMEOUT_SECONDS = 5;
     int MAX_RESPONSE_BYTES = 64 * 1024;
@@ -29,7 +34,7 @@ interface AccountEligibility {
     static AccountEligibility configured(Environment env, WebClient.Builder builder) {
         URI uri;
         try {
-            uri = URI.create(env.getProperty(ELIGIBILITY_URL_PROPERTY, ""));
+            uri = URI.create(env.getProperty(ELIGIBILITY_URL_PROPERTY, EMPTY_VALUE));
         } catch (IllegalArgumentException invalid) {
             return null;
         }
@@ -42,7 +47,8 @@ interface AccountEligibility {
         EligibilityHttpClient client = ProviderHttp.create(EligibilityHttpClient.class, builder,
                 Duration.ofSeconds(CONNECT_TIMEOUT_SECONDS), MAX_RESPONSE_BYTES);
         return (account, deadline) -> {
-            ObjectNode payload = MarketRpc.JSON.createObjectNode().put("chainId", MAINNET_ID).put("account", account);
+            ObjectNode payload = MarketRpc.JSON.createObjectNode().put(CHAIN_ID_FIELD, MAINNET_ID)
+                    .put(ACCOUNT_FIELD, account);
             byte[] response = ProviderHttp.await(client.check(uri, payload.toString()), Duration.ofSeconds(REQUEST_TIMEOUT_SECONDS));
             try {
                 validate(MarketRpc.JSON.readTree(response), account, deadline);
@@ -53,18 +59,18 @@ interface AccountEligibility {
     }
 
     static void validate(JsonNode decision, String account, long deadline) throws IOException {
-        if (decision == null || !decision.path("account").isTextual()
-                || !decision.path("chainId").isIntegralNumber() || !decision.path("chainId").canConvertToInt()
-                || !decision.path("eligible").isBoolean() || !decision.path("expiresAt").isIntegralNumber()
-                || !decision.path("expiresAt").canConvertToLong()) {
+        if (decision == null || !decision.path(ACCOUNT_FIELD).isTextual()
+                || !decision.path(CHAIN_ID_FIELD).isIntegralNumber() || !decision.path(CHAIN_ID_FIELD).canConvertToInt()
+                || !decision.path(ELIGIBLE_FIELD).isBoolean() || !decision.path(EXPIRES_AT_FIELD).isIntegralNumber()
+                || !decision.path(EXPIRES_AT_FIELD).canConvertToLong()) {
             throw unavailable("invalid_response");
         }
-        if (!account.equalsIgnoreCase(decision.get("account").textValue())) throw unavailable("account_mismatch");
-        if (decision.get("chainId").intValue() != MAINNET_ID) throw unavailable("chain_mismatch");
-        if (!decision.get("eligible").booleanValue()) {
+        if (!account.equalsIgnoreCase(decision.get(ACCOUNT_FIELD).textValue())) throw unavailable("account_mismatch");
+        if (decision.get(CHAIN_ID_FIELD).intValue() != MAINNET_ID) throw unavailable("chain_mismatch");
+        if (!decision.get(ELIGIBLE_FIELD).booleanValue()) {
             throw new ApiFailure(HttpStatus.FORBIDDEN, ApiErrorCode.ACCOUNT_INELIGIBLE.value(), "Account is ineligible", "eligibility.decision.denied", null);
         }
-        if (decision.get("expiresAt").longValue() < deadline) throw unavailable("insufficient_validity");
+        if (decision.get(EXPIRES_AT_FIELD).longValue() < deadline) throw unavailable("insufficient_validity");
     }
     private static ApiFailure unavailable(String reason) {
         return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.ELIGIBILITY_UNAVAILABLE.value(), "Mainnet execution checks unavailable",
