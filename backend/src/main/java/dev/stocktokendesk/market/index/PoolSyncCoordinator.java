@@ -18,6 +18,13 @@ import org.slf4j.LoggerFactory;
 
 public final class PoolSyncCoordinator {
     private static final Logger LOGGER = LoggerFactory.getLogger(PoolSyncCoordinator.class);
+    private static final long NEW_JOB_ID = 0L;
+    private static final int INITIAL_ATTEMPT_COUNT = 0;
+    private static final long BLOCK_INCREMENT = 1L;
+    private static final long BLOCK_RANGE_END_OFFSET = 1L;
+    private static final int BLOCK_SEARCH_DIVISOR = 2;
+    private static final int HEX_RADIX = 16;
+    private static final String HEX_PREFIX = "0x";
     private final PoolSyncJobRepository jobs;
     private final PoolActivityRepository activity;
     private final MarketRpc rpc;
@@ -59,20 +66,20 @@ public final class PoolSyncCoordinator {
             Instant recentWindowStart = recentWindowEnd.minus(RECENT_WINDOW);
             long recentStart = recentStartBlock(head, recentWindowStart);
             for (VerifiedRoute route : routes) {
-                long start = Math.max(cutoffBlock + 1, nextBlock(query.chainId(), route));
+                long start = Math.max(firstScannableBlock(), nextBlock(query.chainId(), route));
                 while (start <= head) {
-                    long end = Math.min(head, start + maxBlockRange - 1);
-                    PoolSyncJobType jobType = start == cutoffBlock + 1
+                    long end = Math.min(head, start + maxBlockRange - BLOCK_RANGE_END_OFFSET);
+                    PoolSyncJobType jobType = start == firstScannableBlock()
                             ? PoolSyncJobType.BACKFILL
                             : PoolSyncJobType.INCREMENTAL;
-                    jobs.enqueue(new PoolSyncJob(0, query.chainId(), toProtocol(route.protocol()), route.poolId(),
-                            route.stock().address(), route.settlement().address().compareTo(route.stock().address()) < 0,
+                    jobs.enqueue(new PoolSyncJob(NEW_JOB_ID, query.chainId(), toProtocol(route.protocol()), route.poolId(),
+                            route.stock().address(), settlementTokenIsToken0(route),
                             jobType,
                             INCREMENTAL_WINDOW_ANCHOR, INCREMENTAL_WINDOW_ANCHOR, start, end,
-                            PoolSyncJobStatus.PENDING, 0, now, null, null, null));
-                    start = end + 1;
+                            PoolSyncJobStatus.PENDING, INITIAL_ATTEMPT_COUNT, now, null, null, null));
+                    start = end + BLOCK_INCREMENT;
                 }
-                enqueueRecent(route, query.chainId(), Math.max(cutoffBlock + 1, recentStart), head,
+                enqueueRecent(route, query.chainId(), Math.max(firstScannableBlock(), recentStart), head,
                         recentWindowStart, recentWindowEnd, now);
             }
         } catch (IOException | RuntimeException failure) {
@@ -86,23 +93,23 @@ public final class PoolSyncCoordinator {
             Instant windowStart, Instant windowEnd, Instant now) {
         long current = start;
         while (current <= head) {
-            long end = Math.min(head, current + maxBlockRange - 1);
-            jobs.enqueue(new PoolSyncJob(0, chainId, toProtocol(route.protocol()), route.poolId(),
-                    route.stock().address(), route.settlement().address().compareTo(route.stock().address()) < 0,
+            long end = Math.min(head, current + maxBlockRange - BLOCK_RANGE_END_OFFSET);
+            jobs.enqueue(new PoolSyncJob(NEW_JOB_ID, chainId, toProtocol(route.protocol()), route.poolId(),
+                    route.stock().address(), settlementTokenIsToken0(route),
                     PoolSyncJobType.RECENT, windowStart, windowEnd, current, end,
-                    PoolSyncJobStatus.PENDING, 0, now, null, null, null));
-            current = end + 1;
+                    PoolSyncJobStatus.PENDING, INITIAL_ATTEMPT_COUNT, now, null, null, null));
+            current = end + BLOCK_INCREMENT;
         }
     }
 
     private long recentStartBlock(long head, Instant target) throws IOException {
         if (head <= cutoffBlock) {
-            return cutoffBlock + 1;
+            return firstScannableBlock();
         }
-        long low = cutoffBlock + 1;
+        long low = firstScannableBlock();
         long high = head;
         while (low < high) {
-            long middle = low + (high - low) / 2;
+            long middle = low + (high - low) / BLOCK_SEARCH_DIVISOR;
             if (blockTimestamp(middle).isBefore(target)) {
                 low = middle + 1;
             } else {
@@ -125,13 +132,21 @@ public final class PoolSyncCoordinator {
         for (PoolActivityRepository.PoolCheckpointObservation checkpoint : checkpoints) {
             lastScannedBlock = Math.max(lastScannedBlock, checkpoint.lastScannedBlock());
         }
-        return lastScannedBlock + 1;
+        return lastScannedBlock + BLOCK_INCREMENT;
     }
 
     private long headBlock() throws IOException {
         String value = rpc.call("eth_blockNumber", MarketRpc.JSON.createArrayNode()).asText();
-        if (!value.matches("0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)")) throw new IOException("Invalid RPC block number");
-        return Long.parseLong(value.substring(2), 16);
+        if (!value.matches(HEX_PREFIX + "(?:0|[1-9a-fA-F][0-9a-fA-F]*)")) throw new IOException("Invalid RPC block number");
+        return Long.parseLong(value.substring(HEX_PREFIX.length()), HEX_RADIX);
+    }
+
+    private long firstScannableBlock() {
+        return cutoffBlock + BLOCK_INCREMENT;
+    }
+
+    private static boolean settlementTokenIsToken0(VerifiedRoute route) {
+        return route.settlement().address().compareTo(route.stock().address()) < 0;
     }
 
     private static PoolProtocol toProtocol(UniswapProtocol protocol) {
