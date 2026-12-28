@@ -36,3 +36,6 @@
 .tape-stale { color: #b3261e; font-weight: 700; }
 .pool-tape [data-activity-status="STALE"] { color: #b3261e; }
 .pool-tape [data-activity-status="EMPTY"] { color: var(--asset-muted, #aec7ba); }
+
+.pool-tape [data-activity-source="GOLDSKY"] { color: var(--asset-text, #e7f2eb); }
+.pool-tape .tape-live-note { color: var(--asset-muted, #aec7ba); }

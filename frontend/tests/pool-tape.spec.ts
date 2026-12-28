@@ -36,7 +36,7 @@ async function openMarket(page: Page, reviewed = leader, fault?: ActivityFault) 
       const day = window === '24h';
       const activity = {chainId: 4663, token: stock.address, window,
         startTime: day ? '2026-12-15T00:00:00Z' : '2026-12-09T00:00:00Z', endTime: '2026-12-16T00:00:00Z',
-        bucketSeconds: day ? 43200 : 302400, coverage: [true, !day],
+        bucketSeconds: day ? 43200 : 302400, coverage: [true, !day], source: 'TEST_FIXTURE', lastIndexedAt: '2026-12-16T00:00:00Z', status: 'AVAILABLE',
         pools: pools.slice(0, -1).map((p, i) => ({poolId: p.poolId,
           volumeRaw: [String((20 - i) * 1_000_000), day ? '123456789' : '1000000'], swapCount: [1, 1]}))};
       if (windows.length === 1) {
