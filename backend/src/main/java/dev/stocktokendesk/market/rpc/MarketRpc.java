@@ -16,6 +16,27 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.web.reactive.function.client.WebClient;
 
 public final class MarketRpc {
+    private static final String JSON_RPC_VERSION = "2.0";
+    private static final String JSON_RPC_VERSION_FIELD = "jsonrpc";
+    private static final String JSON_RPC_ID_FIELD = "id";
+    private static final String JSON_RPC_METHOD_FIELD = "method";
+    private static final String JSON_RPC_PARAMS_FIELD = "params";
+    private static final String JSON_RPC_RESULT_FIELD = "result";
+    private static final String JSON_RPC_ERROR_FIELD = "error";
+    private static final String CHAIN_ID_METHOD = "eth_chainId";
+    private static final String CALL_METHOD = "eth_call";
+    private static final String EXECUTION_REVERTED_MESSAGE = "execution reverted";
+    private static final int EXECUTION_REVERTED_ERROR_CODE = 3;
+    private static final int INTERNAL_ERROR_CODE = -32_000;
+    private static final int EXECUTION_ERROR_CODE = -32_015;
+    private static final int MAX_REVERT_DATA_HEX_LENGTH = 8_194;
+    private static final int QUANTITY_MAX_HEX_LENGTH = 18;
+    private static final int HASH_HEX_LENGTH = 64;
+    private static final int HEX_PREFIX_LENGTH = 2;
+    private static final int HEX_RADIX = 16;
+    private static final int EVEN_LENGTH_DIVISOR = 2;
+    private static final String HTTP_SCHEME = "http";
+    private static final String HTTPS_SCHEME = "https";
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(4);
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(10);
     public static final ObjectMapper JSON = new ObjectMapper()
@@ -41,22 +62,25 @@ public final class MarketRpc {
         try {
             URI uri = URI.create(value);
             if (uri.getHost() == null || uri.getUserInfo() != null || uri.getFragment() != null) return null;
-            return "https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()) ? uri : null;
+            return HTTPS_SCHEME.equalsIgnoreCase(uri.getScheme()) || HTTP_SCHEME.equalsIgnoreCase(uri.getScheme())
+                    ? uri : null;
         } catch (IllegalArgumentException invalid) {
             return null;
         }
     }
 
     public void verifyChain() throws IOException {
-        if (!("0x" + Integer.toHexString(expectedChainId)).equalsIgnoreCase(call("eth_chainId", JSON.createArrayNode()).textValue())) {
+        if (!("0x" + Integer.toHexString(expectedChainId)).equalsIgnoreCase(
+                call(CHAIN_ID_METHOD, JSON.createArrayNode()).textValue())) {
             throw new Failure("wrong_chain");
         }
     }
 
     public JsonNode call(String method, ArrayNode params) throws IOException {
         long id = ids.incrementAndGet();
-        ObjectNode body = JSON.createObjectNode().put("jsonrpc", "2.0").put("id", id).put("method", method);
-        body.set("params", params);
+        ObjectNode body = JSON.createObjectNode().put(JSON_RPC_VERSION_FIELD, JSON_RPC_VERSION)
+                .put(JSON_RPC_ID_FIELD, id).put(JSON_RPC_METHOD_FIELD, method);
+        body.set(JSON_RPC_PARAMS_FIELD, params);
         byte[] response = ProviderHttp.await(client.exchange(endpoint, body.toString()), REQUEST_TIMEOUT);
         JsonNode reply;
         try {
@@ -64,23 +88,26 @@ public final class MarketRpc {
         } catch (JsonProcessingException malformed) {
             throw new Failure("invalid_json");
         }
-        requireRpc(reply != null && "2.0".equals(reply.path("jsonrpc").textValue())
-                && reply.path("id").isIntegralNumber() && reply.get("id").canConvertToLong(), "invalid_envelope");
-        requireRpc(reply.get("id").longValue() == id, "response_id_mismatch");
-        if (reply.has("error")) {
-            JsonNode error = reply.path("error");
-            requireRpc(!reply.has("result") && error.path("code").isIntegralNumber()
+        requireRpc(reply != null && JSON_RPC_VERSION.equals(reply.path(JSON_RPC_VERSION_FIELD).textValue())
+                && reply.path(JSON_RPC_ID_FIELD).isIntegralNumber()
+                && reply.get(JSON_RPC_ID_FIELD).canConvertToLong(), "invalid_envelope");
+        requireRpc(reply.get(JSON_RPC_ID_FIELD).longValue() == id, "response_id_mismatch");
+        if (reply.has(JSON_RPC_ERROR_FIELD)) {
+            JsonNode error = reply.path(JSON_RPC_ERROR_FIELD);
+            requireRpc(!reply.has(JSON_RPC_RESULT_FIELD) && error.path("code").isIntegralNumber()
                     && error.path("code").canConvertToInt() && error.path("message").isTextual(), "malformed_rpc_error");
             int code = error.get("code").intValue();
             String message = error.get("message").textValue();
-            if (method.equals("eth_call") && (code == 3 || (code == -32000 || code == -32015)
-                    && (message.equals("execution reverted") || message.startsWith("execution reverted:")))) {
+            if (method.equals(CALL_METHOD) && (code == EXECUTION_REVERTED_ERROR_CODE
+                    || (code == INTERNAL_ERROR_CODE || code == EXECUTION_ERROR_CODE)
+                    && (message.equals(EXECUTION_REVERTED_MESSAGE)
+                    || message.startsWith(EXECUTION_REVERTED_MESSAGE + ":")))) {
                 throw new ExecutionReverted(error.path("data").textValue());
             }
             throw new Failure("rpc_error");
         }
-        requireRpc(reply.hasNonNull("result"), "missing_result");
-        return reply.get("result");
+        requireRpc(reply.hasNonNull(JSON_RPC_RESULT_FIELD), "missing_result");
+        return reply.get(JSON_RPC_RESULT_FIELD);
     }
 
     public static final class Failure extends IOException {
@@ -108,7 +135,8 @@ public final class MarketRpc {
 
         private ExecutionReverted(String payload) {
             super("eth_call execution reverted");
-            data = payload != null && payload.length() <= 8194 && (payload.length() & 1) == 0
+            data = payload != null && payload.length() <= MAX_REVERT_DATA_HEX_LENGTH
+                    && (payload.length() % EVEN_LENGTH_DIVISOR) == 0
                     && payload.matches("0x[0-9a-fA-F]*") ? payload.toLowerCase(Locale.ROOT) : null;
         }
 
@@ -117,15 +145,16 @@ public final class MarketRpc {
 
     public static long quantity(JsonNode value, String key, int bits) throws IOException {
         String text = value.path(key).asText();
-        require(text.length() <= 18 && text.matches("0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)"), "invalid quantity: " + key);
-        BigInteger number = new BigInteger(text.substring(2), 16);
+        require(text.length() <= QUANTITY_MAX_HEX_LENGTH
+                && text.matches("0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)"), "invalid quantity: " + key);
+        BigInteger number = new BigInteger(text.substring(HEX_PREFIX_LENGTH), HEX_RADIX);
         require(number.bitLength() <= bits, "quantity overflow: " + key);
         return number.longValueExact();
     }
 
     public static String hash(JsonNode value, String key) throws IOException {
         String text = value.path(key).asText();
-        require(text.matches("0x[0-9a-fA-F]{64}"), "invalid hash: " + key);
+        require(text.matches("0x[0-9a-fA-F]{" + HASH_HEX_LENGTH + "}"), "invalid hash: " + key);
         return text.toLowerCase(Locale.ROOT);
     }
 
