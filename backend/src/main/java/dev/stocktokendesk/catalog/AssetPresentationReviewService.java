@@ -71,7 +71,8 @@ final class AssetPresentationReviewService {
                 if (currentValue == null) {
                     throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Asset presentation not found");
                 }
-                AssetPresentation.ReviewStatus currentStatus = AssetPresentation.ReviewStatus.valueOf(currentValue);
+                AssetPresentation.ReviewStatus currentStatus =
+                        AssetPresentation.ReviewStatus.fromDatabase(currentValue);
                 if (!canTransition(currentStatus, targetStatus)) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
                             "Invalid asset presentation review transition: " + currentStatus + " -> " + targetStatus);

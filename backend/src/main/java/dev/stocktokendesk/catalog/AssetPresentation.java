@@ -43,6 +43,14 @@ public record AssetPresentation(
         DRAFT,
         APPROVED,
         REJECTED,
-        RETIRED
+        RETIRED;
+
+        static ReviewStatus fromDatabase(String value) {
+            try {
+                return valueOf(value);
+            } catch (IllegalArgumentException | NullPointerException failure) {
+                throw new IllegalStateException("Unknown asset presentation review status", failure);
+            }
+        }
     }
 }
