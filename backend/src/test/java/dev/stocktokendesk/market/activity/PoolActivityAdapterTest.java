@@ -27,6 +27,7 @@ class PoolActivityAdapterTest {
 
         assertEquals("24h", window.window());
         assertEquals("GOLDSKY", window.source());
+        assertEquals(PoolActivityFreshnessBasis.INDEXED_BLOCK.name(), window.freshnessBasis());
         assertEquals(PoolActivityStatus.AVAILABLE, window.status());
         assertEquals(POOL, window.pools().getFirst().poolId());
         assertEquals("9007199254741000", window.pools().getFirst().volumeRaw().getFirst());

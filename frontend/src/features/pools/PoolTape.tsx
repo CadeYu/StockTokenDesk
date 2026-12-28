@@ -59,8 +59,9 @@ export function PoolTape({ tape, selected, trade, action, onViewChange }: Props)
       {activity ? <>{activity.covered === size ? 'Complete coverage' : activity.covered ? 'Partial coverage' : 'Coverage unknown'} · {activity.covered}/{size} buckets covered.
         {' '}Source: <strong>{activity.source}</strong> · Status: <strong data-activity-status={activity.status}>{activity.status}</strong>.
         {' '}Indexed window: <time dateTime={activity.startTime}>{activity.startTime}</time> to <time dateTime={activity.endTime}>{activity.endTime}</time>.
-        {' '}Last indexed at: <time dateTime={activity.lastIndexedAt}>{activity.lastIndexedAt}</time>.
-        {' '}Latest indexed bucket ends: {activity.covered ? instant(activity.coverage.lastIndexOf(true) + 1) : 'unknown'}.
+        {' '}{activity.freshnessBasis === 'LATEST_SWAP' ? 'Latest observed swap' : activity.freshnessBasis === 'STATIC_SNAPSHOT' ? 'Snapshot captured at' : 'Indexed at'}: <time dateTime={activity.lastIndexedAt}>{activity.lastIndexedAt}</time>.
+        {' '}Latest covered bucket ends: {activity.covered ? instant(activity.coverage.lastIndexOf(true) + 1) : 'unknown'}.
+        {activity.freshnessBasis === 'LATEST_SWAP' && <><br /><small className="tape-freshness-note">The index head timestamp is unavailable; freshness is anchored to the latest observed Swap.</small></>}
         {activity.status === 'STALE' && <><br /><strong className="tape-stale">This data is stale. It is not the current rolling 24h window.</strong></>}
         {activity.source === 'GOLDSKY' && <><br /><small className="tape-live-note">Live index source. The activity window refreshes automatically every 30 seconds while this page is open.</small></>}</>
         : tape.query.isError ? `Activity unavailable. Coverage and freshness unknown. ${tape.query.error.message}` : 'Loading activity. Coverage and freshness unknown.'}

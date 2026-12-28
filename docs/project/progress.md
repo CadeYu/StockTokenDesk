@@ -2079,3 +2079,20 @@ cd ../backend && mvn -q -f pom.xml -Dtest=PoolActivityAdapterTest,GoldskyPoolAct
 ```
 
 2026-12-28 06:56 UTC 的真实观察：Goldsky deployment `stocktokendesk-rhj-pool-activity/1.0.0` 仍只同步到约 2.69%，`_meta.block.timestamp` 为 `null`；对当前 24h 窗口查询测试池返回 0 条 Swap，因此 freshness 为 `UNPROVEN`。这证明生产实时开关仍不能打开。下一步是等待 deployment 追平当前链头后，重复同一脚本，再启动 Spring Boot 和浏览器完成 24h、7d、V3/V4、失败与刷新验收。
+
+## F17.13 · 新鲜度锚点语义显式化（已完成，2026-12-28）
+
+本步把活动数据中的时间语义从隐含约定提升为明确字段：
+
+- 新增 `PoolActivityFreshnessBasis`，区分 `INDEXED_BLOCK`、`LATEST_SWAP` 和 `STATIC_SNAPSHOT`；
+- Goldsky `_meta.block.timestamp` 存在时使用 `INDEXED_BLOCK`，缺失时使用 `LATEST_SWAP`；
+- 静态证据返回 `STATIC_SNAPSHOT`；
+- 前端根据依据显示 `Indexed at`、`Latest observed swap` 或 `Snapshot captured at`，避免把最新成交时间误称为索引头时间；
+- 保持原始数量和现有 `PoolActivityProvider` 边界不变。
+
+验证：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,GoldskyPoolActivityClientTest,GoldskySchemaProbeTest,PoolActivitySnapshotTest test
+cd frontend && npm run typecheck && npx playwright test tests/pool-tape.spec.ts
+```

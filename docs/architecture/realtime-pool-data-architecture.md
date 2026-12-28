@@ -408,3 +408,15 @@ Provider 配置边界保持在 Spring Boot。默认配置不包含真实 endpoin
 - `CURRENT`、`PARTIAL_WINDOW`、`STALE` 或 `UNPROVEN` 状态。
 
 `UNPROVEN` 表示没有足够证据判断窗口新鲜度，不能降级为成功的 `EMPTY`。当 `_meta.block.timestamp` 缺失时，后端只在本页存在 Swap 时使用最新事件时间；没有 Swap 时拒绝响应。Goldsky deployment 追平当前链头、24h/7d 窗口查询有可证明的新鲜度、Spring Boot API 和浏览器验收全部通过前，`GOLDSKY_POOL_ACTIVITY_ENABLED` 继续为 `false`。
+
+## 9. F17.13 新鲜度锚点语义
+
+活动响应中的 `lastIndexedAt` 保留兼容字段，但必须同时读取 `freshnessBasis`：
+
+| `freshnessBasis` | 含义 | 页面文案 |
+| --- | --- | --- |
+| `INDEXED_BLOCK` | 供应商返回了索引头区块时间 | `Indexed at` |
+| `LATEST_SWAP` | 供应商没有索引头时间，只能使用本窗口最新 Swap | `Latest observed swap` |
+| `STATIC_SNAPSHOT` | 使用固定证据快照的结束时间 | `Snapshot captured at` |
+
+这样不会把“最近一笔观测成交”误称为“索引已经追平到的时间”。当使用 `LATEST_SWAP` 时，页面还必须显示这是保守的新鲜度锚点；当无法得到任何锚点时，API 继续返回不可用，而不是空成交成功。

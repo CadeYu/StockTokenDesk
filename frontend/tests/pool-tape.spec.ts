@@ -36,7 +36,7 @@ async function openMarket(page: Page, reviewed = leader, fault?: ActivityFault, 
       const day = window === '24h';
       const activity = {chainId: 4663, token: stock.address, window,
         startTime: day ? '2026-12-15T00:00:00Z' : '2026-12-09T00:00:00Z', endTime: '2026-12-16T00:00:00Z',
-        bucketSeconds: day ? 43200 : 302400, coverage: [true, !day], source, lastIndexedAt: '2026-12-15T12:00:00Z', status: 'AVAILABLE',
+        bucketSeconds: day ? 43200 : 302400, coverage: [true, !day], source, lastIndexedAt: '2026-12-15T12:00:00Z', freshnessBasis: source === 'GOLDSKY' ? 'LATEST_SWAP' : 'STATIC_SNAPSHOT', status: 'AVAILABLE',
         pools: pools.slice(0, -1).map((p, i) => ({poolId: p.poolId,
           volumeRaw: [String((20 - i) * 1_000_000), day ? '123456789' : '1000000'], swapCount: [1, 1]}))};
       if (windows.length === 1) {
@@ -68,7 +68,7 @@ for (const panel of ['trade']) {
     const region = tape(page, panel);
     const chart = (pool: typeof leader) => region.getByRole('slider', {name: `${pool.protocol.toUpperCase()} ${pool.poolId} activity bucket`});
     await expect(region.getByRole('status')).toContainText('1/2 buckets covered');
-    await expect(region.getByRole('status')).toContainText('Last indexed at: 2026-12-15T12:00:00Z');
+    await expect(region.getByRole('status')).toContainText('Snapshot captured at: 2026-12-15T12:00:00Z');
     await expect(region.getByRole('status')).toContainText('2026-12-15T12:00:00');
     await expect(chart(leader)).toHaveAttribute('aria-valuetext', /20 USDG \/ 1 swaps/);
     await chart(leader).press('ArrowRight');
@@ -138,6 +138,8 @@ test('Goldsky activity exposes live source controls', async ({page}) => {
   const {windows, unexpected} = await openMarket(page, leader, undefined, 'GOLDSKY');
   const region = tape(page);
   await expect(region.getByRole('status')).toContainText('Source: GOLDSKY');
+  await expect(region.getByRole('status')).toContainText('Latest observed swap: 2026-12-15T12:00:00Z');
+  await expect(region.getByRole('status')).toContainText('index head timestamp is unavailable');
   await expect(region.getByRole('button', {name: 'Refresh activity', exact: true})).toBeVisible();
   await region.getByRole('button', {name: 'Refresh activity', exact: true}).click();
   await expect(region.getByRole('status')).toContainText('Source: GOLDSKY');

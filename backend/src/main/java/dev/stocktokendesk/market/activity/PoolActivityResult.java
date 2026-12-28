@@ -3,7 +3,11 @@ package dev.stocktokendesk.market.activity;
 import java.time.Instant;
 import java.util.List;
 
-public record PoolActivityResult(String source, long lastIndexedBlock, Instant lastIndexedAt, List<Swap> swaps) {
+public record PoolActivityResult(String source, long lastIndexedBlock, Instant lastIndexedAt, List<Swap> swaps,
+        PoolActivityFreshnessBasis freshnessBasis) {
+    public PoolActivityResult(String source, long lastIndexedBlock, Instant lastIndexedAt, List<Swap> swaps) {
+        this(source, lastIndexedBlock, lastIndexedAt, swaps, PoolActivityFreshnessBasis.INDEXED_BLOCK);
+    }
     public PoolActivityResult {
         if (source == null || source.isBlank()) {
             throw new IllegalArgumentException("source must not be blank");
@@ -16,6 +20,9 @@ public record PoolActivityResult(String source, long lastIndexedBlock, Instant l
         }
         if (swaps == null) {
             throw new IllegalArgumentException("swaps must not be null");
+        }
+        if (freshnessBasis == null) {
+            throw new IllegalArgumentException("freshnessBasis must not be null");
         }
         swaps = List.copyOf(swaps);
     }

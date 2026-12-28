@@ -47,6 +47,7 @@ public final class GoldskyPoolActivityClient implements PoolActivityProvider {
         List<PoolActivityResult.Swap> swaps = new ArrayList<>();
         long lastIndexedBlock = 0;
         Instant lastIndexedAt = Instant.EPOCH;
+        PoolActivityFreshnessBasis freshnessBasis = PoolActivityFreshnessBasis.LATEST_SWAP;
         for (int page = 0; page < MAX_PAGES; page++) {
             String payload = requestPayload(query, page * PAGE_SIZE);
             byte[] response = ProviderHttp.await(client.query(endpoint, payload), REQUEST_TIMEOUT);
@@ -57,9 +58,12 @@ public final class GoldskyPoolActivityClient implements PoolActivityProvider {
             if (result.lastIndexedAt().isAfter(lastIndexedAt)) {
                 lastIndexedAt = result.lastIndexedAt();
             }
+            if (result.freshnessBasis() == PoolActivityFreshnessBasis.INDEXED_BLOCK) {
+                freshnessBasis = PoolActivityFreshnessBasis.INDEXED_BLOCK;
+            }
             swaps.addAll(result.swaps());
             if (result.swaps().size() < PAGE_SIZE) {
-                return new PoolActivityResult("GOLDSKY", lastIndexedBlock, lastIndexedAt, swaps);
+                return new PoolActivityResult("GOLDSKY", lastIndexedBlock, lastIndexedAt, swaps, freshnessBasis);
             }
         }
         throw new IOException("Goldsky GraphQL pagination limit exceeded");
@@ -121,20 +125,24 @@ public final class GoldskyPoolActivityClient implements PoolActivityProvider {
         }
         long lastIndexedBlock = requiredLong(block, "number");
         List<PoolActivityResult.Swap> parsedSwaps = requiredSwaps(swaps);
-        Instant lastIndexedAt = indexedAt(block, parsedSwaps);
-        return new PoolActivityResult("GOLDSKY", lastIndexedBlock, lastIndexedAt, parsedSwaps);
+        Freshness freshness = freshness(block, parsedSwaps);
+        return new PoolActivityResult("GOLDSKY", lastIndexedBlock, freshness.at(), parsedSwaps, freshness.basis());
     }
 
-    private static Instant indexedAt(JsonNode block, List<PoolActivityResult.Swap> swaps) throws IOException {
+    private static Freshness freshness(JsonNode block, List<PoolActivityResult.Swap> swaps) throws IOException {
         JsonNode timestamp = block.get("timestamp");
         if (timestamp != null && !timestamp.isNull()) {
-            return Instant.ofEpochSecond(requiredLong(block, "timestamp"));
+            return new Freshness(Instant.ofEpochSecond(requiredLong(block, "timestamp")),
+                    PoolActivityFreshnessBasis.INDEXED_BLOCK);
         }
-        return swaps.stream()
+        Instant latestSwap = swaps.stream()
                 .map(PoolActivityResult.Swap::observedAt)
                 .max(Instant::compareTo)
                 .orElseThrow(GoldskyPoolActivityClient::invalidShape);
+        return new Freshness(latestSwap, PoolActivityFreshnessBasis.LATEST_SWAP);
     }
+
+    private record Freshness(Instant at, PoolActivityFreshnessBasis basis) {}
 
     private static List<PoolActivityResult.Swap> requiredSwaps(JsonNode values) throws IOException {
         List<PoolActivityResult.Swap> result = new ArrayList<>();

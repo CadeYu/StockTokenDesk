@@ -54,6 +54,7 @@ class GoldskyPoolActivityClientTest {
         assertEquals("GOLDSKY", result.source());
         assertEquals(145631520L, result.lastIndexedBlock());
         assertEquals(Instant.ofEpochSecond(1798073940), result.lastIndexedAt());
+        assertEquals(PoolActivityFreshnessBasis.INDEXED_BLOCK, result.freshnessBasis());
         assertEquals("0xswap-1", result.swaps().getFirst().id());
         assertEquals("0xPool", result.swaps().getFirst().poolId());
         assertEquals("42", result.swaps().getFirst().settlementAmountRaw());
@@ -70,6 +71,7 @@ class GoldskyPoolActivityClientTest {
         assertEquals(112, result.swaps().size());
         assertEquals(589429L, result.lastIndexedBlock());
         assertEquals(Instant.ofEpochSecond(1782830696L), result.lastIndexedAt());
+        assertEquals(PoolActivityFreshnessBasis.LATEST_SWAP, result.freshnessBasis());
         assertEquals("V3", result.swaps().stream().filter(swap -> swap.protocol().equals("V3")).findFirst()
                 .orElseThrow().protocol());
         assertEquals("V4", result.swaps().stream().filter(swap -> swap.protocol().equals("V4")).findFirst()

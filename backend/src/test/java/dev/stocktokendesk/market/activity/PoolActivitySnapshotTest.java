@@ -30,6 +30,7 @@ class PoolActivitySnapshotTest {
         PoolActivitySnapshot.Window day = snapshot.select(STOCK, "24h", 24, Instant.parse("2026-12-20T01:00:00Z"));
         assertEquals("2026-12-19T00:00:00Z", day.startTime());
         assertEquals("STATIC_SNAPSHOT", day.source());
+        assertEquals("STATIC_SNAPSHOT", day.freshnessBasis());
         assertEquals("2026-12-20T00:00:00Z", day.lastIndexedAt());
         assertEquals(PoolActivityStatus.AVAILABLE, day.status());
         assertEquals(24, day.coverage().size());
