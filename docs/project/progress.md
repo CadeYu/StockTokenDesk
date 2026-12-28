@@ -2062,3 +2062,20 @@ mvn -q -f backend/pom.xml -Dtest=GoldskyPoolActivityClientTest test
 mvn -q -f backend/pom.xml -DskipTests compile
 mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,GoldskyPoolActivityClientTest,GoldskySchemaProbeTest,PoolActivitySnapshotTest test
 ```
+
+## F17.12 · Provider 配置边界与真实 API 验收（进行中，2026-12-28）
+
+本步完成了两项不依赖供应商实现的改造：
+
+- 修正前端活动响应校验。Goldsky `_meta.block.timestamp` 缺失时，后端会使用当前窗口内最新 Swap 的事件时间；该时间通常早于窗口 `endTime`，前端不应因此把合法的部分覆盖响应判定为无效。
+- 新增 `scripts/verify-goldsky-pool-activity.mjs`，按当前完整小时窗口调用真实 endpoint，输出区块、新鲜度锚点和 `CURRENT`、`PARTIAL_WINDOW`、`STALE`、`UNPROVEN` 状态。无 Swap 且无 `_meta` 时间戳时退出失败，不把不可证明的新鲜度显示成空成功。
+
+验证：
+
+```sh
+node --check scripts/verify-goldsky-pool-activity.mjs
+cd frontend && npm run typecheck && npx playwright test tests/pool-tape.spec.ts
+cd ../backend && mvn -q -f pom.xml -Dtest=PoolActivityAdapterTest,GoldskyPoolActivityClientTest,GoldskySchemaProbeTest,PoolActivitySnapshotTest test
+```
+
+2026-12-28 06:56 UTC 的真实观察：Goldsky deployment `stocktokendesk-rhj-pool-activity/1.0.0` 仍只同步到约 2.69%，`_meta.block.timestamp` 为 `null`；对当前 24h 窗口查询测试池返回 0 条 Swap，因此 freshness 为 `UNPROVEN`。这证明生产实时开关仍不能打开。下一步是等待 deployment 追平当前链头后，重复同一脚本，再启动 Spring Boot 和浏览器完成 24h、7d、V3/V4、失败与刷新验收。

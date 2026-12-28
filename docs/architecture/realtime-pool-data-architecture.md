@@ -395,3 +395,16 @@ GOLDSKY_POOL_ACTIVITY_QUERY=<validated GraphQL query>
 私有 Goldsky endpoint 还可以设置 `GOLDSKY_SUBGRAPH_API_KEY`。API key 只作为 `Authorization: Bearer` 请求头发送，不进入日志、JSON 响应或前端。未启用或配置不完整时，应用继续使用当前受校验的静态快照，并且不能把该快照称为实时数据。
 
 Robinhood Chain `4663` 已在 Goldsky 官方支持网络列表中标记为支持 Subgraphs，但这只证明网络可用，不证明某个 Uniswap V3/V4 subgraph 已经部署、覆盖目标池或具备所需实体字段。真实 endpoint、schema 和 V3/V4 响应 fixture 已经验证。历史回填完成并通过当前窗口验收后，才能切换 `PoolActivityService` 的生产开关。
+
+## 8. F17.12 运行时配置与真实窗口验收
+
+Provider 配置边界保持在 Spring Boot。默认配置不包含真实 endpoint、API key 或查询文本；本地运行时通过环境变量注入，前端仍然只请求 StockTokenDesk API。推荐使用 `infra/goldsky/pool-activity-subgraph/query.graphql` 作为唯一查询文件，并通过命令替换设置 `GOLDSKY_POOL_ACTIVITY_QUERY`，避免把多行 GraphQL 复制到多个配置文件。
+
+真实验收脚本是 `scripts/verify-goldsky-pool-activity.mjs`。它对指定池和当前完整小时窗口执行一次真实 GraphQL 请求，并输出：
+
+- 查询窗口和 Swap 数量；
+- Goldsky `_meta.block.number`；
+- 新鲜度锚点及其依据；
+- `CURRENT`、`PARTIAL_WINDOW`、`STALE` 或 `UNPROVEN` 状态。
+
+`UNPROVEN` 表示没有足够证据判断窗口新鲜度，不能降级为成功的 `EMPTY`。当 `_meta.block.timestamp` 缺失时，后端只在本页存在 Swap 时使用最新事件时间；没有 Swap 时拒绝响应。Goldsky deployment 追平当前链头、24h/7d 窗口查询有可证明的新鲜度、Spring Boot API 和浏览器验收全部通过前，`GOLDSKY_POOL_ACTIVITY_ENABLED` 继续为 `false`。

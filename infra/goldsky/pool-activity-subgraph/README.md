@@ -51,3 +51,28 @@ https://api.goldsky.com/api/public/project_cmy6vyt6g4l3j01tnfkhgez40/subgraphs/s
 ```
 
 真实响应 fixture 位于 `backend/src/test/resources/market/goldsky/`。deployment 仍在历史回填，完成同步和当前窗口浏览器验收前，不打开生产 `GOLDSKY_POOL_ACTIVITY_ENABLED`。
+
+## Spring Boot local runtime verification
+
+Goldsky is configured at the Spring Boot boundary and is disabled by default. Do not put the endpoint, API key, or query text in committed application properties. From the repository root, use environment variables for one local process:
+
+```sh
+export CATALOG_DB_URL='jdbc:mysql://127.0.0.1:3306/stocktokendesk'
+export CATALOG_DB_USER='root'
+export CATALOG_DB_PASSWORD='<local-password>'
+export GOLDSKY_POOL_ACTIVITY_ENABLED='true'
+export GOLDSKY_SUBGRAPH_URL='https://api.goldsky.com/api/public/project_<project>/subgraphs/stocktokendesk-rhj-pool-activity/1.0.0/gn'
+export GOLDSKY_POOL_ACTIVITY_QUERY="$(cat infra/goldsky/pool-activity-subgraph/query.graphql)"
+
+mvn -q -f backend/pom.xml spring-boot:run -Dspring-boot.run.arguments='--server.port=18080'
+```
+
+The query response must be checked before enabling the frontend against this process:
+
+```sh
+GOLDSKY_SUBGRAPH_URL="$GOLDSKY_SUBGRAPH_URL" \
+GOLDSKY_POOL_ID='0xa9188730fe85be88ad499d7d52b099e800fb0334' \
+node scripts/verify-goldsky-pool-activity.mjs
+```
+
+`UNPROVEN` is a failed freshness check, not an empty market. The current deployment returns a nullable `_meta.block.timestamp`; when that happens, the backend only uses the newest Swap timestamp as a conservative freshness anchor. A window with no Swap and no metadata timestamp must remain unavailable.
