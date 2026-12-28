@@ -56,10 +56,13 @@ export function PoolTape({ tape, selected, trade, action, onViewChange }: Props)
       <div role="group" aria-label="Protocol filter">{(['All', 'V3', 'V4'] as const).map(f => <button key={f} type="button" aria-pressed={tape.protocol === f} onClick={() => change(() => tape.setProtocol(f))}>{f}</button>)}</div></div>
     <p role="status">
       {activity ? <>{activity.covered === size ? 'Complete coverage' : activity.covered ? 'Partial coverage' : 'Coverage unknown'} · {activity.covered}/{size} buckets covered.
-        {' '}Activity window: <time dateTime={activity.startTime}>{activity.startTime}</time> to <time dateTime={activity.endTime}>{activity.endTime}</time>.
-        {' '}Latest covered bucket ends: {activity.covered ? instant(activity.coverage.lastIndexOf(true) + 1) : 'unknown'}.</>
+        {' '}Source: <strong>{activity.source}</strong> · Status: <strong data-activity-status={activity.status}>{activity.status}</strong>.
+        {' '}Indexed window: <time dateTime={activity.startTime}>{activity.startTime}</time> to <time dateTime={activity.endTime}>{activity.endTime}</time>.
+        {' '}Last indexed at: <time dateTime={activity.lastIndexedAt}>{activity.lastIndexedAt}</time>.
+        {' '}Latest indexed bucket ends: {activity.covered ? instant(activity.coverage.lastIndexOf(true) + 1) : 'unknown'}.
+        {activity.status === 'STALE' && <><br /><strong className="tape-stale">This data is stale. It is not the current rolling 24h window.</strong></>}</>
         : tape.query.isError ? `Activity unavailable. Coverage and freshness unknown. ${tape.query.error.message}` : 'Loading activity. Coverage and freshness unknown.'}
-      {' '}<button type="button" disabled={tape.query.isFetching} onClick={() => void tape.query.refetch()}>{tape.query.isError ? 'Retry activity' : 'Refresh activity'}</button>
+      {' '}<button type="button" disabled={tape.query.isFetching} onClick={() => void tape.query.refetch()}>{tape.query.isError ? 'Retry activity' : 'Reload snapshot'}</button>
     </p>
     {tape.inventory && <small>Pool inventory through block {tape.inventory.cutoffBlock} · <time dateTime={tape.inventory.cutoffTime}>{tape.inventory.cutoffTime}</time></small>}
     <div className="tape-axis"><b>Pool / fee</b><div>USDG volume · UTC{activity && <span className="tape-ticks" aria-hidden="true">{[0, Math.floor(size / 2), size].map(i => <time key={i} dateTime={instant(i)}>{instant(i).slice(tape.window === '24h' ? 11 : 5, tape.window === '24h' ? 16 : 10)}</time>)}</span>}</div><b>Observed volume</b><b>{trade ? 'Order preview' : 'Research pool'}</b></div>

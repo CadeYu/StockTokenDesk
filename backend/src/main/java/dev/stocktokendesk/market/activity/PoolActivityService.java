@@ -5,6 +5,7 @@ import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 import dev.stocktokendesk.api.ApiFailure;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import java.io.IOException;
+import java.time.Clock;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,10 +17,16 @@ import org.springframework.stereotype.Service;
 @Service
 final class PoolActivityService {
     private final String snapshotFile;
+    private final Clock clock;
     private volatile PoolActivitySnapshot loaded;
 
     PoolActivityService(@Value("${POOL_ACTIVITY_SNAPSHOT:}") String snapshotFile) {
+        this(snapshotFile, Clock.systemUTC());
+    }
+
+    PoolActivityService(String snapshotFile, Clock clock) {
         this.snapshotFile = snapshotFile;
+        this.clock = clock;
     }
 
     PoolActivitySnapshot.Window window(int chainId, String token, String window) {
@@ -33,7 +40,7 @@ final class PoolActivityService {
             default -> throw new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_WINDOW", "Choose 24h or 7d", "activity.window", null);
         };
         PoolActivitySnapshot current = loaded;
-        return (current != null ? current : load()).select(address, window, hours);
+        return (current != null ? current : load()).select(address, window, hours, clock.instant());
     }
 
     private synchronized PoolActivitySnapshot load() {

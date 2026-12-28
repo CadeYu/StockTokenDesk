@@ -3,6 +3,7 @@ package dev.stocktokendesk.market.activity;
 import dev.stocktokendesk.api.ApiFailure;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import java.io.InputStream;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -26,13 +27,18 @@ class PoolActivitySnapshotTest {
         PoolActivitySnapshot.Series row = new PoolActivitySnapshot.Series(STOCK, POOL, volumes, counts);
         PoolActivitySnapshot snapshot = new PoolActivitySnapshot(new PoolActivitySnapshot.Capture(4663,
                 "2026-12-20T00:00:00Z", 3600, coverage, List.of(row), null));
-        PoolActivitySnapshot.Window day = snapshot.select(STOCK, "24h", 24);
+        PoolActivitySnapshot.Window day = snapshot.select(STOCK, "24h", 24, Instant.parse("2026-12-20T01:00:00Z"));
         assertEquals("2026-12-19T00:00:00Z", day.startTime());
+        assertEquals("STATIC_SNAPSHOT", day.source());
+        assertEquals("2026-12-20T00:00:00Z", day.lastIndexedAt());
+        assertEquals(PoolActivityStatus.AVAILABLE, day.status());
         assertEquals(24, day.coverage().size());
         assertFalse(day.coverage().get(1));
         assertEquals("9007199254740993", day.pools().getFirst().volumeRaw().getFirst());
         assertEquals(2, snapshot.select(STOCK, "7d", 168).pools().getFirst().swapCount().get(143));
-        assertTrue(snapshot.select(OTHER, "24h", 24).pools().isEmpty());
+        PoolActivitySnapshot.Window empty = snapshot.select(OTHER, "24h", 24, Instant.parse("2026-12-20T01:00:00Z"));
+        assertTrue(empty.pools().isEmpty());
+        assertEquals(PoolActivityStatus.EMPTY, empty.status());
         assertThrows(IllegalArgumentException.class, () -> new PoolActivitySnapshot(new PoolActivitySnapshot.Capture(
                 4663, day.endTime(), 3600, coverage, List.of(row, row), null)));
     }

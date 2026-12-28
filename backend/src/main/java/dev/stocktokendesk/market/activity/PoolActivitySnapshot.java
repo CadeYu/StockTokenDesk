@@ -10,6 +10,8 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,6 +26,8 @@ final class PoolActivitySnapshot {
     static final int HOURS_PER_DAY = 24;
     static final int HOURS_PER_WEEK = 7 * HOURS_PER_DAY;
     static final int HOUR_SECONDS = 3600;
+    static final Duration STALE_AFTER = Duration.ofHours(2);
+    static final String SOURCE = "STATIC_SNAPSHOT";
     static final Pattern ADDRESS = Pattern.compile("0x[0-9a-f]{40}");
     private static final Pattern POOL = Pattern.compile("0x(?:[0-9a-f]{40}|[0-9a-f]{64})");
     private static final Pattern RAW = Pattern.compile("0|[1-9][0-9]{0,99}");
@@ -40,7 +44,8 @@ final class PoolActivitySnapshot {
     record Series(String token, String poolId, List<String> volumeRaw, List<Integer> swapCount) {}
     record Pool(String poolId, List<String> volumeRaw, List<Integer> swapCount) {}
     record Window(int chainId, String token, String window, String startTime, String endTime, int bucketSeconds,
-                  List<Boolean> coverage, List<Pool> pools) {}
+                  List<Boolean> coverage, List<Pool> pools, String source, String lastIndexedAt,
+                  PoolActivityStatus status) {}
 
     private final Instant end;
     private final List<Boolean> coverage;
@@ -82,6 +87,10 @@ final class PoolActivitySnapshot {
     }
 
     Window select(String address, String window, int hours) {
+        return select(address, window, hours, Clock.systemUTC().instant());
+    }
+
+    Window select(String address, String window, int hours, Instant now) {
         int start = HOURS_PER_WEEK - hours;
         List<Pool> result = new ArrayList<>();
         for (Series series : byToken.getOrDefault(address, List.of())) {
@@ -90,8 +99,10 @@ final class PoolActivitySnapshot {
                 result.add(new Pool(series.poolId(), series.volumeRaw().subList(start, HOURS_PER_WEEK), counts));
             }
         }
+        PoolActivityStatus status = result.isEmpty() ? PoolActivityStatus.EMPTY
+                : now.isAfter(end.plus(STALE_AFTER)) ? PoolActivityStatus.STALE : PoolActivityStatus.AVAILABLE;
         return new Window(MAINNET_ID, address, window, end.minusSeconds((long) hours * HOUR_SECONDS).toString(),
-                end.toString(), HOUR_SECONDS, coverage.subList(start, HOURS_PER_WEEK), result);
+                end.toString(), HOUR_SECONDS, coverage.subList(start, HOURS_PER_WEEK), result, SOURCE, end.toString(), status);
     }
 
     private static void require(boolean valid) {
