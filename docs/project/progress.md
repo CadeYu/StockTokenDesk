@@ -2452,3 +2452,27 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.17 · Asset Presentation 状态类型化（已完成，2026-12-29）
+
+将 `AssetPresentationMapper.Row` 的 `qualityStatus` 和 `reviewStatus` 从字符串改为 `AssetPresentation` 对应枚举。数据库读模型在 MyBatis 边界完成闭集状态转换，`AssetPresentationService` 不再调用 `valueOf`。写入参数仍保留字符串，因为它们属于数据库写入边界；公开 JSON 契约不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=AssetPresentationReviewServiceTest test
+```
+
+## F18.18 · Financial Metric 状态类型化（已完成，2026-12-29）
+
+将 `FinancialMetricMapper.Row` 的 `metric`、`sourceType` 和 `qualityStatus` 改为 `FinancialMetricObservation` 的闭集枚举。`FinancialMetricService` 直接消费类型化读模型，不再在业务层重复 `valueOf`；`UpsertRow` 继续保留字符串输入，避免改变持久化写入边界和数据库契约。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=FinancialCoverageServiceTest test
+```
