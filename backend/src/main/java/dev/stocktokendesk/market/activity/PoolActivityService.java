@@ -25,7 +25,7 @@ import org.springframework.stereotype.Service;
 @Service
 final class PoolActivityService {
     private static final Logger LOGGER = LoggerFactory.getLogger(PoolActivityService.class);
-    private static final String INDEX_SOURCE = "RPC_INDEXER";
+    private static final String INDEX_SOURCE = PoolActivitySource.RPC_INDEXER.key();
 
     private final PoolActivityRepository repository;
     private final Optional<PoolSyncCoordinator> coordinator;

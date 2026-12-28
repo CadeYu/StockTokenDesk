@@ -28,7 +28,7 @@ final class PoolActivitySnapshot {
     static final int HOURS_PER_WEEK = 7 * HOURS_PER_DAY;
     static final int HOUR_SECONDS = 3600;
     static final Duration STALE_AFTER = Duration.ofHours(2);
-    static final String SOURCE = "STATIC_SNAPSHOT";
+    static final String SOURCE = PoolActivitySource.STATIC_SNAPSHOT.key();
     static final Pattern ADDRESS = Pattern.compile("0x[0-9a-f]{40}");
     private static final Pattern POOL = Pattern.compile("0x(?:[0-9a-f]{40}|[0-9a-f]{64})");
     private static final Pattern RAW = Pattern.compile("0|[1-9][0-9]{0,99}");
