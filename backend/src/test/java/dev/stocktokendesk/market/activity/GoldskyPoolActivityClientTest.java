@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.time.Instant;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -107,6 +108,25 @@ class GoldskyPoolActivityClientTest {
         GoldskyPoolActivityResult result = client.query(REQUEST);
 
         assertEquals("9007199254740993", result.pools().getFirst().volumeRaw().getFirst());
+    }
+
+    @Test
+    void sendsConfiguredBearerTokenWithoutChangingTheGraphQlPayload() throws Exception {
+        AtomicReference<HttpHeaders> capturedHeaders = new AtomicReference<>();
+        WebClient.Builder builder = WebClient.builder()
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer test-token")
+                .exchangeFunction(request -> {
+                    capturedHeaders.set(request.headers());
+                    return Mono.just(ClientResponse.create(HttpStatus.OK)
+                            .header(HttpHeaders.CONTENT_TYPE, "application/json")
+                            .body("{\"data\":{\"poolActivity\":{\"source\":\"GOLDSKY\",\"lastIndexedBlock\":1,\"lastIndexedAt\":\"2026-12-24T00:59:00Z\",\"pools\":[],\"coverage\":[]}}}")
+                            .build());
+                });
+        GoldskyPoolActivityClient client = GoldskyPoolActivityClient.create(builder, JSON, ENDPOINT, QUERY);
+
+        client.fetch(REQUEST);
+
+        assertEquals(List.of("Bearer test-token"), capturedHeaders.get().get(HttpHeaders.AUTHORIZATION));
     }
 
     @Test
