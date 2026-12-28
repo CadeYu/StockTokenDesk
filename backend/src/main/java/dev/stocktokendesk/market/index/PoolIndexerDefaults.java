@@ -1,0 +1,20 @@
+package dev.stocktokendesk.market.index;
+
+import java.time.Duration;
+
+final class PoolIndexerDefaults {
+    static final String ENABLED_PROPERTY = "POOL_INDEXER_ENABLED";
+    static final String WORKER_COUNT_PROPERTY = "POOL_INDEXER_WORKER_COUNT";
+    static final String POLL_INTERVAL_PROPERTY = "POOL_INDEXER_POLL_INTERVAL_MS";
+    static final String MAX_BLOCK_RANGE_PROPERTY = "POOL_INDEXER_MAX_BLOCK_RANGE";
+
+    static final long MAX_BLOCK_RANGE = 2_000L;
+    static final int WORKER_COUNT = 2;
+    static final long POLL_INTERVAL_MILLIS = 30_000L;
+    static final int MAX_RETRIES = 5;
+    static final Duration LEASE = Duration.ofMinutes(2);
+    static final Duration RETRY_DELAY = Duration.ofSeconds(30);
+
+    private PoolIndexerDefaults() {
+    }
+}

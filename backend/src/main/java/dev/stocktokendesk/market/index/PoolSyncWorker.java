@@ -21,13 +21,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 
 @Component
-@ConditionalOnProperty(name = "POOL_INDEXER_ENABLED", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = PoolIndexerDefaults.ENABLED_PROPERTY, havingValue = "true", matchIfMissing = true)
 @ConditionalOnBean(MarketRpc.class)
 final class PoolSyncWorker {
-    private static final int MAX_RETRIES = 5;
-    private static final Duration LEASE = Duration.ofMinutes(2);
-    private static final Duration RETRY_DELAY = Duration.ofSeconds(30);
-
     private final PoolSyncJobRepository jobs;
     private final PoolLogProvider logs;
     private final MarketRpc rpc;
@@ -41,7 +37,8 @@ final class PoolSyncWorker {
     @Autowired
     PoolSyncWorker(PoolSyncJobRepository jobs, PoolLogProvider logs, MarketRpc rpc,
             PoolSyncPersistenceService persistence, @Qualifier("poolIndexerExecutor") Executor executor,
-            @Value("${POOL_INDEXER_WORKER_COUNT:2}") int workerCount) {
+            @Value("${" + PoolIndexerDefaults.WORKER_COUNT_PROPERTY + ":" + PoolIndexerDefaults.WORKER_COUNT + "}")
+            int workerCount) {
         this(jobs, logs, rpc, persistence, executor, workerCount, Clock.systemUTC());
     }
 
@@ -58,7 +55,8 @@ final class PoolSyncWorker {
         this.permits = new Semaphore(workerCount);
     }
 
-    @Scheduled(fixedDelayString = "${POOL_INDEXER_POLL_INTERVAL_MS:30000}")
+    @Scheduled(fixedDelayString = "${" + PoolIndexerDefaults.POLL_INTERVAL_PROPERTY + ":"
+            + PoolIndexerDefaults.POLL_INTERVAL_MILLIS + "}")
     void dispatch() {
         int available = permits.availablePermits();
         if (available == 0) return;
@@ -67,7 +65,7 @@ final class PoolSyncWorker {
         for (PoolSyncJob candidate : jobs.findClaimable(now, Math.min(workerCount, available))) {
             if (!permits.tryAcquire()) return;
 
-            Instant leaseUntil = now.plus(LEASE);
+            Instant leaseUntil = now.plus(PoolIndexerDefaults.LEASE);
             if (jobs.claim(candidate.id(), owner, now, leaseUntil) != 1) {
                 permits.release();
                 continue;
@@ -78,10 +76,10 @@ final class PoolSyncWorker {
             } catch (RejectedExecutionException failure) {
                 permits.release();
                 int attempt = candidate.attemptCount() + 1;
-                PoolSyncJobStatus retryStatus = attempt >= MAX_RETRIES
+                PoolSyncJobStatus retryStatus = attempt >= PoolIndexerDefaults.MAX_RETRIES
                         ? PoolSyncJobStatus.FAILED
                         : PoolSyncJobStatus.RETRY_WAIT;
-                jobs.fail(candidate.id(), owner, retryStatus, attempt, clock.instant().plus(RETRY_DELAY),
+                jobs.fail(candidate.id(), owner, retryStatus, attempt, clock.instant().plus(PoolIndexerDefaults.RETRY_DELAY),
                         failure.getClass().getSimpleName() + ": " + safeMessage(failure), clock.instant());
             }
         }
@@ -103,8 +101,9 @@ final class PoolSyncWorker {
             persistence.commit(job, events, checkpoint, clock.instant(), owner);
         } catch (IOException | RuntimeException failure) {
             int attempt = job.attemptCount() + 1;
-            PoolSyncJobStatus status = attempt >= MAX_RETRIES ? PoolSyncJobStatus.FAILED : PoolSyncJobStatus.RETRY_WAIT;
-            jobs.fail(job.id(), owner, status, attempt, clock.instant().plus(RETRY_DELAY),
+            PoolSyncJobStatus status = attempt >= PoolIndexerDefaults.MAX_RETRIES
+                    ? PoolSyncJobStatus.FAILED : PoolSyncJobStatus.RETRY_WAIT;
+            jobs.fail(job.id(), owner, status, attempt, clock.instant().plus(PoolIndexerDefaults.RETRY_DELAY),
                     failure.getClass().getSimpleName() + ": " + safeMessage(failure), clock.instant());
         } finally {
             permits.release();
