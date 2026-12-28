@@ -10,10 +10,16 @@ import org.bouncycastle.jcajce.provider.digest.Keccak;
 public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId, QuoteTerms.Asset stock,
                      QuoteTerms.Asset settlement, @JsonProperty(required = true) int feePips,
                      Integer tickSpacing, String hooks) {
-    private static final Pattern ADDRESS = Pattern.compile("0x[0-9a-f]{40}");
-    private static final int FEE_PIPS_PER_UNIT = 1_000_000;
+    private static final int HEX_PREFIX_LENGTH = 2;
+    private static final int ADDRESS_HEX_LENGTH = 40;
+    private static final int ABI_WORD_HEX_LENGTH = 64;
+    private static final int ABI_ADDRESS_PADDING_HEX_LENGTH = 24;
+    private static final int MAX_FEE_PIPS = 1_000_000;
     private static final int V4_DYNAMIC_FEE = 0x800000;
+    private static final int MIN_TICK_SPACING = 1;
+    private static final int MAX_TICK_SPACING = Short.MAX_VALUE;
     private static final int MAX_TOKEN_DECIMALS = 255;
+    private static final Pattern ADDRESS = Pattern.compile("0x[0-9a-f]{" + ADDRESS_HEX_LENGTH + "}");
 
     public VerifiedRoute {
         if (chainId != MAINNET_ID || protocol == null) {
@@ -21,16 +27,16 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
         }
         validateAsset(stock);
         validateAsset(settlement);
-        if (stock.address().equals(settlement.address()) || feePips < 0 || (feePips > FEE_PIPS_PER_UNIT
+        if (stock.address().equals(settlement.address()) || feePips < 0 || (feePips > MAX_FEE_PIPS
                 && !(protocol == UniswapProtocol.V4 && feePips == V4_DYNAMIC_FEE))) {
             throw new IllegalArgumentException("Invalid route pair or fee");
         }
         if (protocol == UniswapProtocol.V3) {
-            if (!isAddress(poolId) || feePips == FEE_PIPS_PER_UNIT || tickSpacing != null || hooks != null) {
+            if (!isAddress(poolId) || feePips == MAX_FEE_PIPS || tickSpacing != null || hooks != null) {
                 throw new IllegalArgumentException("Invalid v3 pool");
             }
         } else {
-            if (tickSpacing == null || tickSpacing < 1 || tickSpacing > Short.MAX_VALUE
+            if (tickSpacing == null || tickSpacing < MIN_TICK_SPACING || tickSpacing > MAX_TICK_SPACING
                     || hooks == null || !ADDRESS.matcher(hooks).matches()) {
                 throw new IllegalArgumentException("Invalid v4 spacing or hooks");
             }
@@ -65,7 +71,15 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
 
     private static String encodeKey(String a, String b, int fee, int spacing, String hooks) {
         boolean ordered = a.compareTo(b) < 0;
-        return "%024x%s%024x%s%064x%064x%024x%s".formatted(0, (ordered ? a : b).substring(2),
-                0, (ordered ? b : a).substring(2), fee, spacing, 0, hooks.substring(2));
+        return abiAddressWord(ordered ? a : b) + abiAddressWord(ordered ? b : a)
+                + abiWord(fee) + abiWord(spacing) + abiAddressWord(hooks);
+    }
+
+    private static String abiAddressWord(String address) {
+        return "0".repeat(ABI_ADDRESS_PADDING_HEX_LENGTH) + address.substring(HEX_PREFIX_LENGTH);
+    }
+
+    private static String abiWord(int value) {
+        return ("%0" + ABI_WORD_HEX_LENGTH + "x").formatted(value);
     }
 }
