@@ -2,6 +2,7 @@ package dev.stocktokendesk.market.activity;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.stocktokendesk.cli.CliDiagnostics;
+import dev.stocktokendesk.http.ProviderHttp;
 import java.net.URI;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -21,8 +22,15 @@ public final class GoldskySchemaProbeCli {
             if (!apiKey.isEmpty()) {
                 builder.defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey);
             }
-            GoldskySchemaProbeResult result = GoldskySchemaProbe.create(builder, new ObjectMapper(), endpoint).probe();
-            System.out.println(new ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(result));
+            try {
+                ObjectMapper objectMapper = new ObjectMapper();
+                GoldskySchemaProbeResult result = GoldskySchemaProbe.create(builder, objectMapper, endpoint).probe();
+                System.out.println(objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(result));
+            } catch (ProviderHttp.Failure failure) {
+                String status = failure.statusCode() == null ? "unknown" : failure.statusCode().toString();
+                throw new IllegalStateException("Goldsky endpoint request failed: reason=" + failure.reason()
+                        + ", status=" + status);
+            }
         });
     }
 
