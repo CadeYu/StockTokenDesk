@@ -4,11 +4,13 @@ import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import dev.stocktokendesk.api.ApiFailure;
 import dev.stocktokendesk.market.index.PoolActivityRepository;
+import dev.stocktokendesk.market.index.PoolSyncCoordinator;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -20,14 +22,16 @@ final class PoolActivityService {
     private static final String INDEX_SOURCE = "RPC_INDEXER";
 
     private final PoolActivityRepository repository;
+    private final Optional<PoolSyncCoordinator> coordinator;
     private final Clock clock;
 
-    PoolActivityService(PoolActivityRepository repository) {
-        this(repository, Clock.systemUTC());
+    PoolActivityService(PoolActivityRepository repository, Optional<PoolSyncCoordinator> coordinator) {
+        this(repository, coordinator, Clock.systemUTC());
     }
 
-    PoolActivityService(PoolActivityRepository repository, Clock clock) {
+    PoolActivityService(PoolActivityRepository repository, Optional<PoolSyncCoordinator> coordinator, Clock clock) {
         this.repository = repository;
+        this.coordinator = coordinator;
         this.clock = clock;
     }
 
@@ -52,7 +56,11 @@ final class PoolActivityService {
         Set<String> reviewedPoolIds = poolIds.stream().collect(Collectors.toUnmodifiableSet());
         try {
             PoolActivityResult result = readIndexedActivity(query);
-            return PoolActivityAdapter.adapt(query, result, clock.instant(), reviewedPoolIds);
+            PoolActivitySnapshot.Window snapshot = PoolActivityAdapter.adapt(query, result, clock.instant(), reviewedPoolIds);
+            if (snapshot.status() == PoolActivityStatus.EMPTY || snapshot.status() == PoolActivityStatus.SYNCING) {
+                coordinator.ifPresent(value -> value.ensure(query, VerifiedRoutes.REGISTRY.forStock(chainId, address)));
+            }
+            return snapshot;
         } catch (RuntimeException failure) {
             throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, "POOL_ACTIVITY_UNAVAILABLE",
                     "Indexed pool activity unavailable", "activity.repository", failure);

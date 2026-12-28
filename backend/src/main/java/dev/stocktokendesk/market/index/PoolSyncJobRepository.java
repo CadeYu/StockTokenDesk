@@ -7,6 +7,8 @@ import org.apache.ibatis.annotations.Param;
 public interface PoolSyncJobRepository {
     List<PoolSyncJob> findClaimable(@Param("now") Instant now, @Param("limit") int limit);
 
+    int enqueue(PoolSyncJob job);
+
     int claim(@Param("id") long id, @Param("owner") String owner, @Param("now") Instant now,
             @Param("leaseUntil") Instant leaseUntil);
 

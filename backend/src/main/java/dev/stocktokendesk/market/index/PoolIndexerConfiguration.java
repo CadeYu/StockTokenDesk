@@ -25,6 +25,12 @@ class PoolIndexerConfiguration {
         return new PoolSyncPersistenceService(repository);
     }
 
+    @Bean
+    PoolSyncCoordinator poolSyncCoordinator(PoolSyncJobRepository jobs, PoolActivityRepository activity,
+            MarketRpc rpc, Executor executor, @Value("${POOL_INDEXER_MAX_BLOCK_RANGE:2000}") long maxBlockRange) {
+        return new PoolSyncCoordinator(jobs, activity, rpc, executor, maxBlockRange);
+    }
+
     @Bean(destroyMethod = "shutdown")
     Executor poolIndexerExecutor(@Value("${POOL_INDEXER_WORKER_COUNT:2}") int workerCount) {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();

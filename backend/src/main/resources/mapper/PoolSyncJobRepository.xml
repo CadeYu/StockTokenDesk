@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="dev.stocktokendesk.market.index.PoolSyncJobRepository">
+    <insert id="enqueue" parameterType="dev.stocktokendesk.market.index.PoolSyncJob">
+        INSERT IGNORE INTO pool_activity_sync_job (
+            chain_id, protocol, pool_id, token_address, settlement_token_is_token0, job_type,
+            window_start, window_end, from_block, to_block, status, attempt_count, next_attempt_at
+        ) VALUES (
+            #{chainId}, #{protocol}, #{poolId}, #{tokenAddress}, #{settlementTokenIsToken0}, #{jobType},
+            #{windowStart}, #{windowEnd}, #{fromBlock}, #{toBlock}, #{status}, #{attemptCount}, #{nextAttemptAt}
+        )
+    </insert>
+
     <select id="findClaimable" resultType="dev.stocktokendesk.market.index.PoolSyncJob">
         SELECT id, chain_id AS chainId, protocol, pool_id AS poolId, token_address AS tokenAddress,
                settlement_token_is_token0 AS settlementTokenIsToken0, job_type AS jobType,

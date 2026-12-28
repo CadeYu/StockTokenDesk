@@ -50,6 +50,6 @@ CREATE TABLE pool_activity_sync_job (
     created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     PRIMARY KEY (id),
-    UNIQUE KEY uq_pool_activity_sync_job_window (chain_id, protocol, pool_id, job_type, window_start, window_end),
+    UNIQUE KEY uq_pool_activity_sync_job_window (chain_id, protocol, pool_id, job_type, window_start, window_end, from_block, to_block),
     KEY ix_pool_activity_sync_job_claim (status, next_attempt_at, lease_until)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
