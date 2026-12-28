@@ -24,6 +24,12 @@ public final class CatalogCli {
     private static final String COMMAND_LATEST = "latest";
     private static final String COMMAND_MIGRATE = "migrate";
     private static final String COMMAND_PRESENTATION_REVIEW = "presentation-review";
+    private static final String USAGE = "Usage: CatalogCli " + COMMAND_MIGRATE + " | " + COMMAND_IMPORT
+            + " <reconciliation.json> | " + COMMAND_LATEST + " | " + COMMAND_FINANCIAL_SYNC
+            + " | " + COMMAND_COMPANY_PROFILE_SEC_SYNC + " | " + COMMAND_COMPANY_PROFILE_BATCH_SYNC
+            + " | " + COMMAND_SECURITY_FUND_IDENTITY_SYNC + " | " + COMMAND_SECURITY_MASTER_REVIEW_BATCH
+            + " | " + COMMAND_SECURITY_FUND_REVIEW_BATCH + " <evidence.json> | " + COMMAND_PRESENTATION_REVIEW
+            + " <chainId> <address> <status> <reviewer> | " + COMMAND_FINANCIAL_COVERAGE;
     public static void main(String[] args) throws Exception {
         if (args.length == 1 && args[0].equals(COMMAND_COMPANY_PROFILE_SEC_SYNC)) {
             CliDiagnostics.run("SEC company sync", () -> {
@@ -100,7 +106,7 @@ public final class CatalogCli {
                 System.out.printf("Asset presentation %s: %d/%s%n", status, chainId, args[2]);
             });
         } else {
-            throw new IllegalArgumentException("Usage: CatalogCli migrate | import <reconciliation.json> | latest | financial-sync | company-profile-sec-sync | company-profile-batch-sync | security-fund-identity-sync | security-master-review-batch | security-fund-review-batch <evidence.json> | presentation-review <chainId> <address> <status> <reviewer> | financial-coverage");
+            throw new IllegalArgumentException(USAGE);
         }
     }
 
