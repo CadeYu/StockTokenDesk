@@ -71,8 +71,8 @@ final class AssetPresentationService {
         return new AssetPresentation(row.chainId(), row.contractAddress(), row.ticker(), row.companyName(), row.exchange(),
                 row.sector(), row.summary(), row.motif(), row.logoSrc(), theme, row.filingLabel(),
                 Optional.ofNullable(row.observedAt()).map(java.sql.Timestamp::toInstant).orElse(null),
-                AssetPresentation.QualityStatus.valueOf(row.qualityStatus()), row.sourceName(), row.sourceUrl(),
-                AssetPresentation.ReviewStatus.valueOf(row.reviewStatus()),
+                row.qualityStatus(), row.sourceName(), row.sourceUrl(),
+                row.reviewStatus(),
                 Optional.ofNullable(row.reviewedAt()).map(java.sql.Timestamp::toInstant).orElse(null), row.reviewedBy());
     }
 
