@@ -22,6 +22,15 @@ import org.springframework.web.reactive.function.client.WebClient;
 public class MarketTradingConfiguration {
     static final String FORK_PROFILE = "local-fork";
     static final String MAINNET_EXECUTION_PROFILE = "mainnet-execution & !local-fork";
+    private static final String FORK_QUOTE_TTL_SECONDS = "FORK_QUOTE_TTL_SECONDS";
+    private static final String FORK_QUOTE_MAX_BLOCK_LAG = "FORK_QUOTE_MAX_BLOCK_LAG";
+    private static final String MAINNET_QUOTE_TTL_SECONDS = "MAINNET_QUOTE_TTL_SECONDS";
+    private static final String MAINNET_QUOTE_MAX_BLOCK_LAG = "MAINNET_QUOTE_MAX_BLOCK_LAG";
+    private static final String FORK_RPC_URL = "FORK_RPC_URL";
+    private static final String ROBINHOOD_RPC_URL = "ROBINHOOD_RPC_URL";
+    private static final String EMPTY_VALUE = "";
+    private static final String HTTP_SCHEME = "http";
+    private static final String LOCALHOST = "127.0.0.1";
 
     @Bean
     V3QuoteService v3QuoteService(Optional<MarketRpc> rpc) {
@@ -48,8 +57,8 @@ public class MarketTradingConfiguration {
     @Bean
     @Profile(FORK_PROFILE)
     ForkExecutionService forkExecutionService(V3QuoteService v3, V4QuoteService v4, Environment env, MarketRpc rpc) {
-        return new ForkExecutionService(v3, v4, rpc, env.getRequiredProperty("FORK_QUOTE_TTL_SECONDS", Integer.class),
-                env.getRequiredProperty("FORK_QUOTE_MAX_BLOCK_LAG", Integer.class));
+        return new ForkExecutionService(v3, v4, rpc, env.getRequiredProperty(FORK_QUOTE_TTL_SECONDS, Integer.class),
+                env.getRequiredProperty(FORK_QUOTE_MAX_BLOCK_LAG, Integer.class));
     }
 
     @Bean
@@ -59,22 +68,22 @@ public class MarketTradingConfiguration {
 
     private static MainnetExecutionService.Policy policy(Environment env) {
         try {
-            return new MainnetExecutionService.Policy(Integer.parseInt(env.getProperty("MAINNET_QUOTE_TTL_SECONDS")),
-                    Integer.parseInt(env.getProperty("MAINNET_QUOTE_MAX_BLOCK_LAG")));
+            return new MainnetExecutionService.Policy(Integer.parseInt(env.getProperty(MAINNET_QUOTE_TTL_SECONDS)),
+                    Integer.parseInt(env.getProperty(MAINNET_QUOTE_MAX_BLOCK_LAG)));
         } catch (IllegalArgumentException invalid) {
             return null;
         }
     }
 
     private static MarketRpc mainnetRpc(Environment env, WebClient.Builder builder) {
-        URI uri = MarketRpc.configuredEndpoint(env.getProperty("ROBINHOOD_RPC_URL", ""));
+        URI uri = MarketRpc.configuredEndpoint(env.getProperty(ROBINHOOD_RPC_URL, EMPTY_VALUE));
         return uri == null ? null : new MarketRpc(builder, uri, MAINNET_ID);
     }
 
     private static MarketRpc forkRpc(Environment env, WebClient.Builder builder) {
-        URI endpoint = URI.create(env.getRequiredProperty("FORK_RPC_URL"));
-        if (!"http".equals(endpoint.getScheme()) || !"127.0.0.1".equals(endpoint.getHost())) {
-            throw new IllegalArgumentException("FORK_RPC_URL must use HTTP on 127.0.0.1");
+        URI endpoint = URI.create(env.getRequiredProperty(FORK_RPC_URL));
+        if (!HTTP_SCHEME.equals(endpoint.getScheme()) || !LOCALHOST.equals(endpoint.getHost())) {
+            throw new IllegalArgumentException(FORK_RPC_URL + " must use HTTP on " + LOCALHOST);
         }
         return new MarketRpc(builder, endpoint, ForkExecutionService.SIGNING_CHAIN);
     }
