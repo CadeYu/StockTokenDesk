@@ -2516,3 +2516,17 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.23 · Security Fund quality status 解析集中化（已完成，2026-12-29）
+
+在 `SecurityFundIdentity.QualityStatus` 中集中数据库状态解析，并让财报同步与证券审核服务直接消费该规则。未知持久化值现在在数据库边界以明确的 `IllegalStateException` 暴露，不再由多个调用方分别使用 `.name().equals(...)` 或裸 `valueOf`。
+
+本步暂不改变 `SecurityFundIdentityMapper.Row` 字段类型，因为当前未提交的资产首页代码仍直接依赖该字符串字段；待该调用方迁移后，再完成 Mapper 读模型的枚举化。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=SecurityFundIdentityQualityStatusTest test
+```
