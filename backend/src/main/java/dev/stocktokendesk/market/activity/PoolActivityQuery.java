@@ -1,0 +1,30 @@
+package dev.stocktokendesk.market.activity;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Objects;
+
+public record PoolActivityQuery(int chainId, String tokenAddress, List<String> poolIds, Instant startTime,
+                                Instant endTime, int bucketSeconds) {
+    public PoolActivityQuery {
+        if (chainId <= 0) {
+            throw new IllegalArgumentException("chainId must be positive");
+        }
+        if (tokenAddress == null || tokenAddress.isBlank()) {
+            throw new IllegalArgumentException("tokenAddress must not be blank");
+        }
+        Objects.requireNonNull(poolIds, "poolIds");
+        if (poolIds.stream().anyMatch(poolId -> poolId == null || poolId.isBlank())) {
+            throw new IllegalArgumentException("poolIds must not contain blank values");
+        }
+        poolIds = List.copyOf(poolIds);
+        Objects.requireNonNull(startTime, "startTime");
+        Objects.requireNonNull(endTime, "endTime");
+        if (startTime.isAfter(endTime)) {
+            throw new IllegalArgumentException("startTime must not be after endTime");
+        }
+        if (bucketSeconds <= 0) {
+            throw new IllegalArgumentException("bucketSeconds must be positive");
+        }
+    }
+}
