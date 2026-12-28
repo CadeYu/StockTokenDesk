@@ -340,7 +340,7 @@ final class SecurityMasterReviewService {
     }
 
     private static boolean isEtf(String securityType) {
-        return SecurityType.ETF.name().equals(securityType);
+        return SecurityType.parse(securityType) == SecurityType.ETF;
     }
 
     private static boolean containsSource(List<String> sourceSet, String source) {

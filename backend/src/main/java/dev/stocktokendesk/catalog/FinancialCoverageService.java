@@ -39,7 +39,7 @@ final class FinancialCoverageService {
 
     static FinancialCoverageReport.Status classify(String securityStatus, String fundQualityStatus,
                                                     String securityType, long verifiedMetricCount) {
-        if (SecurityType.ETF.name().equals(securityType)) {
+        if (SecurityType.parse(securityType) == SecurityType.ETF) {
             return SecurityFundIdentity.QualityStatus.VERIFIED.name().equals(fundQualityStatus)
                     ? FinancialCoverageReport.Status.FUND_PROFILE_READY
                     : FinancialCoverageReport.Status.FUND_REVIEW_REQUIRED;
@@ -65,7 +65,7 @@ final class FinancialCoverageService {
     }
 
     private static String reason(String securityType, String fundQualityStatus, long verifiedMetricCount) {
-        if (SecurityType.ETF.name().equals(securityType)
+        if (SecurityType.parse(securityType) == SecurityType.ETF
                 && SecurityFundIdentity.QualityStatus.VERIFIED.name().equals(fundQualityStatus)) {
             return "Fund identity is verified; company financial statements are not required for this asset.";
         }
