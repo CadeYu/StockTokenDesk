@@ -37,7 +37,8 @@ final class FinancialMetricSyncService {
             }
             SecurityFundIdentityMapper.Row fundIdentity = fundIdentityMapper.findIdentity(
                     security.chainId(), security.contractAddress());
-            if (fundIdentity != null && "VERIFIED".equals(fundIdentity.qualityStatus())) {
+            if (fundIdentity != null
+                    && SecurityFundIdentity.QualityStatus.VERIFIED.name().equals(fundIdentity.qualityStatus())) {
                 fundAssetsSkipped++;
                 continue;
             }

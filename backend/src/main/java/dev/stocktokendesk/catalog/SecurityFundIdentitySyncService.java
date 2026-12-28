@@ -47,7 +47,7 @@ final class SecurityFundIdentitySyncService {
         Map<String, RhjSnapshot.Token> tokens = tokenIndex(latest.get().tokens());
         List<CompanyProfileCandidateMapper.Row> candidates = new ArrayList<>();
         for (CompanyProfileCandidateMapper.Row row : candidateMapper.findAll()) {
-            if ("REVIEW_REQUIRED".equals(row.candidateStatus())) {
+            if (CompanyProfileCandidate.CandidateStatus.REVIEW_REQUIRED.name().equals(row.candidateStatus())) {
                 candidates.add(row);
             }
         }

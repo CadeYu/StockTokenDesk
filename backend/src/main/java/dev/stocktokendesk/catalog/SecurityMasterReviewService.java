@@ -94,7 +94,8 @@ final class SecurityMasterReviewService {
                     + candidate.fundSeriesId() + ", class ID " + candidate.fundClassId()
                     + ". No exchange, holdings, index composition, or performance was inferred. Evidence: "
                     + String.join(", ", item.sourceUrls());
-            ReviewRequest request = new ReviewRequest("APPROVED", "ETF", item.registrantCik(),
+            ReviewRequest request = new ReviewRequest(SecurityMasterReview.ReviewStatus.APPROVED.name(),
+                    SecurityType.ETF.name(), item.registrantCik(),
                     item.seriesName(), item.seriesName(), null, null, null, null,
                     List.of("SEC_COMPANY_TICKERS_MF", "SEC_SUBMISSIONS"),
                     "codex:sec-fund-audit", reason, candidate.ticker());
@@ -107,7 +108,7 @@ final class SecurityMasterReviewService {
     private static boolean isEligibleEtfCandidate(SecurityMasterReview candidate, SecurityFundReviewEvidence evidence) {
         return candidate != null
                 && candidate.reviewStatus() == SecurityMasterReview.ReviewStatus.PENDING
-                && (candidate.securityType() == null || "ETF".equals(candidate.securityType()))
+                && (candidate.securityType() == null || SecurityType.ETF.name().equals(candidate.securityType()))
                 && evidence.ticker().equalsIgnoreCase(candidate.ticker())
                 && evidence.registrantCik().equals(candidate.fundRegistrantCik())
                 && evidence.seriesName() != null && !evidence.seriesName().isBlank()
@@ -127,7 +128,8 @@ final class SecurityMasterReviewService {
                 continue;
             }
             eligible++;
-            ReviewRequest request = new ReviewRequest("APPROVED", null, candidate.candidateCik(),
+            ReviewRequest request = new ReviewRequest(SecurityMasterReview.ReviewStatus.APPROVED.name(), null,
+                    candidate.candidateCik(),
                     candidate.candidateLegalName(), candidate.candidateLegalName(), null, null, null, null,
                     List.of("SEC_COMPANY_TICKERS"), "system:sec-exact-match",
                     "Approved from a unique exact ticker match in SEC company_tickers.json; no exchange, sector, industry, or website inferred.",
@@ -338,7 +340,7 @@ final class SecurityMasterReviewService {
     }
 
     private static boolean isEtf(String securityType) {
-        return "ETF".equals(securityType);
+        return SecurityType.ETF.name().equals(securityType);
     }
 
     private static boolean containsSource(List<String> sourceSet, String source) {
@@ -358,7 +360,7 @@ final class SecurityMasterReviewService {
                 || request.reason() == null || request.reason().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Target status, reviewer, and reason are required");
         }
-        if (request.securityType() != null && !List.of("EQUITY", "ETF", "OTHER").contains(request.securityType())) {
+        if (request.securityType() != null && !SecurityType.isSupported(request.securityType())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown security type");
         }
         SecurityMasterReview.ReviewStatus target;
