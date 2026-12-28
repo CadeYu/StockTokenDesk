@@ -1,10 +1,10 @@
 package dev.stocktokendesk.market.activity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.Instant;
-import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -16,10 +16,11 @@ class GoldskyPoolActivityAdapterTest {
             Instant.parse("2026-12-24T00:00:00Z"), Instant.parse("2026-12-25T00:00:00Z"), 3600);
 
     @Test
-    void mapsProviderResultToTheApplicationWindowWithoutLosingRawAmounts() {
+    void aggregatesStandardSwapEntitiesWithoutLosingRawAmounts() {
         GoldskyPoolActivityResult result = new GoldskyPoolActivityResult("GOLDSKY", 145631520,
-                Instant.parse("2026-12-24T23:59:00Z"), List.of(pool(24)),
-                Collections.nCopies(24, true));
+                Instant.parse("2026-12-25T00:00:00Z"), List.of(
+                        swap("0xswap-1", "2026-12-24T00:10:00Z", "9007199254740993"),
+                        swap("0xswap-2", "2026-12-24T00:20:00Z", "7")));
 
         PoolActivitySnapshot.Window window = GoldskyPoolActivityAdapter.adapt(QUERY, result,
                 Instant.parse("2026-12-25T00:00:00Z"), Set.of(POOL));
@@ -28,42 +29,49 @@ class GoldskyPoolActivityAdapterTest {
         assertEquals("GOLDSKY", window.source());
         assertEquals(PoolActivityStatus.AVAILABLE, window.status());
         assertEquals(POOL, window.pools().getFirst().poolId());
-        assertEquals("9007199254740993", window.pools().getFirst().volumeRaw().getFirst());
+        assertEquals("9007199254741000", window.pools().getFirst().volumeRaw().getFirst());
+        assertEquals(2, window.pools().getFirst().swapCount().getFirst());
+        assertEquals(24, window.coverage().size());
+        assertEquals(24, window.coverage().stream().filter(Boolean::booleanValue).count());
     }
 
     @Test
     void marksProviderDataStaleFromTheProviderIndexTime() {
         GoldskyPoolActivityResult result = new GoldskyPoolActivityResult("GOLDSKY", 145631520,
-                Instant.parse("2026-12-24T20:00:00Z"), List.of(pool(24)),
-                Collections.nCopies(24, true));
+                Instant.parse("2026-12-24T20:00:00Z"), List.of(
+                        swap("0xswap-1", "2026-12-24T19:10:00Z", "1")));
 
         PoolActivitySnapshot.Window window = GoldskyPoolActivityAdapter.adapt(QUERY, result,
                 Instant.parse("2026-12-24T23:00:01Z"), Set.of(POOL));
 
         assertEquals(PoolActivityStatus.STALE, window.status());
+        assertFalse(window.coverage().get(20));
     }
 
     @Test
-    void rejectsUnknownPoolsAndMismatchedBucketCount() {
+    void rejectsUnknownPoolsDuplicateSwapsAndUncoveredBuckets() {
         GoldskyPoolActivityResult unknownPool = new GoldskyPoolActivityResult("GOLDSKY", 1,
-                Instant.parse("2026-12-24T23:59:00Z"), List.of(pool(24)),
-                Collections.nCopies(24, true));
+                Instant.parse("2026-12-24T23:59:00Z"), List.of(
+                        new GoldskyPoolActivityResult.Swap("0xswap-1", "0x" + "b".repeat(64), "V4",
+                                Instant.parse("2026-12-24T00:10:00Z"), 1, "1")));
         assertThrows(IllegalArgumentException.class, () -> GoldskyPoolActivityAdapter.adapt(QUERY, unknownPool,
-                Instant.parse("2026-12-25T00:00:00Z"), Set.of("0x" + "b".repeat(64))));
+                Instant.parse("2026-12-25T00:00:00Z"), Set.of(POOL)));
 
-        GoldskyPoolActivityResult wrongCoverage = new GoldskyPoolActivityResult("GOLDSKY", 1,
-                Instant.parse("2026-12-24T23:59:00Z"), List.of(), Collections.nCopies(23, true));
-        assertThrows(IllegalArgumentException.class, () -> GoldskyPoolActivityAdapter.adapt(QUERY, wrongCoverage,
-                Instant.parse("2026-12-25T00:00:00Z"), Set.of()));
+        GoldskyPoolActivityResult duplicateSwap = new GoldskyPoolActivityResult("GOLDSKY", 1,
+                Instant.parse("2026-12-24T23:59:00Z"), List.of(
+                        swap("0xswap-1", "2026-12-24T00:10:00Z", "1"),
+                        swap("0xswap-1", "2026-12-24T00:20:00Z", "1")));
+        assertThrows(IllegalArgumentException.class, () -> GoldskyPoolActivityAdapter.adapt(QUERY, duplicateSwap,
+                Instant.parse("2026-12-25T00:00:00Z"), Set.of(POOL)));
+
+        GoldskyPoolActivityResult uncoveredBucket = new GoldskyPoolActivityResult("GOLDSKY", 1,
+                Instant.parse("2026-12-24T01:00:00Z"), List.of(
+                        swap("0xswap-1", "2026-12-24T01:10:00Z", "1")));
+        assertThrows(IllegalArgumentException.class, () -> GoldskyPoolActivityAdapter.adapt(QUERY, uncoveredBucket,
+                Instant.parse("2026-12-24T01:30:00Z"), Set.of(POOL)));
     }
 
-    private static GoldskyPoolActivityResult.Pool pool(int size) {
-        List<String> volume = Collections.nCopies(size, "0");
-        List<Integer> swaps = Collections.nCopies(size, 0);
-        volume = new java.util.ArrayList<>(volume);
-        swaps = new java.util.ArrayList<>(swaps);
-        volume.set(0, "9007199254740993");
-        swaps.set(0, 1);
-        return new GoldskyPoolActivityResult.Pool(POOL, volume, swaps);
+    private static GoldskyPoolActivityResult.Swap swap(String id, String timestamp, String amount) {
+        return new GoldskyPoolActivityResult.Swap(id, POOL, "V4", Instant.parse(timestamp), 145631520, amount);
     }
 }

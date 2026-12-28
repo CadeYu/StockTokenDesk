@@ -147,7 +147,7 @@ V3 使用池地址读取状态。V4 使用 Pool ID 和已核验的 PoolManager �
 
 ## 6. 历史成交
 
-历史成交使用 Goldsky Subgraph。Spring Boot 已具备可选的 HTTP Service Client 和站内适配边界；在真实 endpoint、schema 和 V3/V4 覆盖核验完成前，生产环境继续使用明确标记为 `STALE` 的静态快照。StockTokenDesk 只查询 RHJ Token 和 USDG 的目标池，并在 API 边界重新核对：
+历史成交使用 Goldsky Subgraph。Spring Boot 已具备可选的 HTTP Service Client 和站内适配边界；在真实 endpoint、schema 和 V3/V4 覆盖核验完成前，生产环境继续使用明确标记为 `STALE` 的静态快照。Goldsky 返回标准 `swaps` 实体和 `_meta` 区块信息，StockTokenDesk API 在边界校验后按小时聚合，不依赖供应商提供不存在的自定义 `poolActivity` 根字段。StockTokenDesk 只查询 RHJ Token 和 USDG 的目标池，并在 API 边界重新核对：
 
 - 链必须是 Robinhood Chain `4663`。
 - Token 必须来自 RHJ 目录。
@@ -203,7 +203,7 @@ sequenceDiagram
     API-->>Browser: Activity data plus status and timestamps
 ```
 
-Goldsky Subgraph 查询结果必须携带 `lastIndexedBlock` 或 `lastIndexedAt`。`24h` 是查询窗口，不等于数据一定已经覆盖到当前时刻。
+Goldsky Subgraph 查询结果必须携带标准 `_meta.block.number` 和 `_meta.block.timestamp`。每条 `Swap` 实体必须包含池身份、协议、事件时间、区块号和已按 USDG 精度转换的 `settlementAmountRaw`。API 根据 `_meta` 时间计算覆盖桶，再聚合成页面需要的成交量和 Swap 数量。`24h` 是查询窗口，不等于数据一定已经覆盖到当前时刻。
 
 ### 7.3 一次市场页请求的合并流程
 
@@ -372,6 +372,7 @@ last indexed block
 ```text
 Goldsky HTTP Service Client       已完成
 外部响应边界校验                 已完成
+标准 swaps + _meta 响应契约        已完成
 站内 PoolActivity 适配器          已完成
 静态快照 stale 语义               已完成
 Goldsky 来源自动刷新              已完成

@@ -1,11 +1,14 @@
 package dev.stocktokendesk.market.activity;
 
+import java.math.BigInteger;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -13,6 +16,7 @@ final class GoldskyPoolActivityAdapter {
     private static final Duration STALE_AFTER = Duration.ofHours(2);
     private static final Pattern POOL = Pattern.compile("0x(?:[0-9a-f]{40}|[0-9a-f]{64})");
     private static final Pattern RAW = Pattern.compile("0|[1-9][0-9]{0,99}");
+    private static final Set<String> PROTOCOLS = Set.of("V3", "V4");
 
     private GoldskyPoolActivityAdapter() {
     }
@@ -20,37 +24,50 @@ final class GoldskyPoolActivityAdapter {
     static PoolActivitySnapshot.Window adapt(PoolActivityQuery query, GoldskyPoolActivityResult result, Instant now,
             Set<String> reviewedPoolIds) {
         int bucketCount = bucketCount(query);
-        if (result.coverage().size() != bucketCount) {
-            throw invalidResult();
-        }
+        Map<String, MutablePool> pools = new HashMap<>();
+        Set<String> seenSwapIds = new HashSet<>();
+        Instant coverageEnd = result.lastIndexedAt().isBefore(query.endTime()) ? result.lastIndexedAt() : query.endTime();
+        List<Boolean> coverage = coverage(query, coverageEnd, bucketCount);
 
-        List<PoolActivitySnapshot.Pool> pools = new ArrayList<>();
-        Set<String> seen = new HashSet<>();
-        for (GoldskyPoolActivityResult.Pool pool : result.pools()) {
-            String poolId = pool.poolId().toLowerCase(Locale.ROOT);
-            if (!POOL.matcher(poolId).matches() || !reviewedPoolIds.contains(poolId) || !seen.add(poolId)
-                    || pool.volumeRaw().size() != bucketCount || pool.swapCount().size() != bucketCount) {
+        for (GoldskyPoolActivityResult.Swap swap : result.swaps()) {
+            String poolId = swap.poolId().toLowerCase(Locale.ROOT);
+            String protocol = swap.protocol().toUpperCase(Locale.ROOT);
+            if (!POOL.matcher(poolId).matches() || !reviewedPoolIds.contains(poolId) || !PROTOCOLS.contains(protocol)
+                    || !seenSwapIds.add(swap.id()) || swap.observedAt().isBefore(query.startTime())
+                    || !swap.observedAt().isBefore(query.endTime()) || !RAW.matcher(swap.settlementAmountRaw()).matches()) {
                 throw invalidResult();
             }
-            List<String> volumeRaw = List.copyOf(pool.volumeRaw());
-            List<Integer> swapCount = List.copyOf(pool.swapCount());
-            for (int index = 0; index < bucketCount; index++) {
-                String raw = volumeRaw.get(index);
-                Integer count = swapCount.get(index);
-                if (raw == null || !RAW.matcher(raw).matches() || count == null || count < 0
-                        || (count == 0 && !raw.equals("0"))) {
-                    throw invalidResult();
-                }
+            long offsetSeconds = Duration.between(query.startTime(), swap.observedAt()).getSeconds();
+            int bucket = Math.toIntExact(offsetSeconds / query.bucketSeconds());
+            if (!coverage.get(bucket)) {
+                throw invalidResult();
             }
-            pools.add(new PoolActivitySnapshot.Pool(poolId, volumeRaw, swapCount));
+            MutablePool pool = pools.computeIfAbsent(poolId, ignored -> new MutablePool(bucketCount));
+            pool.volumeRaw.set(bucket, pool.volumeRaw.get(bucket).add(new BigInteger(swap.settlementAmountRaw())));
+            pool.swapCount.set(bucket, pool.swapCount.get(bucket) + 1);
         }
 
-        PoolActivityStatus status = pools.isEmpty() ? PoolActivityStatus.EMPTY
+        List<PoolActivitySnapshot.Pool> resultPools = new ArrayList<>();
+        for (Map.Entry<String, MutablePool> entry : pools.entrySet()) {
+            resultPools.add(new PoolActivitySnapshot.Pool(entry.getKey(), entry.getValue().volumeStrings(),
+                    entry.getValue().swapCounts()));
+        }
+        resultPools.sort((left, right) -> left.poolId().compareTo(right.poolId()));
+        PoolActivityStatus status = resultPools.isEmpty() ? PoolActivityStatus.EMPTY
                 : now.isAfter(result.lastIndexedAt().plus(STALE_AFTER)) ? PoolActivityStatus.STALE
                 : PoolActivityStatus.AVAILABLE;
         return new PoolActivitySnapshot.Window(query.chainId(), query.tokenAddress().toLowerCase(Locale.ROOT),
                 windowName(query), query.startTime().toString(), query.endTime().toString(), query.bucketSeconds(),
-                result.coverage(), pools, result.source(), result.lastIndexedAt().toString(), status);
+                coverage, resultPools, result.source(), result.lastIndexedAt().toString(), status);
+    }
+
+    private static List<Boolean> coverage(PoolActivityQuery query, Instant coverageEnd, int bucketCount) {
+        List<Boolean> result = new ArrayList<>(bucketCount);
+        for (int index = 0; index < bucketCount; index++) {
+            Instant bucketEnd = query.startTime().plusSeconds((long) (index + 1) * query.bucketSeconds());
+            result.add(!bucketEnd.isAfter(coverageEnd));
+        }
+        return List.copyOf(result);
     }
 
     private static int bucketCount(PoolActivityQuery query) {
@@ -74,5 +91,27 @@ final class GoldskyPoolActivityAdapter {
 
     private static IllegalArgumentException invalidResult() {
         return new IllegalArgumentException("Invalid Goldsky pool activity result");
+    }
+
+    private static final class MutablePool {
+        private final List<BigInteger> volumeRaw;
+        private final List<Integer> swapCount;
+
+        private MutablePool(int bucketCount) {
+            volumeRaw = new ArrayList<>();
+            swapCount = new ArrayList<>();
+            for (int index = 0; index < bucketCount; index++) {
+                volumeRaw.add(BigInteger.ZERO);
+                swapCount.add(0);
+            }
+        }
+
+        private List<String> volumeStrings() {
+            return volumeRaw.stream().map(BigInteger::toString).toList();
+        }
+
+        private List<Integer> swapCounts() {
+            return List.copyOf(swapCount);
+        }
     }
 }

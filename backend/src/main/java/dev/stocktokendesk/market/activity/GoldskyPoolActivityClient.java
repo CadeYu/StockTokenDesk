@@ -19,6 +19,7 @@ public final class GoldskyPoolActivityClient {
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
     private static final int MAX_RESPONSE_BYTES = 32 * 1024 * 1024;
     private static final Pattern RAW_AMOUNT = Pattern.compile("0|[1-9][0-9]*");
+    private static final Pattern INTEGER_TEXT = Pattern.compile("[0-9]+");
 
     private final GoldskyPoolActivityHttpClient client;
     private final ObjectMapper objectMapper;
@@ -26,7 +27,7 @@ public final class GoldskyPoolActivityClient {
     private final String graphQlQuery;
 
     public GoldskyPoolActivityClient(GoldskyPoolActivityHttpClient client, ObjectMapper objectMapper, URI endpoint,
-                                     String graphQlQuery) {
+            String graphQlQuery) {
         this.client = client;
         this.objectMapper = objectMapper;
         this.endpoint = endpoint;
@@ -34,7 +35,7 @@ public final class GoldskyPoolActivityClient {
     }
 
     public static GoldskyPoolActivityClient create(WebClient.Builder builder, ObjectMapper objectMapper, URI endpoint,
-                                                   String graphQlQuery) {
+            String graphQlQuery) {
         GoldskyPoolActivityHttpClient client = ProviderHttp.create(GoldskyPoolActivityHttpClient.class, builder,
                 CONNECT_TIMEOUT, MAX_RESPONSE_BYTES);
         return new GoldskyPoolActivityClient(client, objectMapper, endpoint, graphQlQuery);
@@ -55,8 +56,8 @@ public final class GoldskyPoolActivityClient {
         variables.put("chainId", query.chainId());
         variables.put("tokenAddress", query.tokenAddress());
         variables.set("poolIds", objectMapper.valueToTree(query.poolIds()));
-        variables.put("startTime", query.startTime().toString());
-        variables.put("endTime", query.endTime().toString());
+        variables.put("startTime", query.startTime().getEpochSecond());
+        variables.put("endTime", query.endTime().getEpochSecond());
         variables.put("bucketSeconds", query.bucketSeconds());
         ObjectNode request = objectMapper.createObjectNode();
         request.put("query", graphQlQuery);
@@ -89,85 +90,39 @@ public final class GoldskyPoolActivityClient {
         if (data == null || !data.isObject()) {
             throw invalidShape();
         }
-        JsonNode activity = data.get("poolActivity");
-        if (activity == null || !activity.isObject()) {
+        JsonNode swaps = requiredField(data, "swaps");
+        JsonNode meta = requiredField(data, "_meta");
+        if (!swaps.isArray() || !meta.isObject()) {
             throw invalidShape();
         }
-
-        String source = requiredText(activity, "source");
-        long lastIndexedBlock = requiredLong(activity, "lastIndexedBlock");
-        Instant lastIndexedAt = requiredInstant(activity, "lastIndexedAt");
-        List<Boolean> coverage = requiredCoverage(activity);
-        List<GoldskyPoolActivityResult.Pool> pools = requiredPools(activity, coverage.size());
-        return new GoldskyPoolActivityResult(source, lastIndexedBlock, lastIndexedAt, pools, coverage);
+        JsonNode block = requiredField(meta, "block");
+        if (!block.isObject()) {
+            throw invalidShape();
+        }
+        long lastIndexedBlock = requiredLong(block, "number");
+        Instant lastIndexedAt = Instant.ofEpochSecond(requiredLong(block, "timestamp"));
+        return new GoldskyPoolActivityResult("GOLDSKY", lastIndexedBlock, lastIndexedAt, requiredSwaps(swaps));
     }
 
-    private static List<Boolean> requiredCoverage(JsonNode activity) throws IOException {
-        JsonNode value = requiredField(activity, "coverage");
-        if (!value.isArray()) {
-            throw invalidShape();
-        }
-        List<Boolean> coverage = new ArrayList<>();
-        for (JsonNode item : value) {
-            if (!item.isBoolean()) {
+    private static List<GoldskyPoolActivityResult.Swap> requiredSwaps(JsonNode values) throws IOException {
+        List<GoldskyPoolActivityResult.Swap> result = new ArrayList<>();
+        for (JsonNode value : values) {
+            if (!value.isObject()) {
                 throw invalidShape();
             }
-            coverage.add(item.booleanValue());
-        }
-        return List.copyOf(coverage);
-    }
-
-    private static List<GoldskyPoolActivityResult.Pool> requiredPools(JsonNode activity, int coverageSize)
-            throws IOException {
-        JsonNode value = requiredField(activity, "pools");
-        if (!value.isArray()) {
-            throw invalidShape();
-        }
-        List<GoldskyPoolActivityResult.Pool> pools = new ArrayList<>();
-        for (JsonNode item : value) {
-            if (!item.isObject()) {
+            String id = requiredText(value, "id");
+            String poolId = requiredText(value, "poolId");
+            String protocol = requiredText(value, "protocol");
+            Instant observedAt = Instant.ofEpochSecond(requiredLong(value, "timestamp"));
+            long blockNumber = requiredLong(value, "blockNumber");
+            String settlementAmountRaw = requiredText(value, "settlementAmountRaw");
+            if (!RAW_AMOUNT.matcher(settlementAmountRaw).matches()) {
                 throw invalidShape();
             }
-            String poolId = requiredText(item, "poolId");
-            List<String> volumeRaw = requiredRawAmounts(item);
-            List<Integer> swapCount = requiredSwapCounts(item);
-            if (volumeRaw.size() != coverageSize || swapCount.size() != coverageSize
-                    || volumeRaw.size() != swapCount.size()) {
-                throw invalidShape();
-            }
-            pools.add(new GoldskyPoolActivityResult.Pool(poolId, volumeRaw, swapCount));
+            result.add(new GoldskyPoolActivityResult.Swap(id, poolId, protocol, observedAt, blockNumber,
+                    settlementAmountRaw));
         }
-        return List.copyOf(pools);
-    }
-
-    private static List<String> requiredRawAmounts(JsonNode pool) throws IOException {
-        JsonNode value = requiredField(pool, "volumeRaw");
-        if (!value.isArray()) {
-            throw invalidShape();
-        }
-        List<String> amounts = new ArrayList<>();
-        for (JsonNode item : value) {
-            if (!item.isTextual() || !RAW_AMOUNT.matcher(item.textValue()).matches()) {
-                throw invalidShape();
-            }
-            amounts.add(item.textValue());
-        }
-        return List.copyOf(amounts);
-    }
-
-    private static List<Integer> requiredSwapCounts(JsonNode pool) throws IOException {
-        JsonNode value = requiredField(pool, "swapCount");
-        if (!value.isArray()) {
-            throw invalidShape();
-        }
-        List<Integer> counts = new ArrayList<>();
-        for (JsonNode item : value) {
-            if (!item.isIntegralNumber() || !item.canConvertToInt() || item.intValue() < 0) {
-                throw invalidShape();
-            }
-            counts.add(item.intValue());
-        }
-        return List.copyOf(counts);
+        return List.copyOf(result);
     }
 
     private static JsonNode requiredField(JsonNode object, String name) throws IOException {
@@ -188,19 +143,17 @@ public final class GoldskyPoolActivityClient {
 
     private static long requiredLong(JsonNode object, String name) throws IOException {
         JsonNode value = requiredField(object, name);
-        if (!value.isIntegralNumber() || !value.canConvertToLong() || value.longValue() < 0) {
-            throw invalidShape();
+        if (value.isIntegralNumber() && value.canConvertToLong() && value.longValue() >= 0) {
+            return value.longValue();
         }
-        return value.longValue();
-    }
-
-    private static Instant requiredInstant(JsonNode object, String name) throws IOException {
-        String value = requiredText(object, name);
-        try {
-            return Instant.parse(value);
-        } catch (RuntimeException malformed) {
-            throw invalidShape();
+        if (value.isTextual() && INTEGER_TEXT.matcher(value.textValue()).matches()) {
+            try {
+                return Long.parseLong(value.textValue());
+            } catch (NumberFormatException ignored) {
+                // Fall through to the common invalid-shape error.
+            }
         }
+        throw invalidShape();
     }
 
     private static String requireQuery(String graphQlQuery) {
