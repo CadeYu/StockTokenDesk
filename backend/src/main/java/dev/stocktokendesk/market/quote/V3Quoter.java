@@ -13,6 +13,15 @@ import static dev.stocktokendesk.market.rpc.MarketRpc.JSON;
 import static dev.stocktokendesk.market.rpc.MarketRpc.require;
 
 public final class V3Quoter {
+    private static final int HEX_PREFIX_LENGTH = 2;
+    private static final int ABI_WORD_HEX_LENGTH = 64;
+    private static final int ABI_ADDRESS_PADDING_HEX_LENGTH = 24;
+    private static final int FACTORY_POOL_RESPONSE_WORDS = 1;
+    private static final int QUOTE_RESPONSE_WORDS = 4;
+    private static final int AMOUNT_OUT_WORD_INDEX = 0;
+    private static final int PRICE_AFTER_WORD_INDEX = 1;
+    private static final int INITIALIZED_TICKS_CROSSED_WORD_INDEX = 2;
+    private static final int INITIALIZED_TICKS_CROSSED_BITS = Integer.SIZE;
     private static final String GET_POOL_SELECTOR = "0x1698ee82";
     private static final String QUOTE_EXACT_INPUT_SINGLE_SELECTOR = "0xc6a5026a";
 
@@ -58,7 +67,8 @@ public final class V3Quoter {
         ObjectNode block = head.pin();
         String fee = word(BigInteger.valueOf(route.feePips()));
         try {
-            String pool = call(FACTORY, GET_POOL_SELECTOR + addressWord(route.currency0()) + addressWord(route.currency1()) + fee, block, 1);
+            String pool = call(FACTORY, GET_POOL_SELECTOR + addressWord(route.currency0()) + addressWord(route.currency1()) + fee,
+                    block, FACTORY_POOL_RESPONSE_WORDS);
             require(pool.equalsIgnoreCase(addressWord(route.poolId())), "unexpected factory pool mapping");
         } catch (IOException failure) {
             throw new SourceFailure("factory", failure);
@@ -69,14 +79,16 @@ public final class V3Quoter {
         String data = QUOTE_EXACT_INPUT_SINGLE_SELECTOR + addressWord(tokenIn) + addressWord(tokenOut) + word(amountIn) + fee + word(BigInteger.ZERO);
         String result;
         try {
-            result = call(QUOTER, data, block, 4);
+            result = call(QUOTER, data, block, QUOTE_RESPONSE_WORDS);
         } catch (MarketRpc.ExecutionReverted e) {
             throw new QuoteUnavailable("QuoterV2 execution reverted", "execution_reverted", e);
         }
-        BigInteger amountOut = new BigInteger(result.substring(0, 64), 16);
-        BigInteger priceAfter = new BigInteger(result.substring(64, 128), 16);
+        BigInteger amountOut = new BigInteger(abiWord(result, AMOUNT_OUT_WORD_INDEX), 16);
+        BigInteger priceAfter = new BigInteger(abiWord(result, PRICE_AFTER_WORD_INDEX), 16);
         require(priceAfter.compareTo(LOWER_LIMIT) >= 0 && priceAfter.compareTo(UPPER_LIMIT) <= 0
-                && new BigInteger(result.substring(128, 192), 16).bitLength() <= 32, "invalid QuoterV2 tuple");
+                && new BigInteger(abiWord(result, INITIALIZED_TICKS_CROSSED_WORD_INDEX), 16).bitLength()
+                        <= INITIALIZED_TICKS_CROSSED_BITS,
+                "invalid QuoterV2 tuple");
         // The pool loop can exit with unspent input at its directional price limit.
         // QuoterV2 reports only output and the terminal price, so equality is ambiguous.
         if (priceAfter.equals(route.zeroForOne(buy) ? LOWER_LIMIT : UPPER_LIMIT)) throw new QuoteUnavailable("full input consumption unconfirmed", "partial_input", null);
@@ -87,10 +99,21 @@ public final class V3Quoter {
     private String call(String to, String data, JsonNode block, int words) throws IOException {
         ObjectNode transaction = JSON.createObjectNode().put("to", to).put("data", data);
         String result = rpc.call("eth_call", JSON.createArrayNode().add(transaction).add(block)).asText();
-        require(result.length() == 2 + 64 * words && result.matches("0x[0-9a-fA-F]+"), "invalid ABI response");
-        return result.substring(2);
+        require(result.length() == HEX_PREFIX_LENGTH + ABI_WORD_HEX_LENGTH * words
+                && result.matches("0x[0-9a-fA-F]+"), "invalid ABI response");
+        return result.substring(HEX_PREFIX_LENGTH);
     }
 
-    private static String addressWord(String address) { return "0".repeat(24) + address.substring(2); }
-    private static String word(BigInteger value) { return "%064x".formatted(value); }
+    private static String addressWord(String address) {
+        return "0".repeat(ABI_ADDRESS_PADDING_HEX_LENGTH) + address.substring(HEX_PREFIX_LENGTH);
+    }
+
+    private static String abiWord(String response, int index) {
+        int start = index * ABI_WORD_HEX_LENGTH;
+        return response.substring(start, start + ABI_WORD_HEX_LENGTH);
+    }
+
+    private static String word(BigInteger value) {
+        return ("%0" + ABI_WORD_HEX_LENGTH + "x").formatted(value);
+    }
 }
