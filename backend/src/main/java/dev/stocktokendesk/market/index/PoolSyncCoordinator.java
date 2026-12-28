@@ -17,6 +17,8 @@ public final class PoolSyncCoordinator {
     private final MarketRpc rpc;
     private final Executor executor;
     private final Clock clock;
+    private static final Instant INCREMENTAL_WINDOW_ANCHOR = Instant.parse("1970-01-02T00:00:00Z");
+
     private final long cutoffBlock;
     private final long maxBlockRange;
 
@@ -51,7 +53,7 @@ public final class PoolSyncCoordinator {
                     long end = Math.min(head, start + maxBlockRange - 1);
                     jobs.enqueue(new PoolSyncJob(0, query.chainId(), toProtocol(route.protocol()), route.poolId(),
                             route.stock().address(), route.settlement().address().compareTo(route.stock().address()) < 0,
-                            PoolSyncJobType.INCREMENTAL, Instant.EPOCH, Instant.EPOCH, start, end,
+                            PoolSyncJobType.INCREMENTAL, INCREMENTAL_WINDOW_ANCHOR, INCREMENTAL_WINDOW_ANCHOR, start, end,
                             PoolSyncJobStatus.PENDING, 0, now, null, null, null));
                     start = end + 1;
                 }
