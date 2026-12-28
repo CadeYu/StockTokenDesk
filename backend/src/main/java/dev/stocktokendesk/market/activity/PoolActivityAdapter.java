@@ -53,8 +53,10 @@ final class PoolActivityAdapter {
                     entry.getValue().swapCounts()));
         }
         resultPools.sort((left, right) -> left.poolId().compareTo(right.poolId()));
-        PoolActivityStatus status = resultPools.isEmpty() ? PoolActivityStatus.EMPTY
+        boolean completeCoverage = coverage.stream().allMatch(Boolean::booleanValue);
+        PoolActivityStatus status = result.lastIndexedAt().equals(Instant.EPOCH) ? PoolActivityStatus.EMPTY
                 : now.isAfter(result.lastIndexedAt().plus(STALE_AFTER)) ? PoolActivityStatus.STALE
+                : !completeCoverage ? PoolActivityStatus.SYNCING
                 : PoolActivityStatus.AVAILABLE;
         return new PoolActivitySnapshot.Window(query.chainId(), query.tokenAddress().toLowerCase(Locale.ROOT),
                 windowName(query), query.startTime().toString(), query.endTime().toString(), query.bucketSeconds(),
