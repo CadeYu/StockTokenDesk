@@ -15,7 +15,15 @@ Subgraph 不负责识别 RHJ 发行方。Spring Boot 仍然使用自己的 RHJ �
 
 ## 本地检查
 
-需要 Node.js、Graph CLI 和 Goldsky CLI。先安装依赖：
+需要 Node.js、Graph CLI 和 Goldsky CLI。Goldsky CLI 官方安装方式（macOS Apple Silicon）为：
+
+```sh
+mkdir -p "$HOME/.local/bin"
+curl -fsSL https://cli.goldsky.com/install | GOLDSKY_INSTALL_DIR="$HOME/.local/bin" bash -s -- -f
+"$HOME/.local/bin/goldsky" --version
+```
+
+然后安装项目依赖：
 
 ```sh
 npm ci
@@ -28,10 +36,12 @@ npm run build
 ## 部署前检查
 
 1. 确认 V3 Factory 和 V4 PoolManager 地址仍与后端核验记录一致。
-2. 确认 `robinhood` 网络别名可用。
+2. 确认 Goldsky 项目支持 `robinhood-mainnet` 网络名。
 3. 运行 `npm run build`。
-4. 在 Goldsky 项目中部署 subgraph。
-5. 用 `query.graphql` 查询一个 V3 池和一个 V4 Pool ID。
-6. 把查询文本压缩后设置为 `GOLDSKY_POOL_ACTIVITY_QUERY`，再运行后端 schema probe 和定向测试。
+4. 登录 Goldsky：`goldsky login`，不要把 token 写入仓库或日志。
+5. 在 Goldsky 项目中部署 subgraph：`goldsky subgraph deploy stocktokendesk-rhj-pool-activity/1.0.0 --path .`。
+6. 用真实 deployment endpoint 对一个 V3 池和一个 V4 Pool ID 做 schema probe。
+7. 确认 `query.graphql` 的 `$first`、`$skip` 和 `orderBy: id` 在真实 deployment 中可用。
+8. 把验证后的查询文本设置为 `GOLDSKY_POOL_ACTIVITY_QUERY`，再运行后端 schema probe 和定向测试。
 
 没有 endpoint、凭据和真实响应 fixture 前，不打开生产 `GOLDSKY_POOL_ACTIVITY_ENABLED`。
