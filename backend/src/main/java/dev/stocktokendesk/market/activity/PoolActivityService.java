@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +26,7 @@ final class PoolActivityService {
     private final Optional<PoolSyncCoordinator> coordinator;
     private final Clock clock;
 
+    @Autowired
     PoolActivityService(PoolActivityRepository repository, Optional<PoolSyncCoordinator> coordinator) {
         this(repository, coordinator, Clock.systemUTC());
     }

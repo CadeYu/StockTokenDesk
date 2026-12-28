@@ -15,6 +15,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @Component
 @ConditionalOnProperty(name = "POOL_INDEXER_ENABLED", havingValue = "true")
@@ -33,6 +34,7 @@ final class PoolSyncWorker {
     private final Clock clock;
     private final String owner = UUID.randomUUID().toString();
 
+    @Autowired
     PoolSyncWorker(PoolSyncJobRepository jobs, PoolLogProvider logs, MarketRpc rpc,
             PoolSyncPersistenceService persistence, Executor executor,
             @Value("${POOL_INDEXER_WORKER_COUNT:2}") int workerCount) {
