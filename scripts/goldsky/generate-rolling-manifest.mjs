@@ -22,7 +22,7 @@ const v4Rows = unique(v4.map((route) => ({
 })));
 
 writeFileSync(`${outputDir}/src/known-pool-activity.ts`, renderKnownPoolActivity(v3Rows, v4Rows));
-writeFileSync(`${outputDir}/subgraph.rolling.yaml`, renderManifest(v3Rows, startBlock));
+writeFileSync(`${outputDir}/subgraph.rolling.yaml`, renderManifest(v3Rows, v4Rows, startBlock));
 console.log(JSON.stringify({ startBlock, v3Pools: v3Rows.length, v4Pools: v4Rows.length }, null, 2));
 
 function unique(rows) {
@@ -55,7 +55,7 @@ function renderKnownPoolActivity(v3Rows, v4Rows) {
   return `${lines.join('\n')}\n`;
 }
 
-function renderManifest(v3Rows, startBlock) {
+function renderManifest(v3Rows, v4Rows, startBlock) {
   const lines = [
     'specVersion: 1.3.0',
     'schema:',
@@ -69,7 +69,8 @@ function renderManifest(v3Rows, startBlock) {
     ...source('V4PoolManager', '0x8366a39cc670b4001a1121b8f6a443a643e40951', 'PoolManager', startBlock,
       ['        - Pool', '        - Swap'], ['        - name: PoolManager', '          file: ./abis/PoolManager.json'],
       ['        - event: Initialize(indexed bytes32,indexed address,indexed address,uint24,int24,address,uint160,int24)', '          handler: handleInitialize',
-        '        - event: Swap(indexed bytes32,indexed address,int128,int128,uint160,uint128,int24,uint24)', '          handler: handleSwap'],
+        '        - event: Swap(indexed bytes32,indexed address,int128,int128,uint160,uint128,int24,uint24)', '          handler: handleSwap',
+        ...topicFilter(v4Rows)],
       './src/v4-manager.ts'),
     '',
     ...v3Rows.flatMap((row) => [...staticV3Source(row.poolId, startBlock), '']),
@@ -96,6 +97,14 @@ function renderManifest(v3Rows, startBlock) {
     ''
   ];
   return `${lines.join('\n')}\n`;
+}
+
+
+function topicFilter(rows) {
+  return [
+    '          topic1:',
+    ...rows.map((row) => `            - "${row.poolId}"`)
+  ];
 }
 
 function source(name, address, abi, startBlock, entities, abis, handlers, file) {

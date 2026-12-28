@@ -2138,3 +2138,40 @@ cd frontend && npm run typecheck && npx playwright test tests/pool-tape.spec.ts
 2026-12-28 07:49 UTC 左右的真实观察：rolling deployment `1.0.1` 已追到区块 `143039469`，状态为 `healthy`，但对 V3 样本 `0xa9188730fe85be88ad499d7d52b099e800fb0334` 和 V4 样本 `0x387bf619da4d3fb62bb276482693dba1b9b3520f573cabdfe033384a24125982` 的 24h 查询仍为 `swapCount=0`、`freshnessStatus=UNPROVEN`。这只证明 deployment 正在工作，不能证明当前窗口已覆盖。
 
 下一步：继续轮询 deployment，达到当前链头后重新执行 24h/7d、V3/V4 多池验证，再用临时 Spring Boot 端口和浏览器完成 API/UI 验收；在此之前保持静态快照降级。
+
+### F17.15-1 · V4 topic filter manifest 修复与部署额度阻塞（进行中，2026-12-28）
+
+本步修复 rolling manifest 的 V4 `Swap` `topic1` 过滤生成：所有 Pool ID 现在以 YAML 字符串输出，避免十六进制值被解析成超大整数。已重新生成 10,907 个 V4 Pool ID 过滤项，并通过：
+
+```sh
+node --check scripts/goldsky/generate-rolling-manifest.mjs
+node scripts/goldsky/generate-rolling-manifest.mjs
+cd infra/goldsky/pool-activity-subgraph
+npx graph codegen subgraph.rolling.yaml --output-dir generated-rolling-topic-filter
+npx graph build subgraph.rolling.yaml
+```
+
+本地构建通过。部署 `stocktokendesk-rhj-pool-activity-rolling/1.0.2` 时，Goldsky 返回项目 Subgraph 数量上限错误，因此尚未创建新 deployment：
+
+```text
+Sorry, you've reached the subgraph limit for your project.
+```
+
+当前远端状态：
+
+- `stocktokendesk-rhj-pool-activity/1.0.0`：旧 deployment，仍在从区块 0 回填；
+- `stocktokendesk-rhj-pool-activity-rolling/1.0.0`：已失败，原因是旧 V4 mapping 缺失 Pool ID；
+- `stocktokendesk-rhj-pool-activity-rolling/1.0.1`：健康，但仍在回填，不能删除。
+
+在释放已失败 deployment 或升级 Goldsky 配额之前，不部署 `1.0.2`。`GOLDSKY_POOL_ACTIVITY_ENABLED` 继续保持关闭。
+
+本轮代码验证：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,GoldskyPoolActivityClientTest,GoldskySchemaProbeTest,PoolActivitySnapshotTest test
+cd frontend
+npm run typecheck
+npx playwright test tests/pool-tape.spec.ts
+```
+
+结果：后端通过，前端类型检查通过，Pool tape Playwright 9 个用例全部通过。远端新 deployment 尚未创建，因此不能宣称实时数据已经可用。

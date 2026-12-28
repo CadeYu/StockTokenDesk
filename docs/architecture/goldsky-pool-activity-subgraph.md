@@ -41,6 +41,7 @@ Goldsky Turbo slug       robinhood_mainnet
 - 监听 PoolManager 的 `Swap`；
 - `Pool.id` 使用 `PoolId`，因此不会把 V4 PoolId 当作 V3 地址；
 - 只有先被 `Initialize` 记录的 USDG 池才会写入 Swap。
+- rolling manifest 对 `Swap` 的第一个 indexed topic 生成已核验 Pool ID 白名单，先由索引层过滤无关 V4 Swap，再由 mapping 做身份守卫；如果 Goldsky 版本不接受该过滤语法，应回退到已构建的兼容 manifest，而不是部署未验证配置。
 
 当前 USDG 地址和 Factory/PoolManager 地址位于 `src/constants.ts` 与 `subgraph.yaml`。它们是部署配置的一部分，变更必须先与后端核验池清单对照，不能从页面 ticker 推断。
 
