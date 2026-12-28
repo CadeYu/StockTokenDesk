@@ -13,9 +13,6 @@ import org.springframework.web.service.annotation.GetExchange;
 import reactor.core.publisher.Mono;
 
 final class SecSubmissionClient {
-    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
-    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
-    private static final int MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
     private static final int CIK_COLUMN = 0;
     private static final int TICKER_COLUMN = 2;
     private static final int EXCHANGE_COLUMN = 3;
@@ -31,11 +28,11 @@ final class SecSubmissionClient {
 
     SecSubmissionClient(String agent) {
         http = ProviderHttp.create(Http.class, WebClient.builder().defaultHeader("User-Agent", agent),
-                CONNECT_TIMEOUT, MAX_RESPONSE_BYTES);
+                SecHttpDefaults.STANDARD_CONNECT_TIMEOUT, SecHttpDefaults.STANDARD_MAX_RESPONSE_BYTES);
     }
 
     private JsonNode get(String url) throws IOException {
-        return json.readTree(ProviderHttp.await(http.get(URI.create(url)), REQUEST_TIMEOUT));
+        return json.readTree(ProviderHttp.await(http.get(URI.create(url)), SecHttpDefaults.STANDARD_REQUEST_TIMEOUT));
     }
 
     Map<SecCompanyMapper.Target, String> exchanges() throws IOException {

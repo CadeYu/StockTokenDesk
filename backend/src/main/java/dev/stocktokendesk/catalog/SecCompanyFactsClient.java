@@ -12,8 +12,6 @@ final class SecCompanyFactsClient {
     private static final String FACTS_FIELD = "facts";
     private static final String CIK_PATH_PREFIX = "/CIK";
     private static final int NOT_FOUND_STATUS = 404;
-    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
-    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
     private static final int MAX_RESPONSE_BYTES = 32 * 1024 * 1024;
 
     private final SecCompanyFactsHttpClient client;
@@ -29,7 +27,7 @@ final class SecCompanyFactsClient {
     static SecCompanyFactsClient create(org.springframework.web.reactive.function.client.WebClient.Builder builder,
                                         ObjectMapper objectMapper, URI baseUri) {
         SecCompanyFactsHttpClient client = ProviderHttp.create(SecCompanyFactsHttpClient.class, builder,
-                CONNECT_TIMEOUT, MAX_RESPONSE_BYTES);
+                SecHttpDefaults.STANDARD_CONNECT_TIMEOUT, MAX_RESPONSE_BYTES);
         return new SecCompanyFactsClient(client, objectMapper, baseUri);
     }
 
@@ -37,7 +35,7 @@ final class SecCompanyFactsClient {
         URI endpoint = URI.create(baseUri.toString().replaceAll("/$", "") + CIK_PATH_PREFIX + cik + ".json");
         byte[] response;
         try {
-            response = ProviderHttp.await(client.companyFacts(endpoint), REQUEST_TIMEOUT);
+            response = ProviderHttp.await(client.companyFacts(endpoint), SecHttpDefaults.STANDARD_REQUEST_TIMEOUT);
         } catch (ProviderHttp.Failure failure) {
             if (Integer.valueOf(NOT_FOUND_STATUS).equals(failure.statusCode())) {
                 return JsonNodeFactory.instance.objectNode().set(FACTS_FIELD, JsonNodeFactory.instance.objectNode());

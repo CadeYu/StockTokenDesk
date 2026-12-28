@@ -13,9 +13,6 @@ import java.util.Locale;
 import org.springframework.web.reactive.function.client.WebClient;
 
 final class SecCompanyTickerReferenceApiClient implements SecCompanyTickerReferenceClient {
-    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
-    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
-    private static final int MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
     private final SecCompanyTickerReferenceHttpClient client;
     private final ObjectMapper objectMapper;
     private final URI endpoint;
@@ -32,13 +29,13 @@ final class SecCompanyTickerReferenceApiClient implements SecCompanyTickerRefere
                                                      ObjectMapper objectMapper,
                                                      URI endpoint) {
         SecCompanyTickerReferenceHttpClient client = ProviderHttp.create(SecCompanyTickerReferenceHttpClient.class,
-                builder, CONNECT_TIMEOUT, MAX_RESPONSE_BYTES);
+                builder, SecHttpDefaults.STANDARD_CONNECT_TIMEOUT, SecHttpDefaults.STANDARD_MAX_RESPONSE_BYTES);
         return new SecCompanyTickerReferenceApiClient(client, objectMapper, endpoint);
     }
 
     @Override
     public List<SecCompanyTickerReference> fetch() throws IOException {
-        byte[] response = ProviderHttp.await(client.companyTickers(endpoint), REQUEST_TIMEOUT);
+        byte[] response = ProviderHttp.await(client.companyTickers(endpoint), SecHttpDefaults.STANDARD_REQUEST_TIMEOUT);
         try {
             JsonNode root = objectMapper.readTree(response);
             if (root == null || !root.isObject()) {
