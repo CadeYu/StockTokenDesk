@@ -24,6 +24,13 @@ import org.springframework.beans.factory.annotation.Qualifier;
 @ConditionalOnProperty(name = PoolIndexerDefaults.ENABLED_PROPERTY, havingValue = "true", matchIfMissing = true)
 @ConditionalOnBean(MarketRpc.class)
 final class PoolSyncWorker {
+    private static final String RPC_GET_BLOCK_METHOD = "eth_getBlockByNumber";
+    private static final String BLOCK_NUMBER_FIELD = "number";
+    private static final String BLOCK_TIMESTAMP_FIELD = "timestamp";
+    private static final String BLOCK_HASH_FIELD = "hash";
+    private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;
+    private static final int ERROR_MESSAGE_MAX_LENGTH = 500;
+
     private final PoolSyncJobRepository jobs;
     private final PoolLogProvider logs;
     private final MarketRpc rpc;
@@ -117,21 +124,23 @@ final class PoolSyncWorker {
     }
 
     private PoolSwapEvent withTimestamp(PoolSwapEvent event) throws IOException {
-        JsonNode block = rpc.call("eth_getBlockByNumber",
+        JsonNode block = rpc.call(RPC_GET_BLOCK_METHOD,
                 MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(event.blockNumber())).add(false));
-        MarketRpc.require(MarketRpc.quantity(block, "number", 63) == event.blockNumber(), "unexpected block number");
+        MarketRpc.require(MarketRpc.quantity(block, BLOCK_NUMBER_FIELD, BLOCK_NUMBER_MAX_BITS) == event.blockNumber(),
+                "unexpected block number");
         return new PoolSwapEvent(event.chainId(), event.protocol(), event.poolId(), event.tokenAddress(),
                 event.transactionHash(), event.logIndex(), event.blockNumber(), event.blockHash(),
-                Instant.ofEpochSecond(MarketRpc.quantity(block, "timestamp", 63)), event.settlementAmountRaw(),
+                Instant.ofEpochSecond(MarketRpc.quantity(block, BLOCK_TIMESTAMP_FIELD, BLOCK_NUMBER_MAX_BITS)), event.settlementAmountRaw(),
                 event.token0AmountRaw(), event.token1AmountRaw());
     }
 
     private BlockObservation blockObservation(long blockNumber) throws IOException {
-        JsonNode block = rpc.call("eth_getBlockByNumber",
+        JsonNode block = rpc.call(RPC_GET_BLOCK_METHOD,
                 MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(blockNumber)).add(false));
-        MarketRpc.require(MarketRpc.quantity(block, "number", 63) == blockNumber, "unexpected checkpoint block");
-        return new BlockObservation(MarketRpc.hash(block, "hash"),
-                Instant.ofEpochSecond(MarketRpc.quantity(block, "timestamp", 63)));
+        MarketRpc.require(MarketRpc.quantity(block, BLOCK_NUMBER_FIELD, BLOCK_NUMBER_MAX_BITS) == blockNumber,
+                "unexpected checkpoint block");
+        return new BlockObservation(MarketRpc.hash(block, BLOCK_HASH_FIELD),
+                Instant.ofEpochSecond(MarketRpc.quantity(block, BLOCK_TIMESTAMP_FIELD, BLOCK_NUMBER_MAX_BITS)));
     }
 
     private record BlockObservation(String hash, Instant timestamp) {
@@ -139,6 +148,7 @@ final class PoolSyncWorker {
 
     private static String safeMessage(Throwable failure) {
         String message = failure.getMessage();
-        return message == null || message.isBlank() ? "unknown failure" : message.substring(0, Math.min(message.length(), 500));
+        return message == null || message.isBlank() ? "unknown failure"
+                : message.substring(0, Math.min(message.length(), ERROR_MESSAGE_MAX_LENGTH));
     }
 }
