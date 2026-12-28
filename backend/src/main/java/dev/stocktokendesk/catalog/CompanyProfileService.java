@@ -33,7 +33,7 @@ final class CompanyProfileService {
         return new CompanyProfileObservation(row.chainId(), row.contractAddress(), row.displayName(), row.legalName(),
                 row.ticker(), row.exchange(), row.sector(), row.industry(), row.website(), row.source(), row.sourceUrl(),
                 Optional.ofNullable(row.observedAt()).map(timestamp -> timestamp.toInstant()).orElse(null),
-                CompanyProfileObservation.QualityStatus.valueOf(row.qualityStatus()));
+                row.qualityStatus());
     }
 
     static CompanyProfileObservation unavailable(CatalogSearch.Candidate token) {

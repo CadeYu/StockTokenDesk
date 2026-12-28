@@ -2378,3 +2378,9 @@ mvn -q -f backend/pom.xml -Dtest=FinancialCoverageServiceTest test
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.12 · Company profile 状态边界类型化（已完成，2026-12-28）
+
+将 `CompanyProfileMapper.Row.qualityStatus` 从字符串改为 `CompanyProfileObservation.QualityStatus`。数据库边界直接完成闭集状态转换，`CompanyProfileService` 不再在业务层调用 `valueOf`，公开响应结构保持不变。
+
+验证结果：Java 编译和 `git diff --check` 通过。`CompanyProfilePersistenceTest` 未能连接本地 MySQL，因为当前 shell 没有 `CATALOG_TEST_*` 凭据，失败发生在数据库连接建立前，不是映射断言失败。
