@@ -13,6 +13,18 @@
 
 Subgraph 的结果不能单独证明某个 Token 是 RHJ 发行资产，也不能被前端直接调用。前端始终只访问 StockTokenDesk API。
 
+## 2.1 Goldsky 网络标识
+
+Robinhood Chain 主网的链 ID 是 `4663`，但 Goldsky Subgraph manifest 使用独立的网络名称 `robinhood-mainnet`。三者不能混用：
+
+```text
+StockTokenDesk chainId  4663
+Goldsky network          robinhood-mainnet
+Goldsky Turbo slug       robinhood_mainnet
+```
+
+当前 manifest 的所有 data source 和 template 都使用 `robinhood-mainnet`。
+
 ## 2. 索引范围
 
 ### Uniswap V3
