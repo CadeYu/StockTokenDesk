@@ -27,9 +27,7 @@ final class PoolActivityAdapter {
         Map<String, MutablePool> pools = new HashMap<>();
         Set<String> seenSwapIds = new HashSet<>();
         Instant coverageEnd = result.lastIndexedAt().isBefore(query.endTime()) ? result.lastIndexedAt() : query.endTime();
-        List<Boolean> coverage = Duration.between(query.startTime(), query.endTime()).toHours() == PoolActivitySnapshot.HOURS_PER_DAY && result.recentWindowComplete()
-                ? java.util.Collections.nCopies(bucketCount, Boolean.TRUE)
-                : coverage(query, coverageEnd, bucketCount);
+        List<Boolean> coverage = coverage(query, coverageEnd, bucketCount);
 
         for (PoolActivityResult.Swap swap : result.swaps()) {
             String poolId = swap.poolId().toLowerCase(Locale.ROOT);
@@ -95,11 +93,10 @@ final class PoolActivityAdapter {
 
     private static String windowName(PoolActivityQuery query) {
         long hours = Duration.between(query.startTime(), query.endTime()).toHours();
-        if (hours == PoolActivitySnapshot.HOURS_PER_DAY) {
-            return "24h";
-        }
-        if (hours == PoolActivitySnapshot.HOURS_PER_WEEK) {
-            return "7d";
+        for (PoolActivityWindow candidate : PoolActivityWindow.values()) {
+            if (hours == candidate.hours()) {
+                return candidate.label();
+            }
         }
         throw invalidResult();
     }

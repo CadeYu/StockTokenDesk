@@ -2290,3 +2290,22 @@ RECENT 事件与任务完成在同一事务中写入，但 RECENT 不推进全�
 ```sh
 mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,PoolActivityServiceRecentCoverageTest,PoolSyncCoordinatorTest test
 ```
+
+## F18.7 · 滚动活动窗口时间边界修正（已完成，2026-12-28）
+
+修复池活动接口把 `endTime` 截断到上一整点的问题。24h/7d 查询现在使用请求时刻作为 `endTime`，并以相同 duration 计算 `startTime`，因此用户刷新页面看到的是从当前时刻倒推的真实窗口。
+
+为避免滚动查询每秒产生新的索引任务，RECENT 覆盖记录仍使用当前 UTC 整点对齐的稳定窗口作为任务身份。API 查询和 SQL 成交范围保持精确到请求时刻；当前整点之后的部分小时在没有完成扫描前保持未覆盖，页面继续显示 `SYNCING`，不会把未知区间显示成零成交。
+
+新增非整点请求测试，验证：
+
+- API `startTime`/`endTime` 使用 `2026-12-28T12:34:56Z` 这类真实请求时刻；
+- Swap 查询使用精确滚动边界；
+- RECENT 覆盖查询仍使用稳定整点窗口；
+- 7d 不使用 RECENT 覆盖结论。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=PoolActivityServiceRecentCoverageTest,PoolSyncCoordinatorTest,PoolActivitySnapshotTest test
+```

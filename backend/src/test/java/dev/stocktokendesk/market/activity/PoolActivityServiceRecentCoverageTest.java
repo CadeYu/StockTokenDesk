@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 class PoolActivityServiceRecentCoverageTest {
     private static final Instant NOW = Instant.parse("2026-12-28T12:00:00Z");
+    private static final Instant NON_ALIGNED_NOW = Instant.parse("2026-12-28T12:34:56Z");
 
     @Test
     void keepsTwentyFourHourWindowSyncingUntilEveryBlockSegmentSucceeds() {
@@ -60,6 +61,23 @@ class PoolActivityServiceRecentCoverageTest {
     }
 
     @Test
+    void usesTheRequestInstantForARecentWindowInsteadOfThePreviousHourBoundary() {
+        FakeRepository repository = new FakeRepository(List.of());
+        PoolActivityService service = new PoolActivityService(repository, Optional.empty(),
+                Clock.fixed(NON_ALIGNED_NOW, ZoneOffset.UTC));
+
+        PoolActivitySnapshot.Window snapshot = service.window(4663, firstToken(), "24h");
+
+        assertEquals(NON_ALIGNED_NOW.minusSeconds(24 * 3600L), Instant.parse(snapshot.startTime()));
+        assertEquals(NON_ALIGNED_NOW, Instant.parse(snapshot.endTime()));
+        assertEquals(NON_ALIGNED_NOW.minusSeconds(24 * 3600L), repository.lastSwapStart);
+        assertEquals(NON_ALIGNED_NOW, repository.lastSwapEnd);
+        assertEquals(NON_ALIGNED_NOW.truncatedTo(java.time.temporal.ChronoUnit.HOURS).minusSeconds(24 * 3600L),
+                repository.lastCoverageStart);
+        assertEquals(NON_ALIGNED_NOW.truncatedTo(java.time.temporal.ChronoUnit.HOURS), repository.lastCoverageEnd);
+    }
+
+    @Test
     void doesNotUseRecentCoverageToCompleteSevenDayWindow() {
         List<VerifiedRoute> routes = VerifiedRoutes.REGISTRY.forStock(4663, firstToken());
         FakeRepository repository = new FakeRepository(coverage(routes, PoolSyncJobStatus.SUCCEEDED,
@@ -99,6 +117,10 @@ class PoolActivityServiceRecentCoverageTest {
     private static final class FakeRepository implements PoolActivityRepository {
         private final List<RecentCoverageObservation> coverage;
         private final List<PoolCheckpointObservation> checkpoints;
+        private Instant lastSwapStart;
+        private Instant lastSwapEnd;
+        private Instant lastCoverageStart;
+        private Instant lastCoverageEnd;
 
         private FakeRepository(List<RecentCoverageObservation> coverage) {
             this(coverage, List.of());
@@ -113,6 +135,8 @@ class PoolActivityServiceRecentCoverageTest {
         @Override
         public List<PoolSwapObservation> findSwaps(int chainId, String tokenAddress, List<String> poolIds,
                 Instant startTime, Instant endTime) {
+            lastSwapStart = startTime;
+            lastSwapEnd = endTime;
             return List.of();
         }
 
@@ -124,6 +148,8 @@ class PoolActivityServiceRecentCoverageTest {
         @Override
         public List<RecentCoverageObservation> findRecentCoverage(int chainId, List<String> poolIds,
                 Instant windowStart, Instant windowEnd) {
+            lastCoverageStart = windowStart;
+            lastCoverageEnd = windowEnd;
             List<RecentCoverageObservation> result = new java.util.ArrayList<>();
             for (RecentCoverageObservation observation : coverage) {
                 if (observation.windowStart().equals(windowStart) && observation.windowEnd().equals(windowEnd)) {

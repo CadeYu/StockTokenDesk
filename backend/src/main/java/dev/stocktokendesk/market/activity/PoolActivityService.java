@@ -47,24 +47,25 @@ final class PoolActivityService {
             throw new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_TOKEN", "Unsupported market identity",
                     "activity.identity", null);
         }
-        int hours = switch (window) {
-            case "24h" -> PoolActivitySnapshot.HOURS_PER_DAY;
-            case "7d" -> PoolActivitySnapshot.HOURS_PER_WEEK;
-            default -> throw new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_WINDOW", "Choose 24h or 7d",
-                    "activity.window", null);
-        };
-        Instant end = clock.instant().truncatedTo(ChronoUnit.HOURS);
-        Instant start = end.minusSeconds((long) hours * PoolActivitySnapshot.HOUR_SECONDS);
+        PoolActivityWindow activityWindow;
+        try {
+            activityWindow = PoolActivityWindow.parse(window);
+        } catch (IllegalArgumentException failure) {
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, "INVALID_WINDOW", "Choose 24h or 7d",
+                    "activity.window", failure);
+        }
+        Instant now = clock.instant();
+        Instant start = now.minus(activityWindow.duration());
         List<String> poolIds = new java.util.ArrayList<>();
         for (dev.stocktokendesk.market.quote.VerifiedRoute route : VerifiedRoutes.REGISTRY.forStock(chainId, address)) {
             poolIds.add(route.poolId().toLowerCase(Locale.ROOT));
         }
-        PoolActivityQuery query = new PoolActivityQuery(chainId, address, poolIds, start, end,
+        PoolActivityQuery query = new PoolActivityQuery(chainId, address, poolIds, start, now,
                 PoolActivitySnapshot.HOUR_SECONDS);
         Set<String> reviewedPoolIds = Set.copyOf(new HashSet<>(poolIds));
         try {
             PoolActivityResult result = readIndexedActivity(query);
-            PoolActivitySnapshot.Window snapshot = PoolActivityAdapter.adapt(query, result, clock.instant(), reviewedPoolIds);
+            PoolActivitySnapshot.Window snapshot = PoolActivityAdapter.adapt(query, result, now, reviewedPoolIds);
             if (shouldEnsure(query, snapshot)) {
                 coordinator.ifPresent(value -> value.ensure(query, VerifiedRoutes.REGISTRY.forStock(chainId, address)));
             }
@@ -91,8 +92,7 @@ final class PoolActivityService {
                 query.tokenAddress(), query.poolIds(), query.startTime(), query.endTime());
         List<PoolActivityRepository.PoolCheckpointObservation> checkpoints = repository.findCheckpoints(query.chainId(),
                 query.poolIds());
-        List<PoolActivityRepository.RecentCoverageObservation> recentCoverage = repository.findRecentCoverage(
-                query.chainId(), query.poolIds(), query.startTime(), query.endTime());
+        List<PoolActivityRepository.RecentCoverageObservation> recentCoverage = recentCoverage(query);
         long lastIndexedBlock = 0L;
         Instant lastIndexedAt = Instant.EPOCH;
         for (PoolActivityRepository.PoolCheckpointObservation checkpoint : checkpoints) {
@@ -118,8 +118,8 @@ final class PoolActivityService {
         for (PoolActivityRepository.RecentCoverageObservation observation : recentCoverage) {
             if (observation.status() == PoolSyncJobStatus.SUCCEEDED) {
                 lastIndexedBlock = Math.max(lastIndexedBlock, observation.toBlock());
-                if (recentWindowComplete && query.endTime().isAfter(lastIndexedAt)) {
-                    lastIndexedAt = query.endTime();
+                if (recentWindowComplete && observation.windowEnd().isAfter(lastIndexedAt)) {
+                    lastIndexedAt = observation.windowEnd();
                 }
             }
         }
@@ -128,11 +128,20 @@ final class PoolActivityService {
             swaps.add(new PoolActivityResult.Swap(observation.id(), observation.poolId(), observation.protocol(),
                     observation.observedAt(), observation.blockNumber(), observation.settlementAmountRaw()));
         }
-        boolean recentWindowPending = query.durationHours() == PoolActivitySnapshot.HOURS_PER_DAY
+        boolean recentWindowPending = query.durationHours() == PoolActivityWindow.DAY.hours()
                 && !recentWindowComplete;
         return new PoolActivityResult(INDEX_SOURCE, lastIndexedBlock, lastIndexedAt, swaps,
                 PoolActivityFreshnessBasis.INDEXED_BLOCK, recentWindowComplete, recentWindowStarted,
                 recentWindowPending);
+    }
+
+    private List<PoolActivityRepository.RecentCoverageObservation> recentCoverage(PoolActivityQuery query) {
+        if (query.durationHours() != PoolActivityWindow.DAY.hours()) {
+            return List.of();
+        }
+        Instant coverageEnd = query.endTime().truncatedTo(ChronoUnit.HOURS);
+        Instant coverageStart = coverageEnd.minus(PoolActivityWindow.DAY.duration());
+        return repository.findRecentCoverage(query.chainId(), query.poolIds(), coverageStart, coverageEnd);
     }
 
     private static boolean coversCompleteRecentWindow(

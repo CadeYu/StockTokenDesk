@@ -113,15 +113,21 @@ Worker -> RPC eth_getLogs -> V3/V4 decoder -> MySQL
 
 不引入 MQ。MySQL 任务表继续承担持久化队列职责，RECENT 优先级通过 SQL `ORDER BY` 表达，跨进程安全仍由租约、唯一键和事务保证。
 
-## 10. 整点窗口续接
+## 10. 滚动查询与稳定索引窗口
 
-24 小时页面查询窗口使用当前 UTC 整点作为 `window_end`。不能使用上一窗口的 checkpoint 时间代替当前窗口的索引状态：整点切换后，上一窗口可能已经有数据，但当前窗口仍未创建任何 `RECENT` 任务。
+24 小时和 7 天页面查询窗口以本次 API 请求时刻为右开边界：`end_time = now`，`start_time = now - duration`。因此页面展示的是用户打开或刷新页面时往前倒推的真实时间范围，不会停在上一整点。
 
-服务读取当前窗口的 RECENT 覆盖记录，并把状态分成两类：
+为了避免每次刷新都生成一个新的任务，RECENT 的持久化覆盖窗口仍使用当前 UTC 整点作为稳定任务身份：
 
-- `recentWindowComplete`：当前 24 小时窗口的每个池都已由成功分段连续覆盖；
-- `recentWindowPending`：当前 24 小时窗口尚未完整覆盖。旧 checkpoint 不会清除这个状态。
+- API 查询窗口：精确到请求时刻，成交 SQL 使用精确的 `start_time` 和 `end_time`；
+- RECENT 任务窗口：`floor(now, hour) - 24h` 到 `floor(now, hour)`，由数据库唯一键去重；
+- 当前整点之后的部分小时可以展示已写入的成交，但在完成扫描前保持未覆盖，不被伪装成零成交。
 
-`recentWindowPending` 时，API 立即返回 `SYNCING`，同时异步调用 Coordinator。`STALE` 只作为当前 24 小时窗口的兼容触发条件；7 天查询不会因为旧 checkpoint 过期而创建 RECENT 任务。
+服务读取与当前整点对应的 RECENT 覆盖记录，并把状态分成两类：
 
-Coordinator 不使用页面传入的旧窗口作为 RECENT 的身份。它以自己的当前 UTC 整点重新计算最近 24 小时的 `window_start` 和 `window_end`，再通过数据库唯一键去重。这样页面刷新、并发请求和整点重试都会收敛到同一个任务窗口。
+- `recentWindowComplete`：当前整点之前的 24 小时区块范围已由成功分段连续覆盖；
+- `recentWindowPending`：该稳定覆盖窗口尚未完整覆盖，或者当前请求仍包含未完成的部分小时。
+
+API 先返回已经提交的 MySQL 数据，再异步调用 Coordinator。`indexedThroughBlock` 和 coverage 说明索引实际追到哪里；旧 checkpoint 不会把当前滚动窗口错误标记为完整。7 天查询不会因为 RECENT 任务完成而误标为完整。
+
+Coordinator 不使用页面传入的旧窗口作为 RECENT 的身份，而是基于自己的当前 UTC 整点计算 `window_start` 和 `window_end`，再通过数据库唯一键去重。这样页面刷新、并发请求和整点重试都会收敛到同一个任务窗口，同时 API 的时间边界仍然保持实时。
