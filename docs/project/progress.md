@@ -2530,3 +2530,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=SecurityFundIdentityQualityStatusTest test
 ```
+
+## F18.24 · Asset Presentation 审核状态解析集中化（已完成，2026-12-29）
+
+将数据库审核状态的严格解析规则放入 `AssetPresentation.ReviewStatus.fromDatabase`。审核服务不再直接对数据库值调用裸 `valueOf`；未知存量状态会明确抛出状态错误，不会被静默接受。HTTP 请求状态解析仍保留在 Controller 边界。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=AssetPresentationReviewServiceTest test
+```
