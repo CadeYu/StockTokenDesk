@@ -2193,3 +2193,34 @@ node scripts/verify-goldsky-pool-activity.mjs
 ```
 
 两次查询均返回合法 `_meta.block.number`，当前索引区块约为 `143131634`，但 V3 与 V4 样本均为 `swapCount=0`，`freshnessStatus=UNPROVEN`。这证明当前 deployment 的 GraphQL endpoint 可访问，但历史覆盖仍未追平，不能把空结果展示为零成交，也不能打开 `GOLDSKY_POOL_ACTIVITY_ENABLED`。
+
+### F17.15-3 · 带 V4 topic filter 的 rolling deployment（进行中，2026-12-28）
+
+用户已删除失败的 `stocktokendesk-rhj-pool-activity-rolling/1.0.0`，释放 Goldsky Subgraph 配额。本地构建通过的 manifest 已部署为：
+
+```text
+stocktokendesk-rhj-pool-activity-rolling/1.0.2
+```
+
+真实 endpoint：
+
+```text
+https://api.goldsky.com/api/public/project_cmy6vyt6g4l3j01tnfkhgez40/subgraphs/stocktokendesk-rhj-pool-activity-rolling/1.0.2/gn
+```
+
+部署后状态为 `healthy`，从区块 `143034889` 开始。连续观测结果：
+
+| 观测 | 索引区块 | 区块增量 | 观测间隔 | 折算速度 |
+| --- | ---: | ---: | ---: | ---: |
+| 初始 | 143034889 | - | - | - |
+| 第一次 | 143047641 | 12,752 | 60 秒 | 212.5 blocks/s |
+| 第二次 | 143074754 | 27,113 | 60 秒 | 451.9 blocks/s |
+
+第二次观测相较旧 `1.0.1` 的约 98 blocks/s 有明显提升，但尚不能据此承诺固定完成时间。按第二次速度和当前约 `148223394` 的链头估算，追平约需 3 至 4 小时；继续以实际索引区块为准。
+
+`1.0.2` 尚未追平链头，因此：
+
+- `GOLDSKY_POOL_ACTIVITY_ENABLED` 继续关闭；
+- 不执行当前窗口的 `24h`、`7d` 成功验收；
+- 不把空 Swap 结果展示为零成交；
+- 后续必须先确认 `_meta.block` 追平链头，再运行 V3/V4、24h/7d 验证和 Spring Boot/浏览器验收。
