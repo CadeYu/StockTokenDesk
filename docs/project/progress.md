@@ -2812,3 +2812,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,PoolRpcTest,V3QuoteControllerTest,V4QuoteControllerTest test
 ```
+
+## F18.48 · RPC quantity 解析集中化（已完成，2026-12-29）
+
+新增 `MarketRpc.quantity(String, int)` 作为 JSON-RPC quantity 文本的统一解析入口。`PoolSyncCoordinator` 不再重复维护区块高度的十六进制校验和解析逻辑，索引任务与其他 RPC 数量读取遵循同一位宽和格式规则。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,PoolSyncCoordinatorTest test
+```

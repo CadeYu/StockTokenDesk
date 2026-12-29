@@ -3,6 +3,7 @@ package dev.stocktokendesk.market.rpc;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
 import org.junit.jupiter.api.Test;
 
 class MarketRpcQuantityTest {
@@ -15,5 +16,15 @@ class MarketRpcQuantityTest {
     @Test
     void rejectsNegativeJsonRpcQuantities() {
         assertThrows(IllegalArgumentException.class, () -> MarketRpc.quantity(-1L));
+    }
+
+    @Test
+    void parsesJsonRpcQuantitiesWithTheSharedProtocolRules() throws IOException {
+        assertEquals(42L, MarketRpc.quantity("0x2a", Long.SIZE - 1));
+    }
+
+    @Test
+    void rejectsMalformedJsonRpcQuantityText() {
+        assertThrows(IOException.class, () -> MarketRpc.quantity("0x01", Long.SIZE - 1));
     }
 }

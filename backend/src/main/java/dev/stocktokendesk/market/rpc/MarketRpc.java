@@ -169,8 +169,15 @@ public final class MarketRpc {
     }
 
     public static long quantity(JsonNode value, String key, int bits) throws IOException {
-        String text = value.path(key).asText();
-        require(text.length() <= QUANTITY_MAX_HEX_LENGTH
+        return quantity(value.path(key).asText(), key, bits);
+    }
+
+    public static long quantity(String text, int bits) throws IOException {
+        return quantity(text, "value", bits);
+    }
+
+    private static long quantity(String text, String key, int bits) throws IOException {
+        require(text != null && text.length() <= QUANTITY_MAX_HEX_LENGTH
                 && text.matches("0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)"), "invalid quantity: " + key);
         BigInteger number = new BigInteger(text.substring(HEX_PREFIX_LENGTH), HEX_RADIX);
         require(number.bitLength() <= bits, "quantity overflow: " + key);

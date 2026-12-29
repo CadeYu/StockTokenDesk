@@ -27,7 +27,6 @@ public final class PoolSyncCoordinator {
     private static final long BLOCK_RANGE_END_OFFSET = 1L;
     private static final int BLOCK_SEARCH_DIVISOR = 2;
     private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;
-    private static final int HEX_RADIX = 16;
     private static final String HEX_PREFIX = "0x";
     private final PoolSyncJobRepository jobs;
     private final PoolActivityRepository activity;
@@ -141,8 +140,7 @@ public final class PoolSyncCoordinator {
 
     private long headBlock() throws IOException {
         String value = rpc.call(MarketRpcMethods.ETH_BLOCK_NUMBER, MarketRpc.JSON.createArrayNode()).asText();
-        if (!value.matches(HEX_PREFIX + "(?:0|[1-9a-fA-F][0-9a-fA-F]*)")) throw new IOException("Invalid RPC block number");
-        return Long.parseLong(value.substring(HEX_PREFIX.length()), HEX_RADIX);
+        return MarketRpc.quantity(value, BLOCK_NUMBER_MAX_BITS);
     }
 
     private long firstScannableBlock() {
