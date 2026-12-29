@@ -81,8 +81,10 @@ class VerifiedRoutesTest {
         for (boolean buy : new boolean[]{true, false}) {
             RouterCall.Transaction v3 = RouterCall.swap(AnvilChain.LOCAL_ID, routes.get(0), buy, PAIR, "42", "3", 100);
             String in = buy ? V3Quoter.USDG : STOCK, out = buy ? STOCK : V3Quoter.USDG;
+            assertEquals(v3.to(), RouterCall.spender(routes.get(0).protocol()));
             assertTrue(v3.data().contains("04e45aaf%024x%s%024x%s%064x".formatted(0, in.substring(2), 0, out.substring(2), 500)));
             RouterCall.Transaction v4 = RouterCall.swap(AnvilChain.LOCAL_ID, routes.get(1), buy, PAIR, "42", "3", 100);
+            assertEquals(dev.stocktokendesk.market.quote.UniswapProtocol.PERMIT2_ADDRESS, RouterCall.spender(routes.get(1).protocol()));
             assertTrue(v4.data().contains(key + "%064x%064x%064x".formatted(buy ? 0 : 1, 42, 3)));
         }
     }

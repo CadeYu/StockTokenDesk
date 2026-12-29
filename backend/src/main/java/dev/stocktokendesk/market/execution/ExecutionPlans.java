@@ -12,7 +12,6 @@ import dev.stocktokendesk.market.quote.VerifiedRoute;
 
 import dev.stocktokendesk.market.quote.QuoteAnchor;
 import dev.stocktokendesk.market.quote.QuoteTerms;
-import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.QuoteServiceRegistry;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import dev.stocktokendesk.market.rpc.MarketRpc;
@@ -53,7 +52,7 @@ final class ExecutionPlans {
         }
         RouterCall.Transaction tx = RouterCall.swap(signingChain, route, r.direction == QuoteTerms.Direction.BUY, r.account, r.amountInRaw, quote.minimumOutRaw(), deadline);
         return new Plan(signingChain, r.account, r.account,
-                quote, deadline, maxBlockLag, ttlSeconds, route.protocol() == UniswapProtocol.V3 ? tx.to() : RouterCall.PERMIT2, tx);
+                quote, deadline, maxBlockLag, ttlSeconds, RouterCall.spender(route.protocol()), tx);
     }
 
     private static void validate(Request r) {

@@ -12,6 +12,8 @@ public enum UniswapProtocol {
             "0x8366a39cc670b4001a1121b8f6a443a643e40951",
             "0x0000000000000000000000000000000000000000");
 
+    public static final String PERMIT2_ADDRESS = "0x000000000022d473030f116ddee9f6b43ac78ba3";
+
     private final String wireName;
     private final String quoterAddress;
     private final String routerAddress;

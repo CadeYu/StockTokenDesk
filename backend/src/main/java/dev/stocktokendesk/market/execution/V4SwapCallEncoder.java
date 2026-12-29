@@ -25,6 +25,11 @@ final class V4SwapCallEncoder implements ProtocolSwapCallEncoder {
     }
 
     @Override
+    public String spender() {
+        return UniswapProtocol.PERMIT2_ADDRESS;
+    }
+
+    @Override
     public String encode(VerifiedRoute route, boolean buy, String account, BigInteger amount, BigInteger minimum,
             long deadline) {
         if (minimum.bitLength() > AbiIntegerLimits.UINT128_BITS) {

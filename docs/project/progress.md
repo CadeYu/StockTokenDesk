@@ -4319,3 +4319,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest test
 ```
+
+## F18.151 · 交易授权 spender 策略化（已完成，2026-12-29）
+
+将 v3 Router 和 v4 Permit2 的授权对象从 `ExecutionPlans` 的协议条件分支移入各自的 calldata 编码策略。`ProtocolSwapCallEncoder` 现在同时表达 Router 与 spender，`RouterCall` 统一解析，Permit2 地址集中在 `UniswapProtocol`，执行计划不再直接持有协议特例。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest test
+```

@@ -16,6 +16,11 @@ final class V3SwapCallEncoder implements ProtocolSwapCallEncoder {
     }
 
     @Override
+    public String spender() {
+        return router();
+    }
+
+    @Override
     public String encode(VerifiedRoute route, boolean buy, String account, BigInteger amount, BigInteger minimum,
             long deadline) {
         String input = route.input(buy).address();

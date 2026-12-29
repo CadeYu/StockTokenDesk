@@ -11,12 +11,16 @@ final class RouterCall {
     private static final Map<UniswapProtocol, ProtocolSwapCallEncoder> ENCODERS = Map.of(
             UniswapProtocol.V3, new V3SwapCallEncoder(),
             UniswapProtocol.V4, new V4SwapCallEncoder());
-    static final String PERMIT2 = "0x000000000022d473030f116ddee9f6b43ac78ba3";
-
     private RouterCall() {
     }
 
     record Transaction(String from, String to, String value, String data, String chainId) {
+    }
+
+    static String spender(UniswapProtocol protocol) {
+        ProtocolSwapCallEncoder encoder = ENCODERS.get(protocol);
+        if (encoder == null) throw new IllegalArgumentException("Unsupported swap protocol");
+        return encoder.spender();
     }
 
     static Transaction swap(int signingChain, VerifiedRoute route, boolean buy, String account, String raw,
