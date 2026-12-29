@@ -3587,3 +3587,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolSyncWorkerConcurrencyTest,PoolSyncCoordinatorTest,PoolSyncJobTest test
 ```
+
+## F18.107 · 池 Token 顺序规则下沉到 VerifiedRoute（已完成，2026-12-29）
+
+新增 `VerifiedRoute.settlementTokenIsToken0()`，将基于两个资产地址排序的 token0 规则放回已核验路由领域对象。`PoolSyncCoordinator` 不再复制地址比较逻辑，只消费路由计算结果。索引任务的 `settlementTokenIsToken0` 字段和解码行为没有变化。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=VerifiedRouteTest,PoolSyncCoordinatorTest,PoolSwapLogDecoderTest test
+```

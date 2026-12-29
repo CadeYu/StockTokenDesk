@@ -61,6 +61,7 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
     public QuoteTerms.Asset input(boolean buy) { return buy ? settlement : stock; }
     public QuoteTerms.Asset output(boolean buy) { return buy ? stock : settlement; }
     public boolean zeroForOne(boolean buy) { return input(buy).address().equals(currency0()); }
+    public boolean settlementTokenIsToken0() { return settlement.address().compareTo(stock.address()) < 0; }
     boolean quoteSupported() {
         return protocol == UniswapProtocol.V3 || (V4Quoter.HOOKS.equals(hooks) && feePips != V4_DYNAMIC_FEE);
     }

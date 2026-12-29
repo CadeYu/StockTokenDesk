@@ -71,7 +71,7 @@ public final class PoolSyncCoordinator {
                             ? PoolSyncJobType.BACKFILL
                             : PoolSyncJobType.INCREMENTAL;
                     jobs.enqueue(PoolSyncJob.pending(query.chainId(), PoolProtocol.from(route.protocol()), route.poolId(),
-                            route.stock().address(), settlementTokenIsToken0(route), jobType,
+                            route.stock().address(), route.settlementTokenIsToken0(), jobType,
                             INCREMENTAL_WINDOW_ANCHOR, INCREMENTAL_WINDOW_ANCHOR, start, end, now));
                     start = end + BLOCK_INCREMENT;
                 }
@@ -91,7 +91,7 @@ public final class PoolSyncCoordinator {
         while (current <= head) {
             long end = Math.min(head, current + maxBlockRange - BLOCK_RANGE_END_OFFSET);
             jobs.enqueue(PoolSyncJob.pending(chainId, PoolProtocol.from(route.protocol()), route.poolId(),
-                    route.stock().address(), settlementTokenIsToken0(route), PoolSyncJobType.RECENT,
+                    route.stock().address(), route.settlementTokenIsToken0(), PoolSyncJobType.RECENT,
                     windowStart, windowEnd, current, end, now));
             current = end + BLOCK_INCREMENT;
         }
@@ -138,10 +138,5 @@ public final class PoolSyncCoordinator {
     private long firstScannableBlock() {
         return cutoffBlock + BLOCK_INCREMENT;
     }
-
-    private static boolean settlementTokenIsToken0(VerifiedRoute route) {
-        return route.settlement().address().compareTo(route.stock().address()) < 0;
-    }
-
 
 }
