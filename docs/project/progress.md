@@ -6008,3 +6008,11 @@ mvn -f backend/pom.xml clean test '-Dtest=*Test,*IT'
 ```sh
 mvn -f backend/pom.xml -Dtest=PoolActivityWindowTest,PoolActivityServiceRecentCoverageTest,PoolActivityServiceChainTimeTest,PoolSyncCoordinatorTest test
 ```
+
+## F18.291 · 收敛索引任务成功状态语义（2026-12-29）
+
+为 `PoolSyncJobStatus` 增加 `isSuccessful()` 领域行为，池活动服务不再在两个位置直接比较 `SUCCEEDED` 枚举值。重试、失败和覆盖判断的结果保持不变，调用方表达的是“任务是否成功完成”而不是依赖具体枚举实现。新增状态行为测试。
+
+```sh
+mvn -f backend/pom.xml -Dtest=PoolSyncJobTest,PoolActivityServiceRecentCoverageTest test
+```

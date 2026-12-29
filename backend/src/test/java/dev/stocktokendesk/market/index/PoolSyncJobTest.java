@@ -1,6 +1,8 @@
 package dev.stocktokendesk.market.index;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.time.Instant;
@@ -12,6 +14,12 @@ class PoolSyncJobTest {
         assertEquals(true, PoolSyncJobType.BACKFILL.persistsCheckpoint());
         assertEquals(false, PoolSyncJobType.RECENT.persistsCheckpoint());
         assertEquals(true, PoolSyncJobType.INCREMENTAL.persistsCheckpoint());
+    }
+
+    @Test
+    void exposesSuccessfulCompletionAsDomainBehavior() {
+        assertTrue(PoolSyncJobStatus.SUCCEEDED.isSuccessful());
+        assertFalse(PoolSyncJobStatus.RETRY_WAIT.isSuccessful());
     }
 
     @Test

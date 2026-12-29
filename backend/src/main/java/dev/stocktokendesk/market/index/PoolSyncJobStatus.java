@@ -7,6 +7,10 @@ public enum PoolSyncJobStatus {
     SUCCEEDED,
     FAILED;
 
+    public boolean isSuccessful() {
+        return this == SUCCEEDED;
+    }
+
     static PoolSyncJobStatus afterFailure(int attempt, int maxRetries) {
         if (attempt < PoolIndexerDefaults.MIN_RETRY_COUNT
                 || maxRetries < PoolIndexerDefaults.MIN_RETRY_COUNT) {
