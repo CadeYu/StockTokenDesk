@@ -3863,3 +3863,20 @@ mvn -q -Dtest=QuoteRoutesControllerTest,MainnetExecutionControllerTest test
 ```
 
 `PoolScannerIT` 需要 `CATALOG_TEST_SERVER_URL` 指向隔离 MySQL；本轮数据库集成测试因缺少该环境变量未执行成功。
+
+## F18.123 · uint256 十进制边界归属 ABI 限制（已完成，2026-12-29）
+
+将 API 请求日志中的 `78` 位整数输入上限归入 `AbiIntegerLimits.UINT256_MAX_DECIMAL_DIGITS`，删除 `RequestFields` 私有重复常量。该值表达的是 EVM `uint256` 的十进制表示边界，不再由日志格式模块单独解释；请求字段的脱敏行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=RequestFieldsTest,QuoteTermsTest,V3QuoteControllerTest,V4QuoteControllerTest test
+```

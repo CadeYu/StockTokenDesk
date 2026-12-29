@@ -1,6 +1,7 @@
 package dev.stocktokendesk.api;
 
 import dev.stocktokendesk.chain.AbiHexFormat;
+import dev.stocktokendesk.chain.AbiIntegerLimits;
 import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,14 +22,13 @@ final class RequestFields {
     private static final int TICKER_MAX_SUFFIX_LENGTH = 9;
     private static final int TIME_MIN_LENGTH = 10;
     private static final int TIME_MAX_LENGTH = 35;
-    private static final int INTEGER_MAX_DIGITS = 78;
     private static final Pattern TICKER = Pattern.compile("[A-Z][A-Z0-9.-]{0," + TICKER_MAX_SUFFIX_LENGTH + "}");
     private static final Pattern ADDRESS = Pattern.compile(EvmAddressFormat.PREFIX + "[0-9a-fA-F]{"
             + EvmAddressFormat.ADDRESS_HEX_LENGTH + "}([0-9a-fA-F]{" + AbiHexFormat.ADDRESS_PADDING_HEX_LENGTH + "})?");
     private static final Pattern DIRECTION = Pattern.compile("BUY|SELL");
     private static final Pattern TIME = Pattern.compile("[0-9T:.+Z-]{" + TIME_MIN_LENGTH + "," + TIME_MAX_LENGTH + "}");
     private static final Pattern DECIMAL = Pattern.compile("[0-9]+(\\.[0-9]+)?");
-    private static final Pattern INTEGER = Pattern.compile("[0-9]{1," + INTEGER_MAX_DIGITS + "}");
+    private static final Pattern INTEGER = Pattern.compile("[0-9]{1," + AbiIntegerLimits.UINT256_MAX_DECIMAL_DIGITS + "}");
     private static final String Q_FIELD = "q";
     private static final String PROTOCOL_FIELD = "protocol";
     private static final String POOL_FIELD = "pool";
