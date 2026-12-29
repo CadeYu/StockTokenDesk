@@ -2,6 +2,7 @@ package dev.stocktokendesk.market.quote;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.chain.EvmAddressFormat;
 import java.util.regex.Pattern;
 
@@ -35,7 +36,7 @@ public enum UniswapProtocol {
 
     private enum PoolIdentityLength {
         V3(EvmAddressFormat.ADDRESS_HEX_LENGTH),
-        V4(64);
+        V4(AbiHexFormat.WORD_HEX_LENGTH);
 
         private final int hexDigits;
 

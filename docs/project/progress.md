@@ -3138,3 +3138,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.76 · v4 Pool ID 长度复用 ABI word 定义（已完成，2026-12-29）
+
+将 `UniswapProtocol` 的 v4 pool id 长度从裸 `64` 改为 `AbiHexFormat.WORD_HEX_LENGTH`。v3 地址宽度和 v4 pool id 宽度仍然保持不同，但两者的来源现在分别对应 EVM 地址和 ABI word 语义。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
