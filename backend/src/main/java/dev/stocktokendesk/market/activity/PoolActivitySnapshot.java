@@ -25,9 +25,9 @@ import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
 final class PoolActivitySnapshot {
-    static final int HOURS_PER_DAY = 24;
-    static final int HOURS_PER_WEEK = 7 * HOURS_PER_DAY;
-    static final int HOUR_SECONDS = 3600;
+    static final int HOURS_PER_DAY = PoolActivityWindow.DAY.hours();
+    static final int HOURS_PER_WEEK = PoolActivityWindow.WEEK.hours();
+    static final int HOUR_SECONDS = PoolActivityWindow.hourSeconds();
     static final Duration STALE_AFTER = Duration.ofHours(2);
     static final String SOURCE = PoolActivitySource.STATIC_SNAPSHOT.key();
     private static final JsonMapper JSON = JsonMapper.builder().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)

@@ -3017,3 +3017,14 @@ mv "$TEST_ROOT/backend/src/test/java/dev/stocktokendesk/catalog/AssetHomepageFun
 cd "$TEST_ROOT/backend"
 mvn -q -Dtest=PoolSyncCoordinatorTest,PoolActivityServiceRecentCoverageTest,PoolActivityAdapterTest,PoolActivitySnapshotTest test
 ```
+
+## F18.65 · 活动窗口持续时间单一来源（已完成，2026-12-29）
+
+将 `24h`、`7d` 和小时桶秒数的定义收敛到 `PoolActivityWindow`。静态快照和活动服务不再各自维护 `24`、`7 * 24` 和 `3600`，窗口持续时间由枚举统一提供，避免窗口标签、查询时长和快照桶数发生漂移。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```

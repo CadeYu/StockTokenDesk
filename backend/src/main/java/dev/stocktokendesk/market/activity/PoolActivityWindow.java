@@ -6,15 +6,17 @@ import java.time.Duration;
  * Supported activity windows and their public labels.
  */
 enum PoolActivityWindow {
-    DAY("24h", 24),
-    WEEK("7d", 7 * 24);
+    DAY("24h", Duration.ofDays(1)),
+    WEEK("7d", Duration.ofDays(7));
+
+    private static final int HOUR_SECONDS = Math.toIntExact(Duration.ofHours(1).getSeconds());
 
     private final String label;
-    private final int hours;
+    private final Duration duration;
 
-    PoolActivityWindow(String label, int hours) {
+    PoolActivityWindow(String label, Duration duration) {
         this.label = label;
-        this.hours = hours;
+        this.duration = duration;
     }
 
     static PoolActivityWindow parse(String value) {
@@ -26,15 +28,19 @@ enum PoolActivityWindow {
         throw new IllegalArgumentException("Unsupported activity window: " + value);
     }
 
+    static int hourSeconds() {
+        return HOUR_SECONDS;
+    }
+
     String label() {
         return label;
     }
 
     int hours() {
-        return hours;
+        return Math.toIntExact(duration.toHours());
     }
 
     Duration duration() {
-        return Duration.ofHours(hours);
+        return duration;
     }
 }
