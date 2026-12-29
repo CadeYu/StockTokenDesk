@@ -43,7 +43,7 @@ final class ExecutionPlans {
         long deadline;
         try {
             JsonNode block = rpc.call(RPC_GET_BLOCK_METHOD,
-                    MarketRpc.JSON.createArrayNode().add(quantityHex(quote.blockNumber())).add(false));
+                    MarketRpc.JSON.createArrayNode().add(MarketRpc.quantity(quote.blockNumber())).add(false));
             if (!quote.blockHash().equalsIgnoreCase(MarketRpc.hash(block, MarketRpcFields.BLOCK_HEADER_HASH))) {
                 throw new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.QUOTE_BLOCK_CHANGED.value(), "Quote block changed",
                         "execution.anchor.hash_mismatch", null);
@@ -67,7 +67,4 @@ final class ExecutionPlans {
 
     private static ResponseStatusException invalid() { return new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_EXECUTION_REQUEST.value(), "Invalid execution plan request", "execution.request.invalid", null); }
 
-    private static String quantityHex(long value) {
-        return EvmAddressFormat.PREFIX + Long.toHexString(value);
-    }
 }

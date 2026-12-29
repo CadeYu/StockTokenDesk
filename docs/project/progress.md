@@ -4234,3 +4234,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=VerifiedRoutesTest,QuoteRoutesControllerTest,V3QuoterTest,V4QuoterTest test
 ```
+
+## F18.146 · 执行锚点复用 RPC 数量编码（已完成，2026-12-29）
+
+`ExecutionPlans` 删除重复的 `quantityHex`，执行锚点查询直接复用 `MarketRpc.quantity`。区块高度的编码和非负校验现在来自同一处，避免执行路径绕过 RPC 数量边界规则。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=MainnetExecutionControllerTest,QuoteRoutesControllerTest test
+```
