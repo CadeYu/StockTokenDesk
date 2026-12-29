@@ -1,7 +1,6 @@
 package dev.stocktokendesk.chain;
 
 public final class TokenAddressFormat {
-    private static final String INVALID_TOKEN_ADDRESS = "Invalid token address";
 
     private TokenAddressFormat() {
     }
@@ -12,7 +11,7 @@ public final class TokenAddressFormat {
 
     public static String normalize(String value) {
         if (!isAddress(value)) {
-            throw new IllegalArgumentException(INVALID_TOKEN_ADDRESS);
+            throw new IllegalArgumentException(ChainFormatMessages.INVALID_TOKEN_ADDRESS);
         }
         return EvmAddressFormat.normalize(value);
     }

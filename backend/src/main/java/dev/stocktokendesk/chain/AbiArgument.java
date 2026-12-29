@@ -9,7 +9,7 @@ public final class AbiArgument {
 
     private AbiArgument(String encoded, boolean dynamic) {
         if (encoded.length() % AbiHexFormat.WORD_HEX_LENGTH != 0) {
-            throw new IllegalArgumentException("Unaligned ABI argument");
+            throw new IllegalArgumentException(ChainFormatMessages.UNALIGNED_ABI_ARGUMENT);
         }
         this.encoded = encoded;
         this.dynamic = dynamic;
@@ -57,7 +57,7 @@ public final class AbiArgument {
 
     private static int byteLength(CharSequence hex) {
         if (hex.length() % AbiHexFormat.BYTE_HEX_LENGTH != 0) {
-            throw new IllegalArgumentException("Incomplete ABI byte");
+            throw new IllegalArgumentException(ChainFormatMessages.INCOMPLETE_ABI_BYTE);
         }
         return hex.length() / AbiHexFormat.BYTE_HEX_LENGTH;
     }
@@ -76,7 +76,7 @@ public final class AbiArgument {
 
     public static AbiArgument word(BigInteger value) {
         if (value.signum() < 0 || value.bitLength() > AbiHexFormat.WORD_BYTES * Byte.SIZE) {
-            throw new IllegalArgumentException("Expected an unsigned ABI word");
+            throw new IllegalArgumentException(ChainFormatMessages.UNSIGNED_ABI_WORD_REQUIRED);
         }
         return fixed(AbiHexFormat.word(value));
     }

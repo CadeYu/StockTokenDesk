@@ -6083,3 +6083,7 @@ mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ## F18.302 · 集中 v3/v4 Quoter 输入边界语义（2026-12-29）
 
 `V3Quoter` 与 `V4Quoter` 的协议输入数量校验文案统一收敛到 `QuoteMessages`，仍由各自 Quoter 负责协议范围校验，没有改变报价计算或错误类型。
+
+## F18.303 · 集中 EVM/ABI 格式校验语义（2026-12-29）
+
+`EvmAddressFormat`、`EvmQuantityFormat`、`TokenAddressFormat` 和 `AbiArgument` 的基础格式错误统一收敛到 `ChainFormatMessages`。地址归一化、数量编码和 ABI 对齐/范围校验行为保持不变。

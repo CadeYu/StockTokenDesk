@@ -32,7 +32,7 @@ public final class EvmAddressFormat {
 
     public static String normalize(String value) {
         if (!isAddress(value)) {
-            throw new IllegalArgumentException("Invalid EVM address");
+            throw new IllegalArgumentException(ChainFormatMessages.INVALID_EVM_ADDRESS);
         }
         return value.toLowerCase(Locale.ROOT);
     }

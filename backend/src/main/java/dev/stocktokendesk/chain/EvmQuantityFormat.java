@@ -8,7 +8,7 @@ public final class EvmQuantityFormat {
 
     public static String encode(long value) {
         if (value < 0) {
-            throw new IllegalArgumentException("EVM quantity must not be negative");
+            throw new IllegalArgumentException(ChainFormatMessages.NEGATIVE_EVM_QUANTITY);
         }
         return EvmAddressFormat.PREFIX + Long.toHexString(value);
     }
