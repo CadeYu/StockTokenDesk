@@ -3204,3 +3204,15 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.82 · RHJ 快照格式复用链上宽度定义（已完成，2026-12-29）
+
+将 RHJ reconciliation 快照读取器中的合约地址宽度、`uid` ABI word 宽度和十六进制前缀迁移到 `EvmAddressFormat` 与 `AbiHexFormat`，并为快照 schema 版本增加具名常量。目录文件校验不再重复维护 `40`、`64` 和 `0x` 等格式值。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+mvn -q -Dtest=CliDiagnosticsTest test
+git diff --check
+```

@@ -1,5 +1,7 @@
 package dev.stocktokendesk.catalog;
 
+import dev.stocktokendesk.chain.AbiHexFormat;
+import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.cli.CliDiagnostics;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
@@ -16,6 +18,7 @@ import java.util.Locale;
 
 /** Local reader for the versioned address reconciliation research fixture. */
 public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
+    private static final int SNAPSHOT_SCHEMA_VERSION = 1;
     public record Token(int chainId, String contractAddress, String rhjUid, String ticker, String tokenName) {}
 
     public RhjSnapshot {
@@ -27,7 +30,7 @@ public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
                 DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
         JsonNode root = mapper.readTree(file.toFile());
         require(root != null && root.isObject(), "Expected a reconciliation snapshot");
-        require(integer(root, "schemaVersion") == 1, "Unsupported reconciliation schema");
+        require(integer(root, "schemaVersion") == SNAPSHOT_SCHEMA_VERSION, "Unsupported reconciliation schema");
         int chain = integer(root, "chainId");
         require(chain == MAINNET_ID, "Unexpected snapshot chain");
         LocalDate date = LocalDate.parse(text(root, "snapshotDate"));
@@ -38,9 +41,9 @@ public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
             require(rows.isArray(), "Missing group: " + group);
             for (JsonNode row : rows) {
                 require(integer(row, "chainId") == chain, "Unexpected token chain");
-                String address = hex(row, "contractAddress", 40);
+                String address = hex(row, "contractAddress", EvmAddressFormat.ADDRESS_HEX_LENGTH);
                 require(addresses.add(address), "Duplicate token address: " + address);
-                tokens.add(new Token(chain, address, hex(row, "rhjUid", 64), text(row, "ticker"), text(row, "tokenName")));
+                tokens.add(new Token(chain, address, hex(row, "rhjUid", AbiHexFormat.WORD_HEX_LENGTH), text(row, "ticker"), text(row, "tokenName")));
             }
         }
         require(tokens.size() == integer(root.path("counts"), "rhjDirectory"), "RHJ record count mismatch");
@@ -49,7 +52,7 @@ public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
 
     private static String hex(JsonNode row, String name, int length) {
         String value = text(row, name);
-        require(value.matches("0x[0-9a-fA-F]{" + length + "}"), "Invalid " + name);
+        require(value.matches(EvmAddressFormat.PREFIX + "[0-9a-fA-F]{" + length + "}"), "Invalid " + name);
         return value.toLowerCase(Locale.ROOT);
     }
 
