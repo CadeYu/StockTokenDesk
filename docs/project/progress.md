@@ -5123,3 +5123,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.214 · SEC CIK HTTP 路径契约共享化（已完成，2026-12-29）
+
+将 SEC submissions 与 Company Facts 客户端共用的 `/CIK` 路径前缀和 `.json` 后缀集中到 `SecHttpDefaults`。两个 HTTP 适配器现在使用同一份外部契约，URL 生成结果保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

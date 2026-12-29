@@ -10,8 +10,6 @@ import org.springframework.http.HttpStatus;
 
 final class SecCompanyFactsClient {
     private static final String FACTS_FIELD = "facts";
-    private static final String CIK_PATH_PREFIX = "/CIK";
-
     private final SecCompanyFactsHttpClient client;
     private final ObjectMapper objectMapper;
     private final URI baseUri;
@@ -30,7 +28,8 @@ final class SecCompanyFactsClient {
     }
 
     JsonNode fetch(String cik) throws IOException {
-        URI endpoint = URI.create(baseUri.toString().replaceAll("/$", "") + CIK_PATH_PREFIX + cik + ".json");
+        URI endpoint = URI.create(baseUri.toString().replaceAll("/$", "")
+                + SecHttpDefaults.CIK_PATH_PREFIX + cik + SecHttpDefaults.JSON_PATH_SUFFIX);
         byte[] response;
         try {
             response = ProviderHttp.await(client.companyFacts(endpoint), SecHttpDefaults.STANDARD_REQUEST_TIMEOUT);
