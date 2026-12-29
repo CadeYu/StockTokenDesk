@@ -5596,3 +5596,15 @@ mvn -q -f backend/pom.xml -Dtest=ProviderHttpTest test
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.255 · 应用诊断包前缀集中化（已完成，2026-12-29）
+
+新增 `ApplicationIdentity`，统一 CLI 和 HTTP 异常诊断用于识别业务栈帧的应用包前缀。诊断输出格式与安全过滤行为保持不变，应用包名不再在两个错误处理入口中重复维护。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=CliDiagnosticsTest,ApiErrorsTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

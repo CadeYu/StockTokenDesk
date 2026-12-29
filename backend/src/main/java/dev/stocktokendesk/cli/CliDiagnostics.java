@@ -1,5 +1,6 @@
 package dev.stocktokendesk.cli;
 
+import dev.stocktokendesk.ApplicationIdentity;
 import dev.stocktokendesk.SqlStateFormat;
 import java.sql.SQLException;
 
@@ -25,7 +26,7 @@ public final class CliDiagnostics {
             }
             String location = "";
             for (StackTraceElement frame : failure.getStackTrace()) {
-                if (frame.getClassName().startsWith("dev.stocktokendesk.")) {
+                if (frame.getClassName().startsWith(ApplicationIdentity.BASE_PACKAGE_PREFIX)) {
                     location = " at " + frame.getClassName() + "." + frame.getMethodName() + ":" + frame.getLineNumber();
                     break;
                 }

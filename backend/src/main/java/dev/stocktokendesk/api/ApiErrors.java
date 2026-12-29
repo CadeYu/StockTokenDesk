@@ -1,5 +1,6 @@
 package dev.stocktokendesk.api;
 
+import dev.stocktokendesk.ApplicationIdentity;
 import dev.stocktokendesk.SqlStateFormat;
 import jakarta.servlet.http.HttpServletRequest;
 import java.sql.SQLException;
@@ -77,7 +78,7 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
         StringBuilder frames = new StringBuilder();
         int appended = 0;
         for (StackTraceElement frame : ex.getStackTrace()) {
-            if (!frame.getClassName().startsWith("dev.stocktokendesk.")) {
+            if (!frame.getClassName().startsWith(ApplicationIdentity.BASE_PACKAGE_PREFIX)) {
                 continue;
             }
             if (appended > 0) {
