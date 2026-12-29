@@ -4652,3 +4652,17 @@ mvn -q -Dtest=PoolSyncJobTest,PoolSyncWorkerConcurrencyTest -Dsurefire.failIfNoS
 ```
 
 聚焦测试在隔离副本中执行，以排除工作区已有资产首页测试编译错误。
+
+## F18.172 · 索引失败重试决策值对象化（已完成，2026-12-29）
+
+新增 `PoolSyncFailure` 不可变值对象，统一表达任务失败后的状态、尝试次数和下一次执行时间。`PoolSyncWorker` 不再分别计算重试状态和调度时间，只负责调用失败策略并持久化结果；重试规则集中在领域边界，便于后续替换退避策略而不扩散到 Worker。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+mvn -q -Dtest=PoolSyncJobTest,PoolSyncWorkerConcurrencyTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+聚焦测试在隔离副本中执行，以排除工作区已有资产首页测试编译错误。

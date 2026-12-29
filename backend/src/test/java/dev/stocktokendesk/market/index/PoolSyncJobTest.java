@@ -31,6 +31,20 @@ class PoolSyncJobTest {
     }
 
     @Test
+    void failureDecisionCombinesRetryStateAndSchedule() {
+        Instant failedAt = Instant.parse("2026-12-29T12:00:00Z");
+        PoolSyncJob job = new PoolSyncJob(1, 4663, PoolProtocol.V3, "pool", "token", true,
+                PoolSyncJobType.RECENT, Instant.EPOCH, Instant.EPOCH, 10, 20, PoolSyncJobStatus.RETRY_WAIT,
+                4, Instant.EPOCH, "owner", Instant.EPOCH, "failure");
+
+        PoolSyncFailure failure = PoolSyncFailure.from(job, failedAt, 5, java.time.Duration.ofSeconds(30));
+
+        assertEquals(PoolSyncJobStatus.FAILED, failure.status());
+        assertEquals(5, failure.attemptCount());
+        assertEquals(failedAt.plusSeconds(30), failure.nextAttemptAt());
+    }
+
+    @Test
     void nextAttemptCountAdvancesTheJobRetrySequence() {
         PoolSyncJob job = new PoolSyncJob(1, 4663, PoolProtocol.V3, "pool", "token", true,
                 PoolSyncJobType.RECENT, Instant.EPOCH, Instant.EPOCH, 10, 20, PoolSyncJobStatus.RETRY_WAIT,
