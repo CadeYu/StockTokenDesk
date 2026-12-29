@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.api.ApiMessages;
 import dev.stocktokendesk.chain.ChainIdFormat;
 
 import dev.stocktokendesk.api.ApiErrorCode;
@@ -31,7 +32,7 @@ public final class QuoteRoutesService {
 
     Routes routes(int chainId, String address) {
         if (!ChainIdFormat.isValid(chainId) || !MarketIdentity.isTokenAddress(address)) {
-            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_TOKEN.value(), "Invalid token identity", "route.token.invalid", null);
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_TOKEN.value(), ApiMessages.INVALID_TOKEN_IDENTITY, "route.token.invalid", null);
         }
         List<VerifiedRoute> matches = VerifiedRoutes.REGISTRY.forStock(chainId, address);
         VerifiedRoutes.Metadata cutoff = chainId == MAINNET_ID ? VerifiedRoutes.metadata() : null;

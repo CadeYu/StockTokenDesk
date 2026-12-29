@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.event;
 
+import dev.stocktokendesk.api.ApiMessages;
 import dev.stocktokendesk.chain.ChainIdFormat;
 
 import dev.stocktokendesk.market.MarketIdentity;
@@ -22,7 +23,7 @@ final class MarketEventController {
     @GetMapping("/api/chains/{chainId}/tokens/{address}/events")
     List<MarketEventService.Event> events(@PathVariable("chainId") int chainId, @PathVariable("address") String address) throws SQLException {
         if (!ChainIdFormat.isValid(chainId) || !MarketIdentity.isTokenAddress(address)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ApiMessages.INVALID_TOKEN_IDENTITY);
         }
         return service.find(chainId, address);
     }

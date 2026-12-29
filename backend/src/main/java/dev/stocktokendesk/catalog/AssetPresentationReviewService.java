@@ -1,5 +1,6 @@
 package dev.stocktokendesk.catalog;
 
+import dev.stocktokendesk.api.ApiMessages;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Clock;
@@ -140,7 +141,7 @@ final class AssetPresentationReviewService {
 
     private static String normalizeAddress(String address) {
         if (!CatalogIdentity.isTokenAddress(address)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ApiMessages.INVALID_TOKEN_IDENTITY);
         }
         return address.toLowerCase(Locale.ROOT);
     }

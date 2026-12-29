@@ -5431,3 +5431,14 @@ CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' 
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.241 · Token identity API 文案集中化（已完成，2026-12-29）
+
+新增 `ApiMessages`，集中维护跨目录、市场事件和报价路由共用的 `Invalid token identity` API 文案。各调用方继续保留原有的 HTTP 状态、API error code 和 diagnostic，不改变外部错误契约；重复文案不再散落在不同模块的方法体中。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

@@ -1,5 +1,6 @@
 package dev.stocktokendesk.catalog;
 
+import dev.stocktokendesk.api.ApiMessages;
 import dev.stocktokendesk.chain.ChainIdFormat;
 
 import java.sql.SQLException;
@@ -72,7 +73,7 @@ final class CatalogController {
 
     private static void validateIdentity(int chainId, String address) {
         if (!ChainIdFormat.isValid(chainId) || !CatalogIdentity.isTokenAddress(address)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token identity");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ApiMessages.INVALID_TOKEN_IDENTITY);
         }
     }
 
