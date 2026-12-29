@@ -13,8 +13,6 @@ import java.util.Locale;
 import org.springframework.web.reactive.function.client.WebClient;
 
 final class SecMutualFundReferenceApiClient implements SecMutualFundReferenceClient {
-    private static final Duration MUTUAL_FUND_REQUEST_TIMEOUT = Duration.ofSeconds(30);
-    private static final int MUTUAL_FUND_MAX_RESPONSE_BYTES = 32 * 1024 * 1024;
     private final SecMutualFundReferenceHttpClient client;
     private final ObjectMapper objectMapper;
     private final URI endpoint;
@@ -32,13 +30,13 @@ final class SecMutualFundReferenceApiClient implements SecMutualFundReferenceCli
                                                   URI endpoint) {
         SecMutualFundReferenceHttpClient client = ProviderHttp.create(
                 SecMutualFundReferenceHttpClient.class, builder, SecHttpDefaults.STANDARD_CONNECT_TIMEOUT,
-                MUTUAL_FUND_MAX_RESPONSE_BYTES);
+                SecHttpDefaults.REFERENCE_DIRECTORY_MAX_RESPONSE_BYTES);
         return new SecMutualFundReferenceApiClient(client, objectMapper, endpoint);
     }
 
     @Override
     public List<SecMutualFundReference> fetch() throws IOException {
-        byte[] response = ProviderHttp.await(client.mutualFunds(endpoint), MUTUAL_FUND_REQUEST_TIMEOUT);
+        byte[] response = ProviderHttp.await(client.mutualFunds(endpoint), SecHttpDefaults.REFERENCE_DIRECTORY_REQUEST_TIMEOUT);
         try {
             JsonNode root = objectMapper.readTree(response);
             JsonNode data = root == null ? null : root.path("data");
