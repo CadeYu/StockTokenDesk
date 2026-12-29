@@ -20,4 +20,14 @@ public record PoolSyncJob(
         String leaseOwner,
         Instant leaseUntil,
         String lastError) {
+    private static final long UNASSIGNED_ID = 0L;
+    private static final int INITIAL_ATTEMPT_COUNT = 0;
+
+    static PoolSyncJob pending(int chainId, PoolProtocol protocol, String poolId, String tokenAddress,
+            boolean settlementTokenIsToken0, PoolSyncJobType jobType, Instant windowStart, Instant windowEnd,
+            long fromBlock, long toBlock, Instant createdAt) {
+        return new PoolSyncJob(UNASSIGNED_ID, chainId, protocol, poolId, tokenAddress, settlementTokenIsToken0,
+                jobType, windowStart, windowEnd, fromBlock, toBlock, PoolSyncJobStatus.PENDING,
+                INITIAL_ATTEMPT_COUNT, createdAt, null, null, null);
+    }
 }

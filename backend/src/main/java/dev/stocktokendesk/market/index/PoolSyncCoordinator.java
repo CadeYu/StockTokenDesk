@@ -21,8 +21,6 @@ import org.slf4j.LoggerFactory;
 
 public final class PoolSyncCoordinator {
     private static final Logger LOGGER = LoggerFactory.getLogger(PoolSyncCoordinator.class);
-    private static final long NEW_JOB_ID = 0L;
-    private static final int INITIAL_ATTEMPT_COUNT = 0;
     private static final long BLOCK_INCREMENT = 1L;
     private static final long BLOCK_RANGE_END_OFFSET = 1L;
     private static final int BLOCK_SEARCH_DIVISOR = 2;
@@ -72,11 +70,9 @@ public final class PoolSyncCoordinator {
                     PoolSyncJobType jobType = start == firstScannableBlock()
                             ? PoolSyncJobType.BACKFILL
                             : PoolSyncJobType.INCREMENTAL;
-                    jobs.enqueue(new PoolSyncJob(NEW_JOB_ID, query.chainId(), PoolProtocol.from(route.protocol()), route.poolId(),
-                            route.stock().address(), settlementTokenIsToken0(route),
-                            jobType,
-                            INCREMENTAL_WINDOW_ANCHOR, INCREMENTAL_WINDOW_ANCHOR, start, end,
-                            PoolSyncJobStatus.PENDING, INITIAL_ATTEMPT_COUNT, now, null, null, null));
+                    jobs.enqueue(PoolSyncJob.pending(query.chainId(), PoolProtocol.from(route.protocol()), route.poolId(),
+                            route.stock().address(), settlementTokenIsToken0(route), jobType,
+                            INCREMENTAL_WINDOW_ANCHOR, INCREMENTAL_WINDOW_ANCHOR, start, end, now));
                     start = end + BLOCK_INCREMENT;
                 }
                 enqueueRecent(route, query.chainId(), Math.max(firstScannableBlock(), recentStart), head,
@@ -94,10 +90,9 @@ public final class PoolSyncCoordinator {
         long current = start;
         while (current <= head) {
             long end = Math.min(head, current + maxBlockRange - BLOCK_RANGE_END_OFFSET);
-            jobs.enqueue(new PoolSyncJob(NEW_JOB_ID, chainId, PoolProtocol.from(route.protocol()), route.poolId(),
-                    route.stock().address(), settlementTokenIsToken0(route),
-                    PoolSyncJobType.RECENT, windowStart, windowEnd, current, end,
-                    PoolSyncJobStatus.PENDING, INITIAL_ATTEMPT_COUNT, now, null, null, null));
+            jobs.enqueue(PoolSyncJob.pending(chainId, PoolProtocol.from(route.protocol()), route.poolId(),
+                    route.stock().address(), settlementTokenIsToken0(route), PoolSyncJobType.RECENT,
+                    windowStart, windowEnd, current, end, now));
             current = end + BLOCK_INCREMENT;
         }
     }

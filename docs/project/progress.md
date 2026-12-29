@@ -3553,3 +3553,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=RequestFieldsTest test
 ```
+
+## F18.105 · 索引任务初始状态领域工厂化（已完成，2026-12-29）
+
+新增 `PoolSyncJob.pending(...)` 领域工厂，将未分配任务 ID、初始尝试次数、`PENDING` 状态和空租约等任务创建规则收敛到任务对象内部。`PoolSyncCoordinator` 只负责提供业务调度参数，不再直接拼装持久化生命周期字段。数据库结构、任务去重键和索引行为没有变化。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolSyncJobTest,PoolSyncCoordinatorTest,PoolSyncWorkerConcurrencyTest test
+```
