@@ -7,7 +7,6 @@ import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 import com.fasterxml.jackson.databind.JsonNode;
 import dev.stocktokendesk.market.activity.PoolActivityQuery;
 import dev.stocktokendesk.market.activity.PoolActivityWindow;
-import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import dev.stocktokendesk.market.rpc.MarketRpc;
@@ -73,7 +72,7 @@ public final class PoolSyncCoordinator {
                     PoolSyncJobType jobType = start == firstScannableBlock()
                             ? PoolSyncJobType.BACKFILL
                             : PoolSyncJobType.INCREMENTAL;
-                    jobs.enqueue(new PoolSyncJob(NEW_JOB_ID, query.chainId(), toProtocol(route.protocol()), route.poolId(),
+                    jobs.enqueue(new PoolSyncJob(NEW_JOB_ID, query.chainId(), PoolProtocol.from(route.protocol()), route.poolId(),
                             route.stock().address(), settlementTokenIsToken0(route),
                             jobType,
                             INCREMENTAL_WINDOW_ANCHOR, INCREMENTAL_WINDOW_ANCHOR, start, end,
@@ -95,7 +94,7 @@ public final class PoolSyncCoordinator {
         long current = start;
         while (current <= head) {
             long end = Math.min(head, current + maxBlockRange - BLOCK_RANGE_END_OFFSET);
-            jobs.enqueue(new PoolSyncJob(NEW_JOB_ID, chainId, toProtocol(route.protocol()), route.poolId(),
+            jobs.enqueue(new PoolSyncJob(NEW_JOB_ID, chainId, PoolProtocol.from(route.protocol()), route.poolId(),
                     route.stock().address(), settlementTokenIsToken0(route),
                     PoolSyncJobType.RECENT, windowStart, windowEnd, current, end,
                     PoolSyncJobStatus.PENDING, INITIAL_ATTEMPT_COUNT, now, null, null, null));
@@ -149,7 +148,5 @@ public final class PoolSyncCoordinator {
         return route.settlement().address().compareTo(route.stock().address()) < 0;
     }
 
-    private static PoolProtocol toProtocol(UniswapProtocol protocol) {
-        return protocol == UniswapProtocol.V3 ? PoolProtocol.V3 : PoolProtocol.V4;
-    }
+
 }

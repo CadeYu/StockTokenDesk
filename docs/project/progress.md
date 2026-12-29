@@ -3517,3 +3517,22 @@ git diff --check
 ```sh
 mvn -q -Dtest=UniswapProtocolTest,PoolIdentityTest,VerifiedRoutesTest,V3QuoteControllerTest,V4QuoteControllerTest test
 ```
+
+## F18.103 · 索引协议映射下沉到 PoolProtocol（已完成，2026-12-29）
+
+将 `UniswapProtocol` 到 `PoolProtocol` 的 v3/v4 映射从 `PoolSyncCoordinator` 的条件表达式下沉到 `PoolProtocol.from`。协调器现在只编排任务，不再维护协议转换规则。
+
+映射对空值显式失败，新增测试覆盖 v3、v4 和空协议输入。索引任务中的协议字段没有变化。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolProtocolTest,PoolSyncCoordinatorTest,PoolSyncWorkerConcurrencyTest test
+```
