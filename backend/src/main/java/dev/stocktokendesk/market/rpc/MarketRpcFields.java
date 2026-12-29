@@ -1,6 +1,14 @@
 package dev.stocktokendesk.market.rpc;
 
 public final class MarketRpcFields {
+    public static final String JSON_RPC_VERSION = "jsonrpc";
+    public static final String JSON_RPC_ID = "id";
+    public static final String JSON_RPC_METHOD = "method";
+    public static final String JSON_RPC_PARAMS = "params";
+    public static final String JSON_RPC_RESULT = "result";
+    public static final String JSON_RPC_ERROR = "error";
+    public static final String ERROR_CODE = "code";
+    public static final String ERROR_MESSAGE = "message";
     public static final String FROM_BLOCK = "fromBlock";
     public static final String TO_BLOCK = "toBlock";
     public static final String ADDRESS = "address";

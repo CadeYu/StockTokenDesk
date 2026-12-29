@@ -2824,3 +2824,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,PoolSyncCoordinatorTest test
 ```
+
+## F18.49 · JSON-RPC envelope 字段集中化（已完成，2026-12-29）
+
+将 JSON-RPC envelope 的 `jsonrpc`、`id`、`method`、`params`、`result`、`error` 以及错误对象的 `code`、`message` 收敛到 `MarketRpcFields`。`MarketRpc` 不再重复维护协议字段名。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,ProviderHttpTest,PoolRpcTest test
+```

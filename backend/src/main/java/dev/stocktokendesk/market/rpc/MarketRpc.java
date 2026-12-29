@@ -17,12 +17,6 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 public final class MarketRpc {
     private static final String JSON_RPC_VERSION = "2.0";
-    private static final String JSON_RPC_VERSION_FIELD = "jsonrpc";
-    private static final String JSON_RPC_ID_FIELD = "id";
-    private static final String JSON_RPC_METHOD_FIELD = "method";
-    private static final String JSON_RPC_PARAMS_FIELD = "params";
-    private static final String JSON_RPC_RESULT_FIELD = "result";
-    private static final String JSON_RPC_ERROR_FIELD = "error";
     private static final String CHAIN_ID_METHOD = MarketRpcMethods.ETH_CHAIN_ID;
     private static final String CALL_METHOD = MarketRpcMethods.ETH_CALL;
     private static final String EXECUTION_REVERTED_MESSAGE = "execution reverted";
@@ -102,9 +96,9 @@ public final class MarketRpc {
 
     public JsonNode call(String method, ArrayNode params) throws IOException {
         long id = ids.incrementAndGet();
-        ObjectNode body = JSON.createObjectNode().put(JSON_RPC_VERSION_FIELD, JSON_RPC_VERSION)
-                .put(JSON_RPC_ID_FIELD, id).put(JSON_RPC_METHOD_FIELD, method);
-        body.set(JSON_RPC_PARAMS_FIELD, params);
+        ObjectNode body = JSON.createObjectNode().put(MarketRpcFields.JSON_RPC_VERSION, JSON_RPC_VERSION)
+                .put(MarketRpcFields.JSON_RPC_ID, id).put(MarketRpcFields.JSON_RPC_METHOD, method);
+        body.set(MarketRpcFields.JSON_RPC_PARAMS, params);
         byte[] response = ProviderHttp.await(client.exchange(endpoint, body.toString()), REQUEST_TIMEOUT);
         JsonNode reply;
         try {
@@ -112,17 +106,17 @@ public final class MarketRpc {
         } catch (JsonProcessingException malformed) {
             throw new Failure(FailureReason.INVALID_JSON);
         }
-        requireRpc(reply != null && JSON_RPC_VERSION.equals(reply.path(JSON_RPC_VERSION_FIELD).textValue())
-                && reply.path(JSON_RPC_ID_FIELD).isIntegralNumber()
-                && reply.get(JSON_RPC_ID_FIELD).canConvertToLong(), FailureReason.INVALID_ENVELOPE);
-        requireRpc(reply.get(JSON_RPC_ID_FIELD).longValue() == id, FailureReason.RESPONSE_ID_MISMATCH);
-        if (reply.has(JSON_RPC_ERROR_FIELD)) {
-            JsonNode error = reply.path(JSON_RPC_ERROR_FIELD);
-            requireRpc(!reply.has(JSON_RPC_RESULT_FIELD) && error.path("code").isIntegralNumber()
-                    && error.path("code").canConvertToInt() && error.path("message").isTextual(),
+        requireRpc(reply != null && JSON_RPC_VERSION.equals(reply.path(MarketRpcFields.JSON_RPC_VERSION).textValue())
+                && reply.path(MarketRpcFields.JSON_RPC_ID).isIntegralNumber()
+                && reply.get(MarketRpcFields.JSON_RPC_ID).canConvertToLong(), FailureReason.INVALID_ENVELOPE);
+        requireRpc(reply.get(MarketRpcFields.JSON_RPC_ID).longValue() == id, FailureReason.RESPONSE_ID_MISMATCH);
+        if (reply.has(MarketRpcFields.JSON_RPC_ERROR)) {
+            JsonNode error = reply.path(MarketRpcFields.JSON_RPC_ERROR);
+            requireRpc(!reply.has(MarketRpcFields.JSON_RPC_RESULT) && error.path(MarketRpcFields.ERROR_CODE).isIntegralNumber()
+                    && error.path(MarketRpcFields.ERROR_CODE).canConvertToInt() && error.path(MarketRpcFields.ERROR_MESSAGE).isTextual(),
                     FailureReason.MALFORMED_RPC_ERROR);
-            int code = error.get("code").intValue();
-            String message = error.get("message").textValue();
+            int code = error.get(MarketRpcFields.ERROR_CODE).intValue();
+            String message = error.get(MarketRpcFields.ERROR_MESSAGE).textValue();
             if (method.equals(CALL_METHOD) && (code == EXECUTION_REVERTED_ERROR_CODE
                     || (code == INTERNAL_ERROR_CODE || code == EXECUTION_ERROR_CODE)
                     && (message.equals(EXECUTION_REVERTED_MESSAGE)
@@ -131,8 +125,8 @@ public final class MarketRpc {
             }
             throw new Failure(FailureReason.RPC_ERROR);
         }
-        requireRpc(reply.hasNonNull(JSON_RPC_RESULT_FIELD), FailureReason.MISSING_RESULT);
-        return reply.get(JSON_RPC_RESULT_FIELD);
+        requireRpc(reply.hasNonNull(MarketRpcFields.JSON_RPC_RESULT), FailureReason.MISSING_RESULT);
+        return reply.get(MarketRpcFields.JSON_RPC_RESULT);
     }
 
     public static final class Failure extends IOException {
