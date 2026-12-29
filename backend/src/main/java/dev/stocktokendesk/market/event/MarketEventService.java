@@ -40,7 +40,7 @@ final class MarketEventService {
                 for (Filing filing : issuer.filings()) events.add(acceptance(issuer.cik(), filing));
                 events.sort(Comparator.comparing(Event::occurredAt).reversed());
                 events = List.copyOf(events);
-                if (bindings.putIfAbsent(key, events) != null) throw new IllegalArgumentException("Duplicate token binding");
+                if (bindings.putIfAbsent(key, events) != null) throw new IllegalArgumentException(MarketEventMessages.DUPLICATE_TOKEN_BINDING);
             }
         }
         byToken = Map.copyOf(bindings);
@@ -53,7 +53,8 @@ final class MarketEventService {
 
     private static Event acceptance(String cik, Filing filing) {
         String url = SecUrls.filingIndex(cik, filing.accession());
-        return new Event(filing.accession(), "SEC accepted Form 10-Q (quarter ended " + filing.periodEnd() + ")",
+        return new Event(filing.accession(), MarketEventMessages.SEC_QUARTERLY_FILING_TITLE_PREFIX + filing.periodEnd()
+                        + MarketEventMessages.SEC_QUARTERLY_FILING_TITLE_SUFFIX,
                 Objects.requireNonNull(filing.acceptedAt()), url);
     }
 }
