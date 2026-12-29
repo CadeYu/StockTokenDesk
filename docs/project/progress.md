@@ -3274,3 +3274,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 mvn -q -Dtest=MarketRpcQuantityTest,PoolRpcTest,RpcPoolLogProviderTest,V3QuoterTest,V4QuoterTest test
 git diff --check
 ```
+
+## F18.88 · Swap 日志解码策略注册表（已完成，2026-12-29）
+
+新增 `PoolSwapLogDecoder` 策略接口，让 v3 与 v4 Swap 日志解码器以不可变 `PoolProtocol` 注册表接入 Worker。Worker 不再为每条日志创建 decoder，也不再通过协议条件分支选择实现；新增协议时只需注册对应策略，现有并发处理保持无共享可变状态。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+mvn -q -Dtest=PoolSwapLogDecoderTest,PoolSyncWorkerConcurrencyTest,RpcPoolLogProviderTest test
+git diff --check
+```

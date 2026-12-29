@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
 
-public final class UniswapV4SwapLogDecoder {
+public final class UniswapV4SwapLogDecoder implements PoolSwapLogDecoder {
     public static final String SWAP_TOPIC = "0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f";
     private static final int DATA_WORDS = 6;
     private static final int TOPIC_COUNT = 3;

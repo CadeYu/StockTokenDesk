@@ -8,7 +8,7 @@ import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.util.HexFormat;
 
-public final class UniswapV3SwapLogDecoder {
+public final class UniswapV3SwapLogDecoder implements PoolSwapLogDecoder {
     public static final String SWAP_TOPIC = "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67";
     private static final int WORDS = 5;
     private static final int TOPIC_COUNT = 3;
