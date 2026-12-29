@@ -13,7 +13,6 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 import javax.sql.DataSource;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.flywaydb.core.Flyway;
@@ -61,6 +60,8 @@ public final class CatalogCli {
             return parameters.isEmpty() ? name : name + " " + String.join(" ", parameters);
         }
 
+        private static String commandUsage() { StringBuilder usage = new StringBuilder(); for (Command command : values()) { if (!usage.isEmpty()) usage.append(" | "); usage.append(command.syntax()); } return usage.insert(0, "Usage: CatalogCli ").toString(); }
+
         private static void dispatch(String[] args) {
             Deque<String> arguments = new ArrayDeque<>(Arrays.asList(args));
             String name = arguments.pollFirst();
@@ -70,8 +71,7 @@ public final class CatalogCli {
                     return;
                 }
             }
-            throw new IllegalArgumentException(Arrays.stream(values()).map(Command::syntax)
-                    .collect(Collectors.joining(" | ", "Usage: CatalogCli ", "")));
+            throw new IllegalArgumentException(commandUsage());
         }
     }
 

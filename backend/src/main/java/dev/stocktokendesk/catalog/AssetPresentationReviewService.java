@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.dao.DataAccessException;
@@ -42,8 +43,9 @@ final class AssetPresentationReviewService {
             for (EventRow row : mapper.queueEvents()) {
                 history.add(row.chainId(), row.contractAddress(), toEvent(row));
             }
-            return candidates.stream().map(row -> toReview(row,
-                    history.forAsset(row.chainId(), row.contractAddress()))).toList();
+            List<AssetPresentationReview> reviews = new ArrayList<>();
+            for (QueueRow row : candidates) reviews.add(toReview(row, history.forAsset(row.chainId(), row.contractAddress())));
+            return List.copyOf(reviews);
         } catch (DataAccessException failure) {
             throw new SQLException(AssetPresentationReviewMessages.QUEUE_FAILURE, failure);
         }
@@ -106,8 +108,9 @@ final class AssetPresentationReviewService {
     }
 
     private AssetPresentationReview withHistory(QueueRow row) {
-        return toReview(row, mapper.events(row.chainId(), row.contractAddress()).stream()
-                .map(AssetPresentationReviewService::toEvent).toList());
+        List<Event> events = new java.util.ArrayList<>();
+        for (EventRow event : mapper.events(row.chainId(), row.contractAddress())) events.add(toEvent(event));
+        return toReview(row, List.copyOf(events));
     }
 
     private static Event toEvent(EventRow event) {

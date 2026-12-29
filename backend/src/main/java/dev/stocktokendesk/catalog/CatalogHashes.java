@@ -4,7 +4,9 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 
 final class CatalogHashes {
     private static final String SHA_256 = "SHA-256";
@@ -26,7 +28,9 @@ final class CatalogHashes {
     static byte[] fingerprint(RhjSnapshot snapshot) {
         MessageDigest digest = sha256();
         append(digest, snapshot.observedDate().toString());
-        for (RhjSnapshot.Token token : snapshot.tokens().stream().sorted(TOKEN_ORDER).toList()) {
+        List<RhjSnapshot.Token> tokens = new ArrayList<>(snapshot.tokens());
+        tokens.sort(TOKEN_ORDER);
+        for (RhjSnapshot.Token token : tokens) {
             append(digest, Integer.toString(token.chainId()));
             append(digest, token.contractAddress());
             append(digest, token.rhjUid());

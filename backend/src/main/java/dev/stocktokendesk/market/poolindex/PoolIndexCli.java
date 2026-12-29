@@ -10,7 +10,6 @@ import java.net.URI;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Deque;
-import java.util.stream.Collectors;
 
 public final class PoolIndexCli {
     private enum Command {
@@ -30,8 +29,10 @@ public final class PoolIndexCli {
             throw usage();
         }
 
+        private static String commandUsage() { StringBuilder values = new StringBuilder(); for (Command command : values()) { if (!values.isEmpty()) values.append("|"); values.append(command.value); } return values.toString(); }
+
         private static IllegalArgumentException usage() {
-            String commands = Arrays.stream(values()).map(command -> command.value).collect(Collectors.joining("|"));
+            String commands = commandUsage();
             return new IllegalArgumentException("Usage: PoolIndexCli " + commands
                     + " <fromBlock> <toBlock> [verifiedV3PoolAddress]");
         }

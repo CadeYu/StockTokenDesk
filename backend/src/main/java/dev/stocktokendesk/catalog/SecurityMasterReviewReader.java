@@ -8,6 +8,7 @@ import dev.stocktokendesk.catalog.SecurityMasterReviewMapper.QueueRow;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.dao.DataAccessException;
 
@@ -28,8 +29,9 @@ final class SecurityMasterReviewReader {
             for (EventRow row : reviewMapper.queueEvents()) {
                 history.add(row.chainId(), row.contractAddress(), toEvent(row));
             }
-            return candidates.stream().map(row -> toReview(row,
-                    history.forAsset(row.chainId(), row.contractAddress()))).toList();
+            List<SecurityMasterReview> reviews = new ArrayList<>();
+            for (QueueRow row : candidates) reviews.add(toReview(row, history.forAsset(row.chainId(), row.contractAddress())));
+            return List.copyOf(reviews);
         } catch (DataAccessException failure) {
             throw new SQLException(SecurityMasterReviewMessages.QUEUE_FAILURE, failure);
         }
@@ -56,8 +58,9 @@ final class SecurityMasterReviewReader {
     }
 
     SecurityMasterReview toReview(QueueRow row) {
-        return toReview(row, reviewMapper.events(row.chainId(), row.contractAddress()).stream()
-                .map(this::toEvent).toList());
+        List<Event> events = new ArrayList<>();
+        for (EventRow event : reviewMapper.events(row.chainId(), row.contractAddress())) events.add(toEvent(event));
+        return toReview(row, List.copyOf(events));
     }
 
     private SecurityMasterReview toReview(QueueRow row, List<Event> events) {

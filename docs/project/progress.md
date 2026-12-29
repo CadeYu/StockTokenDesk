@@ -5955,3 +5955,16 @@ mvn -f backend/pom.xml -Dtest=PoolSyncWorkerConcurrencyTest test
 ```sh
 mvn -f backend/pom.xml clean test '-Dtest=*Test,*IT'
 ```
+
+## F18.287 · 移除后端 Java Stream 语法并恢复静态检查（2026-12-29）
+
+仓库已有 `scripts/verify/no-java-streams.sh`，但此前新增的审核、SEC、CLI 和市场事件代码重新引入了 Stream API，Maven 测试不会发现这一违规。已将这些路径改为显式循环、排序和去重，继续返回不可变集合；业务顺序、去重规则和 CLI usage 保持不变。
+
+本轮验证：
+
+```sh
+bash scripts/verify/no-java-streams.sh
+mvn -f backend/pom.xml clean test '-Dtest=*Test,*IT'
+```
+
+测试覆盖 205 项，包含目录发布、池扫描、区间分析和成交索引集成测试，失败、错误和跳过均为 0。

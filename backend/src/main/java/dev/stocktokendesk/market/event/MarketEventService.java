@@ -36,8 +36,10 @@ final class MarketEventService {
         try (InputStream input = Objects.requireNonNull(getClass().getResourceAsStream(FILINGS_RESOURCE))) {
             for (Issuer issuer : mapper.readValue(input, Issuer[].class)) {
                 Binding key = new Binding(issuer.chainId(), issuer.address(), issuer.rhjUid());
-                List<Event> events = issuer.filings().stream().map(filing -> acceptance(issuer.cik(), filing))
-                        .sorted(Comparator.comparing(Event::occurredAt).reversed()).toList();
+                List<Event> events = new java.util.ArrayList<>();
+                for (Filing filing : issuer.filings()) events.add(acceptance(issuer.cik(), filing));
+                events.sort(Comparator.comparing(Event::occurredAt).reversed());
+                events = List.copyOf(events);
                 if (bindings.putIfAbsent(key, events) != null) throw new IllegalArgumentException("Duplicate token binding");
             }
         }

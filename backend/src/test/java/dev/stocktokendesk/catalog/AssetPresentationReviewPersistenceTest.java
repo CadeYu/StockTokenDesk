@@ -57,8 +57,11 @@ class AssetPresentationReviewPersistenceTest {
                 queries.count = 0;
                 List<AssetPresentationReview> queue = service.queue();
                 assertEquals(2, queries.count);
-                assertEquals(approved, queue.stream().filter(row -> row.contractAddress().equals(address()))
-                        .findFirst().orElseThrow());
+                AssetPresentationReview queueEntry = null;
+                for (AssetPresentationReview row : queue) {
+                    if (row.contractAddress().equals(address())) queueEntry = row;
+                }
+                assertEquals(approved, queueEntry);
                 assertEquals(approved, service.find(4663, address()));
                 assertEquals("DRAFT", approved.events().getFirst().previousStatus());
                 assertEquals(AssetPresentation.ReviewStatus.APPROVED, approved.events().getFirst().nextStatus());

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.stocktokendesk.catalog.SecurityMasterReview.ReviewStatus;
 import dev.stocktokendesk.catalog.SecurityMasterReviewMapper.QueueRow;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
@@ -201,8 +202,12 @@ final class SecurityMasterReviewService {
 
     private String sourceSetJson(List<String> sourceSet) {
         try {
-            List<String> values = sourceSet == null ? List.of() : sourceSet.stream()
-                    .filter(Objects::nonNull).map(String::trim).filter(value -> !value.isEmpty()).distinct().toList();
+            List<String> values = new ArrayList<>();
+            if (sourceSet != null) for (String source : sourceSet) {
+                if (source == null) continue;
+                String value = source.trim();
+                if (!value.isEmpty() && !values.contains(value)) values.add(value);
+            }
             return objectMapper.writeValueAsString(values);
         } catch (JsonProcessingException failure) {
             throw new IllegalArgumentException(SecurityMasterReviewMessages.SOURCE_SET_SERIALIZATION_FAILED, failure);

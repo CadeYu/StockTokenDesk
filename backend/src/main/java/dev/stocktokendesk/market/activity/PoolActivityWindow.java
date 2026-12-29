@@ -4,7 +4,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
-import java.util.stream.Collectors;
 
 /**
  * Supported activity windows and their public labels.
@@ -22,9 +21,12 @@ public enum PoolActivityWindow {
     }
 
     static String supportedLabels() {
-        return Arrays.stream(values())
-                .map(PoolActivityWindow::label)
-                .collect(Collectors.joining(" or "));
+        StringBuilder labels = new StringBuilder();
+        for (PoolActivityWindow candidate : values()) {
+            if (!labels.isEmpty()) labels.append(" or ");
+            labels.append(candidate.label());
+        }
+        return labels.toString();
     }
 
     static PoolActivityWindow parse(String value) {

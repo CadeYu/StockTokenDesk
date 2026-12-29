@@ -1,10 +1,7 @@
 package dev.stocktokendesk.catalog;
 
-import static java.util.function.Function.identity;
-import static java.util.stream.Collectors.toUnmodifiableMap;
-
+import java.util.HashMap;
 import java.util.Map;
-import java.util.stream.Stream;
 
 enum SecFilingForm {
     QUARTERLY("10-Q", Category.PERIODIC),
@@ -17,8 +14,13 @@ enum SecFilingForm {
     enum Category { PERIODIC, CURRENT }
 
     private static final String AMENDMENT = "/A";
-    private static final Map<String, SecFilingForm> BY_CODE = Stream.of(values())
-            .collect(toUnmodifiableMap(SecFilingForm::code, identity()));
+    private static final Map<String, SecFilingForm> BY_CODE = lookup();
+
+    private static Map<String, SecFilingForm> lookup() {
+        Map<String, SecFilingForm> result = new HashMap<>();
+        for (SecFilingForm form : values()) result.put(form.code, form);
+        return Map.copyOf(result);
+    }
 
     private final String code;
     private final Category category;
