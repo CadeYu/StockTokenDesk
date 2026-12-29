@@ -42,10 +42,10 @@ final class AssetHomepageService {
     AssetHomepageContext find(int chainId, String address) throws SQLException {
         CatalogSearch.Result result = catalog.token(chainId, address);
         if (result.status() == CatalogSearch.Status.NO_SNAPSHOT) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Catalog snapshot unavailable");
+            throw CatalogFailures.snapshotUnavailable();
         }
         if (result.status() == CatalogSearch.Status.NO_MATCH || result.candidates().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown token");
+            throw CatalogFailures.unknownToken();
         }
 
         CatalogSearch.Candidate token = result.candidates().getFirst();

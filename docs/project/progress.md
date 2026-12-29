@@ -5466,3 +5466,15 @@ mvn -q -f backend/pom.xml -Dtest=PoolProtocolTest,QuoteRoutesControllerTest,Veri
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.244 · Catalog lookup failure reuse（已完成，2026-12-29）
+
+复用 `CatalogFailures` 到资产首页和市场事件服务，统一目录快照不可用与未知 Token 的 HTTP 状态及文案。目录相关调用方不再重复构造相同失败；现有 API 响应保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=AssetHomepageQualityTest,MarketEventServiceTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

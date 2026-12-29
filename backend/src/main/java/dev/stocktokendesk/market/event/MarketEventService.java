@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.event;
 
+import dev.stocktokendesk.catalog.CatalogFailures;
 import dev.stocktokendesk.catalog.CatalogSearch;
 import dev.stocktokendesk.catalog.SecIdentifierFormat;
 import java.io.InputStream;
@@ -55,8 +56,8 @@ final class MarketEventService {
         CatalogSearch.Result result = catalog.token(chainId, address);
         return switch (result.status()) {
             case FOUND -> forToken(result.candidates().getFirst());
-            case NO_MATCH -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown token");
-            case NO_SNAPSHOT -> throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Catalog snapshot unavailable");
+            case NO_MATCH -> throw CatalogFailures.unknownToken();
+            case NO_SNAPSHOT -> throw CatalogFailures.snapshotUnavailable();
         };
     }
 
