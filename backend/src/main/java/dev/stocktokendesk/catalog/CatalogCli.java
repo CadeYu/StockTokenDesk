@@ -23,19 +23,22 @@ import org.flywaydb.core.Flyway;
 public final class CatalogCli {
     private static final String CLI_ACTOR = "CLI";
     private static final String CLI_REVIEW_REASON = "CLI review command";
+    private static final int COMMAND_ONLY_ARGUMENT_COUNT = 1;
+    private static final int SINGLE_PARAMETER_ARGUMENT_COUNT = 2;
+    private static final int PRESENTATION_REVIEW_ARGUMENT_COUNT = 5;
 
     private enum Command {
-        COMPANY_PROFILE_SEC_SYNC("company-profile-sec-sync", 1, "company-profile-sec-sync"),
-        SECURITY_FUND_IDENTITY_SYNC("security-fund-identity-sync", 1, "security-fund-identity-sync"),
-        SECURITY_MASTER_REVIEW_BATCH("security-master-review-batch", 1, "security-master-review-batch"),
-        SECURITY_FUND_REVIEW_BATCH("security-fund-review-batch", 2, "security-fund-review-batch <evidence.json>"),
-        COMPANY_PROFILE_BATCH_SYNC("company-profile-batch-sync", 1, "company-profile-batch-sync"),
-        FINANCIAL_COVERAGE("financial-coverage", 1, "financial-coverage"),
-        FINANCIAL_SYNC("financial-sync", 1, "financial-sync"),
-        IMPORT("import", 2, "import <reconciliation.json>"),
-        LATEST("latest", 1, "latest"),
-        MIGRATE("migrate", 1, "migrate"),
-        PRESENTATION_REVIEW("presentation-review", 5, "presentation-review <chainId> <address> <status> <reviewer>");
+        COMPANY_PROFILE_SEC_SYNC("company-profile-sec-sync", COMMAND_ONLY_ARGUMENT_COUNT, "company-profile-sec-sync"),
+        SECURITY_FUND_IDENTITY_SYNC("security-fund-identity-sync", COMMAND_ONLY_ARGUMENT_COUNT, "security-fund-identity-sync"),
+        SECURITY_MASTER_REVIEW_BATCH("security-master-review-batch", COMMAND_ONLY_ARGUMENT_COUNT, "security-master-review-batch"),
+        SECURITY_FUND_REVIEW_BATCH("security-fund-review-batch", SINGLE_PARAMETER_ARGUMENT_COUNT, "security-fund-review-batch <evidence.json>"),
+        COMPANY_PROFILE_BATCH_SYNC("company-profile-batch-sync", COMMAND_ONLY_ARGUMENT_COUNT, "company-profile-batch-sync"),
+        FINANCIAL_COVERAGE("financial-coverage", COMMAND_ONLY_ARGUMENT_COUNT, "financial-coverage"),
+        FINANCIAL_SYNC("financial-sync", COMMAND_ONLY_ARGUMENT_COUNT, "financial-sync"),
+        IMPORT("import", SINGLE_PARAMETER_ARGUMENT_COUNT, "import <reconciliation.json>"),
+        LATEST("latest", COMMAND_ONLY_ARGUMENT_COUNT, "latest"),
+        MIGRATE("migrate", COMMAND_ONLY_ARGUMENT_COUNT, "migrate"),
+        PRESENTATION_REVIEW("presentation-review", PRESENTATION_REVIEW_ARGUMENT_COUNT, "presentation-review <chainId> <address> <status> <reviewer>");
 
         private final String name;
         private final int argumentCount;

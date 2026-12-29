@@ -5371,3 +5371,15 @@ mvn -q -f backend/pom.xml -Dtest=RhjSnapshotTest test
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.236 · Catalog CLI 参数契约命名化（已完成，2026-12-29）
+
+将 `CatalogCli.Command` 中代表命令参数数量的 `1`、`2`、`5` 收敛为 `COMMAND_ONLY_ARGUMENT_COUNT`、`SINGLE_PARAMETER_ARGUMENT_COUNT` 和 `PRESENTATION_REVIEW_ARGUMENT_COUNT`。CLI 的命令匹配行为和使用提示保持不变，参数契约现在直接表达其业务含义。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=CliDiagnosticsTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
