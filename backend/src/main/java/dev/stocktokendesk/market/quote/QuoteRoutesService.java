@@ -1,15 +1,11 @@
 package dev.stocktokendesk.market.quote;
 
-import dev.stocktokendesk.api.ApiMessages;
-import dev.stocktokendesk.chain.ChainIdFormat;
-
-import dev.stocktokendesk.api.ApiErrorCode;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
-import dev.stocktokendesk.api.ApiFailure;
+import dev.stocktokendesk.chain.ChainIdFormat;
 import dev.stocktokendesk.market.MarketIdentity;
+import dev.stocktokendesk.market.quote.QuoteFailures.RequestError;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 
 public final class QuoteRoutesService {
     private final boolean localFork;
@@ -32,7 +28,7 @@ public final class QuoteRoutesService {
 
     Routes routes(int chainId, String address) {
         if (!ChainIdFormat.isValid(chainId) || !MarketIdentity.isTokenAddress(address)) {
-            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_TOKEN.value(), ApiMessages.INVALID_TOKEN_IDENTITY, QuoteDiagnostics.INVALID_TOKEN, null);
+            throw RequestError.INVALID_TOKEN.failure();
         }
         List<VerifiedRoute> matches = VerifiedRoutes.REGISTRY.forStock(chainId, address);
         VerifiedRoutes.Metadata cutoff = chainId == MAINNET_ID ? VerifiedRoutes.metadata() : null;

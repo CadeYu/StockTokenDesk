@@ -25,7 +25,6 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 final class ApiErrors extends ResponseEntityExceptionHandler {
     private static final int MAX_CAUSE_DEPTH = 6;
     private static final int MAX_APPLICATION_FRAMES = 6;
-    private static final String REASON_PROPERTY = "reason";
     private static final String CODE_PROPERTY = "code";
 
     @Override
@@ -36,8 +35,8 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
         if (ex instanceof ApiFailure failure) {
             ResponseEntity<Object> response = problem(servlet.getRequest(), status, headers, failure.code(),
                     failure.getReason(), failure.diagnostic());
-            if (ApiErrorCode.INSUFFICIENT_LIQUIDITY.value().equals(failure.code()) && response.getBody() instanceof ProblemDetail detail) {
-                detail.setProperty(REASON_PROPERTY, failure.code());
+            if (response.getBody() instanceof ProblemDetail detail) {
+                failure.applyPublicProperties(detail);
             }
             return response;
         }

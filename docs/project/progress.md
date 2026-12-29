@@ -5811,3 +5811,14 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 mvn -q -f backend/pom.xml -Dtest=QuoteTermsTest,QuoteRoutesControllerTest,VerifiedRoutesTest,V3QuoteControllerTest,V4QuoteControllerTest test
 git diff --check
 ```
+
+## F18.273 · 报价错误契约与协议异常工厂（已完成，2026-12-29）
+
+`QuoteFailures.RequestError` 绑定七类请求错误的 HTTP 状态、错误码、提示及诊断码。每次请求独立创建异常。v3/v4 服务使用强类型协议和工厂方法，保留各自的不可报价原因及原始异常。`ApiFailure` 统一向异常体和 HTTP 响应写入流动性不足的 `reason`，不透传任意异常属性。
+
+`QuoteFailureContractTest` 区分金额格式、位宽越界、滑点校验顺序、未配置 RPC、无效路由与未知池。协议测试另覆盖流动性不足和依赖故障。
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=QuoteFailureContractTest,V3QuoterTest,V4QuoterTest,V3QuoteControllerTest,V4QuoteControllerTest,QuoteRoutesControllerTest test
+git diff --check
+```

@@ -1,16 +1,12 @@
 package dev.stocktokendesk.market.quote;
 
-import dev.stocktokendesk.api.ApiErrorCode;
-import dev.stocktokendesk.chain.AbiIntegerLimits;
-import dev.stocktokendesk.api.ApiFailure;
-import java.math.BigInteger;
-
 import static dev.stocktokendesk.market.quote.QuoteTerms.*;
 
+import dev.stocktokendesk.chain.AbiIntegerLimits;
 import java.io.IOException;
+import java.math.BigInteger;
 import java.time.Clock;
 import java.time.Instant;
-import org.springframework.http.HttpStatus;
 
 public final class V4QuoteService implements ProtocolQuoteService {
     private final V4Quoter quoter;
@@ -38,9 +34,9 @@ public final class V4QuoteService implements ProtocolQuoteService {
     }
 
     public Quote quote(VerifiedRoute route, Direction direction, String amountInRaw, int slippageBps) {
-        String protocol = UniswapProtocol.V4.wireName();
+        UniswapProtocol protocol = UniswapProtocol.V4;
         if (!route.quoteSupported()) {
-            throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_NOT_SUPPORTED.value(), QuoteMessages.OBSERVE_ONLY_POOL, protocol + ".quote.unsupported", null);
+            throw QuoteFailures.observeOnlyPool();
         }
         BigInteger amount = QuoteTerms.input(amountInRaw, AbiIntegerLimits.UINT128_BITS, slippageBps);
         if (quoter == null) throw QuoteFailures.rpcNotConfigured(protocol);
@@ -53,10 +49,7 @@ public final class V4QuoteService implements ProtocolQuoteService {
                     direction, route.input(buy), route.output(buy), amountInRaw, observation.amountOut().toString(),
                     slippageBps, minimum.toString(), observation.blockNumber(), observation.blockHash(), clock.instant(), false);
         } catch (V4Quoter.QuoteUnavailable unavailable) {
-            ApiFailure error = new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.INSUFFICIENT_LIQUIDITY.value(), unavailable.reason(),
-                    protocol + ".quoter.insufficient_liquidity", unavailable);
-            error.getBody().setProperty("reason", unavailable.reason());
-            throw error;
+            throw QuoteFailures.unavailable(unavailable);
         } catch (IOException failure) {
             throw QuoteFailures.sourceUnavailable(protocol, failure);
         }

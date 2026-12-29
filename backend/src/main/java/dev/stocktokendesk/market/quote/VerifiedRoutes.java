@@ -1,13 +1,12 @@
 package dev.stocktokendesk.market.quote;
 
-import dev.stocktokendesk.api.ApiErrorCode;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
-import dev.stocktokendesk.api.ApiFailure;
+import dev.stocktokendesk.market.quote.QuoteFailures.RequestError;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -16,7 +15,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.zip.GZIPInputStream;
-import org.springframework.http.HttpStatus;
 
 public final class VerifiedRoutes {
     private static final JsonMapper JSON = JsonMapper.builder().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
@@ -92,18 +90,18 @@ public final class VerifiedRoutes {
         try {
             version = UniswapProtocol.parse(protocol);
         } catch (IllegalArgumentException invalid) {
-            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.UNSUPPORTED_PROTOCOL.value(), QuoteMessages.UNSUPPORTED_PROTOCOL, QuoteDiagnostics.UNSUPPORTED_PROTOCOL, null);
+            throw RequestError.UNSUPPORTED_PROTOCOL.failure();
         }
         return forPool(chainId, version, pool);
     }
 
     public VerifiedRoute forPool(int chainId, UniswapProtocol protocol, String pool) {
         if (!protocol.accepts(pool)) {
-            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_POOL.value(), QuoteMessages.INVALID_POOL_IDENTITY, QuoteDiagnostics.INVALID_POOL, null);
+            throw RequestError.INVALID_POOL.failure();
         }
         VerifiedRoute route = pools.get(pool.toLowerCase(Locale.ROOT));
         if (route == null || route.chainId() != chainId || route.protocol() != protocol) {
-            throw new ApiFailure(HttpStatus.NOT_FOUND, ApiErrorCode.UNSUPPORTED_POOL.value(), QuoteMessages.UNSUPPORTED_POOL, QuoteDiagnostics.UNSUPPORTED_POOL, null);
+            throw RequestError.UNSUPPORTED_POOL.failure();
         }
         return route;
     }

@@ -1,16 +1,12 @@
 package dev.stocktokendesk.market.quote;
 
-import dev.stocktokendesk.api.ApiErrorCode;
-import dev.stocktokendesk.chain.AbiIntegerLimits;
-import dev.stocktokendesk.api.ApiFailure;
-import java.math.BigInteger;
-
 import static dev.stocktokendesk.market.quote.QuoteTerms.*;
 
+import dev.stocktokendesk.chain.AbiIntegerLimits;
 import java.io.IOException;
+import java.math.BigInteger;
 import java.time.Clock;
 import java.time.Instant;
-import org.springframework.http.HttpStatus;
 
 public final class V3QuoteService implements ProtocolQuoteService {
     private final V3Quoter quoter;
@@ -37,7 +33,7 @@ public final class V3QuoteService implements ProtocolQuoteService {
 
     public Quote quote(VerifiedRoute route, Direction direction, String amountInRaw, int slippageBps) {
         BigInteger amount = QuoteTerms.input(amountInRaw, AbiIntegerLimits.INT256_POSITIVE_BITS, slippageBps);
-        String protocol = UniswapProtocol.V3.wireName();
+        UniswapProtocol protocol = UniswapProtocol.V3;
         if (quoter == null) throw QuoteFailures.rpcNotConfigured(protocol);
         boolean buy = direction == Direction.BUY;
         try {
@@ -47,7 +43,7 @@ public final class V3QuoteService implements ProtocolQuoteService {
                     direction, route.input(buy), route.output(buy), amountInRaw, observation.amountOut().toString(),
                     slippageBps, minimum.toString(), observation.blockNumber(), observation.blockHash(), clock.instant(), false);
         } catch (V3Quoter.QuoteUnavailable unavailable) {
-            throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_UNAVAILABLE_FOR_AMOUNT.value(), QuoteMessages.NO_FULL_EXACT_INPUT_QUOTE, protocol + ".quoter." + unavailable.reason, unavailable);
+            throw QuoteFailures.unavailable(unavailable);
         } catch (IOException failure) {
             throw QuoteFailures.sourceUnavailable(protocol, failure);
         }
