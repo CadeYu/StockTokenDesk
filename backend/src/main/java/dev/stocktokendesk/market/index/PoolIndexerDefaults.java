@@ -12,6 +12,9 @@ final class PoolIndexerDefaults {
     static final int WORKER_COUNT = 2;
     static final long POLL_INTERVAL_MILLIS = 30_000L;
     static final int MAX_RETRIES = 5;
+    static final int COORDINATOR_THREAD_COUNT = 1;
+    static final int COORDINATOR_QUEUE_CAPACITY = 100;
+    static final int WORKER_QUEUE_MULTIPLIER = 2;
     static final Duration LEASE = Duration.ofMinutes(2);
     static final Duration RETRY_DELAY = Duration.ofSeconds(30);
 

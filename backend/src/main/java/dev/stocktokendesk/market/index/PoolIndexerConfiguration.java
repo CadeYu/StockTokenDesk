@@ -16,9 +16,6 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 @ConditionalOnProperty(name = PoolIndexerDefaults.ENABLED_PROPERTY, havingValue = "true", matchIfMissing = true)
 @ConditionalOnBean(MarketRpc.class)
 class PoolIndexerConfiguration {
-    private static final int COORDINATOR_THREAD_COUNT = 1;
-    private static final int COORDINATOR_QUEUE_CAPACITY = 100;
-    private static final int WORKER_QUEUE_MULTIPLIER = 2;
     @Bean
     PoolLogProvider poolLogProvider(MarketRpc rpc) {
         return new RpcPoolLogProvider(rpc);
@@ -40,9 +37,9 @@ class PoolIndexerConfiguration {
     @Bean(destroyMethod = "shutdown")
     Executor poolSyncCoordinatorExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(COORDINATOR_THREAD_COUNT);
-        executor.setMaxPoolSize(COORDINATOR_THREAD_COUNT);
-        executor.setQueueCapacity(COORDINATOR_QUEUE_CAPACITY);
+        executor.setCorePoolSize(PoolIndexerDefaults.COORDINATOR_THREAD_COUNT);
+        executor.setMaxPoolSize(PoolIndexerDefaults.COORDINATOR_THREAD_COUNT);
+        executor.setQueueCapacity(PoolIndexerDefaults.COORDINATOR_QUEUE_CAPACITY);
         executor.setThreadNamePrefix("pool-index-enqueue-");
         executor.initialize();
         return executor;
@@ -54,7 +51,7 @@ class PoolIndexerConfiguration {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(workerCount);
         executor.setMaxPoolSize(workerCount);
-        executor.setQueueCapacity(workerCount * WORKER_QUEUE_MULTIPLIER);
+        executor.setQueueCapacity(workerCount * PoolIndexerDefaults.WORKER_QUEUE_MULTIPLIER);
         executor.setThreadNamePrefix("pool-indexer-");
         executor.initialize();
         return executor;

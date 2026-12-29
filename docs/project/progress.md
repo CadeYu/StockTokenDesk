@@ -3621,3 +3621,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolActivityResultTest,PoolActivityAdapterTest,PoolActivityServiceChainTimeTest test
 ```
+
+## F18.109 · 索引执行器默认值集中化（已完成，2026-12-29）
+
+将协调器线程数、协调器队列容量和 Worker 队列倍率从 `PoolIndexerConfiguration` 移到 `PoolIndexerDefaults`。配置类现在只负责 Bean 装配，索引模块的运行默认值集中在一个规则类中。线程池名称、容量和并发行为没有变化。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolSyncWorkerConcurrencyTest,PoolSyncCoordinatorTest,PoolSyncJobTest test
+```
