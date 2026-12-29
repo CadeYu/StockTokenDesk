@@ -5548,3 +5548,15 @@ mvn -q -f backend/pom.xml -Dtest=RpcPoolLogProviderTest,PoolSyncWorkerConcurrenc
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.251 · 池账本一致性失败语义集中化（已完成，2026-12-29）
+
+新增 `PoolLedgerFailures`，集中维护池账本的 Mapper 失败、写锁、区块回放冲突、父块连续性、时间单调性和游标关闭错误。账本事务流程保留原有异常类型、cause 和提交/回滚行为，校验规则不再直接拼装错误对象。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=PoolLedgerTest,PoolScannerIT test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

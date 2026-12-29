@@ -54,9 +54,9 @@ public final class PoolLedger {
         T run(PoolLedgerMapper mapper) throws SQLException;
     }
 
-    private static void requireLockUpdate(Integer updateCount, String message) throws SQLException {
+    private static void requireLockUpdate(Integer updateCount) throws SQLException {
         if (!Integer.valueOf(EXPECTED_LOCK_UPDATE_COUNT).equals(updateCount)) {
-            throw new SQLException(message);
+            throw PoolLedgerFailures.writerLockUnavailable();
         }
     }
 
@@ -69,7 +69,7 @@ public final class PoolLedger {
             session.flushStatements();
             return result;
         } catch (PersistenceException failure) {
-            throw new SQLException("Pool ledger mapper call failed", failure);
+            throw PoolLedgerFailures.mapperCallFailed(failure);
         }
     }
 
@@ -79,7 +79,7 @@ public final class PoolLedger {
             connection.setAutoCommit(false);
             String lock = mapped(connection, mapper -> {
                 String name = mapper.lockName(pool);
-                requireLockUpdate(mapper.acquireLock(name), "Cannot acquire the pool ledger writer lock");
+                requireLockUpdate(mapper.acquireLock(name));
                 return name;
             });
             return new Session(connection, lock);
@@ -108,14 +108,14 @@ public final class PoolLedger {
 
         public void append(Header block, List<Swap> swaps) throws SQLException {
             if (!BlockNumberFormat.isValid(block.height())) {
-                throw new IllegalArgumentException("Negative block height");
+                throw PoolLedgerFailures.negativeBlockHeight();
             }
             if (block.timestamp() == null || !UnixTimestampFormat.isValid(block.timestamp())) {
-                throw new IllegalArgumentException("Expected block timestamp");
+                throw PoolLedgerFailures.expectedBlockTimestamp();
             }
             Header tip = tip();
             if (tip != null && block.height() <= tip.height()) {
-                if (!block.equals(at(block.height()))) throw new SQLException("Conflicting block replay");
+                if (!block.equals(at(block.height()))) throw PoolLedgerFailures.conflictingBlockReplay();
                 List<CanonicalSwap> stored = committedReport(block.height(), block.height()).swaps();
                 List<Swap> orderedSwaps = new ArrayList<>(swaps);
                 orderedSwaps.sort(Comparator.comparingInt(Swap::logIndex));
@@ -123,15 +123,15 @@ public final class PoolLedger {
                 for (Swap swap : orderedSwaps) {
                     replay.add(canonical(block, swap));
                 }
-                if (!stored.equals(replay)) throw new SQLException("Conflicting swap replay");
+                if (!stored.equals(replay)) throw PoolLedgerFailures.conflictingSwapReplay();
                 return;
             }
             if (tip != null && (BlockNumberFormat.before(block.height()) != tip.height()
                     || !tip.hash().equals(block.parentHash()))) {
-                throw new SQLException("Block does not extend the committed tip");
+                throw PoolLedgerFailures.blockNotExtendingTip();
             }
             if (tip != null && tip.timestamp() != null && block.timestamp() < tip.timestamp()) {
-                throw new SQLException("Block timestamp precedes parent");
+                throw PoolLedgerFailures.blockTimestampPrecedesParent();
             }
             write(mapper -> {
                 mapper.insertBlock(pool, block);
@@ -200,7 +200,7 @@ public final class PoolLedger {
                 try (Cursor<PoolLedgerMapper.BlockSwapRow> rows = mapper.reportRows(pool, from, to)) {
                     return summarize(from, to, rows);
                 } catch (IOException failure) {
-                    throw new SQLException("Cannot close the pool report cursor", failure);
+                    throw PoolLedgerFailures.reportCursorCloseFailed(failure);
                 }
             });
         }
@@ -235,8 +235,10 @@ public final class PoolLedger {
             try (connection) {
                 try {
                     connection.rollback();
-                    requireLockUpdate(mapped(connection, mapper -> mapper.releaseLock(lock)),
-                            "Pool ledger writer lock was lost");
+                    Integer released = mapped(connection, mapper -> mapper.releaseLock(lock));
+                    if (!Integer.valueOf(EXPECTED_LOCK_UPDATE_COUNT).equals(released)) {
+                        throw PoolLedgerFailures.writerLockLost();
+                    }
                 } catch (SQLException failure) {
                     connection.abort(Runnable::run);
                     throw failure;
