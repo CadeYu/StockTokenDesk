@@ -126,7 +126,8 @@ public final class PoolLedger {
                 if (!stored.equals(replay)) throw new SQLException("Conflicting swap replay");
                 return;
             }
-            if (tip != null && (block.height() - 1 != tip.height() || !tip.hash().equals(block.parentHash()))) {
+            if (tip != null && (PoolBlockBoundaries.before(block.height()) != tip.height()
+                    || !tip.hash().equals(block.parentHash()))) {
                 throw new SQLException("Block does not extend the committed tip");
             }
             if (tip != null && tip.timestamp() != null && block.timestamp() < tip.timestamp()) {
@@ -208,10 +209,12 @@ public final class PoolLedger {
             ArrayList<CanonicalSwap> swaps = new ArrayList<CanonicalSwap>();
             ArrayList<Gap> gaps = new ArrayList<Gap>();
             BigInteger gross0 = BigInteger.ZERO, gross1 = BigInteger.ZERO;
-            long last = from - 1;
+            long last = PoolBlockBoundaries.before(from);
             for (PoolLedgerMapper.BlockSwapRow row : rows) {
                 long height = row.height();
-                if (last < height - 1) gaps.add(new Gap(last + 1, height - 1));
+                if (last < PoolBlockBoundaries.before(height)) {
+                    gaps.add(new Gap(PoolBlockBoundaries.after(last), PoolBlockBoundaries.before(height)));
+                }
                 last = height;
                 if (row.transactionHash() == null) continue;
                 CanonicalSwap swap = new CanonicalSwap(height, row.blockHash(), row.transactionHash(), row.logIndex(),
@@ -220,7 +223,7 @@ public final class PoolLedger {
                 gross0 = gross0.add(new BigInteger(swap.amount0()).abs());
                 gross1 = gross1.add(new BigInteger(swap.amount1()).abs());
             }
-            if (last < to) gaps.add(new Gap(last + 1, to));
+            if (last < to) gaps.add(new Gap(PoolBlockBoundaries.after(last), to));
             boolean complete = gaps.isEmpty();
             return new Report(pool.chainId(), pool.address(), from, to, complete ? Status.COMPLETE : Status.PARTIAL,
                     List.copyOf(gaps), List.copyOf(swaps), complete ? (long) swaps.size() : null,

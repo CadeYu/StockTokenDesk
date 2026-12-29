@@ -4817,3 +4817,16 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest -Dsurefire.failIfNoSpecifiedTests=false test
 ```
+
+## F18.185 · 池索引区块边界语义集中化（已完成，2026-12-29）
+
+新增 `PoolBlockBoundaries`，集中表达池索引中的相邻区块、区块范围上界和无界结束值。`PoolScanner` 的连续扫描、重组回退和范围校验，以及 `PoolLedger` 的 tip 扩展、缺口计算不再各自维护裸的 `+ 1`、`- 1` 和 `Long.MAX_VALUE`。区块边界规则只有一个维护位置，扫描和缺口结果保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+新增 `PoolBlockBoundariesTest` 覆盖前后区块计算和无界结束值判断。完整 Maven 测试当前仍被工作区既有的 `AssetHomepageFundIdentityPresentationTest` 类型错误阻断，未将该用户改动纳入本 feature。
