@@ -30,7 +30,7 @@ final class SecMutualFundReferenceApiClient implements SecMutualFundReferenceCli
                                                   URI endpoint) {
         SecMutualFundReferenceHttpClient client = ProviderHttp.create(
                 SecMutualFundReferenceHttpClient.class, builder, SecHttpDefaults.STANDARD_CONNECT_TIMEOUT,
-                SecHttpDefaults.REFERENCE_DIRECTORY_MAX_RESPONSE_BYTES);
+                SecHttpDefaults.LARGE_RESPONSE_BYTES);
         return new SecMutualFundReferenceApiClient(client, objectMapper, endpoint);
     }
 

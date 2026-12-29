@@ -12,7 +12,6 @@ final class SecCompanyFactsClient {
     private static final String FACTS_FIELD = "facts";
     private static final String CIK_PATH_PREFIX = "/CIK";
     private static final int NOT_FOUND_STATUS = 404;
-    private static final int MAX_RESPONSE_BYTES = 32 * 1024 * 1024;
 
     private final SecCompanyFactsHttpClient client;
     private final ObjectMapper objectMapper;
@@ -27,7 +26,7 @@ final class SecCompanyFactsClient {
     static SecCompanyFactsClient create(org.springframework.web.reactive.function.client.WebClient.Builder builder,
                                         ObjectMapper objectMapper, URI baseUri) {
         SecCompanyFactsHttpClient client = ProviderHttp.create(SecCompanyFactsHttpClient.class, builder,
-                SecHttpDefaults.STANDARD_CONNECT_TIMEOUT, MAX_RESPONSE_BYTES);
+                SecHttpDefaults.STANDARD_CONNECT_TIMEOUT, SecHttpDefaults.LARGE_RESPONSE_BYTES);
         return new SecCompanyFactsClient(client, objectMapper, baseUri);
     }
 

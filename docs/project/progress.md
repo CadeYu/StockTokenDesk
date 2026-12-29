@@ -3216,3 +3216,14 @@ mvn -q -f backend/pom.xml -DskipTests compile
 mvn -q -Dtest=CliDiagnosticsTest test
 git diff --check
 ```
+
+## F18.83 · SEC 大响应上限统一（已完成，2026-12-29）
+
+将 SEC Company Facts 与 mutual-fund reference 两类大响应接口共同使用的 `32 MiB` 响应上限收敛到 `SecHttpDefaults.LARGE_RESPONSE_BYTES`。标准 SEC 接口继续使用 `STANDARD_MAX_RESPONSE_BYTES`，不同数据规模的边界保持明确，不再在客户端内重复维护相同数值。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
