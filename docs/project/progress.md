@@ -6185,3 +6185,16 @@ CATALOG_TEST_USER='root' \
 CATALOG_TEST_PASSWORD="$(cat ~/.mysql-root-3306.password)" \
 mvn -f backend/pom.xml -Dtest=SecurityFundIdentityQualityStatusTest test
 ```
+
+
+## F18.321 · 统一 SEC HTTP 响应与同步失败语义（2026-12-29）
+
+扩展 `SecMessages`，集中维护 Company Facts、公司 ticker 目录、基金目录和公司提交快照同步的响应结构、JSON 解析、身份不匹配及不完整同步文案。各 HTTP client 仍负责响应解释，`SecCompanySync` 仍负责同步编排，没有引入跨模块共享状态或改变异常类型。
+
+```sh
+bash scripts/verify/no-java-streams.sh
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' \
+CATALOG_TEST_USER='root' \
+CATALOG_TEST_PASSWORD="$(cat ~/.mysql-root-3306.password)" \
+mvn -f backend/pom.xml -Dtest=SecCompanyFactsClientTest,SecCompanyTickerReferenceApiClientTest,SecMutualFundReferenceApiClientTest,SecCompanySyncTest test
+```

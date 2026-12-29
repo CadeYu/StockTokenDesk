@@ -41,7 +41,7 @@ final class SecCompanyTickerReferenceApiClient implements SecCompanyTickerRefere
         try {
             JsonNode root = objectMapper.readTree(response);
             if (root == null || !root.isObject()) {
-                throw new IOException("SEC company ticker reference must be a JSON object");
+                throw new IOException(SecMessages.COMPANY_TICKER_REFERENCE_INVALID_SHAPE);
             }
             List<SecCompanyTickerReference> references = new ArrayList<>();
             java.util.Iterator<JsonNode> values = root.elements();
@@ -63,7 +63,7 @@ final class SecCompanyTickerReferenceApiClient implements SecCompanyTickerRefere
                     .thenComparing(SecCompanyTickerReference::legalName));
             return List.copyOf(references);
         } catch (com.fasterxml.jackson.core.JsonProcessingException malformed) {
-            throw new IOException("SEC company ticker reference is not valid JSON", malformed);
+            throw new IOException(SecMessages.COMPANY_TICKER_REFERENCE_INVALID_JSON, malformed);
         }
     }
 

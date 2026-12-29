@@ -58,11 +58,11 @@ final class SecCompanySync {
                     throw provider;
                 }
                 failed.add(target.ticker() + ": " + (failure instanceof ProviderHttp.Failure provider
-                        ? provider.reason() : "invalid submission"));
+                        ? provider.reason() : SecMessages.INVALID_SUBMISSION));
             }
         }
         System.out.printf("SEC snapshots saved=%d failed=%d %s%n", saved, failed.size(), failed);
-        if (!failed.isEmpty()) throw new IOException("Incomplete SEC snapshot sync: " + failed);
+        if (!failed.isEmpty()) throw new IOException(SecMessages.incompleteSnapshotSync(failed));
     }
 
     static SecCompanyMapper.Row parse(Target target, String exchange, JsonNode doc, Instant observed) throws IOException {
@@ -75,7 +75,7 @@ final class SecCompanySync {
             }
         }
         if (!matches || !SecIdentifierFormat.isCik(target.cik()) || !target.cik().equals(doc.path(CIK_FIELD).asText())) {
-            throw new IOException("SEC identity mismatch");
+            throw new IOException(SecMessages.IDENTITY_MISMATCH);
         }
         String sic = doc.path(SIC_FIELD).asText("");
         String industry = doc.path(SIC_DESCRIPTION_FIELD).asText("").strip().replaceAll("\\s+", " ");

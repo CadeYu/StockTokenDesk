@@ -46,7 +46,7 @@ final class SecMutualFundReferenceApiClient implements SecMutualFundReferenceCli
             JsonNode root = objectMapper.readTree(response);
             JsonNode data = root == null ? null : root.path(DATA_FIELD);
             if (!data.isArray()) {
-                throw new IOException("SEC mutual fund reference must contain a " + DATA_FIELD + " array");
+                throw new IOException(SecMessages.mutualFundReferenceMissingField(DATA_FIELD));
             }
             List<SecMutualFundReference> references = new ArrayList<>();
             for (JsonNode row : data) {
@@ -68,7 +68,7 @@ final class SecMutualFundReferenceApiClient implements SecMutualFundReferenceCli
                     .thenComparing(SecMutualFundReference::classId));
             return List.copyOf(references);
         } catch (com.fasterxml.jackson.core.JsonProcessingException malformed) {
-            throw new IOException("SEC mutual fund reference is not valid JSON", malformed);
+            throw new IOException(SecMessages.MUTUAL_FUND_REFERENCE_INVALID_JSON, malformed);
         }
     }
 

@@ -41,11 +41,11 @@ final class SecCompanyFactsClient {
         try {
             JsonNode document = objectMapper.readTree(response);
             if (document == null || !document.isObject() || !document.path(FACTS_FIELD).isObject()) {
-                throw new IOException("SEC Company Facts response has an invalid shape");
+                throw new IOException(SecMessages.COMPANY_FACTS_INVALID_SHAPE);
             }
             return document;
         } catch (com.fasterxml.jackson.core.JsonProcessingException malformed) {
-            throw new IOException("SEC Company Facts response is not valid JSON", malformed);
+            throw new IOException(SecMessages.COMPANY_FACTS_INVALID_JSON, malformed);
         }
     }
 }
