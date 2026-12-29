@@ -4782,3 +4782,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.182 · 交易路由编码器解析集中化（已完成，2026-12-29）
+
+将 `RouterCall` 中 `spender` 和 `swap` 两条路径重复的协议 encoder 查找与 unsupported 分支提取为单一 `encoder(UniswapProtocol)` 方法。v3/v4 路由注册表和错误行为现在只有一个维护位置，交易构造逻辑更简洁。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
