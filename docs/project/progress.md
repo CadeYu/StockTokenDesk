@@ -4455,3 +4455,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=EvmAddressFormatTest,MainnetExecutionControllerTest,VerifiedRoutesTest test
 ```
+
+## F18.160 · RPC 数量编码统一复用（已完成，2026-12-29）
+
+清理 `UniswapV3PoolRpc` 和主网执行校验中直接拼接 `0x` + 十六进制区块高度的逻辑，统一复用 `MarketRpc.quantity(...)`。所有 RPC 区块数量参数现在共享非负校验和编码规则，避免不同调用路径产生格式漂移。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolRpcTest,MainnetExecutionControllerTest,VerifiedRoutesTest test
+```

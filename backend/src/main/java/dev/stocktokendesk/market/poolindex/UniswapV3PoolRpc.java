@@ -53,7 +53,7 @@ public final class UniswapV3PoolRpc implements PoolChain {
     public Header header(long height) throws IOException {
         require(BlockNumberFormat.isValid(height), "negative block height");
         rpc.verifyChain();
-        JsonNode result = rpc.call(RPC_GET_BLOCK_METHOD, JSON.createArrayNode().add(quantityHex(height)).add(false));
+        JsonNode result = rpc.call(RPC_GET_BLOCK_METHOD, JSON.createArrayNode().add(MarketRpc.quantity(height)).add(false));
         require(quantity(result, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS) == height, "unexpected block number");
         return new Header(height, hash(result, MarketRpcFields.BLOCK_HEADER_HASH), hash(result, MarketRpcFields.BLOCK_PARENT_HASH), quantity(result, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS));
     }
@@ -110,7 +110,5 @@ public final class UniswapV3PoolRpc implements PoolChain {
         return word;
     }
 
-    private static String quantityHex(long value) {
-        return EvmAddressFormat.PREFIX + Long.toHexString(value);
-    }
+
 }

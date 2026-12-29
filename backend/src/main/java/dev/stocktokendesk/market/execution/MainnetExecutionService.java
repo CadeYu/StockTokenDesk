@@ -1,6 +1,5 @@
 package dev.stocktokendesk.market.execution;
 
-import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
@@ -112,7 +111,7 @@ final class MainnetExecutionService {
             throw unavailable(UnavailableReason.EXECUTION_CHAIN, MarketRpc.reason(failure), failure);
         }
         try {
-            JsonNode block = block(EvmAddressFormat.PREFIX + Long.toHexString(anchor.height()));
+            JsonNode block = block(MarketRpc.quantity(anchor.height()));
             if (!anchor.hash().equalsIgnoreCase(MarketRpc.hash(block, MarketRpcFields.BLOCK_HEADER_HASH))
                     || anchor.height() != MarketRpc.quantity(block, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS)) {
                 throw conflict(ConflictReason.ANCHOR_CHANGED);
