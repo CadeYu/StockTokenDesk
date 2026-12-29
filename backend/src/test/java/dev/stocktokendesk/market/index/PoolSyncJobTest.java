@@ -15,6 +15,22 @@ class PoolSyncJobTest {
     }
 
     @Test
+    void failureAttemptsResolveToRetryOrTerminalStatus() {
+        assertEquals(PoolSyncJobStatus.RETRY_WAIT, PoolSyncJobStatus.afterFailure(1, 5));
+        assertEquals(PoolSyncJobStatus.RETRY_WAIT, PoolSyncJobStatus.afterFailure(4, 5));
+        assertEquals(PoolSyncJobStatus.FAILED, PoolSyncJobStatus.afterFailure(5, 5));
+        assertEquals(PoolSyncJobStatus.FAILED, PoolSyncJobStatus.afterFailure(6, 5));
+    }
+
+    @Test
+    void failureStatusRejectsInvalidRetryPolicy() {
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> PoolSyncJobStatus.afterFailure(0, 5));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> PoolSyncJobStatus.afterFailure(1, 0));
+    }
+
+    @Test
     void pendingFactoryOwnsInitialPersistenceState() {
         Instant createdAt = Instant.parse("2026-12-29T00:00:00Z");
 

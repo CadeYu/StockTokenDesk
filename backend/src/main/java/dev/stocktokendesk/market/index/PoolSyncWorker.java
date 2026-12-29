@@ -108,16 +108,12 @@ final class PoolSyncWorker {
 
     private void fail(PoolSyncJob job, Throwable failure) {
         int attempt = job.attemptCount() + 1;
-        PoolSyncJobStatus status = retryStatus(attempt);
+        PoolSyncJobStatus status = PoolSyncJobStatus.afterFailure(attempt, PoolIndexerDefaults.MAX_RETRIES);
         Instant failedAt = clock.instant();
         jobs.fail(job.id(), owner, status, attempt, failedAt.plus(PoolIndexerDefaults.RETRY_DELAY),
                 failure.getClass().getSimpleName() + ": " + safeMessage(failure), failedAt);
     }
 
-    private static PoolSyncJobStatus retryStatus(int attempt) {
-        return attempt >= PoolIndexerDefaults.MAX_RETRIES
-                ? PoolSyncJobStatus.FAILED : PoolSyncJobStatus.RETRY_WAIT;
-    }
 
     private PoolSwapEvent decode(RawPoolLog rawLog) throws IOException {
         return PoolLogRegistry.decoder(rawLog.protocol()).decode(rawLog);

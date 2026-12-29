@@ -4557,3 +4557,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolSyncJobTest,PoolSyncWorkerConcurrencyTest,PoolRpcTest test
 ```
+
+## F18.166 · 索引失败状态转换枚举化（已完成，2026-12-29）
+
+将 `PoolSyncWorker` 中的重试状态条件收敛到 `PoolSyncJobStatus.afterFailure(...)`。失败次数到达上限时进入 `FAILED`，否则进入 `RETRY_WAIT`，这一状态机规则现在由状态枚举维护并具备边界测试，Worker 只负责执行副作用。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolSyncJobTest,PoolSyncWorkerConcurrencyTest,PoolRpcTest test
+```
