@@ -33,6 +33,7 @@
           </foreach>
     </select>
     <select id="findRecentCoverage" resultType="dev.stocktokendesk.market.index.PoolActivityRepository$RecentCoverageObservation">
+        <bind name="recentJobType" value="@dev.stocktokendesk.market.index.PoolSyncJobType@RECENT.name()"/>
         SELECT pool_id AS poolId,
                window_start AS windowStart,
                window_end AS windowEnd,
@@ -47,7 +48,7 @@
           <foreach collection="poolIds" item="poolId" open="(" separator="," close=")">
               #{poolId}
           </foreach>
-          AND job_type = 'RECENT'
+          AND job_type = #{recentJobType}
           AND window_start = #{windowStart}
           AND window_end = #{windowEnd}
         ORDER BY pool_id, from_block

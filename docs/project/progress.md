@@ -4680,3 +4680,16 @@ mvn -q -Dtest=V3QuoterTest,V4QuoterTest,V3QuoteControllerTest,V4QuoteControllerT
 ```
 
 聚焦测试在隔离副本中执行，以排除工作区已有资产首页测试编译错误。
+
+## F18.174 · 活动覆盖查询复用任务类型枚举（已完成，2026-12-29）
+
+将 `PoolActivityRepository.xml` 中直接写入的 `job_type = 'RECENT'` 改为 MyBatis `<bind>` 引用 `PoolSyncJobType.RECENT`。活动覆盖查询不再重复维护任务类型字符串，索引任务类型的唯一来源保持在 Java 枚举中。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+额外使用 MyBatis `XMLMapperBuilder` 解析 `PoolActivityRepository.xml`，确认 3 个 mapper statement 正常加载。
