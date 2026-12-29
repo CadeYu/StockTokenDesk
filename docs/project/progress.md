@@ -4285,3 +4285,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest,V3QuoteControllerTest,V4QuoteControllerTest test
 ```
+
+## F18.149 · v3/v4 交易 calldata 策略化（已完成，2026-12-29）
+
+将 `RouterCall` 中混合的 v3/v4 ABI 分支拆为 `V3SwapCallEncoder` 和 `V4SwapCallEncoder` 两个真实策略实现；共享的动态数组、bytes、address 和 word 编码收敛到 `RouterAbi`。`RouterCall` 只负责按 `UniswapProtocol` 选择编码器并组装交易外壳，协议特有 calldata 不再堆在一个方法中。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest test
+```
