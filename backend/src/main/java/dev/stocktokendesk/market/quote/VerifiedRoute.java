@@ -46,7 +46,7 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
     }
 
     private static boolean isAddress(String address) {
-        return EvmAddressFormat.isLowercaseAddress(address) && !address.equals(V4Quoter.HOOKS);
+        return EvmAddressFormat.isLowercaseAddress(address) && !address.equals(UniswapProtocol.V4.defaultHooks());
     }
 
     private static void validateAsset(QuoteTerms.Asset asset) {
@@ -61,10 +61,10 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
     public boolean zeroForOne(boolean buy) { return input(buy).address().equals(currency0()); }
     public boolean settlementTokenIsToken0() { return settlement.address().compareTo(stock.address()) < 0; }
     boolean quoteSupported() {
-        return protocol == UniswapProtocol.V3 || (V4Quoter.HOOKS.equals(hooks) && feePips != V4_DYNAMIC_FEE);
+        return protocol == UniswapProtocol.V3 || (UniswapProtocol.V4.defaultHooks().equals(hooks) && feePips != V4_DYNAMIC_FEE);
     }
 
-    String quoter() { return protocol == UniswapProtocol.V3 ? V3Quoter.QUOTER : V4Quoter.QUOTER; }
+    String quoter() { return protocol.quoterAddress(); }
 
     public String encodedKey() { return encodeKey(currency0(), currency1(), feePips, tickSpacing, hooks); }
 

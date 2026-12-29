@@ -5,17 +5,40 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import dev.stocktokendesk.market.PoolIdentity;
 
 public enum UniswapProtocol {
-    V3("v3"), V4("v4");
+    V3("v3", "0x33e885ed0ec9bf04ecfb19341582aadcb4c8a9e7", null, null),
+    V4("v4", "0x8dc178efb8111bb0973dd9d722ebeff267c98f94",
+            "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+            "0x0000000000000000000000000000000000000000");
 
     private final String wireName;
+    private final String quoterAddress;
+    private final String poolManagerAddress;
+    private final String defaultHooks;
 
-    UniswapProtocol(String wireName) {
+    UniswapProtocol(String wireName, String quoterAddress, String poolManagerAddress, String defaultHooks) {
         this.wireName = wireName;
+        this.quoterAddress = quoterAddress;
+        this.poolManagerAddress = poolManagerAddress;
+        this.defaultHooks = defaultHooks;
     }
 
     @JsonValue
     public String wireName() {
         return wireName;
+    }
+
+    public String quoterAddress() {
+        return quoterAddress;
+    }
+
+    public String poolManagerAddress() {
+        if (poolManagerAddress == null) throw new IllegalStateException("Pool manager is not configured for " + wireName);
+        return poolManagerAddress;
+    }
+
+    public String defaultHooks() {
+        if (defaultHooks == null) throw new IllegalStateException("Default hooks are not configured for " + wireName);
+        return defaultHooks;
     }
 
     public static boolean isWireName(String value) {

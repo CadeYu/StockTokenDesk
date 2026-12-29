@@ -4217,3 +4217,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=V3QuoterTest,V4QuoterTest,V3QuoteControllerTest,V4QuoteControllerTest test
 ```
+
+## F18.145 · 协议部署元数据与适配器解耦（已完成，2026-12-29）
+
+将 v3/v4 的 Quoter、v4 PoolManager 和默认 hooks 地址收敛到 `UniswapProtocol` 元数据。`VerifiedRoute`、`V4QuoteService` 和 `RpcPoolLogProvider` 不再依赖具体 Quoter 类读取部署常量；Quoter 类保留兼容别名供现有测试和固定样本使用，真实调用方依赖协议枚举。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=VerifiedRoutesTest,QuoteRoutesControllerTest,V3QuoterTest,V4QuoterTest test
+```

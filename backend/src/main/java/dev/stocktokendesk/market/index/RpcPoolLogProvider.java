@@ -7,9 +7,9 @@ import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import dev.stocktokendesk.market.quote.V4Quoter;
 import dev.stocktokendesk.market.rpc.MarketRpc;
 import dev.stocktokendesk.market.rpc.MarketRpcLimits;
+import dev.stocktokendesk.market.quote.UniswapProtocol;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +21,7 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
     private static final int EVENT_TOPIC_POSITION = 0;
     private static final int POOL_ID_TOPIC_POSITION = 1;
     private static final boolean REMOVED_LOG_DEFAULT = true;
-    private static final String V4_POOL_MANAGER = V4Quoter.POOL_MANAGER;
+    private static final String V4_POOL_MANAGER = UniswapProtocol.V4.poolManagerAddress();
     private static final Map<PoolProtocol, ProtocolLogFormat> FORMATS = Map.of(
             PoolProtocol.V3, new ProtocolLogFormat(UniswapV3SwapLogDecoder.SWAP_TOPIC, true, false),
             PoolProtocol.V4, new ProtocolLogFormat(UniswapV4SwapLogDecoder.SWAP_TOPIC, false, true));
