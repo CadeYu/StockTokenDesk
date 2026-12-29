@@ -12,6 +12,8 @@ public enum PoolActivityWindow {
     DAY(PoolActivityDefaults.DEFAULT_WINDOW_LABEL, Duration.ofDays(1)),
     WEEK(PoolActivityDefaults.WEEK_WINDOW_LABEL, Duration.ofDays(7));
 
+    public static final PoolActivityWindow RECENT_ACTIVITY = DAY;
+
     private final String label;
     private final Duration duration;
 

@@ -23,6 +23,12 @@ class PoolActivityWindowTest {
     }
 
     @Test
+    void usesTheConfiguredRecentWindowForIndexAndReadPaths() {
+        assertEquals(PoolActivityWindow.DAY, PoolActivityWindow.RECENT_ACTIVITY);
+        assertEquals(PoolActivityWindow.RECENT_ACTIVITY.duration(), PoolActivityWindow.DAY.duration());
+    }
+
+    @Test
     void matchesOnlyTheExactDomainDuration() {
         assertTrue(PoolActivityWindow.DAY.matches(Duration.ofDays(1)));
         assertFalse(PoolActivityWindow.DAY.matches(Duration.ofHours(23)));

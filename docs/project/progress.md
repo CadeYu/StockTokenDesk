@@ -5998,3 +5998,13 @@ CATALOG_TEST_USER='root' \
 CATALOG_TEST_PASSWORD="$(cat ~/.mysql-root-3306.password)" \
 mvn -f backend/pom.xml clean test '-Dtest=*Test,*IT'
 ```
+
+## F18.290 · 统一最近池活动窗口定义（2026-12-29）
+
+将池活动读取和索引入队共同使用的最近窗口定义收敛到 `PoolActivityWindow.RECENT_ACTIVITY`。`PoolActivityService` 的覆盖判断、查询和 `PoolSyncCoordinator` 的任务窗口不再分别硬编码 `DAY`，避免读取窗口与索引窗口日后发生漂移。窗口仍为 24h，未改变链上当前时间、历史回填或任务优先级行为。
+
+新增窗口一致性测试，并回归最近覆盖、链上时间和任务入队测试。
+
+```sh
+mvn -f backend/pom.xml -Dtest=PoolActivityWindowTest,PoolActivityServiceRecentCoverageTest,PoolActivityServiceChainTimeTest,PoolSyncCoordinatorTest test
+```

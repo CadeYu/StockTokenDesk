@@ -78,7 +78,7 @@ public final class PoolSyncCoordinator {
         try {
             long head = headBlock();
             Instant now = clock.instant();
-            PoolActivityWindow recentWindow = PoolActivityWindow.DAY;
+            PoolActivityWindow recentWindow = PoolActivityWindow.RECENT_ACTIVITY;
             Instant recentWindowEnd = recentWindow.recentIndexWindowEnd(query.endTime());
             Instant recentWindowStart = recentWindow.recentIndexWindowStart(query.endTime());
             long recentStart = recentStartBlock(head, query.startTime());
