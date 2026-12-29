@@ -6123,3 +6123,7 @@ mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ## F18.312 · 完成 QuoteServiceRegistry 依赖校验语义收敛（2026-12-30）
 
 `QuoteServiceRegistry` 的配置 Map 缺失和单个协议服务缺失诊断统一复用 `QuoteMessages`，注册表的空值校验和服务查找行为保持不变。
+
+## F18.313 · 集中 v3/v4 Quoter 源校验语义（2026-12-30）
+
+v3/v4 Quoter 的 Factory 映射、PoolManager、ABI tuple、零输出、部分成交和 execution reverted 文案统一收敛到 `QuoteMessages`，报价 reason code、RPC 调用顺序和金额计算保持不变。

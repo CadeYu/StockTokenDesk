@@ -20,6 +20,15 @@ final class QuoteMessages {
     private static final String QUOTE_SERVICE_NOT_FOUND_PREFIX = "No quote service for ";
     private static final String CONFIGURED_QUOTE_SERVICES_REQUIRED = "configured quote services";
     private static final String QUOTE_SERVICE_REQUIRED_PREFIX = "quote service for ";
+    static final String UNEXPECTED_FACTORY_POOL_MAPPING = "unexpected factory pool mapping";
+    static final String INVALID_QUOTER_V2_TUPLE = "invalid QuoterV2 tuple";
+    static final String FULL_INPUT_CONSUMPTION_UNCONFIRMED = "full input consumption unconfirmed";
+    static final String ZERO_OUTPUT = "zero output";
+    static final String INVALID_ABI_RESPONSE = "invalid ABI response";
+    static final String UNEXPECTED_V4_POOL_MANAGER = "unexpected v4 pool manager";
+    static final String INVALID_V4_QUOTE_TUPLE = "invalid v4 quote tuple";
+    static final String ZERO_V4_QUOTE_OUTPUT = "zero v4 quote output";
+    static final String QUOTER_V2_EXECUTION_REVERTED = "QuoterV2 execution reverted";
 
     static String factoryNotConfigured(String protocol) {
         return FACTORY_NOT_CONFIGURED_PREFIX + protocol;

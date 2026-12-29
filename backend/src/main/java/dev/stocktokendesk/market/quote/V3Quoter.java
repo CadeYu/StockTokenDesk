@@ -78,7 +78,7 @@ public final class V3Quoter implements ExactInputPreview.Source {
         try {
             String lookup = GET_POOL_SELECTOR + tuple(address(route.currency0()), address(route.currency1()), fee);
             String pool = call(FACTORY, lookup, block, FACTORY_POOL_RESPONSE_WORDS);
-            require(pool.equalsIgnoreCase(AbiHexFormat.addressWord(route.poolId())), "unexpected factory pool mapping");
+            require(pool.equalsIgnoreCase(AbiHexFormat.addressWord(route.poolId())), QuoteMessages.UNEXPECTED_FACTORY_POOL_MAPPING);
         } catch (IOException failure) {
             throw new SourceFailure(SourceFailure.Operation.FACTORY, failure);
         }
@@ -89,25 +89,25 @@ public final class V3Quoter implements ExactInputPreview.Source {
         try {
             result = call(QUOTER, data, block, QUOTE_RESPONSE_WORDS);
         } catch (MarketRpc.ExecutionReverted e) {
-            throw new QuoteUnavailable("QuoterV2 execution reverted", UnavailableReason.EXECUTION_REVERTED, e);
+            throw new QuoteUnavailable(QuoteMessages.QUOTER_V2_EXECUTION_REVERTED, UnavailableReason.EXECUTION_REVERTED, e);
         }
         BigInteger amountOut = new BigInteger(AbiHexFormat.wordAt(result, AMOUNT_OUT_WORD_INDEX), AbiHexFormat.HEX_RADIX);
         BigInteger priceAfter = new BigInteger(AbiHexFormat.wordAt(result, PRICE_AFTER_WORD_INDEX), AbiHexFormat.HEX_RADIX);
         require(priceAfter.compareTo(LOWER_LIMIT) >= 0 && priceAfter.compareTo(UPPER_LIMIT) <= 0
                 && new BigInteger(AbiHexFormat.wordAt(result, INITIALIZED_TICKS_CROSSED_WORD_INDEX), AbiHexFormat.HEX_RADIX).bitLength()
                         <= INITIALIZED_TICKS_CROSSED_BITS,
-                "invalid QuoterV2 tuple");
+                QuoteMessages.INVALID_QUOTER_V2_TUPLE);
         // The pool loop can exit with unspent input at its directional price limit.
         // QuoterV2 reports only output and the terminal price, so equality is ambiguous.
-        if (priceAfter.equals(route.zeroForOne(buy) ? LOWER_LIMIT : UPPER_LIMIT)) throw new QuoteUnavailable("full input consumption unconfirmed", UnavailableReason.PARTIAL_INPUT, null);
-        if (amountOut.signum() == 0) throw new QuoteUnavailable("zero output", UnavailableReason.ZERO_OUTPUT, null);
+        if (priceAfter.equals(route.zeroForOne(buy) ? LOWER_LIMIT : UPPER_LIMIT)) throw new QuoteUnavailable(QuoteMessages.FULL_INPUT_CONSUMPTION_UNCONFIRMED, UnavailableReason.PARTIAL_INPUT, null);
+        if (amountOut.signum() == 0) throw new QuoteUnavailable(QuoteMessages.ZERO_OUTPUT, UnavailableReason.ZERO_OUTPUT, null);
         return new Observation(head.number(), head.hash(), amountOut);
     }
 
     private String call(String to, String data, JsonNode block, int words) throws IOException {
         ObjectNode transaction = JSON.createObjectNode().put(MarketRpcFields.TRANSACTION_TO, to).put(MarketRpcFields.DATA, data);
         String result = rpc.call(MarketRpcMethods.ETH_CALL, JSON.createArrayNode().add(transaction).add(block)).asText();
-        require(MarketRpcFormats.isHexValue(result, AbiHexFormat.HEX_PREFIX_LENGTH + AbiHexFormat.WORD_HEX_LENGTH * words), "invalid ABI response");
+        require(MarketRpcFormats.isHexValue(result, AbiHexFormat.HEX_PREFIX_LENGTH + AbiHexFormat.WORD_HEX_LENGTH * words), QuoteMessages.INVALID_ABI_RESPONSE);
         return result.substring(AbiHexFormat.HEX_PREFIX_LENGTH);
     }
 

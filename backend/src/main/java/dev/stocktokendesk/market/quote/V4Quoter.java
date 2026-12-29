@@ -55,7 +55,7 @@ public final class V4Quoter implements ExactInputPreview.Source {
         QuoteBlock head = QuoteBlock.latest(rpc);
         ObjectNode pin = head.pin();
         try {
-            require((EvmAddressFormat.PREFIX + AbiHexFormat.addressWord(POOL_MANAGER)).equalsIgnoreCase(call(POOL_MANAGER_SELECTOR, pin)), "unexpected v4 pool manager");
+            require((EvmAddressFormat.PREFIX + AbiHexFormat.addressWord(POOL_MANAGER)).equalsIgnoreCase(call(POOL_MANAGER_SELECTOR, pin)), QuoteMessages.UNEXPECTED_V4_POOL_MANAGER);
         } catch (IOException failure) {
             throw new SourceFailure(SourceFailure.Operation.POOL_MANAGER, failure);
         }
@@ -74,11 +74,11 @@ public final class V4Quoter implements ExactInputPreview.Source {
             throw e;
         }
         require(MarketRpcFormats.isHexValue(result, AbiHexFormat.HEX_PREFIX_LENGTH + AbiHexFormat.WORD_HEX_LENGTH * QUOTE_RESPONSE_WORDS),
-                "invalid v4 quote tuple");
+                QuoteMessages.INVALID_V4_QUOTE_TUPLE);
         String words = result.substring(AbiHexFormat.HEX_PREFIX_LENGTH);
         BigInteger amountOut = new BigInteger(AbiHexFormat.wordAt(words, AMOUNT_OUT_WORD_INDEX),
                 AbiHexFormat.HEX_RADIX);
-        require(amountOut.signum() > 0, "zero v4 quote output");
+        require(amountOut.signum() > 0, QuoteMessages.ZERO_V4_QUOTE_OUTPUT);
         return new Observation(head.number(), head.hash(), amountOut);
     }
 
