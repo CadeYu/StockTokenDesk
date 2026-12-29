@@ -4913,3 +4913,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.193 · 报价执行策略下限命名化（已完成，2026-12-29）
+
+将 `QuoteExecutionPolicy` 中报价 TTL 和允许块差的边界校验改为 `MIN_TTL_SECONDS`、`MIN_BLOCK_LAG` 命名常量。执行策略的配置下限不再通过匿名 `0` 表达，非法策略的判断行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
