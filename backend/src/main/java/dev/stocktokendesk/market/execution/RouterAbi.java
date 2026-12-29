@@ -1,7 +1,7 @@
 package dev.stocktokendesk.market.execution;
 
 import dev.stocktokendesk.chain.AbiHexFormat;
-import dev.stocktokendesk.chain.EvmAddressFormat;
+import dev.stocktokendesk.chain.EvmQuantityFormat;
 import java.math.BigInteger;
 
 final class RouterAbi {
@@ -38,6 +38,6 @@ final class RouterAbi {
     }
 
     static String nativeValue() {
-        return EvmAddressFormat.PREFIX + "0";
+        return EvmQuantityFormat.ZERO_QUANTITY;
     }
 }

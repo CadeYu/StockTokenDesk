@@ -4472,3 +4472,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolRpcTest,MainnetExecutionControllerTest,VerifiedRoutesTest test
 ```
+
+## F18.161 · EVM quantity 编码值对象化（已完成，2026-12-29）
+
+新增 `EvmQuantityFormat`，统一 EVM JSON-RPC quantity 的非负校验、十六进制编码和零 quantity 常量。`MarketRpc.quantity(...)` 与交易 calldata 外壳的 native value 现在共享同一格式边界，避免在不同层重复拼接 `0x0` 或 `Long.toHexString(...)`。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=EvmQuantityFormatTest,PoolRpcTest,MainnetExecutionControllerTest,VerifiedRoutesTest test
+```

@@ -2,6 +2,7 @@ package dev.stocktokendesk.market.rpc;
 
 import dev.stocktokendesk.chain.BlockNumberFormat;
 import dev.stocktokendesk.chain.EvmAddressFormat;
+import dev.stocktokendesk.chain.EvmQuantityFormat;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -108,7 +109,7 @@ public final class MarketRpc {
         if (!BlockNumberFormat.isValid(value)) {
             throw new IllegalArgumentException("RPC quantity must not be negative");
         }
-        return EvmAddressFormat.PREFIX + Long.toHexString(value);
+        return EvmQuantityFormat.encode(value);
     }
 
     public JsonNode call(String method, ArrayNode params) throws IOException {
