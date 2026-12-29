@@ -1,5 +1,6 @@
 package dev.stocktokendesk.api;
 
+import dev.stocktokendesk.SqlStateFormat;
 import jakarta.servlet.http.HttpServletRequest;
 import java.sql.SQLException;
 import org.springframework.core.Ordered;
@@ -23,7 +24,6 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 final class ApiErrors extends ResponseEntityExceptionHandler {
     private static final int MAX_CAUSE_DEPTH = 6;
     private static final int MAX_APPLICATION_FRAMES = 6;
-    private static final String SQL_STATE_PATTERN = "[A-Z0-9]{5}";
     private static final String REASON_PROPERTY = "reason";
     private static final String CODE_PROPERTY = "code";
     private static final String REQUEST_ID_PROPERTY = "requestId";
@@ -69,7 +69,7 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
         for (int depth = 0; cause != null && depth < MAX_CAUSE_DEPTH; depth++, cause = cause.getCause()) {
             if (cause instanceof SQLException sql) {
                 String state = sql.getSQLState();
-                diagnostic.append(".sqlState=").append(state != null && state.matches(SQL_STATE_PATTERN) ? state : "unknown")
+                diagnostic.append(".sqlState=").append(SqlStateFormat.isValid(state) ? state : "unknown")
                         .append(".vendorCode=").append(sql.getErrorCode());
                 break;
             }

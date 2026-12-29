@@ -1,11 +1,10 @@
 package dev.stocktokendesk.cli;
 
+import dev.stocktokendesk.SqlStateFormat;
 import java.sql.SQLException;
-import java.util.regex.Pattern;
 
 /** Reports command failures safely through both the JVM and Maven exec launchers. */
 public final class CliDiagnostics {
-    private static final Pattern SQL_STATE = Pattern.compile("[A-Z0-9]{5}");
     private CliDiagnostics() {}
 
     @FunctionalInterface
@@ -21,7 +20,7 @@ public final class CliDiagnostics {
             String diagnostic = failure.getClass().getSimpleName();
             if (failure instanceof SQLException sql) {
                 String state = sql.getSQLState();
-                diagnostic += ", SQLState=" + (state != null && SQL_STATE.matcher(state).matches() ? state : "unknown")
+                diagnostic += ", SQLState=" + (SqlStateFormat.isValid(state) ? state : "unknown")
                         + ", vendorCode=" + sql.getErrorCode();
             }
             String location = "";
