@@ -32,6 +32,7 @@ class ProviderHttpTest {
         ProviderHttp.Failure failure = assertThrows(ProviderHttp.Failure.class,
                 () -> ProviderHttp.await(client.post(ENDPOINT), DEADLINE));
         assertEquals("http_rate_limited", failure.reason());
+        assertEquals(ProviderHttp.Reason.HTTP_RATE_LIMITED, failure.reasonCode());
         assertEquals("Provider HTTP status 429", failure.getMessage());
         assertNull(failure.getCause());
     }

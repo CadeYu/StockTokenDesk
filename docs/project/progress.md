@@ -2716,3 +2716,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=SecIdentifierFormatTest,SecCompanySyncTest,SecurityMasterReviewServiceTest test
 ```
+
+## F18.40 · Provider HTTP 失败原因类型化（已完成，2026-12-29）
+
+将 `ProviderHttp` 的闭集失败原因从裸字符串收敛到 `ProviderHttp.Reason` 枚举。保留 `Failure.reason()` 的字符串返回值以兼容现有 API；新调用方可以使用 `reasonCode()` 进行类型安全判断。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=ProviderHttpTest,SecCompanySyncTest test
+```

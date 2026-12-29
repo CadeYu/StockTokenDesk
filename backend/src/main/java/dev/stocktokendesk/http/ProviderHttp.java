@@ -19,6 +19,28 @@ import reactor.netty.http.client.HttpClient;
 public final class ProviderHttp {
     private ProviderHttp() {}
 
+    public enum Reason {
+        HTTP_ACCESS_DENIED("http_access_denied"),
+        HTTP_RATE_LIMITED("http_rate_limited"),
+        HTTP_SERVER_ERROR("http_server_error"),
+        HTTP_STATUS("http_status"),
+        EMPTY_RESPONSE("empty_response"),
+        INTERRUPTED("interrupted"),
+        TIMEOUT("timeout"),
+        RESPONSE_TOO_LARGE("response_too_large"),
+        TRANSPORT("transport");
+
+        private final String code;
+
+        Reason(String code) {
+            this.code = code;
+        }
+
+        public String code() {
+            return code;
+        }
+    }
+
     public static <T> T create(Class<T> contract, WebClient.Builder builder, Duration connectTimeout, int maxBytes) {
         HttpClient transport = HttpClient.create().disableRetry(true)
                 .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, Math.toIntExact(connectTimeout.toMillis()));
@@ -32,49 +54,51 @@ public final class ProviderHttp {
     }
 
     private static Failure statusFailure(int status) {
-        String reason = switch (status) {
-            case 401, 403 -> "http_access_denied";
-            case 429 -> "http_rate_limited";
-            default -> status >= 500 ? "http_server_error" : "http_status";
+        Reason reason = switch (status) {
+            case 401, 403 -> Reason.HTTP_ACCESS_DENIED;
+            case 429 -> Reason.HTTP_RATE_LIMITED;
+            default -> status >= 500 ? Reason.HTTP_SERVER_ERROR : Reason.HTTP_STATUS;
         };
         return new Failure(reason, "Provider HTTP status " + status, status);
     }
 
     public static byte[] await(Mono<byte[]> exchange, Duration deadline) throws IOException {
         CompletableFuture<byte[]> response = exchange
-                .switchIfEmpty(Mono.error(new Failure("empty_response", "Empty provider response")))
+                .switchIfEmpty(Mono.error(new Failure(Reason.EMPTY_RESPONSE, "Empty provider response")))
                 .toFuture();
         try {
             return response.get(deadline.toNanos(), TimeUnit.NANOSECONDS);
         } catch (InterruptedException interrupted) {
             response.cancel(true);
             Thread.currentThread().interrupt();
-            throw new Failure("interrupted", "Provider request interrupted");
+            throw new Failure(Reason.INTERRUPTED, "Provider request interrupted");
         } catch (TimeoutException timeout) {
             response.cancel(true);
-            throw new Failure("timeout", "Provider request timed out");
+            throw new Failure(Reason.TIMEOUT, "Provider request timed out");
         } catch (ExecutionException failed) {
             Throwable cause = failed.getCause();
             if (cause instanceof Failure providerFailure) throw providerFailure;
-            if (cause instanceof DataBufferLimitException || cause.getCause() instanceof DataBufferLimitException) throw new Failure("response_too_large", "Provider response exceeds size limit");
+            if (cause instanceof DataBufferLimitException || cause.getCause() instanceof DataBufferLimitException) throw new Failure(Reason.RESPONSE_TOO_LARGE, "Provider response exceeds size limit");
             // Transport exceptions can contain credential-bearing provider URLs.
-            throw new Failure("transport", "Provider transport failure");
+            throw new Failure(Reason.TRANSPORT, "Provider transport failure");
         }
     }
 
     public static final class Failure extends IOException {
-        private final String reason;
+        private final Reason reason;
         private final Integer statusCode;
 
-        public String reason() { return reason; }
+        public String reason() { return reason.code(); }
+
+        public Reason reasonCode() { return reason; }
 
         public Integer statusCode() { return statusCode; }
 
-        private Failure(String reason, String message) {
+        private Failure(Reason reason, String message) {
             this(reason, message, null);
         }
 
-        private Failure(String reason, String message, Integer statusCode) {
+        private Failure(Reason reason, String message, Integer statusCode) {
             super(message);
             this.reason = reason;
             this.statusCode = statusCode;
