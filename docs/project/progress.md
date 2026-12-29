@@ -4040,3 +4040,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=RangeAnalysisTest,TimeRangeResolverTest test
 ```
+
+## F18.134 · 账户资格检查实现边界清晰化（已完成，2026-12-29）
+
+将账户资格检查从“接口静态方法 + lambda”拆为三个明确边界：`AccountEligibility` 只声明行为，`RemoteAccountEligibility` 负责 HTTP 调用、JSON 校验和异常映射，`AccountEligibilityConfiguration` 负责环境配置与实例创建。这样接口拥有清晰的生产实现，且连接默认值、HTTPS 约束和调用方行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=MainnetExecutionControllerTest,QuoteRoutesControllerTest test
+```

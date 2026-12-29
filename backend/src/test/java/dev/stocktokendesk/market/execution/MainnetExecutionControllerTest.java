@@ -86,7 +86,7 @@ class MainnetExecutionControllerTest {
         api = new MainnetExecutionController(new MainnetExecutionService(new V3QuoteService(new V3Quoter(uri)), new V4QuoteService(new V4Quoter(uri)),
                 new MainnetExecutionService.Policy(TTL, 2), new MarketRpc(uri), (account, deadline) -> {
                     checks.incrementAndGet();
-                    AccountEligibility.validate(decision, account, deadline);
+                    RemoteAccountEligibility.validate(decision, account, deadline);
                 }, clock));
     }
 
@@ -170,7 +170,7 @@ class MainnetExecutionControllerTest {
                 Optional.of(config.marketRpc(env, builder)), builder));
         status(503, () -> disabled.issue(request));
         env.getPropertySources().addFirst(new MapPropertySource("insecure", Map.of("MAINNET_ELIGIBILITY_URL", "http://example.invalid")));
-        assertNull(AccountEligibility.configured(env, builder));
+        assertNull(AccountEligibilityConfiguration.configured(env, builder));
     }
 
     @Test void externalServiceReceivesOnlyTheWalletBindingAndIsQueriedAgainBeforeSigning() throws IOException {
@@ -193,7 +193,7 @@ class MainnetExecutionControllerTest {
         });
         URI endpoint = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
         WebClient.Builder builder = WebClient.builder().defaultHeader("X-Test-Client", "inherited");
-        AccountEligibility service = AccountEligibility.remote(endpoint.resolve("/eligibility"), builder);
+        AccountEligibility service = AccountEligibilityConfiguration.remote(endpoint.resolve("/eligibility"), builder);
         new MarketRpc(builder, endpoint, 4663).verifyChain();
         service.require(ACCOUNT, START + TTL);
         status(403, () -> service.require(ACCOUNT, START + TTL));

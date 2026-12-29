@@ -52,7 +52,8 @@ public class MarketTradingConfiguration {
     @Profile(MAINNET_EXECUTION_PROFILE)
     MainnetExecutionService mainnetExecutionService(V3QuoteService v3, V4QuoteService v4, Environment env,
             Optional<MarketRpc> rpc, WebClient.Builder builder) {
-        return new MainnetExecutionService(v3, v4, policy(env), rpc.orElse(null), AccountEligibility.configured(env, builder), Clock.systemUTC());
+        return new MainnetExecutionService(v3, v4, policy(env), rpc.orElse(null),
+                AccountEligibilityConfiguration.configured(env, builder), Clock.systemUTC());
     }
 
     @Bean
