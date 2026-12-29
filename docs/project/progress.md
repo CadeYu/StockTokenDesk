@@ -4935,3 +4935,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.195 · Catalog CLI HTTP 依赖装配集中化（已完成，2026-12-29）
+
+新增 `CatalogCli.CliHttp`，集中创建 CLI 外部同步命令共用的 `StandardEnvironment`、`ObjectMapper` 和带 SEC User-Agent 的 `WebClient.Builder`。基金身份、公司资料和 Company Facts 同步不再重复装配相同的第三方 HTTP 依赖；endpoint 仍由各自命令的配置键决定，供应商适配器和调用行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

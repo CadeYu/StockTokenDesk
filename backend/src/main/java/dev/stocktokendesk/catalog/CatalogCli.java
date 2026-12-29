@@ -8,7 +8,11 @@ import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.web.reactive.function.client.WebClient;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
 import java.time.Clock;
@@ -54,7 +58,7 @@ public final class CatalogCli {
             });
         } else if (args.length == 2 && args[0].equals(COMMAND_SECURITY_FUND_REVIEW_BATCH)) {
             CliDiagnostics.run("security fund review batch", () -> {
-                com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                ObjectMapper objectMapper = new ObjectMapper();
                 List<SecurityFundReviewEvidence> evidence = objectMapper.readValue(
                         Path.of(args[1]).toFile(),
                         objectMapper.getTypeFactory().constructCollectionType(List.class, SecurityFundReviewEvidence.class));
@@ -121,15 +125,11 @@ public final class CatalogCli {
     private static SecurityFundIdentitySyncService securityFundIdentitySyncService() {
         CliPersistence persistence = CliPersistence.open();
         SqlSessionTemplate sessions = persistence.sessions();
-        org.springframework.core.env.StandardEnvironment environment = new org.springframework.core.env.StandardEnvironment();
-        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
-        org.springframework.web.reactive.function.client.WebClient.Builder builder =
-                org.springframework.web.reactive.function.client.WebClient.builder();
-        java.net.URI endpoint = java.net.URI.create(environment.getProperty(CatalogPropertyKeys.SEC_MUTUAL_FUNDS_URL,
+        CliHttp http = CliHttp.open();
+        URI endpoint = URI.create(http.property(CatalogPropertyKeys.SEC_MUTUAL_FUNDS_URL,
                 SecHttpDefaults.MUTUAL_FUNDS_URL));
         SecMutualFundReferenceClient referenceClient = SecMutualFundReferenceApiClient.create(
-                builder.defaultHeader("User-Agent", environment.getProperty(CatalogPropertyKeys.SEC_USER_AGENT,
-                        SecHttpDefaults.USER_AGENT)), objectMapper, endpoint);
+                http.builder(), http.objectMapper(), endpoint);
         return new SecurityFundIdentitySyncService(new CatalogService(new CatalogDao(persistence.factory())),
                 sessions.getMapper(CompanyProfileCandidateMapper.class),
                 sessions.getMapper(SecurityFundIdentityMapper.class), referenceClient,
@@ -140,7 +140,7 @@ public final class CatalogCli {
     private static SecurityMasterReviewService securityMasterReviewService() {
         CliPersistence persistence = CliPersistence.open();
         SqlSessionTemplate sessions = persistence.sessions();
-        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        ObjectMapper objectMapper = new ObjectMapper();
         return new SecurityMasterReviewService(
                 sessions.getMapper(SecurityMasterReviewMapper.class),
                 sessions.getMapper(SecurityMasterMapper.class),
@@ -153,16 +153,11 @@ public final class CatalogCli {
     private static CompanyProfileCandidateSyncService companyProfileCandidateSyncService() {
         CliPersistence persistence = CliPersistence.open();
         SqlSessionTemplate sessions = persistence.sessions();
-        org.springframework.core.env.StandardEnvironment environment = new org.springframework.core.env.StandardEnvironment();
-        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
-        org.springframework.web.reactive.function.client.WebClient.Builder builder =
-                org.springframework.web.reactive.function.client.WebClient.builder();
-        java.net.URI endpoint = java.net.URI.create(environment.getProperty(CatalogPropertyKeys.SEC_COMPANY_TICKERS_URL,
+        CliHttp http = CliHttp.open();
+        URI endpoint = URI.create(http.property(CatalogPropertyKeys.SEC_COMPANY_TICKERS_URL,
                 SecHttpDefaults.COMPANY_TICKERS_URL));
         SecCompanyTickerReferenceClient referenceClient = SecCompanyTickerReferenceApiClient.create(
-                builder.defaultHeader("User-Agent",
-                        environment.getProperty(CatalogPropertyKeys.SEC_USER_AGENT, SecHttpDefaults.USER_AGENT)),
-                objectMapper, endpoint);
+                http.builder(), http.objectMapper(), endpoint);
         return new CompanyProfileCandidateSyncService(new CatalogService(new CatalogDao(persistence.factory())),
                 sessions.getMapper(CompanyProfileCandidateMapper.class), referenceClient, Clock.systemUTC());
     }
@@ -176,11 +171,10 @@ public final class CatalogCli {
         SqlSessionTemplate sessions = CliPersistence.open().sessions();
         SecurityMasterMapper securityMapper = sessions.getMapper(SecurityMasterMapper.class);
         FinancialMetricMapper metricMapper = sessions.getMapper(FinancialMetricMapper.class);
-        org.springframework.web.reactive.function.client.WebClient.Builder builder = org.springframework.web.reactive.function.client.WebClient.builder();
-        org.springframework.core.env.StandardEnvironment environment = new org.springframework.core.env.StandardEnvironment();
-        com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
-        java.net.URI baseUrl = java.net.URI.create(environment.getProperty(CatalogPropertyKeys.SEC_COMPANY_FACTS_BASE_URL, SecHttpDefaults.COMPANY_FACTS_BASE_URL));
-        SecCompanyFactsClient client = SecCompanyFactsClient.create(builder.defaultHeader("User-Agent", environment.getProperty(CatalogPropertyKeys.SEC_USER_AGENT, SecHttpDefaults.USER_AGENT)), objectMapper, baseUrl);
+        CliHttp http = CliHttp.open();
+        URI baseUrl = URI.create(http.property(CatalogPropertyKeys.SEC_COMPANY_FACTS_BASE_URL,
+                SecHttpDefaults.COMPANY_FACTS_BASE_URL));
+        SecCompanyFactsClient client = SecCompanyFactsClient.create(http.builder(), http.objectMapper(), baseUrl);
         return new FinancialMetricSyncService(new SecurityMasterService(securityMapper), client,
                 new SecCompanyFactsNormalizer(), new FinancialMetricPersistenceService(metricMapper),
                 sessions.getMapper(SecurityFundIdentityMapper.class));
@@ -188,6 +182,21 @@ public final class CatalogCli {
 
     private static CatalogService service() {
         return new CatalogService(new CatalogDao(CliPersistence.open().factory()));
+    }
+
+    private record CliHttp(StandardEnvironment environment, ObjectMapper objectMapper) {
+        private static CliHttp open() {
+            return new CliHttp(new StandardEnvironment(), new ObjectMapper());
+        }
+
+        private String property(String key, String fallback) {
+            return environment.getProperty(key, fallback);
+        }
+
+        private WebClient.Builder builder() {
+            return WebClient.builder().defaultHeader("User-Agent",
+                    property(CatalogPropertyKeys.SEC_USER_AGENT, SecHttpDefaults.USER_AGENT));
+        }
     }
 
     private record CliPersistence(DataSource database, SqlSessionFactory factory, SqlSessionTemplate sessions) {
