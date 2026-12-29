@@ -40,7 +40,7 @@ public final class V4QuoteService implements ProtocolQuoteService {
     public Quote quote(VerifiedRoute route, Direction direction, String amountInRaw, int slippageBps) {
         String protocol = UniswapProtocol.V4.wireName();
         if (!route.quoteSupported()) {
-            throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_NOT_SUPPORTED.value(), "Observe-only pool", protocol + ".quote.unsupported", null);
+            throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_NOT_SUPPORTED.value(), QuoteMessages.OBSERVE_ONLY_POOL, protocol + ".quote.unsupported", null);
         }
         BigInteger amount = QuoteTerms.input(amountInRaw, AbiIntegerLimits.UINT128_BITS, slippageBps);
         if (quoter == null) throw QuoteFailures.rpcNotConfigured(protocol);

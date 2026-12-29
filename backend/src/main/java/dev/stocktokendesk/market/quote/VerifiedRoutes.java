@@ -99,11 +99,11 @@ public final class VerifiedRoutes {
 
     public VerifiedRoute forPool(int chainId, UniswapProtocol protocol, String pool) {
         if (!protocol.accepts(pool)) {
-            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_POOL.value(), "Invalid pool identity", "route.pool.invalid", null);
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_POOL.value(), QuoteMessages.INVALID_POOL_IDENTITY, "route.pool.invalid", null);
         }
         VerifiedRoute route = pools.get(pool.toLowerCase(Locale.ROOT));
         if (route == null || route.chainId() != chainId || route.protocol() != protocol) {
-            throw new ApiFailure(HttpStatus.NOT_FOUND, ApiErrorCode.UNSUPPORTED_POOL.value(), "Unsupported pool", "route.pool.unsupported", null);
+            throw new ApiFailure(HttpStatus.NOT_FOUND, ApiErrorCode.UNSUPPORTED_POOL.value(), QuoteMessages.UNSUPPORTED_POOL, "route.pool.unsupported", null);
         }
         return route;
     }

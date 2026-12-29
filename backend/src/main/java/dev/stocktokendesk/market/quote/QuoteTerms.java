@@ -16,12 +16,12 @@ public final class QuoteTerms {
     public record Asset(String address, String symbol, @com.fasterxml.jackson.annotation.JsonProperty(required = true) int decimals) {}
 
     static BigInteger input(String raw, int maxBits, int slippageBps) {
-        if (slippageBps < 0 || slippageBps >= BASIS_POINTS_PER_UNIT) throw invalid(ApiErrorCode.INVALID_SLIPPAGE.value(), "Invalid slippage in basis points", "quote.slippage.invalid");
+        if (slippageBps < 0 || slippageBps >= BASIS_POINTS_PER_UNIT) throw invalid(ApiErrorCode.INVALID_SLIPPAGE.value(), QuoteMessages.INVALID_SLIPPAGE, "quote.slippage.invalid");
         if (raw.length() > BigInteger.ONE.shiftLeft(maxBits).toString().length() || !POSITIVE_DECIMAL.matcher(raw).matches()) {
-            throw invalid(ApiErrorCode.INVALID_AMOUNT.value(), "Expected a positive decimal amount in base units", "quote.amount.invalid");
+            throw invalid(ApiErrorCode.INVALID_AMOUNT.value(), QuoteMessages.INVALID_AMOUNT, "quote.amount.invalid");
         }
         BigInteger amount = new BigInteger(raw);
-        if (amount.bitLength() > maxBits) throw invalid(ApiErrorCode.INVALID_AMOUNT.value(), "Amount exceeds protocol exact input range", "quote.amount.out_of_range");
+        if (amount.bitLength() > maxBits) throw invalid(ApiErrorCode.INVALID_AMOUNT.value(), QuoteMessages.AMOUNT_OUT_OF_RANGE, "quote.amount.out_of_range");
         return amount;
     }
 
@@ -35,7 +35,7 @@ public final class QuoteTerms {
         if (minimum.signum() == 0) {
             throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY,
                     ApiErrorCode.MINIMUM_OUTPUT_ROUNDS_TO_ZERO.value(),
-                    "Minimum output rounds to zero", protocol + ".minimum_output.rounded_zero", null);
+                    QuoteMessages.MINIMUM_OUTPUT_ROUNDED_ZERO, protocol + ".minimum_output.rounded_zero", null);
         }
         return minimum;
     }

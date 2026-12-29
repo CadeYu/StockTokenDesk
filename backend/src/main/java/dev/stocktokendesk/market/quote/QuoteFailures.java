@@ -11,11 +11,11 @@ final class QuoteFailures {
 
     static ApiFailure rpcNotConfigured(String protocol) {
         return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.QUOTE_RPC_NOT_CONFIGURED.value(),
-                "Quote RPC is not configured", protocol + ".rpc.not_configured", null);
+                QuoteMessages.QUOTE_RPC_NOT_CONFIGURED, protocol + ".rpc.not_configured", null);
     }
 
     static ApiFailure sourceUnavailable(String protocol, IOException failure) {
         return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.QUOTE_SOURCE_UNAVAILABLE.value(),
-                "Quote source unavailable", protocol + "." + SourceFailure.diagnostic(failure), failure);
+                QuoteMessages.QUOTE_SOURCE_UNAVAILABLE, protocol + "." + SourceFailure.diagnostic(failure), failure);
     }
 }

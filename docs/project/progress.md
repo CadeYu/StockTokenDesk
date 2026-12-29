@@ -5644,3 +5644,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 mvn -q -f backend/pom.xml -Dtest=MainnetExecutionControllerTest,ExecutionPlansTest,RemoteAccountEligibilityTest test
 git diff --check
 ```
+
+## F18.259 · 报价错误文案集中化（已完成，2026-12-29）
+
+扩展 `QuoteMessages`，统一报价 RPC 未配置、报价源不可用、金额和滑点校验、最小输出舍入、不可执行池以及池身份错误等 API detail。报价错误码、诊断码、HTTP 状态和协议适配边界保持不变，内部部署和解析异常仍由所属类维护。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+mvn -q -f backend/pom.xml -Dtest=QuoteRoutesControllerTest,V3QuoteControllerTest,V4QuoteControllerTest,QuoteTermsTest,VerifiedRoutesTest test
+git diff --check
+```

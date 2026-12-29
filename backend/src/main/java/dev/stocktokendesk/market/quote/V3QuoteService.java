@@ -47,7 +47,7 @@ public final class V3QuoteService implements ProtocolQuoteService {
                     direction, route.input(buy), route.output(buy), amountInRaw, observation.amountOut().toString(),
                     slippageBps, minimum.toString(), observation.blockNumber(), observation.blockHash(), clock.instant(), false);
         } catch (V3Quoter.QuoteUnavailable unavailable) {
-            throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_UNAVAILABLE_FOR_AMOUNT.value(), "No full exact-input quote for this amount", protocol + ".quoter." + unavailable.reason, unavailable);
+            throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_UNAVAILABLE_FOR_AMOUNT.value(), QuoteMessages.NO_FULL_EXACT_INPUT_QUOTE, protocol + ".quoter." + unavailable.reason, unavailable);
         } catch (IOException failure) {
             throw QuoteFailures.sourceUnavailable(protocol, failure);
         }
