@@ -14,6 +14,22 @@ import java.util.Optional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 final class SecurityFundIdentitySyncService {
+    private enum MatchCardinality {
+        NONE,
+        UNIQUE,
+        MULTIPLE;
+
+        private static final int EMPTY_MATCH_COUNT = 0;
+        private static final int UNIQUE_MATCH_COUNT = 1;
+
+        private static MatchCardinality from(int count) {
+            if (count == EMPTY_MATCH_COUNT) {
+                return NONE;
+            }
+            return count == UNIQUE_MATCH_COUNT ? UNIQUE : MULTIPLE;
+        }
+    }
+
     private static final String SOURCE_NAME = SecDataSource.COMPANY_TICKERS_MF.key();
     private static final String SOURCE_URL = SecHttpDefaults.MUTUAL_FUNDS_URL;
     private static final String MATCH_REASON = "Exact ticker match in SEC company_tickers_mf.json. Registrant CIK, series ID, and class ID are recorded; fund identity still requires manual security review.";
@@ -67,12 +83,10 @@ final class SecurityFundIdentitySyncService {
             }
             String ticker = token.ticker().trim().toUpperCase(Locale.ROOT);
             List<SecMutualFundReference> matches = references.getOrDefault(ticker, List.of());
-            if (matches.size() == 1) {
-                identities.add(identity(token, matches.getFirst(), observedAt));
-            } else if (matches.size() > 1) {
-                ambiguous++;
-            } else {
-                skipped++;
+            switch (MatchCardinality.from(matches.size())) {
+                case UNIQUE -> identities.add(identity(token, matches.getFirst(), observedAt));
+                case MULTIPLE -> ambiguous++;
+                case NONE -> skipped++;
             }
         }
         transactions.executeWithoutResult(status -> {

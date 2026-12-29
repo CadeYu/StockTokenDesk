@@ -4990,3 +4990,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.200 · 基金身份匹配基数枚举化（已完成，2026-12-29）
+
+新增 `MatchCardinality`，将基金身份候选的无匹配、唯一匹配和多匹配状态集中表达。`SecurityFundIdentitySyncService` 不再直接用 `matches.size() == 1` 或 `> 1` 驱动业务分支，唯一匹配才发布待审核身份，多匹配仍计入 ambiguous，无匹配仍计入 skipped。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
