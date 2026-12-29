@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.activity;
 
+import dev.stocktokendesk.chain.ChainIdFormat;
+
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -8,7 +10,7 @@ import java.util.Objects;
 public record PoolActivityQuery(int chainId, String tokenAddress, List<String> poolIds, Instant startTime,
                                 Instant endTime, int bucketSeconds) {
     public PoolActivityQuery {
-        if (chainId <= 0) {
+        if (!ChainIdFormat.isValid(chainId)) {
             throw new IllegalArgumentException("chainId must be positive");
         }
         if (tokenAddress == null || tokenAddress.isBlank()) {

@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.index;
 
+import dev.stocktokendesk.chain.ChainIdFormat;
+
 public record PoolLogQuery(
         int chainId,
         PoolProtocol protocol,
@@ -9,7 +11,7 @@ public record PoolLogQuery(
         long fromBlock,
         long toBlock) {
     public PoolLogQuery {
-        if (chainId <= 0 || protocol == null || poolId == null || poolId.isBlank()
+        if (!ChainIdFormat.isValid(chainId) || protocol == null || poolId == null || poolId.isBlank()
                 || tokenAddress == null || tokenAddress.isBlank() || fromBlock < 0 || toBlock < fromBlock) {
             throw new IllegalArgumentException("Invalid pool log query");
         }

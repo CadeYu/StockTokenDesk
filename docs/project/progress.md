@@ -3689,3 +3689,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=MarketRpcTest,MarketRpcQuantityTest,MarketRpcLatestBlockTest,RpcPoolLogProviderTest test
 ```
+
+## F18.113 · 链 ID 正数格式规则集中化（已完成，2026-12-29）
+
+新增 `ChainIdFormat`，集中维护链 ID 的最小合法值和正数校验。目录、市场事件、报价路由、活动查询和池日志模型不再重复写 `chainId <= 0`。该规则只负责格式合法性，主网链 ID 的业务限定仍由各自领域规则维护。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=ChainIdFormatTest,PoolLogQueryTest,PoolSwapLogDecoderTest,QuoteRoutesServiceTest,PoolActivityServiceChainTimeTest test
+```

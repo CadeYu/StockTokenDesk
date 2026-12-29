@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.index;
 
+import dev.stocktokendesk.chain.ChainIdFormat;
+
 public record RawPoolLog(
         int chainId,
         PoolProtocol protocol,
@@ -13,7 +15,7 @@ public record RawPoolLog(
         String data,
         String[] topics) {
     public RawPoolLog {
-        if (chainId <= 0 || protocol == null || poolId == null || tokenAddress == null
+        if (!ChainIdFormat.isValid(chainId) || protocol == null || poolId == null || tokenAddress == null
                 || transactionHash == null || blockHash == null || data == null || topics == null) {
             throw new IllegalArgumentException("Invalid raw pool log");
         }
