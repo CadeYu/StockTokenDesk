@@ -5395,3 +5395,15 @@ mvn -q -f backend/pom.xml -Dtest=AssetPresentationFallbackTest,AssetHomepageQual
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.238 · 执行检查失败文案集中化（已完成，2026-12-29）
+
+新增 `ExecutionFailureMessages`，集中维护主网和本地 fork 的执行检查不可用文案。执行计划、主网复核服务和账户资格适配器不再各自内联相同文案；主网/fork 的环境判断由命名方法表达，错误码、诊断字段和 HTTP 状态保持兼容。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=MainnetExecutionControllerTest,VerifiedRoutesTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

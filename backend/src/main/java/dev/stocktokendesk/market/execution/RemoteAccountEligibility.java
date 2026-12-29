@@ -66,7 +66,7 @@ final class RemoteAccountEligibility implements AccountEligibility {
 
     private static ApiFailure unavailable(FailureReason reason) {
         return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.ELIGIBILITY_UNAVAILABLE.value(),
-                "Mainnet execution checks unavailable", "eligibility.decision." + reason.code, null);
+                ExecutionFailureMessages.mainnetChecksUnavailable(), "eligibility.decision." + reason.code, null);
     }
 
     private enum FailureReason {

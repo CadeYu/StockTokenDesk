@@ -47,7 +47,7 @@ final class ExecutionPlans {
                     policy.ttlSeconds());
         } catch (IOException failure) {
             throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.EXECUTION_UNAVAILABLE.value(),
-                    signingChain == dev.stocktokendesk.RobinhoodChain.MAINNET_ID ? "Mainnet execution checks unavailable" : "Fork execution checks unavailable",
+                    ExecutionFailureMessages.checksUnavailable(signingChain),
                     "execution.plan_anchor." + MarketRpc.reason(failure), failure);
         }
         RouterCall.Transaction tx = RouterCall.swap(signingChain, route, r.direction == QuoteTerms.Direction.BUY, r.account, r.amountInRaw, quote.minimumOutRaw(), deadline);

@@ -150,6 +150,6 @@ final class MainnetExecutionService {
     }
     private static ApiFailure unavailable(UnavailableReason reason, String detail, IOException cause) {
         String diagnostic = reason.code + (detail == null ? "" : detail);
-        return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.EXECUTION_UNAVAILABLE.value(), "Mainnet execution checks unavailable", diagnostic, cause);
+        return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.EXECUTION_UNAVAILABLE.value(), ExecutionFailureMessages.mainnetChecksUnavailable(), diagnostic, cause);
     }
 }
