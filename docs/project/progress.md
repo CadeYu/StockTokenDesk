@@ -5864,3 +5864,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dtest=AbiArgumentTest,V3QuoterTest,V4QuoterTest,VerifiedRoutesTest,VerifiedRouteTest,RouterCallTest test
 git diff --check
 ```
+
+## F18.278 · CLI 命令声明与参数解析（已完成，2026-12-29）
+
+`CatalogCli.Command` 将命令名、参数声明与处理方法绑定，帮助文本和数量校验共用声明，移除重复的命令分发 `switch`。`PoolIndexCli` 顺序读取起止区块和可选池地址，保留默认池，命令列表由枚举生成。两个入口都不再通过数组下标读取参数。数值及审核状态转换仍在 `CliDiagnostics` 的脱敏边界内。
+
+`CliArgumentsTest` 覆盖未知命令、缺参、多参、审核参数顺序和显式池地址下的区块解析失败；`CliDiagnosticsTest` 覆盖子进程错误输出。测试不触发实际审核或扫描。
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=CliArgumentsTest,CliDiagnosticsTest test
+git diff --check
+```

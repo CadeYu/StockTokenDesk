@@ -1,18 +1,18 @@
 package dev.stocktokendesk.market.poolindex;
 
-import dev.stocktokendesk.cli.CliDiagnostics;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.stocktokendesk.storage.ProjectDatabase;
-import dev.stocktokendesk.market.rpc.MarketRpcEnvironment;
-import java.net.URI;
-
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.stocktokendesk.cli.CliDiagnostics;
+import dev.stocktokendesk.market.rpc.MarketRpcEnvironment;
+import dev.stocktokendesk.storage.ProjectDatabase;
+import java.net.URI;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
+import java.util.stream.Collectors;
+
 public final class PoolIndexCli {
-    private static final int REQUIRED_ARGUMENT_COUNT = 3;
-    private static final int MAXIMUM_ARGUMENT_COUNT = 4;
-    private static final int OPTIONAL_POOL_ARGUMENT_INDEX = 3;
-    private static final String USAGE = "Usage: PoolIndexCli scan|report <fromBlock> <toBlock> [verifiedV3PoolAddress]";
     private enum Command {
         SCAN("scan"),
         REPORT("report");
@@ -27,27 +27,30 @@ public final class PoolIndexCli {
             for (Command command : values()) {
                 if (command.value.equals(value)) return command;
             }
-            return null;
+            throw usage();
+        }
+
+        private static IllegalArgumentException usage() {
+            String commands = Arrays.stream(values()).map(command -> command.value).collect(Collectors.joining("|"));
+            return new IllegalArgumentException("Usage: PoolIndexCli " + commands
+                    + " <fromBlock> <toBlock> [verifiedV3PoolAddress]");
         }
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length < REQUIRED_ARGUMENT_COUNT || args.length > MAXIMUM_ARGUMENT_COUNT) {
-            throw new IllegalArgumentException(USAGE);
-        }
-        Command command = Command.parse(args[0]);
-        if (command == null) {
-            throw new IllegalArgumentException(USAGE);
-        }
-        CliDiagnostics.run("pool " + command.value, () -> execute(args, command));
+        Deque<String> arguments = new ArrayDeque<>(Arrays.asList(args));
+        Command command = Command.parse(arguments.pollFirst());
+        String fromBlock = arguments.pollFirst();
+        String toBlock = arguments.pollFirst();
+        String address = arguments.isEmpty() ? IndexedPool.RBLX_USDG_V3.address() : arguments.removeFirst();
+        if (fromBlock == null || toBlock == null || !arguments.isEmpty()) throw Command.usage();
+        CliDiagnostics.run("pool " + command.value, () -> execute(command, fromBlock, toBlock, address));
     }
 
-    private static void execute(String[] args, Command command) throws Exception {
-        long from = Long.parseLong(args[1]);
-        long to = Long.parseLong(args[2]);
+    private static void execute(Command command, String fromBlock, String toBlock, String address) throws Exception {
+        long from = Long.parseLong(fromBlock);
+        long to = Long.parseLong(toBlock);
         PoolScanner.requireWindow(from, to);
-        String address = args.length == REQUIRED_ARGUMENT_COUNT
-                ? IndexedPool.RBLX_USDG_V3.address() : args[OPTIONAL_POOL_ARGUMENT_INDEX];
         IndexedPool pool = IndexedPool.verified(MAINNET_ID, address)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown verified v3 pool"));
         PoolLedger ledger = new PoolLedger(ProjectDatabase.fromEnvironment(), pool);

@@ -1,89 +1,82 @@
 package dev.stocktokendesk.catalog;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.stocktokendesk.cli.CliDiagnostics;
 import dev.stocktokendesk.storage.MapperSessions;
 import dev.stocktokendesk.storage.ProjectDatabase;
+import java.net.URI;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import javax.sql.DataSource;
 import org.apache.ibatis.session.SqlSessionFactory;
+import org.flywaydb.core.Flyway;
 import org.mybatis.spring.SqlSessionTemplate;
+import org.springframework.core.env.StandardEnvironment;
 import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.core.env.StandardEnvironment;
 import org.springframework.web.reactive.function.client.WebClient;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.net.URI;
-import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.List;
-import java.time.Clock;
-import java.util.Optional;
-import org.flywaydb.core.Flyway;
 
 public final class CatalogCli {
     private static final String CLI_ACTOR = "CLI";
     private static final String CLI_REVIEW_REASON = "CLI review command";
-    private static final int COMMAND_ONLY_ARGUMENT_COUNT = 1;
-    private static final int SINGLE_PARAMETER_ARGUMENT_COUNT = 2;
-    private static final int PRESENTATION_REVIEW_ARGUMENT_COUNT = 5;
 
     private enum Command {
-        COMPANY_PROFILE_SEC_SYNC("company-profile-sec-sync", COMMAND_ONLY_ARGUMENT_COUNT, "company-profile-sec-sync"),
-        SECURITY_FUND_IDENTITY_SYNC("security-fund-identity-sync", COMMAND_ONLY_ARGUMENT_COUNT, "security-fund-identity-sync"),
-        SECURITY_MASTER_REVIEW_BATCH("security-master-review-batch", COMMAND_ONLY_ARGUMENT_COUNT, "security-master-review-batch"),
-        SECURITY_FUND_REVIEW_BATCH("security-fund-review-batch", SINGLE_PARAMETER_ARGUMENT_COUNT, "security-fund-review-batch <evidence.json>"),
-        COMPANY_PROFILE_BATCH_SYNC("company-profile-batch-sync", COMMAND_ONLY_ARGUMENT_COUNT, "company-profile-batch-sync"),
-        FINANCIAL_COVERAGE("financial-coverage", COMMAND_ONLY_ARGUMENT_COUNT, "financial-coverage"),
-        FINANCIAL_SYNC("financial-sync", COMMAND_ONLY_ARGUMENT_COUNT, "financial-sync"),
-        IMPORT("import", SINGLE_PARAMETER_ARGUMENT_COUNT, "import <reconciliation.json>"),
-        LATEST("latest", COMMAND_ONLY_ARGUMENT_COUNT, "latest"),
-        MIGRATE("migrate", COMMAND_ONLY_ARGUMENT_COUNT, "migrate"),
-        PRESENTATION_REVIEW("presentation-review", PRESENTATION_REVIEW_ARGUMENT_COUNT, "presentation-review <chainId> <address> <status> <reviewer>");
+        COMPANY_PROFILE_SEC_SYNC("company-profile-sec-sync", CatalogCli::runCompanyProfileSecSync),
+        SECURITY_FUND_IDENTITY_SYNC("security-fund-identity-sync", CatalogCli::runSecurityFundIdentitySync),
+        SECURITY_MASTER_REVIEW_BATCH("security-master-review-batch", CatalogCli::runSecurityMasterReviewBatch),
+        SECURITY_FUND_REVIEW_BATCH("security-fund-review-batch",
+                args -> runSecurityFundReviewBatch(Path.of(args.removeFirst())), "<evidence.json>"),
+        COMPANY_PROFILE_BATCH_SYNC("company-profile-batch-sync", CatalogCli::runCompanyProfileBatchSync),
+        FINANCIAL_COVERAGE("financial-coverage", CatalogCli::runFinancialCoverage),
+        FINANCIAL_SYNC("financial-sync", CatalogCli::runFinancialSync),
+        IMPORT("import", args -> runImport(Path.of(args.removeFirst())), "<reconciliation.json>"),
+        LATEST("latest", CatalogCli::runLatest),
+        MIGRATE("migrate", CatalogCli::runMigrate),
+        PRESENTATION_REVIEW("presentation-review", CatalogCli::runPresentationReview,
+                "<chainId>", "<address>", "<status>", "<reviewer>");
 
         private final String name;
-        private final int argumentCount;
-        private final String syntax;
+        private final List<String> parameters;
+        private final Consumer<Deque<String>> handler;
 
-        Command(String name, int argumentCount, String syntax) {
+        Command(String name, Runnable handler) {
+            this(name, ignored -> handler.run());
+        }
+
+        Command(String name, Consumer<Deque<String>> handler, String... parameters) {
             this.name = name;
-            this.argumentCount = argumentCount;
-            this.syntax = syntax;
+            this.parameters = List.of(parameters);
+            this.handler = handler;
         }
 
-        private boolean matches(String[] args) {
-            return args.length == argumentCount && name.equals(args[0]);
+        private String syntax() {
+            return parameters.isEmpty() ? name : name + " " + String.join(" ", parameters);
         }
 
-        private static Command from(String[] args) {
-            return Arrays.stream(values())
-                    .filter(command -> command.matches(args))
-                    .findFirst()
-                    .orElseThrow(() -> new IllegalArgumentException(usage()));
-        }
-
-        private static String usage() {
-            return "Usage: CatalogCli " + Arrays.stream(values())
-                    .map(command -> command.syntax)
-                    .reduce((left, right) -> left + " | " + right)
-                    .orElseThrow();
+        private static void dispatch(String[] args) {
+            Deque<String> arguments = new ArrayDeque<>(Arrays.asList(args));
+            String name = arguments.pollFirst();
+            for (Command command : values()) {
+                if (command.name.equals(name) && command.parameters.size() == arguments.size()) {
+                    command.handler.accept(arguments);
+                    return;
+                }
+            }
+            throw new IllegalArgumentException(Arrays.stream(values()).map(Command::syntax)
+                    .collect(Collectors.joining(" | ", "Usage: CatalogCli ", "")));
         }
     }
+
     public static void main(String[] args) throws Exception {
-        Command command = Command.from(args);
-        switch (command) {
-            case COMPANY_PROFILE_SEC_SYNC -> runCompanyProfileSecSync();
-            case SECURITY_FUND_IDENTITY_SYNC -> runSecurityFundIdentitySync();
-            case SECURITY_MASTER_REVIEW_BATCH -> runSecurityMasterReviewBatch();
-            case SECURITY_FUND_REVIEW_BATCH -> runSecurityFundReviewBatch(Path.of(args[1]));
-            case COMPANY_PROFILE_BATCH_SYNC -> runCompanyProfileBatchSync();
-            case FINANCIAL_COVERAGE -> runFinancialCoverage();
-            case FINANCIAL_SYNC -> runFinancialSync();
-            case IMPORT -> runImport(Path.of(args[1]));
-            case LATEST -> runLatest();
-            case MIGRATE -> runMigrate();
-            case PRESENTATION_REVIEW -> runPresentationReview(args);
-        }
+        Command.dispatch(args);
     }
 
     private static void runCompanyProfileSecSync() {
@@ -173,13 +166,14 @@ public final class CatalogCli {
                 .dataSource(ProjectDatabase.fromEnvironment()).load().migrate());
     }
 
-    private static void runPresentationReview(String[] args) {
+    private static void runPresentationReview(Deque<String> args) {
         CliDiagnostics.run("asset presentation review", () -> {
-            int chainId = Integer.parseInt(args[1]);
-            AssetPresentation.ReviewStatus status = AssetPresentation.ReviewStatus.fromInput(args[3]);
-            AssetPresentationReviewService reviewService = presentationReviewService();
-            reviewService.review(chainId, args[2], status, args[4], CLI_REVIEW_REASON);
-            System.out.printf("Asset presentation %s: %d/%s%n", status, chainId, args[2]);
+            int chainId = Integer.parseInt(args.removeFirst());
+            String address = args.removeFirst();
+            AssetPresentation.ReviewStatus status = AssetPresentation.ReviewStatus.fromInput(args.removeFirst());
+            String reviewer = args.removeFirst();
+            presentationReviewService().review(chainId, address, status, reviewer, CLI_REVIEW_REASON);
+            System.out.printf("Asset presentation %s: %d/%s%n", status, chainId, address);
         });
     }
 
