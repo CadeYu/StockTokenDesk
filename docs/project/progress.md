@@ -2626,3 +2626,16 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.32 · Security Fund Identity Mapper 状态枚举化（已完成，2026-12-29）
+
+将 `SecurityFundIdentityMapper.Row.qualityStatus` 从字符串改为 `SecurityFundIdentity.QualityStatus`，并迁移财报同步、Security Master 审核、资产首页和持久化测试。数据库列仍保持原有字符串存储，由 MyBatis 边界转换为枚举；公开审核响应中的历史字符串字段不变。
+
+本次使用精确暂存，未混入资产首页其余未提交改动。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
