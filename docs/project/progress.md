@@ -3346,3 +3346,15 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.94 · v4 Pool ID 前缀解析复用（已完成，2026-12-29）
+
+将 v4 Quoter 解析 Pool ID 时的裸 `substring(2)` 改为复用 `AbiHexFormat.HEX_PREFIX_LENGTH`。ABI 编码和解码现在共享同一套前缀边界定义。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+mvn -q -Dtest=V4QuoterTest test
+git diff --check
+```

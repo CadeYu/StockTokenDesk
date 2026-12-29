@@ -78,7 +78,7 @@ public final class V4Quoter {
         try {
             result = call(data, pin);
         } catch (MarketRpc.ExecutionReverted e) {
-            String error = INSUFFICIENT_LIQUIDITY_SELECTOR + route.poolId().substring(2);
+            String error = INSUFFICIENT_LIQUIDITY_SELECTOR + route.poolId().substring(AbiHexFormat.HEX_PREFIX_LENGTH);
             String wrapped = QUOTE_CALL_ERROR_SELECTOR + AbiHexFormat.word(QUOTE_PARAMS_OFFSET_BYTES) + AbiHexFormat.word(ERROR_DATA_OFFSET_BYTES)
                     + error + "00".repeat(ERROR_PADDING_BYTES);
             if (wrapped.equals(e.data()) || (EvmAddressFormat.PREFIX + error).equals(e.data())) {
