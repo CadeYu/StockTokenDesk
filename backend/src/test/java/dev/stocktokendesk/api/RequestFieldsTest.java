@@ -41,26 +41,47 @@ class RequestFieldsTest {
         assertEquals(REDACTED_VALUE, fields.get("amountInRaw"));
     }
 
+    @Test
+    void acceptsOnlyProtocolNamesOwnedByTheProtocolEnum() {
+        Map<String, String> parameters = new HashMap<>();
+        Map<String, String> fields = RequestFields.parameters(request(parameters,
+                new TradeFields("v4", "0x" + "1".repeat(40), null, "1", 0)));
+        assertEquals("v4", fields.get("protocol"));
+
+        fields = RequestFields.parameters(request(parameters,
+                new TradeFields("v5", "0x" + "1".repeat(40), null, "1", 0)));
+        assertEquals(REDACTED_VALUE, fields.get("protocol"));
+    }
+
     private static HttpServletRequest request(Map<String, String> parameters) {
-        InvocationHandler handler = new RequestHandler(parameters);
+        return request(parameters, null);
+    }
+
+    private static HttpServletRequest request(Map<String, String> parameters, TradeLogFields body) {
+        InvocationHandler handler = new RequestHandler(parameters, body);
         return (HttpServletRequest) Proxy.newProxyInstance(
                 RequestFieldsTest.class.getClassLoader(),
                 new Class<?>[]{HttpServletRequest.class},
                 handler);
     }
 
+    private record TradeFields(String protocol, String pool, Enum<?> direction, String amountInRaw,
+                               int slippageBps) implements TradeLogFields {}
+
     private static final class RequestHandler implements InvocationHandler {
         private final Map<String, String> parameters;
+        private final TradeLogFields body;
 
-        private RequestHandler(Map<String, String> parameters) {
+        private RequestHandler(Map<String, String> parameters, TradeLogFields body) {
             this.parameters = parameters;
+            this.body = body;
         }
 
         @Override
         public Object invoke(Object proxy, Method method, Object[] arguments) {
             if ("getMethod".equals(method.getName())) return "GET";
             if ("getParameter".equals(method.getName())) return parameters.get(arguments[0]);
-            if ("getAttribute".equals(method.getName())) return null;
+            if ("getAttribute".equals(method.getName())) return RequestFields.BODY.equals(arguments[0]) ? body : null;
             return defaultValue(method.getReturnType());
         }
 

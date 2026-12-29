@@ -2,6 +2,7 @@ package dev.stocktokendesk.api;
 
 import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.chain.EvmAddressFormat;
+import dev.stocktokendesk.market.quote.UniswapProtocol;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -22,7 +23,6 @@ final class RequestFields {
     private static final int TIME_MAX_LENGTH = 35;
     private static final int INTEGER_MAX_DIGITS = 78;
     private static final Pattern TICKER = Pattern.compile("[A-Z][A-Z0-9.-]{0," + TICKER_MAX_SUFFIX_LENGTH + "}");
-    private static final Pattern PROTOCOL = Pattern.compile("v[34]");
     private static final Pattern ADDRESS = Pattern.compile(EvmAddressFormat.PREFIX + "[0-9a-fA-F]{"
             + EvmAddressFormat.ADDRESS_HEX_LENGTH + "}([0-9a-fA-F]{" + AbiHexFormat.ADDRESS_PADDING_HEX_LENGTH + "})?");
     private static final Pattern DIRECTION = Pattern.compile("BUY|SELL");
@@ -96,7 +96,7 @@ final class RequestFields {
         if (text.length() > MAX_LOG_VALUE_LENGTH) return REDACTED_VALUE;
         boolean safe = switch (key) {
             case Q_FIELD -> TICKER.matcher(text).matches();
-            case PROTOCOL_FIELD -> PROTOCOL.matcher(text).matches();
+            case PROTOCOL_FIELD -> UniswapProtocol.isWireName(text);
             case POOL_FIELD, "address" -> ADDRESS.matcher(text).matches();
             case DIRECTION_FIELD -> DIRECTION.matcher(text).matches();
             case FROM_TIME_FIELD, TO_TIME_FIELD -> TIME.matcher(text).matches();

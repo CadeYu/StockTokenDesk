@@ -3827,3 +3827,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=V3QuoterTest,V4QuoterTest,V3QuoteControllerTest,V4QuoteControllerTest,QuoteRoutesControllerTest test
 ```
+
+## F18.121 · 协议 wire name 复用枚举定义（已完成，2026-12-29）
+
+`RequestFields` 不再单独维护 `v[34]` 正则，而是复用 `UniswapProtocol.isWireName(...)`。协议枚举现在是 `v3` / `v4` wire name 的唯一维护位置，新增协议时请求日志格式校验不会悄悄落后。新增测试覆盖合法 `v4` 与非法 `v5` 的日志字段处理，现有 API 请求日志边界保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=RequestFieldsTest,QuoteRoutesControllerTest,VerifiedRouteTest,VerifiedRoutesTest test
+```

@@ -18,6 +18,13 @@ public enum UniswapProtocol {
         return wireName;
     }
 
+    public static boolean isWireName(String value) {
+        for (UniswapProtocol protocol : values()) {
+            if (protocol.wireName.equals(value)) return true;
+        }
+        return false;
+    }
+
     boolean accepts(String pool) {
         return this == V3 ? PoolIdentity.isV3PoolId(pool) : PoolIdentity.isV4PoolId(pool);
     }
