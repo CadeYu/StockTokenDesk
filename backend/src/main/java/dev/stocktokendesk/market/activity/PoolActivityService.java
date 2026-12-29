@@ -80,7 +80,7 @@ final class PoolActivityService {
         try {
             PoolActivityResult result = readIndexedActivity(query);
             PoolActivitySnapshot.Window snapshot = PoolActivityAdapter.adapt(query, result, now, reviewedPoolIds);
-            if (shouldEnsure(query, snapshot)) {
+            if (shouldEnsure(activityWindow, snapshot)) {
                 coordinator.ifPresent(value -> value.ensure(query, VerifiedRoutes.REGISTRY.forStock(chainId, address)));
             }
             return snapshot;
@@ -91,11 +91,10 @@ final class PoolActivityService {
         }
     }
 
-    private static boolean shouldEnsure(PoolActivityQuery query, PoolActivitySnapshot.Window snapshot) {
+    private static boolean shouldEnsure(PoolActivityWindow activityWindow, PoolActivitySnapshot.Window snapshot) {
         return snapshot.status() == PoolActivityStatus.EMPTY
                 || snapshot.status() == PoolActivityStatus.SYNCING
-                || (query.durationHours() == PoolActivitySnapshot.HOURS_PER_DAY
-                        && snapshot.status() == PoolActivityStatus.STALE);
+                || (activityWindow == PoolActivityWindow.DAY && snapshot.status() == PoolActivityStatus.STALE);
     }
 
     private PoolActivityResult readIndexedActivity(PoolActivityQuery query) {

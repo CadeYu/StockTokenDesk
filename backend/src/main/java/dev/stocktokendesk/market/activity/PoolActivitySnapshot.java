@@ -25,7 +25,6 @@ import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
 final class PoolActivitySnapshot {
-    static final int HOURS_PER_DAY = PoolActivityWindow.DAY.hours();
     static final int HOURS_PER_WEEK = PoolActivityWindow.WEEK.hours();
     static final int HOUR_SECONDS = PoolActivityWindow.hourSeconds();
     static final String SOURCE = PoolActivitySource.STATIC_SNAPSHOT.key();

@@ -5053,3 +5053,14 @@ git diff --check
 ## F18.206 · SEC 刷新调度配置命名化（待重新提交，2026-12-29）
 
 已完成调度配置命名化的代码切片，但实现文件 `SecCompanyRefresh.java` 是工作区原有的未跟踪文件，本次未将其纳入项目提交。待后续按精确文件范围重新提交后，才能将本项标记为已完成。
+
+## F18.207 · 活动窗口刷新规则改用领域枚举（已完成，2026-12-29）
+
+将 `PoolActivityService` 中通过小时数比较判断 24 小时窗口的逻辑改为直接接收并比较 `PoolActivityWindow.DAY`。删除 `PoolActivitySnapshot.HOURS_PER_DAY` 跨类暴露，刷新规则现在表达窗口语义而不是依赖数值相等。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
