@@ -3072,3 +3072,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.70 · API 请求日志状态类型化（已完成，2026-12-29）
+
+将 `ApiRequestLog` 的未完成请求状态和错误级别判断迁移到 Spring `HttpStatus` 与 `HttpStatusCode`。请求日志不再重复维护 `500` 常量，4xx 和 5xx 错误级别由 HTTP 状态类型统一判断。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
