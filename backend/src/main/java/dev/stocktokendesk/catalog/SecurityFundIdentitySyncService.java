@@ -41,7 +41,7 @@ final class SecurityFundIdentitySyncService {
     SecurityFundIdentitySyncReport sync() throws SQLException, IOException {
         Optional<RhjSnapshot> latest = catalog.latest();
         if (latest.isEmpty()) {
-            return new SecurityFundIdentitySyncReport(0, 0, 0, 0);
+            return SecurityFundIdentitySyncReport.empty();
         }
         Map<String, List<SecMutualFundReference>> references = index(referenceClient.fetch());
         Map<String, RhjSnapshot.Token> tokens = tokenIndex(latest.get().tokens());

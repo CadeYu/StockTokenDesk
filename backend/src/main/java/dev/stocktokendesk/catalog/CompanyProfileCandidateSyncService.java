@@ -33,7 +33,7 @@ final class CompanyProfileCandidateSyncService {
     CompanyProfileCandidateSyncReport sync() throws SQLException, IOException {
         Optional<RhjSnapshot> latest = catalog.latest();
         if (latest.isEmpty()) {
-            return new CompanyProfileCandidateSyncReport(0, 0, 0, 0);
+            return CompanyProfileCandidateSyncReport.empty();
         }
         Map<String, List<SecCompanyTickerReference>> references = index(referenceClient.fetch());
         Instant observedAt = clock.instant();

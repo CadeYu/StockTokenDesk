@@ -5086,3 +5086,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.210 · 同步报告空结果工厂化（已完成，2026-12-29）
+
+为公司证券候选同步报告和基金身份同步报告增加 `empty()` 工厂方法。目录快照缺失时由领域报告自身表达空结果，服务层不再依赖四个零值的构造参数顺序。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
