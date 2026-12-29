@@ -4878,3 +4878,16 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.190 · eth_getBlockByNumber 参数封装（已完成，2026-12-29）
+
+新增 `MarketRpc.blockByNumberParams(...)`，集中构造 `eth_getBlockByNumber` 的参数数组，并以命名的 `TRANSACTION_HASHES_ONLY` 表达第二个布尔参数。活动索引、交易执行、报价锚定、池 RPC 和最新区块读取不再重复写 `.add(false)`，RPC 协议细节只有一个维护位置。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+`MarketRpcLatestBlockTest` 新增参数构造行为断言。

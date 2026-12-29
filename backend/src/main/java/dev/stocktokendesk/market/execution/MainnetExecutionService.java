@@ -135,7 +135,7 @@ final class MainnetExecutionService {
     }
 
     private com.fasterxml.jackson.databind.JsonNode block(String tag) throws IOException {
-        return rpc.call(RPC_GET_BLOCK_METHOD, MarketRpc.JSON.createArrayNode().add(tag).add(false));
+        return rpc.call(RPC_GET_BLOCK_METHOD, MarketRpc.blockByNumberParams(tag));
     }
 
     boolean available() {

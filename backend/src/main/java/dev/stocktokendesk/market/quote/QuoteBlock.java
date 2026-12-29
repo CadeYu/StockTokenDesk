@@ -18,7 +18,7 @@ record QuoteBlock(long number, String hash) {
         }
         try {
             JsonNode head = rpc.call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
-                    MarketRpc.JSON.createArrayNode().add(MarketRpcFields.LATEST_BLOCK_TAG).add(false));
+                    MarketRpc.blockByNumberParams(MarketRpcFields.LATEST_BLOCK_TAG));
             return new QuoteBlock(MarketRpc.quantity(head, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS), MarketRpc.hash(head, MarketRpcFields.BLOCK_HEADER_HASH));
         } catch (IOException failure) {
             throw new SourceFailure("head", failure);

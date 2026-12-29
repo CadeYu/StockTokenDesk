@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.rpc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
@@ -10,6 +11,12 @@ import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
 class MarketRpcLatestBlockTest {
+    @Test
+    void buildsBlockRequestsWithoutExpandingTransactions() {
+        assertEquals("0x1234", MarketRpc.blockByNumberParams("0x1234").get(0).asText());
+        assertFalse(MarketRpc.blockByNumberParams("0x1234").get(1).asBoolean());
+    }
+
     @Test
     void readsTheLatestBlockTimestampFromTheChainHead() throws Exception {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);

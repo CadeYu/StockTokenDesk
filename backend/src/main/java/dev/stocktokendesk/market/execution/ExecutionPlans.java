@@ -38,7 +38,7 @@ final class ExecutionPlans {
         long deadline;
         try {
             JsonNode block = rpc.call(RPC_GET_BLOCK_METHOD,
-                    MarketRpc.JSON.createArrayNode().add(MarketRpc.quantity(quote.blockNumber())).add(false));
+                    MarketRpc.blockByNumberParams(MarketRpc.quantity(quote.blockNumber())));
             if (!quote.blockHash().equalsIgnoreCase(MarketRpc.hash(block, MarketRpcFields.BLOCK_HEADER_HASH))) {
                 throw new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.QUOTE_BLOCK_CHANGED.value(), "Quote block changed",
                         "execution.anchor.hash_mismatch", null);

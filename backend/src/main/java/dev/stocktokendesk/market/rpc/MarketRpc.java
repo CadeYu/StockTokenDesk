@@ -100,9 +100,13 @@ public final class MarketRpc {
 
     public Instant latestBlockTimestamp() throws IOException {
         JsonNode block = call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
-                JSON.createArrayNode().add(MarketRpcFields.LATEST_BLOCK_TAG).add(false));
+                blockByNumberParams(MarketRpcFields.LATEST_BLOCK_TAG));
         return Instant.ofEpochSecond(
                 quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS));
+    }
+
+    public static ArrayNode blockByNumberParams(String blockTag) {
+        return JSON.createArrayNode().add(blockTag).add(MarketRpcDefaults.TRANSACTION_HASHES_ONLY);
     }
 
     public static String quantity(long value) {
