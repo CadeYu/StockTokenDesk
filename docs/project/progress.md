@@ -4057,3 +4057,22 @@ git diff --check
 ```sh
 mvn -q -Dtest=MainnetExecutionControllerTest,QuoteRoutesControllerTest test
 ```
+
+## F18.135 · RPC 数量非负边界复用链上区块规则（已完成，2026-12-29）
+
+`MarketRpc.quantity(long)` 不再直接维护负数判断，统一复用 `BlockNumberFormat` 的非负链上高度规则。RPC 数量编码的输出、异常类型和错误消息保持不变，避免 RPC、池扫描和活动索引对同一边界分别实现。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=MarketRpcQuantityTest,BlockNumberFormatTest test
+```
+
+直接在当前工作区运行测试仍会被既有 `AssetHomepageFundIdentityPresentationTest` 编译错误阻断；该错误与本切片无关，未修改相关文件。
