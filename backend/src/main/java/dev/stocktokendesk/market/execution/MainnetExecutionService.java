@@ -22,7 +22,6 @@ import dev.stocktokendesk.api.ApiFailure;
 
 final class MainnetExecutionService {
     private static final String RPC_GET_BLOCK_METHOD = MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER;
-    private static final String LATEST_BLOCK_TAG = "latest";
     private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;
     private static final String HEX_PREFIX = "0x";
     private static final int MAX_ACTIVE_PLANS = 8192;
@@ -117,7 +116,7 @@ final class MainnetExecutionService {
             throw unavailable("execution.anchor." + MarketRpc.reason(failure), failure);
         }
         try {
-            JsonNode head = block(LATEST_BLOCK_TAG);
+            JsonNode head = block(MarketRpcFields.LATEST_BLOCK_TAG);
             long height = MarketRpc.quantity(head, MarketRpcFields.BLOCK_HEADER_NUMBER, BLOCK_NUMBER_MAX_BITS);
             long timestamp = MarketRpc.quantity(head, MarketRpcFields.BLOCK_TIMESTAMP, BLOCK_NUMBER_MAX_BITS);
             long now = clock.instant().getEpochSecond();

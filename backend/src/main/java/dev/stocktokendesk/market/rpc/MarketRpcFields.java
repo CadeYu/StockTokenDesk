@@ -16,6 +16,9 @@ public final class MarketRpcFields {
     public static final String TRANSACTION_HASH = "transactionHash";
     public static final String DATA = "data";
     public static final String REMOVED = "removed";
+    public static final String LATEST_BLOCK_TAG = "latest";
+    public static final String REQUIRE_CANONICAL = "requireCanonical";
+    public static final String TRANSACTION_TO = "to";
 
     private MarketRpcFields() {
     }

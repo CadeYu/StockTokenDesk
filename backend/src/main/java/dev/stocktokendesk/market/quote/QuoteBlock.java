@@ -17,7 +17,7 @@ record QuoteBlock(long number, String hash) {
         }
         try {
             JsonNode head = rpc.call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
-                    MarketRpc.JSON.createArrayNode().add("latest").add(false));
+                    MarketRpc.JSON.createArrayNode().add(MarketRpcFields.LATEST_BLOCK_TAG).add(false));
             return new QuoteBlock(MarketRpc.quantity(head, MarketRpcFields.BLOCK_HEADER_NUMBER, Long.SIZE - 1), MarketRpc.hash(head, MarketRpcFields.BLOCK_HEADER_HASH));
         } catch (IOException failure) {
             throw new SourceFailure("head", failure);
@@ -25,6 +25,6 @@ record QuoteBlock(long number, String hash) {
     }
 
     ObjectNode pin() {
-        return MarketRpc.JSON.createObjectNode().put(MarketRpcFields.BLOCK_HASH, hash).put("requireCanonical", true);
+        return MarketRpc.JSON.createObjectNode().put(MarketRpcFields.BLOCK_HASH, hash).put(MarketRpcFields.REQUIRE_CANONICAL, true);
     }
 }

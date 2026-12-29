@@ -127,7 +127,7 @@ public final class MarketRpc {
                     || (code == INTERNAL_ERROR_CODE || code == EXECUTION_ERROR_CODE)
                     && (message.equals(EXECUTION_REVERTED_MESSAGE)
                     || message.startsWith(EXECUTION_REVERTED_MESSAGE + ":")))) {
-                throw new ExecutionReverted(error.path("data").textValue());
+                throw new ExecutionReverted(error.path(MarketRpcFields.DATA).textValue());
             }
             throw new Failure(FailureReason.RPC_ERROR);
         }

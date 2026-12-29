@@ -2800,3 +2800,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=RpcPoolLogProviderTest,PoolRpcTest test
 ```
+
+## F18.47 · JSON-RPC 特殊字段集中化（已完成，2026-12-29）
+
+将 `latest`、`requireCanonical`、交易 `to` 和交易数据字段收敛到 `MarketRpcFields`。报价、执行和 RPC 错误解析共享同一份字段定义。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,PoolRpcTest,V3QuoteControllerTest,V4QuoteControllerTest test
+```

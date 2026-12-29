@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
 import dev.stocktokendesk.api.ApiErrorCode;
@@ -93,7 +94,7 @@ public final class V4Quoter {
     }
 
     private String call(String data, JsonNode block) throws IOException {
-        ObjectNode tx = JSON.createObjectNode().put("to", QUOTER).put("data", data);
+        ObjectNode tx = JSON.createObjectNode().put(MarketRpcFields.TRANSACTION_TO, QUOTER).put(MarketRpcFields.DATA, data);
         return rpc.call(MarketRpcMethods.ETH_CALL, JSON.createArrayNode().add(tx).add(block)).textValue();
     }
 
