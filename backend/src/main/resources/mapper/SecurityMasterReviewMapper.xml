@@ -2,6 +2,10 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="dev.stocktokendesk.catalog.SecurityMasterReviewMapper">
     <select id="queue" resultType="dev.stocktokendesk.catalog.SecurityMasterReviewMapper$QueueRow">
+        <bind name="pendingStatus" value="@dev.stocktokendesk.catalog.SecurityMasterReview$ReviewStatus@PENDING.name()"/>
+        <bind name="rejectedStatus" value="@dev.stocktokendesk.catalog.SecurityMasterReview$ReviewStatus@REJECTED.name()"/>
+        <bind name="approvedStatus" value="@dev.stocktokendesk.catalog.SecurityMasterReview$ReviewStatus@APPROVED.name()"/>
+        <bind name="retiredStatus" value="@dev.stocktokendesk.catalog.SecurityMasterReview$ReviewStatus@RETIRED.name()"/>
         SELECT c.chain_id AS chainId,
                c.contract_address AS contractAddress,
                c.ticker,
@@ -26,7 +30,7 @@
                    WHEN f.source_name IS NOT NULL THEN JSON_ARRAY(c.source_name, f.source_name)
                    ELSE JSON_ARRAY(c.source_name)
                END AS sourceSetJson,
-               COALESCE(r.review_status, 'PENDING') AS reviewStatus,
+               COALESCE(r.review_status, #{pendingStatus}) AS reviewStatus,
                r.reviewer,
                r.reason,
                r.reviewed_at AS reviewedAt,
@@ -36,19 +40,15 @@
           ON r.chain_id = c.chain_id AND r.contract_address = c.contract_address
         LEFT JOIN security_fund_identity f
           ON f.chain_id = c.chain_id AND f.contract_address = c.contract_address
-        ORDER BY CASE COALESCE(r.review_status, 'PENDING')
-                     WHEN 'PENDING' THEN 1
-                     WHEN 'REJECTED' THEN 2
-                     WHEN 'APPROVED' THEN 3
-                     WHEN 'RETIRED' THEN 4
-                     ELSE 5
-                 END,
+        ORDER BY FIELD(COALESCE(r.review_status, #{pendingStatus}),
+                      #{pendingStatus}, #{rejectedStatus}, #{approvedStatus}, #{retiredStatus}),
                  COALESCE(r.updated_at, c.updated_at) DESC,
                  c.chain_id,
                  c.contract_address
     </select>
 
     <select id="find" resultType="dev.stocktokendesk.catalog.SecurityMasterReviewMapper$QueueRow">
+        <bind name="pendingStatus" value="@dev.stocktokendesk.catalog.SecurityMasterReview$ReviewStatus@PENDING.name()"/>
         SELECT c.chain_id AS chainId,
                c.contract_address AS contractAddress,
                c.ticker,
@@ -73,7 +73,7 @@
                    WHEN f.source_name IS NOT NULL THEN JSON_ARRAY(c.source_name, f.source_name)
                    ELSE JSON_ARRAY(c.source_name)
                END AS sourceSetJson,
-               COALESCE(r.review_status, 'PENDING') AS reviewStatus,
+               COALESCE(r.review_status, #{pendingStatus}) AS reviewStatus,
                r.reviewer,
                r.reason,
                r.reviewed_at AS reviewedAt,

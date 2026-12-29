@@ -4745,3 +4745,16 @@ git diff --check
 ```
 
 额外使用 MyBatis `XMLMapperBuilder` 解析 `AssetCoverageMapper.xml`，确认 1 个 mapper statement 正常加载。
+
+## F18.179 · 运营审核状态查询枚举化（已完成，2026-12-29）
+
+将 `AssetPresentationMapper.xml` 和 `SecurityMasterReviewMapper.xml` 中的 `APPROVED`、`PENDING`、`REJECTED`、`RETIRED` 字符串及匿名排序数字改为 MyBatis `<bind>` 引用各自领域枚举，并使用 `FIELD(...)` 表达审核队列优先级。品牌资料审核和证券主数据审核不再在 SQL 中重复定义状态规则。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+额外使用 MyBatis `XMLMapperBuilder` 解析两个 mapper，确认分别加载 6 个和 10 个 statement。
