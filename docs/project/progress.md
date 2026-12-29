@@ -6242,3 +6242,14 @@ bash scripts/verify/no-java-streams.sh
 mvn -f backend/pom.xml -Dtest=RhjSnapshotTest test
 git diff --check
 ```
+
+
+## F18.326 · 集中目录同步与编辑场景错误语义（2026-12-29）
+
+新增 `FinancialMetricSyncMessages`，并扩展 `CatalogMessages` 与 `SecMessages`，集中维护 Company Facts 同步失败、编辑场景注册表读取失败和 SEC 交易所目录结构错误。同步统计、资源加载和 SEC 目录解析行为保持不变。
+
+```sh
+bash scripts/verify/no-java-streams.sh
+mvn -f backend/pom.xml -Dtest=EditorialScenesTest,SecCompanySyncTest,SecSubmissionClientTest test
+git diff --check
+```

@@ -70,7 +70,7 @@ final class SecSubmissionClient {
     static Map<Listing, String> parseExchanges(JsonNode root) throws IOException {
         JsonNode rows = root.path(DATA);
         if (!Column.matches(root.path(FIELDS)) || !rows.isArray()) {
-            throw new IOException("Invalid SEC exchange directory");
+            throw new IOException(SecMessages.INVALID_EXCHANGE_DIRECTORY);
         }
         Map<Listing, String> result = new HashMap<>();
         for (JsonNode row : rows) {

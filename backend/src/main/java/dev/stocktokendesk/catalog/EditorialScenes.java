@@ -26,7 +26,7 @@ final class EditorialScenes {
             assets.load(input);
             return assets;
         } catch (IOException error) {
-            throw new UncheckedIOException("Cannot read editorial scene registry", error);
+            throw new UncheckedIOException(CatalogMessages.EDITORIAL_SCENE_REGISTRY_READ_FAILED, error);
         }
     }
 }

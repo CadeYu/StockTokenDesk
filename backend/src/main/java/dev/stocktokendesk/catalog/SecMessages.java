@@ -15,6 +15,7 @@ final class SecMessages {
     static final String MUTUAL_FUND_REFERENCE_INVALID_JSON = "SEC mutual fund reference is not valid JSON";
     static final String IDENTITY_MISMATCH = "SEC identity mismatch";
     static final String INVALID_SUBMISSION = "invalid submission";
+    static final String INVALID_EXCHANGE_DIRECTORY = "Invalid SEC exchange directory";
 
     static String incompleteSnapshotSync(List<String> failed) {
         return "Incomplete SEC snapshot sync: " + failed;
