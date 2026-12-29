@@ -17,6 +17,7 @@
         <bind name="runningStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@RUNNING.name()"/>
         <bind name="recentJobType" value="@dev.stocktokendesk.market.index.PoolSyncJobType@RECENT.name()"/>
         <bind name="incrementalJobType" value="@dev.stocktokendesk.market.index.PoolSyncJobType@INCREMENTAL.name()"/>
+        <bind name="backfillJobType" value="@dev.stocktokendesk.market.index.PoolSyncJobType@BACKFILL.name()"/>
         SELECT id, chain_id AS chainId, protocol, pool_id AS poolId, token_address AS tokenAddress,
                settlement_token_is_token0 AS settlementTokenIsToken0, job_type AS jobType,
                window_start AS windowStart, window_end AS windowEnd, from_block AS fromBlock, to_block AS toBlock,
@@ -25,7 +26,7 @@
         FROM pool_activity_sync_job
         WHERE next_attempt_at &lt;= #{now}
           AND (status IN (#{pendingStatus}, #{retryWaitStatus}) OR (status = #{runningStatus} AND lease_until &lt; #{now}))
-        ORDER BY CASE job_type WHEN #{recentJobType} THEN 0 WHEN #{incrementalJobType} THEN 1 ELSE 2 END,
+        ORDER BY FIELD(job_type, #{recentJobType}, #{incrementalJobType}, #{backfillJobType}),
                  next_attempt_at, id
         LIMIT #{limit}
     </select>

@@ -4608,3 +4608,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolSyncPersistenceRulesTest,PoolSyncJobTest,PoolSyncWorkerConcurrencyTest,PoolRpcTest test
 ```
+
+## F18.169 · 索引任务优先级排序语义化（已完成，2026-12-29）
+
+将 `PoolSyncJobRepository.xml` 中 `CASE ... THEN 0/1/2` 的任务排序改为 MySQL `FIELD(...)`，排序顺序直接绑定 `PoolSyncJobType.RECENT`、`INCREMENTAL`、`BACKFILL` 枚举值。SQL 不再维护匿名数字优先级，任务调度顺序由明确的任务类型列表表达。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+额外使用 MyBatis `XMLMapperBuilder` 解析 mapper，确认 7 个 statement 正常加载；隔离副本中的索引测试通过：
+
+```sh
+mvn -q -Dtest=PoolSyncPersistenceRulesTest,PoolSyncJobTest,PoolSyncWorkerConcurrencyTest test
+```
