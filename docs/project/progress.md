@@ -2600,3 +2600,16 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.30 · Asset Homepage 基金状态解析复用（已完成，2026-12-29）
+
+将资产首页中的基金身份状态解析改为复用 `SecurityFundIdentity.QualityStatus.fromDatabase`。首页仍保留当前未提交的 SEC snapshot 改造和展示逻辑，但不再单独调用裸 `valueOf` 解析基金质量状态。
+
+本次使用精确暂存，只提交状态解析这一项，未混入首页其他未提交改动。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
