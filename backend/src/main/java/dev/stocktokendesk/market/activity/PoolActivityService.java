@@ -4,6 +4,7 @@ import dev.stocktokendesk.api.ApiErrorCode;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import dev.stocktokendesk.api.ApiFailure;
+import dev.stocktokendesk.market.MarketIdentity;
 import dev.stocktokendesk.market.index.PoolActivityRepository;
 import dev.stocktokendesk.market.index.PoolProtocol;
 import dev.stocktokendesk.market.index.PoolSyncCoordinator;
@@ -45,7 +46,7 @@ final class PoolActivityService {
 
     PoolActivitySnapshot.Window window(int chainId, String token, String window) {
         String address = token.toLowerCase(Locale.ROOT);
-        if (chainId != MAINNET_ID || !PoolActivitySnapshot.ADDRESS.matcher(address).matches()) {
+        if (chainId != MAINNET_ID || !MarketIdentity.isTokenAddress(address)) {
             throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_TOKEN.value(), "Unsupported market identity",
                     "activity.identity", null);
         }

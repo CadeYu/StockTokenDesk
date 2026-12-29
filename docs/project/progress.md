@@ -2680,3 +2680,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,RpcPoolLogProviderTest,PoolSyncCoordinatorTest test
 ```
+
+## F18.37 · Market Pool 身份校验集中化（已完成，2026-12-29）
+
+将 V3 20-byte Pool 地址和 V4 32-byte PoolId 的格式规则收敛到 `PoolIdentity`。`VerifiedRoute`、实时活动适配器和静态活动快照不再各自维护 Pool 正则；Token 地址校验继续复用 `MarketIdentity`。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=PoolIdentityTest,PoolActivitySnapshotTest,PoolActivityAdapterTest,VerifiedRoutesTest test
+```

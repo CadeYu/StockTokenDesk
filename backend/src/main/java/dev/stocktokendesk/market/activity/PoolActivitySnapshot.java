@@ -9,6 +9,8 @@ import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
+import dev.stocktokendesk.market.MarketIdentity;
+import dev.stocktokendesk.market.PoolIdentity;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Clock;
@@ -29,8 +31,6 @@ final class PoolActivitySnapshot {
     static final int HOUR_SECONDS = 3600;
     static final Duration STALE_AFTER = Duration.ofHours(2);
     static final String SOURCE = PoolActivitySource.STATIC_SNAPSHOT.key();
-    static final Pattern ADDRESS = Pattern.compile("0x[0-9a-f]{40}");
-    private static final Pattern POOL = Pattern.compile("0x(?:[0-9a-f]{40}|[0-9a-f]{64})");
     private static final Pattern RAW = Pattern.compile("0|[1-9][0-9]{0,99}");
     private static final JsonMapper JSON = JsonMapper.builder().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
@@ -81,7 +81,7 @@ final class PoolActivitySnapshot {
         require(coverage.size() == HOURS_PER_WEEK);
         Set<String> seen = new HashSet<>();
         for (Series series : data.pools()) {
-            require(ADDRESS.matcher(series.token()).matches() && POOL.matcher(series.poolId()).matches()
+            require(MarketIdentity.isTokenAddress(series.token()) && PoolIdentity.isPoolId(series.poolId())
                     && seen.add(series.poolId()) && series.volumeRaw().size() == HOURS_PER_WEEK
                     && series.swapCount().size() == HOURS_PER_WEEK);
             for (int i = 0; i < HOURS_PER_WEEK; i++) {

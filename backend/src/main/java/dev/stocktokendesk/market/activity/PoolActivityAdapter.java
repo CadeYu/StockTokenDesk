@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import dev.stocktokendesk.market.PoolIdentity;
 import dev.stocktokendesk.market.index.PoolProtocol;
 import java.util.HashSet;
 import java.util.List;
@@ -14,7 +15,6 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 final class PoolActivityAdapter {
-    private static final Pattern POOL = Pattern.compile("0x(?:[0-9a-f]{40}|[0-9a-f]{64})");
     private static final Pattern RAW = Pattern.compile("0|[1-9][0-9]{0,99}");
 
     private PoolActivityAdapter() {
@@ -30,7 +30,7 @@ final class PoolActivityAdapter {
 
         for (PoolActivityResult.Swap swap : result.swaps()) {
             String poolId = swap.poolId().toLowerCase(Locale.ROOT);
-            if (!POOL.matcher(poolId).matches() || !reviewedPoolIds.contains(poolId)
+            if (!PoolIdentity.isPoolId(poolId) || !reviewedPoolIds.contains(poolId)
                     || !seenSwapIds.add(swap.id()) || swap.observedAt().isBefore(query.startTime())
                     || !swap.observedAt().isBefore(query.endTime()) || !RAW.matcher(swap.settlementAmountRaw()).matches()) {
                 throw invalidResult();

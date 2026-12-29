@@ -3,6 +3,7 @@ package dev.stocktokendesk.market.quote;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import dev.stocktokendesk.market.PoolIdentity;
 import java.util.HexFormat;
 import java.util.regex.Pattern;
 import org.bouncycastle.jcajce.provider.digest.Keccak;
@@ -32,7 +33,7 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
             throw new IllegalArgumentException("Invalid route pair or fee");
         }
         if (protocol == UniswapProtocol.V3) {
-            if (!isAddress(poolId) || feePips == MAX_FEE_PIPS || tickSpacing != null || hooks != null) {
+            if (!PoolIdentity.isV3PoolId(poolId) || feePips == MAX_FEE_PIPS || tickSpacing != null || hooks != null) {
                 throw new IllegalArgumentException("Invalid v3 pool");
             }
         } else {
