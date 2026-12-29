@@ -5620,3 +5620,15 @@ mvn -q -f backend/pom.xml -Dtest=RequestFieldsTest,QuoteRoutesControllerTest,Ran
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.257 · API 路由参数名集中化（已完成，2026-12-29）
+
+复用 `ApiParameterNames`，统一 Catalog、Pool Activity、Market Event、Quote、Range Analysis、Mainnet Execution 和 Swap Index Controller 的路径参数名称。路由模板和参数契约保持不变，`chainId`、`address`、`pool`、`protocol` 与 `planId` 不再在 Controller 方法中重复硬编码。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+mvn -q -f backend/pom.xml -Dtest=ControllerBoundaryTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest,V3QuoteControllerTest,V4QuoteControllerTest test
+git diff --check
+```

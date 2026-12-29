@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.api.ApiParameterNames;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +22,7 @@ public final class MainnetExecutionController {
     }
 
     @PostMapping("/{planId}/recheck")
-    ResponseEntity<Void> recheck(@PathVariable("planId") String planId, @RequestBody MainnetExecutionService.Wallet wallet) {
+    ResponseEntity<Void> recheck(@PathVariable(ApiParameterNames.PLAN_ID) String planId, @RequestBody MainnetExecutionService.Wallet wallet) {
         execution.recheck(planId, wallet);
         return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
     }

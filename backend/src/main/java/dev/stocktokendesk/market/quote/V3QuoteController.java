@@ -18,7 +18,7 @@ public final class V3QuoteController {
     }
 
     @GetMapping("/api/chains/{chainId}/v3/pools/{pool}/quote")
-    public ResponseEntity<V3QuoteService.Quote> quote(@PathVariable("chainId") int chainId, @PathVariable("pool") String pool,
+    public ResponseEntity<V3QuoteService.Quote> quote(@PathVariable(ApiParameterNames.CHAIN_ID) int chainId, @PathVariable(ApiParameterNames.POOL) String pool,
                                        @RequestParam(ApiParameterNames.DIRECTION) Direction direction,
                                        @RequestParam(ApiParameterNames.AMOUNT_IN_RAW) String amountInRaw,
                                        @RequestParam(ApiParameterNames.SLIPPAGE_BPS) int slippageBps) {

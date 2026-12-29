@@ -20,8 +20,8 @@ final class SwapIndexController {
     record Evidence(SwapIndexStatus status) {}
 
     @GetMapping("/api/chains/{chainId}/{protocol}/pools/{pool}/swap-index")
-    ResponseEntity<Evidence> evidence(@PathVariable("chainId") int chainId, @PathVariable("protocol") String protocol,
-                                      @PathVariable("pool") String pool, @RequestParam(ApiParameterNames.HEIGHT) long height,
+    ResponseEntity<Evidence> evidence(@PathVariable(ApiParameterNames.CHAIN_ID) int chainId, @PathVariable(ApiParameterNames.PROTOCOL) String protocol,
+                                      @PathVariable(ApiParameterNames.POOL) String pool, @RequestParam(ApiParameterNames.HEIGHT) long height,
                                       @RequestParam(ApiParameterNames.BLOCK_HASH) String blockHash,
                                       @RequestParam(ApiParameterNames.TRANSACTION_HASH) String transactionHash) {
         if (!BlockNumberFormat.isValid(height) || !MarketRpcFormats.HASH.matcher(blockHash).matches()

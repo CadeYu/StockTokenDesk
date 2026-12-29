@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.api.ApiParameterNames;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
@@ -13,7 +14,7 @@ public final class QuoteRoutesController {
     }
 
     @GetMapping("/api/chains/{chainId}/tokens/{address}/quote-routes")
-    QuoteRoutesService.Routes routes(@PathVariable("chainId") int chainId, @PathVariable("address") String address) {
+    QuoteRoutesService.Routes routes(@PathVariable(ApiParameterNames.CHAIN_ID) int chainId, @PathVariable(ApiParameterNames.ADDRESS) String address) {
         return routeBook.routes(chainId, address);
     }
 }

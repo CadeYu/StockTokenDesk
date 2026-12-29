@@ -45,29 +45,29 @@ final class CatalogController {
     }
 
     @GetMapping("/{chainId}/{address}/homepage")
-    AssetHomepageContext homepage(@PathVariable("chainId") int chainId,
-                                  @PathVariable("address") String address) throws SQLException {
+    AssetHomepageContext homepage(@PathVariable(ApiParameterNames.CHAIN_ID) int chainId,
+                                  @PathVariable(ApiParameterNames.ADDRESS) String address) throws SQLException {
         validateIdentity(chainId, address);
         return assetHomepageService.find(chainId, address);
     }
 
     @GetMapping("/{chainId}/{address}/presentation")
-    AssetPresentation presentation(@PathVariable("chainId") int chainId,
-                                   @PathVariable("address") String address) throws SQLException {
+    AssetPresentation presentation(@PathVariable(ApiParameterNames.CHAIN_ID) int chainId,
+                                   @PathVariable(ApiParameterNames.ADDRESS) String address) throws SQLException {
         validateIdentity(chainId, address);
         return presentationService.find(chainId, address);
     }
 
     @GetMapping("/{chainId}/{address}/company-profile")
-    CompanyProfileObservation companyProfile(@PathVariable("chainId") int chainId,
-                                             @PathVariable("address") String address) throws SQLException {
+    CompanyProfileObservation companyProfile(@PathVariable(ApiParameterNames.CHAIN_ID) int chainId,
+                                             @PathVariable(ApiParameterNames.ADDRESS) String address) throws SQLException {
         validateIdentity(chainId, address);
         return companyProfileService.find(chainId, address);
     }
 
     @GetMapping("/{chainId}/{address}/financial-metrics")
-    List<FinancialMetricObservation> financialMetrics(@PathVariable("chainId") int chainId,
-                                                     @PathVariable("address") String address) throws SQLException {
+    List<FinancialMetricObservation> financialMetrics(@PathVariable(ApiParameterNames.CHAIN_ID) int chainId,
+                                                     @PathVariable(ApiParameterNames.ADDRESS) String address) throws SQLException {
         validateIdentity(chainId, address);
         return financialMetricService.findAll(chainId, address);
     }
@@ -79,8 +79,8 @@ final class CatalogController {
     }
 
     @GetMapping("/{chainId}/{address}")
-    ResponseEntity<CatalogSearch.Result> detail(@PathVariable("chainId") int chainId,
-                                               @PathVariable("address") String address) throws SQLException {
+    ResponseEntity<CatalogSearch.Result> detail(@PathVariable(ApiParameterNames.CHAIN_ID) int chainId,
+                                               @PathVariable(ApiParameterNames.ADDRESS) String address) throws SQLException {
         validateIdentity(chainId, address);
         CatalogSearch.Result result = service.token(chainId, address);
         return ResponseEntity.status(result.status() == CatalogSearch.Status.NO_MATCH ? HttpStatus.NOT_FOUND : HttpStatus.OK).body(result);
