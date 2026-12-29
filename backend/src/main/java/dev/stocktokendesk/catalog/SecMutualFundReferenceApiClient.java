@@ -18,6 +18,7 @@ final class SecMutualFundReferenceApiClient implements SecMutualFundReferenceCli
     private static final int SERIES_ID_COLUMN = 1;
     private static final int CLASS_ID_COLUMN = 2;
     private static final int TICKER_COLUMN = 3;
+    private static final String DATA_FIELD = "data";
     private final SecMutualFundReferenceHttpClient client;
     private final ObjectMapper objectMapper;
     private final URI endpoint;
@@ -44,9 +45,9 @@ final class SecMutualFundReferenceApiClient implements SecMutualFundReferenceCli
         byte[] response = ProviderHttp.await(client.mutualFunds(endpoint), SecHttpDefaults.REFERENCE_DIRECTORY_REQUEST_TIMEOUT);
         try {
             JsonNode root = objectMapper.readTree(response);
-            JsonNode data = root == null ? null : root.path("data");
+            JsonNode data = root == null ? null : root.path(DATA_FIELD);
             if (!data.isArray()) {
-                throw new IOException("SEC mutual fund reference must contain a data array");
+                throw new IOException("SEC mutual fund reference must contain a " + DATA_FIELD + " array");
             }
             List<SecMutualFundReference> references = new ArrayList<>();
             for (JsonNode row : data) {

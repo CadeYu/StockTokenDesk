@@ -5012,3 +5012,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.202 · SEC 参考目录字段键集中化（已完成，2026-12-29）
+
+将 SEC 公司目录和基金目录适配器中的外部 JSON 字段键提取为命名常量，包括 `cik_str`、`ticker`、`title` 和 `data`。供应商 schema 契约不再以裸字符串散落在解析逻辑中，解析结果和错误语义保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

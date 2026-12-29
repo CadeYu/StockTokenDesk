@@ -13,6 +13,9 @@ import java.util.Locale;
 import org.springframework.web.reactive.function.client.WebClient;
 
 final class SecCompanyTickerReferenceApiClient implements SecCompanyTickerReferenceClient {
+    private static final String CIK_FIELD = "cik_str";
+    private static final String TICKER_FIELD = "ticker";
+    private static final String LEGAL_NAME_FIELD = "title";
     private final SecCompanyTickerReferenceHttpClient client;
     private final ObjectMapper objectMapper;
     private final URI endpoint;
@@ -48,9 +51,9 @@ final class SecCompanyTickerReferenceApiClient implements SecCompanyTickerRefere
                 if (!value.isObject()) {
                     continue;
                 }
-                String cik = SecIdentifierFormat.normalizeCik(value.path("cik_str"));
-                String ticker = normalizeTicker(value.path("ticker"));
-                String legalName = text(value.path("title"));
+                String cik = SecIdentifierFormat.normalizeCik(value.path(CIK_FIELD));
+                String ticker = normalizeTicker(value.path(TICKER_FIELD));
+                String legalName = text(value.path(LEGAL_NAME_FIELD));
                 if (cik == null || ticker == null || legalName == null) {
                     continue;
                 }
