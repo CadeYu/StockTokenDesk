@@ -3424,3 +3424,22 @@ git diff --check
 ```sh
 mvn -q -Dtest=V3QuoterTest,V4QuoterTest,V3QuoteControllerTest,V4QuoteControllerTest,PoolRpcTest,MainnetExecutionControllerTest test
 ```
+
+## F18.98 · ABI 整数位宽继续统一（已完成，2026-12-29）
+
+扩展 `AbiIntegerLimits`，集中管理 `uint160`、`int24` 和正 `int256` 的 ABI 位宽。v3 Quoter、v3 池状态解析和 v4/v3 交易边界复用同一套命名限制。
+
+这些常量表达协议字段的编码边界，不改变现有的数值校验规则。v3 输入仍限制为正 `int256` 的 255 个有效位。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=V3QuoterTest,V4QuoterTest,PoolRpcTest test
+```

@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.quote;
 
 import dev.stocktokendesk.chain.AbiHexFormat;
+import dev.stocktokendesk.chain.AbiIntegerLimits;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
@@ -36,7 +37,7 @@ public final class V3Quoter {
     private static final String FACTORY = "0x1f7d7550b1b028f7571e69a784071f0205fd2efa";
     private static final BigInteger LOWER_LIMIT = new BigInteger("4295128740");
     private static final BigInteger UPPER_LIMIT = new BigInteger("1461446703485210103287273052203988822378723970341");
-    static final int MAX_INPUT_BITS = 255; // v3 core casts the exact input to int256.
+    static final int MAX_INPUT_BITS = AbiIntegerLimits.INT256_POSITIVE_BITS; // v3 core casts the exact input to int256.
     private final MarketRpc rpc;
 
     public record Observation(long blockNumber, String blockHash, BigInteger amountOut) {}
