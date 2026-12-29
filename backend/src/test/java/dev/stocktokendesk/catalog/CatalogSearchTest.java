@@ -44,6 +44,8 @@ class CatalogSearchTest {
                 assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class,
                         () -> service.requireToken(1, rblx.contractAddress())).getStatusCode());
                 assertEquals(java.util.List.of(rblx), service.token(rblx.chainId(), rblx.contractAddress()).candidates());
+                String mixedCaseAddress = "0x" + rblx.contractAddress().substring(2).toUpperCase(java.util.Locale.ROOT);
+                assertEquals(java.util.List.of(rblx), service.token(rblx.chainId(), mixedCaseAddress).candidates());
                 assertEquals(CatalogSearch.Status.NO_MATCH, service.token(1, rblx.contractAddress()).status());
                 assertEquals(CatalogSearch.MappingStatus.VERIFIED,
                         result.candidates().getFirst().mappingStatus());

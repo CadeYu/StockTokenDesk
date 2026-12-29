@@ -6048,3 +6048,14 @@ mvn -f backend/pom.xml -Dtest=PoolProtocolTest,PoolLogQueryTest,PoolSwapLogDecod
 ```sh
 mvn -f backend/pom.xml -Dtest=PoolActivityServiceRecentCoverageTest,PoolActivityServiceChainTimeTest,MarketIdentityTest test
 ```
+
+## F18.296 · 将 Token 地址归一化下沉到 Catalog 边界（2026-12-29）
+
+`CatalogService.token()` 现在统一使用 `CatalogIdentity.normalizeAddress` 后再访问 DAO，确保数据库查询使用规范化地址。`CatalogSearch.Candidate.normalizedAddress()` 保持为非校验性的展示键 lower-case 归一化，以兼容内部演示和 fallback 候选。首页、公司资料、财务指标、市场事件和目录详情等真实目录查询调用方共享 Catalog 的地址边界。新增混合大小写 Token 地址查询验收，确认同一资产仍返回同一目录记录。
+
+```sh
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' \
+CATALOG_TEST_USER='root' \
+CATALOG_TEST_PASSWORD="$(cat ~/.mysql-root-3306.password)" \
+mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
+```

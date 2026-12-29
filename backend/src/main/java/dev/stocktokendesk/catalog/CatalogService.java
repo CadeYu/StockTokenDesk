@@ -28,7 +28,8 @@ public final class CatalogService {
     }
 
     public CatalogSearch.Result token(int chainId, String address) throws SQLException {
-        return candidates(dao.token(chainId, address));
+        String normalizedAddress = CatalogIdentity.normalizeAddress(address);
+        return candidates(dao.token(chainId, normalizedAddress));
     }
 
     public CatalogSearch.Candidate requireToken(int chainId, String address) throws SQLException {
