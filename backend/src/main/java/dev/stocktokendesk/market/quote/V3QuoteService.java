@@ -7,14 +7,21 @@ import java.math.BigInteger;
 import static dev.stocktokendesk.market.quote.QuoteTerms.*;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
 
 public final class V3QuoteService {
     private final V3Quoter quoter;
+    private final Clock clock;
 
     public V3QuoteService(V3Quoter quoter) {
+        this(quoter, Clock.systemUTC());
+    }
+
+    V3QuoteService(V3Quoter quoter, Clock clock) {
         this.quoter = quoter;
+        this.clock = clock;
     }
 
     public record Quote(PreviewKind kind, int chainId, String pool, int feePips, String quoter,
@@ -37,7 +44,7 @@ public final class V3QuoteService {
             if (minimum.signum() == 0) throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.MINIMUM_OUTPUT_ROUNDS_TO_ZERO.value(), "Minimum output rounds to zero", "v3.minimum_output.rounded_zero", null);
             return new Quote(PreviewKind.V3_EXACT_INPUT_PREVIEW, route.chainId(), route.poolId(), route.feePips(), route.quoter(),
                     direction, route.input(buy), route.output(buy), amountInRaw, observation.amountOut().toString(),
-                    slippageBps, minimum.toString(), observation.blockNumber(), observation.blockHash(), Instant.now(), false);
+                    slippageBps, minimum.toString(), observation.blockNumber(), observation.blockHash(), clock.instant(), false);
         } catch (V3Quoter.QuoteUnavailable unavailable) {
             throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_UNAVAILABLE_FOR_AMOUNT.value(), "No full exact-input quote for this amount", "v3.quoter." + unavailable.reason, unavailable);
         } catch (IOException failure) {

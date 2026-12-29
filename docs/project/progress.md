@@ -3311,3 +3311,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 mvn -q -Dtest=RpcPoolLogProviderTest,PoolSwapLogDecoderTest,PoolSyncWorkerConcurrencyTest test
 git diff --check
 ```
+
+## F18.91 · 报价观测时间注入 Clock（已完成，2026-12-29）
+
+将 v3/v4 Quote Service 的报价观测时间从直接调用 `Instant.now()` 改为构造器注入 `Clock`。生产构造器继续默认使用 UTC，测试和后续时间新鲜度校验可以使用固定时钟，避免报价时间依赖系统全局时钟。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+mvn -q -Dtest=V3QuoteControllerTest,V4QuoteControllerTest,V3QuoterTest,V4QuoterTest,MainnetExecutionControllerTest test
+git diff --check
+```

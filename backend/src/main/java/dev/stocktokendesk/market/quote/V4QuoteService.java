@@ -7,14 +7,21 @@ import java.math.BigInteger;
 import static dev.stocktokendesk.market.quote.QuoteTerms.*;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
 
 public final class V4QuoteService {
     private final V4Quoter quoter;
+    private final Clock clock;
 
     public V4QuoteService(V4Quoter quoter) {
+        this(quoter, Clock.systemUTC());
+    }
+
+    V4QuoteService(V4Quoter quoter, Clock clock) {
         this.quoter = quoter;
+        this.clock = clock;
     }
 
     public record PoolKey(String currency0, String currency1, int feePips, int tickSpacing, String hooks) {}
@@ -43,7 +50,7 @@ public final class V4QuoteService {
             return new Quote(PreviewKind.V4_EXACT_INPUT_PREVIEW, route.chainId(), route.poolId(), V4Quoter.POOL_MANAGER,
                     new PoolKey(route.currency0(), route.currency1(), route.feePips(), route.tickSpacing(), route.hooks()), route.quoter(),
                     direction, route.input(buy), route.output(buy), amountInRaw, observation.amountOut().toString(),
-                    slippageBps, minimum.toString(), observation.blockNumber(), observation.blockHash(), Instant.now(), false);
+                    slippageBps, minimum.toString(), observation.blockNumber(), observation.blockHash(), clock.instant(), false);
         } catch (V4Quoter.QuoteUnavailable unavailable) {
             ApiFailure error = new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.INSUFFICIENT_LIQUIDITY.value(), unavailable.reason(),
                     "v4.quoter.insufficient_liquidity", unavailable);
