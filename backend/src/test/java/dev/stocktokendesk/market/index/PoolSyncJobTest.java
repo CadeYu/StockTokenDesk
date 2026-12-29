@@ -8,6 +8,13 @@ import org.junit.jupiter.api.Test;
 
 class PoolSyncJobTest {
     @Test
+    void jobTypesDeclareCheckpointPersistencePolicy() {
+        assertEquals(true, PoolSyncJobType.BACKFILL.persistsCheckpoint());
+        assertEquals(false, PoolSyncJobType.RECENT.persistsCheckpoint());
+        assertEquals(true, PoolSyncJobType.INCREMENTAL.persistsCheckpoint());
+    }
+
+    @Test
     void pendingFactoryOwnsInitialPersistenceState() {
         Instant createdAt = Instant.parse("2026-12-29T00:00:00Z");
 

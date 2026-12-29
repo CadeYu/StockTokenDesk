@@ -16,7 +16,7 @@ public class PoolSyncPersistenceService {
         for (PoolSwapEvent event : events) {
             repository.insertEvent(event);
         }
-        if (job.jobType() != PoolSyncJobType.RECENT) {
+        if (job.jobType().persistsCheckpoint()) {
             repository.upsertCheckpoint(checkpoint, now);
         }
         if (repository.complete(job.id(), owner, now, checkpoint.lastScannedAt()) != PoolSyncPersistenceRules.EXPECTED_SINGLE_ROW_UPDATE) {

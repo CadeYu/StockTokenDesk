@@ -4540,3 +4540,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolRpcTest,PoolSwapLogDecoderTest,PoolSyncWorkerConcurrencyTest,MainnetExecutionControllerTest test
 ```
+
+## F18.165 · 索引任务 checkpoint 策略枚举化（已完成，2026-12-29）
+
+将 `PoolSyncPersistenceService` 中“RECENT 任务不写 checkpoint”的协议分支收敛到 `PoolSyncJobType.persistsCheckpoint()`。任务类型现在直接声明自己的持久化策略，新增任务类型时不会依赖服务层记住某个特殊枚举值。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolSyncJobTest,PoolSyncWorkerConcurrencyTest,PoolRpcTest test
+```
