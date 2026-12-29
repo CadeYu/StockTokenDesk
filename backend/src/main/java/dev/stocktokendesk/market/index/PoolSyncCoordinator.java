@@ -6,6 +6,7 @@ import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import dev.stocktokendesk.market.activity.PoolActivityQuery;
+import dev.stocktokendesk.market.activity.PoolActivityWindow;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
@@ -13,7 +14,6 @@ import dev.stocktokendesk.market.rpc.MarketRpc;
 import dev.stocktokendesk.market.rpc.MarketRpcLimits;
 import java.io.IOException;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -58,14 +58,12 @@ public final class PoolSyncCoordinator {
         executor.execute(() -> enqueue(query, routes));
     }
 
-    private static final Duration RECENT_WINDOW = Duration.ofHours(24);
-
     private void enqueue(PoolActivityQuery query, List<VerifiedRoute> routes) {
         try {
             long head = headBlock();
             Instant now = clock.instant();
             Instant recentWindowEnd = query.endTime();
-            Instant recentWindowStart = recentWindowEnd.minus(RECENT_WINDOW);
+            Instant recentWindowStart = recentWindowEnd.minus(PoolActivityWindow.DAY.duration());
             long recentStart = recentStartBlock(head, recentWindowStart);
             for (VerifiedRoute route : routes) {
                 long start = Math.max(firstScannableBlock(), nextBlock(query.chainId(), route));

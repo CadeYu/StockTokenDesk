@@ -5,7 +5,7 @@ import java.time.Duration;
 /**
  * Supported activity windows and their public labels.
  */
-enum PoolActivityWindow {
+public enum PoolActivityWindow {
     DAY("24h", Duration.ofDays(1)),
     WEEK("7d", Duration.ofDays(7));
 
@@ -40,7 +40,7 @@ enum PoolActivityWindow {
         return Math.toIntExact(duration.toHours());
     }
 
-    Duration duration() {
+    public Duration duration() {
         return duration;
     }
 }

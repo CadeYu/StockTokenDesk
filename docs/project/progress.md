@@ -3250,3 +3250,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 mvn -q -Dtest=CliDiagnosticsTest test
 git diff --check
 ```
+
+## F18.86 · 最近窗口复用活动窗口定义（已完成，2026-12-29）
+
+将异步索引器的最近窗口从局部 `Duration.ofHours(24)` 改为复用 `PoolActivityWindow.DAY.duration()`。页面查询和 Worker 调度现在共享同一个 24 小时业务定义，避免 API 与索引器分别维护窗口长度。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+mvn -q -Dtest=PoolActivityServiceRecentCoverageTest,PoolSyncCoordinatorTest,PoolActivityAdapterTest,PoolActivitySnapshotTest test
+git diff --check
+```
