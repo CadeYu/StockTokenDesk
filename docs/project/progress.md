@@ -5383,3 +5383,15 @@ mvn -q -f backend/pom.xml -Dtest=CliDiagnosticsTest test
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.237 · Catalog 失败语义工厂化（已完成，2026-12-29）
+
+新增 `CatalogFailures`，统一目录服务对“快照不可用”和“Token 不存在”的 HTTP 状态及错误文案。资产展示、公司资料、财务指标和覆盖率服务不再各自构造相同的 `ResponseStatusException`，错误语义只有一个维护位置，外部响应保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=AssetPresentationFallbackTest,AssetHomepageQualityTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

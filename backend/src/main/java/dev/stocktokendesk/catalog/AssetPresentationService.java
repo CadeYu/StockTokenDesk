@@ -9,8 +9,6 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 final class AssetPresentationService {
     private static final String DARK_CONTRAST_MODE = "DARK";
@@ -50,10 +48,10 @@ final class AssetPresentationService {
     AssetPresentation find(int chainId, String address) throws SQLException {
         CatalogSearch.Result result = catalog.token(chainId, address);
         if (result.status() == CatalogSearch.Status.NO_SNAPSHOT) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Catalog snapshot unavailable");
+            throw CatalogFailures.snapshotUnavailable();
         }
         if (result.status() == CatalogSearch.Status.NO_MATCH || result.candidates().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown token");
+            throw CatalogFailures.unknownToken();
         }
         CatalogSearch.Candidate token = result.candidates().getFirst();
         String normalizedAddress = new Identity(token.chainId(), token.contractAddress()).contractAddress();

@@ -1,8 +1,6 @@
 package dev.stocktokendesk.catalog;
 
 import java.sql.SQLException;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 final class AssetCoverageService {
     private static final long EMPTY_COUNT = 0L;
@@ -15,7 +13,7 @@ final class AssetCoverageService {
     AssetCoverageSummary latestSnapshot() throws SQLException {
         AssetCoverageMapper.Row row = mapper.latestSnapshot();
         if (row == null || row.totalTokens() == null) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Catalog snapshot unavailable");
+            throw CatalogFailures.snapshotUnavailable();
         }
         long totalTokens = row.totalTokens();
         long themedAssets = countOrZero(row.themedAssets());
