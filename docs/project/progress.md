@@ -6209,3 +6209,14 @@ bash scripts/verify/no-java-streams.sh
 mvn -f backend/pom.xml -Dtest=AssetPresentationFallbackTest test
 git diff --check
 ```
+
+
+## F18.323 · 集中 v3 池 RPC 日志校验语义（2026-12-29）
+
+新增池 RPC 模块内的 `PoolRpcMessages`，将 `UniswapV3PoolRpc` 的区块、池地址、Swap topics、索引、payload 编码和 ABI padding 校验文案集中维护。RPC 解码顺序、日志过滤和异常类型保持不变；未跨包复用另一个协议模块的包内消息类。
+
+```sh
+bash scripts/verify/no-java-streams.sh
+mvn -f backend/pom.xml -Dtest=PoolRpcTest test
+git diff --check
+```

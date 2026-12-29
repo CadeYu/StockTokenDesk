@@ -51,7 +51,7 @@ public final class UniswapV3PoolRpc implements PoolChain {
 
     @Override
     public Header header(long height) throws IOException {
-        require(BlockNumberFormat.isValid(height), "negative block height");
+        require(BlockNumberFormat.isValid(height), PoolRpcMessages.NEGATIVE_BLOCK_HEIGHT);
         rpc.verifyChain();
         JsonNode result = rpc.call(RPC_GET_BLOCK_METHOD, MarketRpc.blockByNumberParams(MarketRpc.quantity(height)));
         require(quantity(result, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS) == height, MarketRpcValidationMessages.UNEXPECTED_BLOCK_NUMBER);
@@ -68,28 +68,28 @@ public final class UniswapV3PoolRpc implements PoolChain {
         ArrayList<PoolChain.Swap> swaps = new ArrayList<Swap>();
         HashSet<Integer> indices = new HashSet<Integer>();
         for (JsonNode log : logs) {
-            require(pool.address().equalsIgnoreCase(log.path(MarketRpcFields.ADDRESS).textValue()), "unexpected pool");
+            require(pool.address().equalsIgnoreCase(log.path(MarketRpcFields.ADDRESS).textValue()), PoolRpcMessages.UNEXPECTED_POOL);
             require(hash(log, MarketRpcFields.BLOCK_HASH).equalsIgnoreCase(block.hash())
-                    && quantity(log, MarketRpcFields.BLOCK_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS) == block.height(), "unexpected log block");
-            require(log.path(MarketRpcFields.REMOVED).isBoolean() && !log.get(MarketRpcFields.REMOVED).booleanValue(), "missing or removed log");
+                    && quantity(log, MarketRpcFields.BLOCK_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS) == block.height(), PoolRpcMessages.UNEXPECTED_LOG_BLOCK);
+            require(log.path(MarketRpcFields.REMOVED).isBoolean() && !log.get(MarketRpcFields.REMOVED).booleanValue(), PoolRpcMessages.REMOVED_LOG);
             quantity(log, MarketRpcFields.TRANSACTION_INDEX, MarketRpcLimits.LOG_INDEX_MAX_BITS);
             int index = (int) quantity(log, MarketRpcFields.LOG_INDEX, MarketRpcLimits.LOG_INDEX_MAX_BITS);
-            require(indices.add(index), "duplicate block log index");
+            require(indices.add(index), PoolRpcMessages.DUPLICATE_LOG_INDEX);
             JsonNode topics = log.path(MarketRpcFields.TOPICS);
             require(topics.isArray() && topics.size() == SWAP_TOPIC_COUNT
-                    && UniswapV3SwapLogDecoder.SWAP_TOPIC.equalsIgnoreCase(topics.get(SWAP_TOPIC_POSITION).textValue()), "unexpected Swap topics");
+                    && UniswapV3SwapLogDecoder.SWAP_TOPIC.equalsIgnoreCase(topics.get(SWAP_TOPIC_POSITION).textValue()), PoolRpcMessages.UNEXPECTED_SWAP_TOPICS);
             for (int i = FIRST_INDEXED_TOPIC_POSITION; i < topics.size(); i++) {
-                require(MarketRpcFormats.INDEXED_ADDRESS_TOPIC.matcher(topics.get(i).asText()).matches(), "invalid indexed address");
+                require(MarketRpcFormats.INDEXED_ADDRESS_TOPIC.matcher(topics.get(i).asText()).matches(), PoolRpcMessages.INVALID_INDEXED_ADDRESS);
             }
             String data = log.path(MarketRpcFields.DATA).asText();
             require(data.startsWith(EvmAddressFormat.PREFIX)
                     && data.length() == AbiHexFormat.HEX_PREFIX_LENGTH + UniswapV3SwapLogDecoder.DATA_WORDS * AbiHexFormat.WORD_HEX_LENGTH,
-                    "invalid Swap data length");
+                    PoolRpcMessages.INVALID_SWAP_DATA_LENGTH);
             ByteBuffer payload;
             try {
                 payload = ByteBuffer.wrap(HexFormat.of().parseHex(data, AbiHexFormat.HEX_PREFIX_LENGTH, data.length()));
             } catch (IllegalArgumentException invalidHex) {
-                throw new IOException("invalid Swap data encoding", invalidHex);
+                throw new IOException(PoolRpcMessages.INVALID_SWAP_DATA_ENCODING, invalidHex);
             }
             BigInteger amount0 = new BigInteger(nextWord(payload));
             BigInteger amount1 = new BigInteger(nextWord(payload));
@@ -97,7 +97,7 @@ public final class UniswapV3PoolRpc implements PoolChain {
             BigInteger liquidity = new BigInteger(1, nextWord(payload));
             BigInteger tick = new BigInteger(nextWord(payload));
             require(sqrtPriceX96.bitLength() <= SQRT_PRICE_BITS && liquidity.bitLength() <= LIQUIDITY_BITS && tick.bitLength() < SIGNED_TICK_BITS,
-                    "invalid Swap ABI padding");
+                    PoolRpcMessages.INVALID_SWAP_ABI_PADDING);
             swaps.add(new Swap(hash(log, MarketRpcFields.TRANSACTION_HASH), index, log.toString(), amount0, amount1));
         }
         swaps.sort(Comparator.comparingInt(Swap::logIndex));
