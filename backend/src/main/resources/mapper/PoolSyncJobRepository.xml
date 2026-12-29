@@ -12,6 +12,11 @@
     </insert>
 
     <select id="findClaimable" resultType="dev.stocktokendesk.market.index.PoolSyncJob">
+        <bind name="pendingStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@PENDING.name()"/>
+        <bind name="retryWaitStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@RETRY_WAIT.name()"/>
+        <bind name="runningStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@RUNNING.name()"/>
+        <bind name="recentJobType" value="@dev.stocktokendesk.market.index.PoolSyncJobType@RECENT.name()"/>
+        <bind name="incrementalJobType" value="@dev.stocktokendesk.market.index.PoolSyncJobType@INCREMENTAL.name()"/>
         SELECT id, chain_id AS chainId, protocol, pool_id AS poolId, token_address AS tokenAddress,
                settlement_token_is_token0 AS settlementTokenIsToken0, job_type AS jobType,
                window_start AS windowStart, window_end AS windowEnd, from_block AS fromBlock, to_block AS toBlock,
@@ -19,19 +24,22 @@
                lease_owner AS leaseOwner, lease_until AS leaseUntil, last_error AS lastError
         FROM pool_activity_sync_job
         WHERE next_attempt_at &lt;= #{now}
-          AND (status IN ('PENDING', 'RETRY_WAIT') OR (status = 'RUNNING' AND lease_until &lt; #{now}))
-        ORDER BY CASE job_type WHEN 'RECENT' THEN 0 WHEN 'INCREMENTAL' THEN 1 ELSE 2 END,
+          AND (status IN (#{pendingStatus}, #{retryWaitStatus}) OR (status = #{runningStatus} AND lease_until &lt; #{now}))
+        ORDER BY CASE job_type WHEN #{recentJobType} THEN 0 WHEN #{incrementalJobType} THEN 1 ELSE 2 END,
                  next_attempt_at, id
         LIMIT #{limit}
     </select>
 
     <update id="claim">
+        <bind name="pendingStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@PENDING.name()"/>
+        <bind name="retryWaitStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@RETRY_WAIT.name()"/>
+        <bind name="runningStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@RUNNING.name()"/>
         UPDATE pool_activity_sync_job
-        SET status = 'RUNNING', lease_owner = #{owner}, lease_until = #{leaseUntil},
+        SET status = #{runningStatus}, lease_owner = #{owner}, lease_until = #{leaseUntil},
             attempt_count = attempt_count + 1, updated_at = #{now}
         WHERE id = #{id}
           AND next_attempt_at &lt;= #{now}
-          AND (status IN ('PENDING', 'RETRY_WAIT') OR (status = 'RUNNING' AND lease_until &lt; #{now}))
+          AND (status IN (#{pendingStatus}, #{retryWaitStatus}) OR (status = #{runningStatus} AND lease_until &lt; #{now}))
     </update>
 
     <insert id="insertEvent" parameterType="dev.stocktokendesk.market.index.PoolSwapEvent">
@@ -60,17 +68,20 @@
     </insert>
 
     <update id="complete">
+        <bind name="runningStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@RUNNING.name()"/>
+        <bind name="succeededStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@SUCCEEDED.name()"/>
         UPDATE pool_activity_sync_job
-        SET status = 'SUCCEEDED', lease_owner = NULL, lease_until = NULL, updated_at = #{updatedAt},
+        SET status = #{succeededStatus}, lease_owner = NULL, lease_until = NULL, updated_at = #{updatedAt},
             scanned_through_at = #{scannedThroughAt}
-        WHERE id = #{id} AND status = 'RUNNING' AND lease_owner = #{owner}
+        WHERE id = #{id} AND status = #{runningStatus} AND lease_owner = #{owner}
     </update>
 
     <update id="fail">
+        <bind name="runningStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@RUNNING.name()"/>
         UPDATE pool_activity_sync_job
         SET status = #{status}, lease_owner = NULL, lease_until = NULL,
             attempt_count = #{attemptCount}, next_attempt_at = #{nextAttemptAt},
             last_error = #{lastError}, updated_at = #{updatedAt}
-        WHERE id = #{id} AND status = 'RUNNING' AND lease_owner = #{owner}
+        WHERE id = #{id} AND status = #{runningStatus} AND lease_owner = #{owner}
     </update>
 </mapper>

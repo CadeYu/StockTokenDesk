@@ -4591,3 +4591,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolSyncPersistenceRulesTest,PoolSyncJobTest,PoolSyncWorkerConcurrencyTest,PoolRpcTest test
 ```
+
+## F18.168 · MyBatis 索引状态枚举化（已完成，2026-12-29）
+
+将 `PoolSyncJobRepository.xml` 中的任务状态和任务类型字符串改为绑定 `PoolSyncJobStatus`、`PoolSyncJobType` 枚举值。claim、findClaimable、complete、fail 的 SQL 不再直接维护 `PENDING`、`RUNNING`、`RECENT` 等状态字面量，数据库查询规则与 Java 状态模型保持单一来源。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+额外使用 MyBatis `XMLMapperBuilder` 解析 `PoolSyncJobRepository.xml`，确认全部 mapper statement 可以正常加载；隔离副本中的索引聚焦测试也通过：
+
+```sh
+mvn -q -Dtest=PoolSyncPersistenceRulesTest,PoolSyncJobTest,PoolSyncWorkerConcurrencyTest,PoolRpcTest test
+```
