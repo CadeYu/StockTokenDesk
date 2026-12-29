@@ -2589,3 +2589,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.29 · SEC reference directory HTTP 限制集中化（已完成，2026-12-29）
+
+将共同基金目录客户端有意使用的 30 秒请求超时和 32 MiB 响应上限收敛到 `SecHttpDefaults`。特殊限制仍与普通 SEC 请求分离，但不再埋在单个客户端实现中，后续目录供应商替换时只需调整配置定义。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
