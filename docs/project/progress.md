@@ -5024,13 +5024,6 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
 
-## F18.203 · SEC submissions 字段契约集中化（已完成，2026-12-29）
+## F18.203 · SEC submissions 字段契约集中化（待重新提交，2026-12-29）
 
-将 `SecCompanySync` 使用的 SEC submissions 字段名、recent filings 路径和 amendment `/A` 后缀规则集中为命名常量。公司身份校验、网站清洗和最新定期/当前报告筛选行为保持不变，外部 schema 变更时维护点更明确。
-
-验证命令：
-
-```sh
-mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
-git diff --check
-```
+已完成字段契约集中化的代码切片，但实现文件 `SecCompanySync.java` 是工作区原有的未跟踪文件，本次未将其纳入项目提交。待后续按精确文件范围重新提交后，才能将本项标记为已完成。
