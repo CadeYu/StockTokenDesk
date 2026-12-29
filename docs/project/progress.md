@@ -3443,3 +3443,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=V3QuoterTest,V4QuoterTest,PoolRpcTest test
 ```
+
+## F18.99 · ERC-20 decimals ABI 上限统一（已完成，2026-12-29）
+
+将路由资产 `decimals` 的最大值从本地裸值 `255` 改为复用 `AbiIntegerLimits.UINT8_MAX_VALUE`。路由校验现在直接表达该字段的 ABI 类型边界，资产身份和报价行为不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=VerifiedRouteTest,QuoteRoutesServiceTest,V3QuoterTest,V4QuoterTest test
+```

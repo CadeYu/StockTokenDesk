@@ -4,6 +4,7 @@ import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import dev.stocktokendesk.chain.AbiHexFormat;
+import dev.stocktokendesk.chain.AbiIntegerLimits;
 import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.market.PoolIdentity;
 import java.util.HexFormat;
@@ -17,7 +18,7 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
     private static final int V4_DYNAMIC_FEE = 0x800000;
     private static final int MIN_TICK_SPACING = 1;
     private static final int MAX_TICK_SPACING = Short.MAX_VALUE;
-    private static final int MAX_TOKEN_DECIMALS = 255;
+    private static final int MAX_TOKEN_DECIMALS = AbiIntegerLimits.UINT8_MAX_VALUE;
     private static final Pattern ADDRESS = Pattern.compile("0x[0-9a-f]{" + EvmAddressFormat.ADDRESS_HEX_LENGTH + "}");
 
     public VerifiedRoute {
