@@ -5064,3 +5064,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.208 · SEC 候选匹配基数规则共享化（已完成，2026-12-29）
+
+将公司证券候选同步和基金身份同步共用的匹配基数规则提取为 `MatchCardinality`，统一表达 `NONE`、`UNIQUE` 和 `MULTIPLE`。公司候选分支不再直接比较列表大小，并将唯一匹配与待审核结果构造拆成命名方法，保持原有状态和提示文案不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

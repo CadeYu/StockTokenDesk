@@ -14,22 +14,6 @@ import java.util.Optional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 final class SecurityFundIdentitySyncService {
-    private enum MatchCardinality {
-        NONE,
-        UNIQUE,
-        MULTIPLE;
-
-        private static final int EMPTY_MATCH_COUNT = 0;
-        private static final int UNIQUE_MATCH_COUNT = 1;
-
-        private static MatchCardinality from(int count) {
-            if (count == EMPTY_MATCH_COUNT) {
-                return NONE;
-            }
-            return count == UNIQUE_MATCH_COUNT ? UNIQUE : MULTIPLE;
-        }
-    }
-
     private static final String SOURCE_NAME = SecDataSource.COMPANY_TICKERS_MF.key();
     private static final String SOURCE_URL = SecHttpDefaults.MUTUAL_FUNDS_URL;
     private static final String MATCH_REASON = "Exact ticker match in SEC company_tickers_mf.json. Registrant CIK, series ID, and class ID are recorded; fund identity still requires manual security review.";

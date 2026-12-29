@@ -73,20 +73,29 @@ final class CompanyProfileCandidateSyncService {
                                                      Instant observedAt) {
         String ticker = token.ticker().trim().toUpperCase(Locale.ROOT);
         List<SecCompanyTickerReference> matches = references.getOrDefault(ticker, List.of());
-        if (matches.size() == 1) {
-            SecCompanyTickerReference match = matches.getFirst();
-            return new CompanyProfileCandidate(token.chainId(), token.contractAddress(), token.ticker(), token.tokenName(),
-                    CompanyProfileCandidate.CandidateStatus.VERIFIED, match.cik(), match.legalName(), SOURCE_NAME,
-                    SOURCE_URL, observedAt,
-                    "Exact ticker match in SEC company_tickers.json. Sector, industry, exchange, and website still need enrichment.");
-        }
-        if (matches.size() > 1) {
-            return new CompanyProfileCandidate(token.chainId(), token.contractAddress(), token.ticker(), token.tokenName(),
-                    CompanyProfileCandidate.CandidateStatus.REVIEW_REQUIRED, null, null, SOURCE_NAME, SOURCE_URL,
-                    observedAt, "Ticker matches multiple SEC company_tickers.json records and requires manual security mapping.");
-        }
+        return switch (MatchCardinality.from(matches.size())) {
+            case UNIQUE -> verifiedCandidate(token, matches.getFirst(), observedAt);
+            case MULTIPLE -> reviewRequiredCandidate(token, observedAt,
+                    "Ticker matches multiple SEC company_tickers.json records and requires manual security mapping.");
+            case NONE -> reviewRequiredCandidate(token, observedAt,
+                    "Ticker is absent from SEC company_tickers.json and requires manual mapping; this may be an ETF-like asset.");
+        };
+    }
+
+    private static CompanyProfileCandidate verifiedCandidate(RhjSnapshot.Token token,
+                                                              SecCompanyTickerReference match,
+                                                              Instant observedAt) {
         return new CompanyProfileCandidate(token.chainId(), token.contractAddress(), token.ticker(), token.tokenName(),
-                CompanyProfileCandidate.CandidateStatus.REVIEW_REQUIRED, null, null, SOURCE_NAME, SOURCE_URL, observedAt,
-                "Ticker is absent from SEC company_tickers.json and requires manual mapping; this may be an ETF-like asset.");
+                CompanyProfileCandidate.CandidateStatus.VERIFIED, match.cik(), match.legalName(), SOURCE_NAME,
+                SOURCE_URL, observedAt,
+                "Exact ticker match in SEC company_tickers.json. Sector, industry, exchange, and website still need enrichment.");
+    }
+
+    private static CompanyProfileCandidate reviewRequiredCandidate(RhjSnapshot.Token token,
+                                                                    Instant observedAt,
+                                                                    String reason) {
+        return new CompanyProfileCandidate(token.chainId(), token.contractAddress(), token.ticker(), token.tokenName(),
+                CompanyProfileCandidate.CandidateStatus.REVIEW_REQUIRED, null, null, SOURCE_NAME, SOURCE_URL,
+                observedAt, reason);
     }
 }
