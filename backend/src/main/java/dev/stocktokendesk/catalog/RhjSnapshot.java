@@ -20,6 +20,28 @@ import java.util.Locale;
 public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
     private static final int SNAPSHOT_SCHEMA_VERSION = 1;
     private static final int SNAPSHOT_FILE_ARGUMENT_COUNT = 1;
+    private static final String SCHEMA_VERSION_FIELD = "schemaVersion";
+    private static final String CHAIN_ID_FIELD = "chainId";
+    private static final String SNAPSHOT_DATE_FIELD = "snapshotDate";
+    private static final String SETS_FIELD = "sets";
+    private static final String COUNTS_FIELD = "counts";
+    private static final String RHJ_DIRECTORY_COUNT_FIELD = "rhjDirectory";
+    private static final String CONTRACT_ADDRESS_FIELD = "contractAddress";
+    private static final String RHJ_UID_FIELD = "rhjUid";
+    private static final String TICKER_FIELD = "ticker";
+    private static final String TOKEN_NAME_FIELD = "tokenName";
+
+    private enum IncludedGroup {
+        PRESENT_IN_BOTH("presentInBoth"),
+        RHJ_DIRECTORY_ONLY("rhjDirectoryOnly");
+
+        private final String wireName;
+
+        IncludedGroup(String wireName) {
+            this.wireName = wireName;
+        }
+    }
+
     public record Token(int chainId, String contractAddress, String rhjUid, String ticker, String tokenName) {}
 
     public RhjSnapshot {
@@ -31,23 +53,23 @@ public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
                 DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
         JsonNode root = mapper.readTree(file.toFile());
         require(root != null && root.isObject(), "Expected a reconciliation snapshot");
-        require(integer(root, "schemaVersion") == SNAPSHOT_SCHEMA_VERSION, "Unsupported reconciliation schema");
-        int chain = integer(root, "chainId");
+        require(integer(root, SCHEMA_VERSION_FIELD) == SNAPSHOT_SCHEMA_VERSION, "Unsupported reconciliation schema");
+        int chain = integer(root, CHAIN_ID_FIELD);
         require(chain == MAINNET_ID, "Unexpected snapshot chain");
-        LocalDate date = LocalDate.parse(text(root, "snapshotDate"));
+        LocalDate date = LocalDate.parse(text(root, SNAPSHOT_DATE_FIELD));
         ArrayList<Token> tokens = new ArrayList<Token>();
         HashSet<String> addresses = new HashSet<String>();
-        for (String group : List.of("presentInBoth", "rhjDirectoryOnly")) {
-            JsonNode rows = root.path("sets").path(group);
+        for (IncludedGroup group : IncludedGroup.values()) {
+            JsonNode rows = root.path(SETS_FIELD).path(group.wireName);
             require(rows.isArray(), "Missing group: " + group);
             for (JsonNode row : rows) {
-                require(integer(row, "chainId") == chain, "Unexpected token chain");
-                String address = hex(row, "contractAddress", EvmAddressFormat.ADDRESS_HEX_LENGTH);
+                require(integer(row, CHAIN_ID_FIELD) == chain, "Unexpected token chain");
+                String address = hex(row, CONTRACT_ADDRESS_FIELD, EvmAddressFormat.ADDRESS_HEX_LENGTH);
                 require(addresses.add(address), "Duplicate token address: " + address);
-                tokens.add(new Token(chain, address, hex(row, "rhjUid", AbiHexFormat.WORD_HEX_LENGTH), text(row, "ticker"), text(row, "tokenName")));
+                tokens.add(new Token(chain, address, hex(row, RHJ_UID_FIELD, AbiHexFormat.WORD_HEX_LENGTH), text(row, TICKER_FIELD), text(row, TOKEN_NAME_FIELD)));
             }
         }
-        require(tokens.size() == integer(root.path("counts"), "rhjDirectory"), "RHJ record count mismatch");
+        require(tokens.size() == integer(root.path(COUNTS_FIELD), RHJ_DIRECTORY_COUNT_FIELD), "RHJ record count mismatch");
         return new RhjSnapshot(date, tokens);
     }
 

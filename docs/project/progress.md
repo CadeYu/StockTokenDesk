@@ -5359,3 +5359,15 @@ git diff --check
 ```sh
 CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD="$(cat ~/.mysql-root-3306.password)" mvn -q -f backend/pom.xml test
 ```
+
+## F18.235 · RHJ 快照字段与分组枚举化（已完成，2026-12-29）
+
+将 `RhjSnapshot` 解析器中的 JSON 字段名集中到命名常量，并将纳入目录的 `presentInBoth`、`rhjDirectoryOnly` 分组建模为 `IncludedGroup` 枚举。快照 JSON 格式和 205 条目录记录的读取结果保持不变，解析规则不再依赖散落的字段字面量。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=RhjSnapshotTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
