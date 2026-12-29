@@ -12,6 +12,7 @@ import java.math.BigInteger;
 import java.net.URI;
 import java.time.Duration;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -26,6 +27,9 @@ public final class MarketRpc {
     private static final int MAX_REVERT_DATA_HEX_LENGTH = 8_194;
     private static final int QUANTITY_MAX_HEX_LENGTH = 18;
     private static final int HASH_HEX_LENGTH = 64;
+    private static final Pattern HEX_PAYLOAD = Pattern.compile("0x[0-9a-fA-F]*");
+    private static final Pattern RPC_QUANTITY = Pattern.compile("0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)");
+    private static final Pattern RPC_HASH = Pattern.compile("0x[0-9a-fA-F]{" + HASH_HEX_LENGTH + "}");
     private static final int HEX_PREFIX_LENGTH = 2;
     private static final int HEX_RADIX = 16;
     private static final int EVEN_LENGTH_DIVISOR = 2;
@@ -156,7 +160,7 @@ public final class MarketRpc {
             super("eth_call execution reverted");
             data = payload != null && payload.length() <= MAX_REVERT_DATA_HEX_LENGTH
                     && (payload.length() % EVEN_LENGTH_DIVISOR) == 0
-                    && payload.matches("0x[0-9a-fA-F]*") ? payload.toLowerCase(Locale.ROOT) : null;
+                    && HEX_PAYLOAD.matcher(payload).matches() ? payload.toLowerCase(Locale.ROOT) : null;
         }
 
         public String data() { return data; }
@@ -172,7 +176,7 @@ public final class MarketRpc {
 
     private static long quantity(String text, String key, int bits) throws IOException {
         require(text != null && text.length() <= QUANTITY_MAX_HEX_LENGTH
-                && text.matches("0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)"), "invalid quantity: " + key);
+                && RPC_QUANTITY.matcher(text).matches(), "invalid quantity: " + key);
         BigInteger number = new BigInteger(text.substring(HEX_PREFIX_LENGTH), HEX_RADIX);
         require(number.bitLength() <= bits, "quantity overflow: " + key);
         return number.longValueExact();
@@ -180,7 +184,7 @@ public final class MarketRpc {
 
     public static String hash(JsonNode value, String key) throws IOException {
         String text = value.path(key).asText();
-        require(text.matches("0x[0-9a-fA-F]{" + HASH_HEX_LENGTH + "}"), "invalid hash: " + key);
+        require(RPC_HASH.matcher(text).matches(), "invalid hash: " + key);
         return text.toLowerCase(Locale.ROOT);
     }
 

@@ -2860,3 +2860,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=MainnetExecutionControllerTest test
 ```
+
+## F18.52 · Market RPC 格式正则预编译（已完成，2026-12-29）
+
+将 RPC payload、quantity 和 hash 的格式规则收敛为预编译 `Pattern` 常量。`MarketRpc` 不再在请求解析路径中重复创建正则表达式，规则名称也与协议语义对应。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,PoolRpcTest,ProviderHttpTest test
+```
