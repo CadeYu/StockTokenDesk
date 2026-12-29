@@ -2654,3 +2654,17 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.compiler.testExcludes=**/AssetHomepageFundIdentityPresentationTest.java \\
   -Dtest=PoolActivityServiceRecentCoverageTest,PoolSyncCoordinatorTest,PoolSyncWorkerConcurrencyTest test
 ```
+
+## F18.35 · Market Token 身份校验集中化（已完成，2026-12-29）
+
+将 Market Event、报价路线和 V3 池索引中的重复 Token 地址正则收敛到 `MarketIdentity`。三个调用方继续保留自己的错误状态和错误文案，市场模块不依赖 Catalog 的 package-private 身份工具。
+
+`MarketIdentity` 负责 20-byte 地址格式判断和小写规范化。新增测试覆盖 null、短地址、缺少 `0x` 前缀和混合大小写地址。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=MarketIdentityTest,PoolRpcTest,QuoteRoutesControllerTest test
+```

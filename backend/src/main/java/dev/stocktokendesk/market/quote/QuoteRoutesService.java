@@ -4,6 +4,7 @@ import dev.stocktokendesk.api.ApiErrorCode;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import dev.stocktokendesk.api.ApiFailure;
+import dev.stocktokendesk.market.MarketIdentity;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 
@@ -27,7 +28,7 @@ public final class QuoteRoutesService {
                   QuoteTerms.Asset settlement, List<Route> routes, VerifiedRoutes.Metadata metadata) {}
 
     Routes routes(int chainId, String address) {
-        if (chainId <= 0 || !address.matches("0x[0-9a-fA-F]{40}")) {
+        if (chainId <= 0 || !MarketIdentity.isTokenAddress(address)) {
             throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_TOKEN.value(), "Invalid token identity", "route.token.invalid", null);
         }
         List<VerifiedRoute> matches = VerifiedRoutes.REGISTRY.forStock(chainId, address);

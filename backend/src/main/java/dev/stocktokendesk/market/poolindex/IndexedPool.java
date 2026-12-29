@@ -1,12 +1,12 @@
 package dev.stocktokendesk.market.poolindex;
 
+import dev.stocktokendesk.market.MarketIdentity;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 
 import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.V3Quoter;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 
-import java.util.Locale;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,10 +17,10 @@ public record IndexedPool(int chainId, String address) {
     public static final IndexedPool RBLX_USDG_V3 = new IndexedPool(MAINNET_ID, V3Quoter.POOL);
 
     public IndexedPool {
-        if (chainId != MAINNET_ID || address == null || !address.matches("0x[0-9a-fA-F]{40}")) {
+        if (chainId != MAINNET_ID || !MarketIdentity.isTokenAddress(address)) {
             throw new IllegalArgumentException("Invalid v3 pool identity");
         }
-        address = address.toLowerCase(Locale.ROOT);
+        address = MarketIdentity.normalizeTokenAddress(address);
     }
 
     public static Optional<IndexedPool> verified(int chainId, String address) {
