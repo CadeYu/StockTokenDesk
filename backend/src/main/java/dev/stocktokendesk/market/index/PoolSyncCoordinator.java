@@ -66,14 +66,14 @@ public final class PoolSyncCoordinator {
             for (VerifiedRoute route : routes) {
                 long start = Math.max(firstScannableBlock(), nextBlock(query.chainId(), route));
                 while (start <= head) {
-                    long end = Math.min(head, start + maxBlockRange - BLOCK_RANGE_END_OFFSET);
+                    long end = scanRangeEnd(start, head);
                     PoolSyncJobType jobType = start == firstScannableBlock()
                             ? PoolSyncJobType.BACKFILL
                             : PoolSyncJobType.INCREMENTAL;
                     jobs.enqueue(PoolSyncJob.pending(query.chainId(), PoolProtocol.from(route.protocol()), route.poolId(),
                             route.stock().address(), route.settlementTokenIsToken0(), jobType,
                             INCREMENTAL_WINDOW_ANCHOR, INCREMENTAL_WINDOW_ANCHOR, start, end, now));
-                    start = end + BLOCK_INCREMENT;
+                    start = nextScanStart(end);
                 }
                 enqueueRecent(route, query.chainId(), Math.max(firstScannableBlock(), recentStart), head,
                         recentWindowStart, recentWindowEnd, now);
@@ -89,12 +89,20 @@ public final class PoolSyncCoordinator {
             Instant windowStart, Instant windowEnd, Instant now) {
         long current = start;
         while (current <= head) {
-            long end = Math.min(head, current + maxBlockRange - BLOCK_RANGE_END_OFFSET);
+            long end = scanRangeEnd(current, head);
             jobs.enqueue(PoolSyncJob.pending(chainId, PoolProtocol.from(route.protocol()), route.poolId(),
                     route.stock().address(), route.settlementTokenIsToken0(), PoolSyncJobType.RECENT,
                     windowStart, windowEnd, current, end, now));
-            current = end + BLOCK_INCREMENT;
+            current = nextScanStart(end);
         }
+    }
+
+    private long scanRangeEnd(long start, long head) {
+        return Math.min(head, start + maxBlockRange - BLOCK_RANGE_END_OFFSET);
+    }
+
+    private long nextScanStart(long rangeEnd) {
+        return rangeEnd + BLOCK_INCREMENT;
     }
 
     private long recentStartBlock(long head, Instant target) throws IOException {

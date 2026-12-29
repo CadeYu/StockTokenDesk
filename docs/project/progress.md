@@ -4076,3 +4076,20 @@ mvn -q -Dtest=MarketRpcQuantityTest,BlockNumberFormatTest test
 ```
 
 直接在当前工作区运行测试仍会被既有 `AssetHomepageFundIdentityPresentationTest` 编译错误阻断；该错误与本切片无关，未修改相关文件。
+
+## F18.136 · 池活动扫描段边界策略复用（已完成，2026-12-29）
+
+`PoolSyncCoordinator` 的历史回填和最近窗口扫描统一复用扫描段结束点与下一段起点计算。区块分段的边界规则只保留在 `scanRangeEnd` 和 `nextScanStart`，两类任务的任务类型、时间窗口、入队顺序和扫描范围保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolSyncCoordinatorTest test
+```
