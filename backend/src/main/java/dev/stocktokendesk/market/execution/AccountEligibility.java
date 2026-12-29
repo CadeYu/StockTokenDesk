@@ -11,7 +11,6 @@ import dev.stocktokendesk.http.ProviderHttp;
 import dev.stocktokendesk.market.rpc.MarketRpc;
 import java.io.IOException;
 import java.net.URI;
-import java.time.Duration;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -25,9 +24,6 @@ interface AccountEligibility {
     String CHAIN_ID_FIELD = "chainId";
     String ELIGIBLE_FIELD = "eligible";
     String EXPIRES_AT_FIELD = "expiresAt";
-    int CONNECT_TIMEOUT_SECONDS = 3;
-    int REQUEST_TIMEOUT_SECONDS = 5;
-    int MAX_RESPONSE_BYTES = 64 * 1024;
 
     enum FailureReason {
         INVALID_JSON("invalid_json"),
@@ -59,11 +55,11 @@ interface AccountEligibility {
 
     static AccountEligibility remote(URI uri, WebClient.Builder builder) {
         EligibilityHttpClient client = ProviderHttp.create(EligibilityHttpClient.class, builder,
-                Duration.ofSeconds(CONNECT_TIMEOUT_SECONDS), MAX_RESPONSE_BYTES);
+                AccountEligibilityDefaults.CONNECT_TIMEOUT, AccountEligibilityDefaults.MAX_RESPONSE_BYTES);
         return (account, deadline) -> {
             ObjectNode payload = MarketRpc.JSON.createObjectNode().put(CHAIN_ID_FIELD, MAINNET_ID)
                     .put(ACCOUNT_FIELD, account);
-            byte[] response = ProviderHttp.await(client.check(uri, payload.toString()), Duration.ofSeconds(REQUEST_TIMEOUT_SECONDS));
+            byte[] response = ProviderHttp.await(client.check(uri, payload.toString()), AccountEligibilityDefaults.REQUEST_TIMEOUT);
             try {
                 validate(MarketRpc.JSON.readTree(response), account, deadline);
             } catch (JsonProcessingException malformed) {

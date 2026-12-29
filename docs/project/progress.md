@@ -3776,3 +3776,20 @@ mvn -q -Dtest=RangeAnalysisTest,TimeRangeResolverTest test
 ```
 
 `RangeAnalysisIT` 需要 `CATALOG_TEST_*` 数据库配置；本轮未将数据库连接失败误报为代码测试通过。
+
+## F18.118 · 账户资格检查默认值解耦（已完成，2026-12-29）
+
+新增 `AccountEligibilityDefaults`，集中维护远程资格检查的连接超时、请求超时和最大响应体大小。`AccountEligibility` 现在只保留资格检查行为和 HTTP 字段契约，不再把运行时默认值混在函数式接口中。调用路径、请求格式、错误状态和响应校验保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=MainnetExecutionControllerTest test
+```
