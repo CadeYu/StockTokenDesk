@@ -12,7 +12,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
@@ -30,10 +29,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 @ConditionalOnBean(MarketRpc.class)
 final class PoolSyncWorker {
     private static final int ERROR_MESSAGE_MAX_LENGTH = 500;
-    private static final Map<PoolProtocol, PoolSwapLogDecoder> DECODERS = Map.of(
-            PoolProtocol.V3, new UniswapV3SwapLogDecoder(),
-            PoolProtocol.V4, new UniswapV4SwapLogDecoder());
-
     private final PoolSyncJobRepository jobs;
     private final PoolLogProvider logs;
     private final MarketRpc rpc;
@@ -125,11 +120,7 @@ final class PoolSyncWorker {
     }
 
     private PoolSwapEvent decode(RawPoolLog rawLog) throws IOException {
-        PoolSwapLogDecoder decoder = DECODERS.get(rawLog.protocol());
-        if (decoder == null) {
-            throw new IOException("Unsupported pool protocol: " + rawLog.protocol());
-        }
-        return decoder.decode(rawLog);
+        return PoolLogRegistry.decoder(rawLog.protocol()).decode(rawLog);
     }
 
     private PoolSwapEvent withTimestamp(PoolSwapEvent event) throws IOException {

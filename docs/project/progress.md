@@ -4523,3 +4523,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolRpcTest,MainnetExecutionControllerTest,VerifiedRoutesTest test
 ```
+
+## F18.164 · 池协议日志适配器注册表（已完成，2026-12-29）
+
+新增 `PoolLogRegistry`，将 v3/v4 的日志 decoder 与过滤布局放入同一个协议定义。`RpcPoolLogProvider` 和 `PoolSyncWorker` 不再各自维护协议注册表，新增协议时只需在一个适配器注册位置补齐 decoder 与日志格式，避免索引查询和异步解码的协议集合发生漂移。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolRpcTest,PoolSwapLogDecoderTest,PoolSyncWorkerConcurrencyTest,MainnetExecutionControllerTest test
+```
