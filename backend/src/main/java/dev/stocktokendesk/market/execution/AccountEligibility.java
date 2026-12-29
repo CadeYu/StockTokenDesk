@@ -29,6 +29,20 @@ interface AccountEligibility {
     int REQUEST_TIMEOUT_SECONDS = 5;
     int MAX_RESPONSE_BYTES = 64 * 1024;
 
+    enum FailureReason {
+        INVALID_JSON("invalid_json"),
+        INVALID_RESPONSE("invalid_response"),
+        ACCOUNT_MISMATCH("account_mismatch"),
+        CHAIN_MISMATCH("chain_mismatch"),
+        INSUFFICIENT_VALIDITY("insufficient_validity");
+
+        private final String code;
+
+        FailureReason(String code) {
+            this.code = code;
+        }
+    }
+
     void require(String account, long deadline) throws IOException;
 
     static AccountEligibility configured(Environment env, WebClient.Builder builder) {
@@ -53,7 +67,7 @@ interface AccountEligibility {
             try {
                 validate(MarketRpc.JSON.readTree(response), account, deadline);
             } catch (JsonProcessingException malformed) {
-                throw unavailable("invalid_json");
+                throw unavailable(FailureReason.INVALID_JSON);
             }
         };
     }
@@ -63,17 +77,17 @@ interface AccountEligibility {
                 || !decision.path(CHAIN_ID_FIELD).isIntegralNumber() || !decision.path(CHAIN_ID_FIELD).canConvertToInt()
                 || !decision.path(ELIGIBLE_FIELD).isBoolean() || !decision.path(EXPIRES_AT_FIELD).isIntegralNumber()
                 || !decision.path(EXPIRES_AT_FIELD).canConvertToLong()) {
-            throw unavailable("invalid_response");
+            throw unavailable(FailureReason.INVALID_RESPONSE);
         }
-        if (!account.equalsIgnoreCase(decision.get(ACCOUNT_FIELD).textValue())) throw unavailable("account_mismatch");
-        if (decision.get(CHAIN_ID_FIELD).intValue() != MAINNET_ID) throw unavailable("chain_mismatch");
+        if (!account.equalsIgnoreCase(decision.get(ACCOUNT_FIELD).textValue())) throw unavailable(FailureReason.ACCOUNT_MISMATCH);
+        if (decision.get(CHAIN_ID_FIELD).intValue() != MAINNET_ID) throw unavailable(FailureReason.CHAIN_MISMATCH);
         if (!decision.get(ELIGIBLE_FIELD).booleanValue()) {
             throw new ApiFailure(HttpStatus.FORBIDDEN, ApiErrorCode.ACCOUNT_INELIGIBLE.value(), "Account is ineligible", "eligibility.decision.denied", null);
         }
-        if (decision.get(EXPIRES_AT_FIELD).longValue() < deadline) throw unavailable("insufficient_validity");
+        if (decision.get(EXPIRES_AT_FIELD).longValue() < deadline) throw unavailable(FailureReason.INSUFFICIENT_VALIDITY);
     }
-    private static ApiFailure unavailable(String reason) {
+    private static ApiFailure unavailable(FailureReason reason) {
         return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.ELIGIBILITY_UNAVAILABLE.value(), "Mainnet execution checks unavailable",
-                "eligibility.decision." + reason, null);
+                "eligibility.decision." + reason.code, null);
     }
 }

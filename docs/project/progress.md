@@ -2752,3 +2752,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=MainnetExecutionControllerTest test
 ```
+
+## F18.43 · Account eligibility failure reasons type safety (已完成，2026-12-29)
+
+将账户资格响应的 `invalid_json`、`invalid_response`、`account_mismatch`、`chain_mismatch` 和 `insufficient_validity` 收敛到 `AccountEligibility.FailureReason`。外部 diagnostic 字符串保持不变，拒绝与服务不可用状态继续分别返回。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=MainnetExecutionControllerTest test
+```
