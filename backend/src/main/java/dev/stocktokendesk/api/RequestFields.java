@@ -30,6 +30,8 @@ final class RequestFields {
     private static final Pattern DECIMAL = Pattern.compile("[0-9]+(\\.[0-9]+)?");
     private static final Pattern INTEGER = Pattern.compile("[0-9]{1," + AbiIntegerLimits.UINT256_MAX_DECIMAL_DIGITS + "}");
     private static final String Q_FIELD = "q";
+    private static final String ADDRESS_FIELD = "address";
+    private static final String CHAIN_ID_FIELD = "chainId";
     private static final String PROTOCOL_FIELD = "protocol";
     private static final String POOL_FIELD = "pool";
     private static final String DIRECTION_FIELD = "direction";
@@ -97,11 +99,11 @@ final class RequestFields {
         boolean safe = switch (key) {
             case Q_FIELD -> TICKER.matcher(text).matches();
             case PROTOCOL_FIELD -> UniswapProtocol.isWireName(text);
-            case POOL_FIELD, "address" -> ADDRESS.matcher(text).matches();
+            case POOL_FIELD, ADDRESS_FIELD -> ADDRESS.matcher(text).matches();
             case DIRECTION_FIELD -> DIRECTION.matcher(text).matches();
             case FROM_TIME_FIELD, TO_TIME_FIELD -> TIME.matcher(text).matches();
             case LOWER_FIELD, UPPER_FIELD -> DECIMAL.matcher(text).matches();
-            case AMOUNT_IN_RAW_FIELD, HEIGHT_FIELD, "chainId", FROM_BLOCK_FIELD, TO_BLOCK_FIELD, SLIPPAGE_BPS_FIELD -> INTEGER.matcher(text).matches();
+            case AMOUNT_IN_RAW_FIELD, HEIGHT_FIELD, CHAIN_ID_FIELD, FROM_BLOCK_FIELD, TO_BLOCK_FIELD, SLIPPAGE_BPS_FIELD -> INTEGER.matcher(text).matches();
             default -> false;
         };
         return safe ? text : REDACTED_VALUE;

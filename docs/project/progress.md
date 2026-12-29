@@ -5134,3 +5134,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.215 · 请求日志字段契约集中化（已完成，2026-12-29）
+
+将请求日志脱敏规则中的 `address` 和 `chainId` 字段名提取为命名常量，与其他查询和交易字段保持一致。脱敏匹配范围、日志输出和安全行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
