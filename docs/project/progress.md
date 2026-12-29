@@ -3570,3 +3570,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolSyncJobTest,PoolSyncCoordinatorTest,PoolSyncWorkerConcurrencyTest test
 ```
+
+## F18.106 · 索引失败状态转换集中化（已完成，2026-12-29）
+
+将线程池拒绝和任务处理失败两条路径中的重试次数、终态选择、退避时间和错误落库逻辑合并到 `PoolSyncWorker.fail(...)`。重试上限、退避时长和状态枚举仍由现有索引规则与枚举负责，避免两个异常分支日后产生不同的状态转换。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolSyncWorkerConcurrencyTest,PoolSyncCoordinatorTest,PoolSyncJobTest test
+```

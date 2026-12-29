@@ -85,12 +85,7 @@ final class PoolSyncWorker {
                 executor.execute(() -> process(candidate));
             } catch (RejectedExecutionException failure) {
                 permits.release();
-                int attempt = candidate.attemptCount() + 1;
-                PoolSyncJobStatus retryStatus = attempt >= PoolIndexerDefaults.MAX_RETRIES
-                        ? PoolSyncJobStatus.FAILED
-                        : PoolSyncJobStatus.RETRY_WAIT;
-                jobs.fail(candidate.id(), owner, retryStatus, attempt, clock.instant().plus(PoolIndexerDefaults.RETRY_DELAY),
-                        failure.getClass().getSimpleName() + ": " + safeMessage(failure), clock.instant());
+                fail(candidate, failure);
             }
         }
     }
@@ -110,14 +105,23 @@ final class PoolSyncWorker {
                     endBlock.hash(), endBlock.timestamp());
             persistence.commit(job, events, checkpoint, clock.instant(), owner);
         } catch (IOException | RuntimeException failure) {
-            int attempt = job.attemptCount() + 1;
-            PoolSyncJobStatus status = attempt >= PoolIndexerDefaults.MAX_RETRIES
-                    ? PoolSyncJobStatus.FAILED : PoolSyncJobStatus.RETRY_WAIT;
-            jobs.fail(job.id(), owner, status, attempt, clock.instant().plus(PoolIndexerDefaults.RETRY_DELAY),
-                    failure.getClass().getSimpleName() + ": " + safeMessage(failure), clock.instant());
+            fail(job, failure);
         } finally {
             permits.release();
         }
+    }
+
+    private void fail(PoolSyncJob job, Throwable failure) {
+        int attempt = job.attemptCount() + 1;
+        PoolSyncJobStatus status = retryStatus(attempt);
+        Instant failedAt = clock.instant();
+        jobs.fail(job.id(), owner, status, attempt, failedAt.plus(PoolIndexerDefaults.RETRY_DELAY),
+                failure.getClass().getSimpleName() + ": " + safeMessage(failure), failedAt);
+    }
+
+    private static PoolSyncJobStatus retryStatus(int attempt) {
+        return attempt >= PoolIndexerDefaults.MAX_RETRIES
+                ? PoolSyncJobStatus.FAILED : PoolSyncJobStatus.RETRY_WAIT;
     }
 
     private PoolSwapEvent decode(RawPoolLog rawLog) throws IOException {
