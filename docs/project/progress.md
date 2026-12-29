@@ -4138,3 +4138,14 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolLogQueryTest,BlockNumberFormatTest test
 ```
+
+## F18.140 · 池账本锁更新不变量集中化（已完成，2026-12-29）
+
+`PoolLedger` 获取和释放写锁时重复实现的单行更新校验已收敛到 `requireLockUpdate`。锁生命周期的数据库不变量只有一个维护点，SQL、事务边界和失败异常保持不变；没有新增无实际调用方的接口或抽象层。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

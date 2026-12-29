@@ -54,6 +54,12 @@ public final class PoolLedger {
         T run(PoolLedgerMapper mapper) throws SQLException;
     }
 
+    private static void requireLockUpdate(Integer updateCount, String message) throws SQLException {
+        if (!Integer.valueOf(EXPECTED_LOCK_UPDATE_COUNT).equals(updateCount)) {
+            throw new SQLException(message);
+        }
+    }
+
     private <T> T mapped(Connection connection, MapperCall<T> call) throws SQLException {
         Configuration config = factory.getConfiguration();
         // The ledger owns this connection and its transaction across mapper calls.
@@ -73,9 +79,7 @@ public final class PoolLedger {
             connection.setAutoCommit(false);
             String lock = mapped(connection, mapper -> {
                 String name = mapper.lockName(pool);
-                if (!Integer.valueOf(EXPECTED_LOCK_UPDATE_COUNT).equals(mapper.acquireLock(name))) {
-                    throw new SQLException("Cannot acquire the pool ledger writer lock");
-                }
+                requireLockUpdate(mapper.acquireLock(name), "Cannot acquire the pool ledger writer lock");
                 return name;
             });
             return new Session(connection, lock);
@@ -228,9 +232,8 @@ public final class PoolLedger {
             try (connection) {
                 try {
                     connection.rollback();
-                    if (!Integer.valueOf(EXPECTED_LOCK_UPDATE_COUNT).equals(mapped(connection, mapper -> mapper.releaseLock(lock)))) {
-                        throw new SQLException("Pool ledger writer lock was lost");
-                    }
+                    requireLockUpdate(mapped(connection, mapper -> mapper.releaseLock(lock)),
+                            "Pool ledger writer lock was lost");
                 } catch (SQLException failure) {
                     connection.abort(Runnable::run);
                     throw failure;
