@@ -13,9 +13,9 @@ class PoolActivityResultTest {
     void emptyFactoryUsesStableNoActivityState() {
         PoolActivityResult result = PoolActivityResult.empty("RPC_INDEXER");
 
-        assertEquals(0L, result.lastIndexedBlock());
-        assertEquals(Instant.EPOCH, result.lastIndexedAt());
-        assertEquals(Instant.EPOCH, result.lastSyncedAt());
+        assertEquals(PoolActivityDefaults.NO_INDEXED_BLOCK, result.lastIndexedBlock());
+        assertEquals(PoolActivityDefaults.NO_OBSERVED_TIME, result.lastIndexedAt());
+        assertEquals(PoolActivityDefaults.NO_OBSERVED_TIME, result.lastSyncedAt());
         assertFalse(result.hasIndexedActivity());
         assertTrue(result.swaps().isEmpty());
         assertEquals(PoolActivityFreshnessBasis.INDEXED_BLOCK, result.freshnessBasis());

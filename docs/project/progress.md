@@ -4843,3 +4843,16 @@ git diff --check
 ```
 
 `BlockNumberFormatTest` 新增相邻区块和无界结束值行为覆盖。完整测试仍受工作区既有 `AssetHomepageFundIdentityPresentationTest` 类型错误影响，未修改该用户改动。
+
+## F18.187 · 活动索引哨兵值语义化（已完成，2026-12-29）
+
+将池活动索引中的“未索引区块”“未观测时间”“无覆盖范围”和“未扫描时间”等哨兵值集中到 `PoolActivityDefaults`。`PoolActivityService`、`PoolActivityResult` 不再直接混用 `0L`、`Instant.EPOCH`、`Long.MAX_VALUE`、`Long.MIN_VALUE` 和 `Instant.MIN`；跨区块推进统一复用 `BlockNumberFormat.after(...)`。这些值仍保持原有 API 结果，但其业务含义现在有命名且只有一处维护。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+更新 `PoolActivityResultTest` 断言命名哨兵值。完整测试仍受工作区已有资产首页测试的类型错误阻断，未修改该无关问题。

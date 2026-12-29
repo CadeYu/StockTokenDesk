@@ -19,12 +19,13 @@ public record PoolActivityResult(String source, long lastIndexedBlock, Instant l
     }
 
     public static PoolActivityResult empty(String source) {
-        return new PoolActivityResult(source, 0L, Instant.EPOCH, Instant.EPOCH, List.of(),
+        return new PoolActivityResult(source, PoolActivityDefaults.NO_INDEXED_BLOCK,
+                PoolActivityDefaults.NO_OBSERVED_TIME, PoolActivityDefaults.NO_OBSERVED_TIME, List.of(),
                 PoolActivityFreshnessBasis.INDEXED_BLOCK, false, false, false);
     }
 
     public boolean hasIndexedActivity() {
-        return !Instant.EPOCH.equals(lastIndexedAt);
+        return !PoolActivityDefaults.NO_OBSERVED_TIME.equals(lastIndexedAt);
     }
     public PoolActivityResult {
         if (source == null || source.isBlank()) {

@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.activity;
 
 import dev.stocktokendesk.api.ApiErrorCode;
+import dev.stocktokendesk.chain.BlockNumberFormat;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import dev.stocktokendesk.api.ApiFailure;
@@ -106,9 +107,9 @@ final class PoolActivityService {
         List<PoolActivityRepository.PoolCheckpointObservation> checkpoints = repository.findCheckpoints(query.chainId(),
                 query.poolIds());
         List<PoolActivityRepository.RecentCoverageObservation> recentCoverage = recentCoverage(query);
-        long lastIndexedBlock = 0L;
-        Instant lastIndexedAt = Instant.EPOCH;
-        Instant lastSyncedAt = Instant.EPOCH;
+        long lastIndexedBlock = PoolActivityDefaults.NO_INDEXED_BLOCK;
+        Instant lastIndexedAt = PoolActivityDefaults.NO_OBSERVED_TIME;
+        Instant lastSyncedAt = PoolActivityDefaults.NO_OBSERVED_TIME;
         for (PoolActivityRepository.PoolCheckpointObservation checkpoint : checkpoints) {
             lastIndexedBlock = Math.max(lastIndexedBlock, checkpoint.lastScannedBlock());
             if (checkpoint.lastScannedAt().isAfter(lastIndexedAt)) {
@@ -176,14 +177,14 @@ final class PoolActivityService {
         if (observations.isEmpty()) {
             return false;
         }
-        long expectedStart = Long.MAX_VALUE;
-        long expectedEnd = Long.MIN_VALUE;
+        long expectedStart = PoolActivityDefaults.NO_COVERAGE_START;
+        long expectedEnd = PoolActivityDefaults.NO_COVERAGE_END;
         for (PoolActivityRepository.RecentCoverageObservation observation : observations) {
             expectedStart = Math.min(expectedStart, observation.fromBlock());
             expectedEnd = Math.max(expectedEnd, observation.toBlock());
         }
         long cursor = expectedStart;
-        Instant latestScannedThroughAt = Instant.MIN;
+        Instant latestScannedThroughAt = PoolActivityDefaults.NO_SCANNED_TIME;
         for (PoolActivityRepository.RecentCoverageObservation observation : observations) {
             if (observation.status() != PoolSyncJobStatus.SUCCEEDED) {
                 continue;
@@ -192,7 +193,7 @@ final class PoolActivityService {
                 return false;
             }
             if (observation.toBlock() >= cursor) {
-                cursor = observation.toBlock() + 1;
+                cursor = BlockNumberFormat.after(observation.toBlock());
             }
             if (observation.scannedThroughAt() != null
                     && observation.scannedThroughAt().isAfter(latestScannedThroughAt)) {
