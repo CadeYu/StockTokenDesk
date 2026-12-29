@@ -5751,3 +5751,15 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.268 · 财报覆盖状态文案集中化（已完成，2026-12-29）
+
+新增 `FinancialCoverageMessages`，集中维护基金身份已核验、无 SEC Company Facts 观察值和已具备 SEC 观察值三种覆盖说明。财报覆盖分类规则、状态枚举和首页展示数据保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+mvn -q -f backend/pom.xml -Dtest=AssetHomepageFinancialPresentationTest,FinancialCoverageServiceTest test
+git diff --check
+```

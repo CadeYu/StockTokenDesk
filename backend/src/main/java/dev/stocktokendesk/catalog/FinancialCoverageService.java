@@ -65,12 +65,12 @@ final class FinancialCoverageService {
     private static String reason(SecurityType securityType, SecurityFundIdentity.QualityStatus fundQualityStatus,
             long verifiedMetricCount) {
         if (securityType == SecurityType.ETF && fundQualityStatus == SecurityFundIdentity.QualityStatus.VERIFIED) {
-            return "Fund identity is verified; company financial statements are not required for this asset.";
+            return FinancialCoverageMessages.FUND_IDENTITY_VERIFIED;
         }
         if (!hasVerifiedMetrics(verifiedMetricCount)) {
-            return "No confirmed SEC Company Facts observation is stored for this asset.";
+            return FinancialCoverageMessages.NO_CONFIRMED_SEC_OBSERVATION;
         }
-        return "Confirmed SEC Company Facts observations are available.";
+        return FinancialCoverageMessages.CONFIRMED_SEC_OBSERVATION_AVAILABLE;
     }
 
     private static boolean hasVerifiedMetrics(long verifiedMetricCount) {
