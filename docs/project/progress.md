@@ -3553,20 +3553,3 @@ git diff --check
 ```sh
 mvn -q -Dtest=RequestFieldsTest test
 ```
-
-## F18.105 · 静态活动快照时间计算语义化（已完成，2026-12-29）
-
-将静态活动快照的窗口起点从“小时数乘以秒数”改为 `Duration.ofHours`，避免在时间计算中混用单位。将静态快照没有链上索引区块时使用的 `0` 提取为命名哨兵值。窗口起止时间、bucket 大小和状态判断没有变化。
-
-验证命令：
-
-```sh
-mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
-git diff --check
-```
-
-隔离工作区并排除已有资产首页测试后，以下测试通过：
-
-```sh
-mvn -q -Dtest=PoolActivitySnapshotTest,PoolActivityServiceChainTimeTest test
-```

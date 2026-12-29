@@ -29,7 +29,6 @@ final class PoolActivitySnapshot {
     static final int HOURS_PER_WEEK = PoolActivityWindow.WEEK.hours();
     static final int HOUR_SECONDS = PoolActivityWindow.hourSeconds();
     static final Duration STALE_AFTER = Duration.ofHours(2);
-    static final String UNINDEXED_BLOCK = "0";
     static final String SOURCE = PoolActivitySource.STATIC_SNAPSHOT.key();
     private static final JsonMapper JSON = JsonMapper.builder().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
@@ -120,9 +119,9 @@ final class PoolActivitySnapshot {
         }
         PoolActivityStatus status = result.isEmpty() ? PoolActivityStatus.EMPTY
                 : now.isAfter(end.plus(STALE_AFTER)) ? PoolActivityStatus.STALE : PoolActivityStatus.AVAILABLE;
-        return new Window(MAINNET_ID, address, window, end.minus(Duration.ofHours(hours)).toString(),
+        return new Window(MAINNET_ID, address, window, end.minusSeconds((long) hours * HOUR_SECONDS).toString(),
                 end.toString(), HOUR_SECONDS, coverage.subList(start, HOURS_PER_WEEK), result, SOURCE, end.toString(),
-                end.toString(), UNINDEXED_BLOCK, PoolActivityFreshnessBasis.STATIC_SNAPSHOT.name(), status);
+                end.toString(), Long.toString(0L), PoolActivityFreshnessBasis.STATIC_SNAPSHOT.name(), status);
     }
 
     private static void require(boolean valid) {
