@@ -5,6 +5,7 @@ import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.stocktokendesk.market.quote.V4Quoter;
 import dev.stocktokendesk.market.rpc.MarketRpc;
@@ -12,6 +13,7 @@ import dev.stocktokendesk.market.rpc.MarketRpcLimits;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 
 public final class RpcPoolLogProvider implements PoolLogProvider {
@@ -20,6 +22,9 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
     private static final int POOL_ID_TOPIC_POSITION = 1;
     private static final boolean REMOVED_LOG_DEFAULT = true;
     private static final String V4_POOL_MANAGER = V4Quoter.POOL_MANAGER;
+    private static final Map<PoolProtocol, ProtocolLogFormat> FORMATS = Map.of(
+            PoolProtocol.V3, new ProtocolLogFormat(UniswapV3SwapLogDecoder.SWAP_TOPIC, true, false),
+            PoolProtocol.V4, new ProtocolLogFormat(UniswapV4SwapLogDecoder.SWAP_TOPIC, false, true));
 
     private final MarketRpc rpc;
 
@@ -32,13 +37,9 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
         ObjectNode filter = MarketRpc.JSON.createObjectNode();
         filter.put(MarketRpcFields.FROM_BLOCK, quantity(query.fromBlock()));
         filter.put(MarketRpcFields.TO_BLOCK, quantity(query.toBlock()));
-        if (query.protocol() == PoolProtocol.V3) {
-            filter.put(MarketRpcFields.ADDRESS, query.poolId());
-            filter.putArray(MarketRpcFields.TOPICS).add(UniswapV3SwapLogDecoder.SWAP_TOPIC);
-        } else {
-            filter.put(MarketRpcFields.ADDRESS, V4_POOL_MANAGER);
-            filter.putArray(MarketRpcFields.TOPICS).add(UniswapV4SwapLogDecoder.SWAP_TOPIC).add(query.poolId());
-        }
+        ProtocolLogFormat format = format(query.protocol());
+        filter.put(MarketRpcFields.ADDRESS, format.address(query));
+        format.addTopics(filter, query);
         JsonNode response = rpc.call(MarketRpcMethods.ETH_GET_LOGS, MarketRpc.JSON.createArrayNode().add(filter));
         MarketRpc.require(response.isArray(), "expected log array");
         List<RawPoolLog> result = new ArrayList<>();
@@ -49,23 +50,47 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
     }
 
     private static RawPoolLog parse(PoolLogQuery query, JsonNode log) throws IOException {
-        String expectedAddress = query.protocol() == PoolProtocol.V3 ? query.poolId() : V4_POOL_MANAGER;
-        MarketRpc.require(expectedAddress.equalsIgnoreCase(log.path(MarketRpcFields.ADDRESS).asText()), "unexpected log address");
+        ProtocolLogFormat format = format(query.protocol());
+        MarketRpc.require(format.address(query).equalsIgnoreCase(log.path(MarketRpcFields.ADDRESS).asText()), "unexpected log address");
         MarketRpc.require(!log.path(MarketRpcFields.REMOVED).asBoolean(REMOVED_LOG_DEFAULT), "removed log");
         String[] topics = topics(log.path(MarketRpcFields.TOPICS));
-        String expectedTopic = query.protocol() == PoolProtocol.V3
-                ? UniswapV3SwapLogDecoder.SWAP_TOPIC : UniswapV4SwapLogDecoder.SWAP_TOPIC;
-        MarketRpc.require(topics.length == TOPIC_COUNT
-                && expectedTopic.equalsIgnoreCase(topics[EVENT_TOPIC_POSITION]), "unexpected log topics");
-        if (query.protocol() == PoolProtocol.V4) {
-            MarketRpc.require(query.poolId().equalsIgnoreCase(topics[POOL_ID_TOPIC_POSITION]), "unexpected v4 pool id");
-        }
+        format.validateTopics(query, topics);
         return new RawPoolLog(query.chainId(), query.protocol(), query.poolId().toLowerCase(Locale.ROOT),
                 query.tokenAddress().toLowerCase(Locale.ROOT), query.settlementTokenIsToken0(),
                 MarketRpc.hash(log, MarketRpcFields.TRANSACTION_HASH),
                 (int) MarketRpc.quantity(log, MarketRpcFields.LOG_INDEX, MarketRpcLimits.LOG_INDEX_MAX_BITS),
                 MarketRpc.quantity(log, MarketRpcFields.BLOCK_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS),
                 MarketRpc.hash(log, MarketRpcFields.BLOCK_HASH), log.path(MarketRpcFields.DATA).asText(), topics);
+    }
+
+    private static ProtocolLogFormat format(PoolProtocol protocol) throws IOException {
+        ProtocolLogFormat format = FORMATS.get(protocol);
+        if (format == null) {
+            throw new IOException("Unsupported pool protocol: " + protocol);
+        }
+        return format;
+    }
+
+    private record ProtocolLogFormat(String eventTopic, boolean poolAddress, boolean poolIdTopic) {
+        private String address(PoolLogQuery query) {
+            return poolAddress ? query.poolId() : V4_POOL_MANAGER;
+        }
+
+        private void addTopics(ObjectNode filter, PoolLogQuery query) {
+            ArrayNode topics = filter.putArray(MarketRpcFields.TOPICS);
+            topics.add(eventTopic);
+            if (poolIdTopic) {
+                topics.add(query.poolId());
+            }
+        }
+
+        private void validateTopics(PoolLogQuery query, String[] topics) throws IOException {
+            MarketRpc.require(topics.length == TOPIC_COUNT
+                    && eventTopic.equalsIgnoreCase(topics[EVENT_TOPIC_POSITION]), "unexpected log topics");
+            if (poolIdTopic) {
+                MarketRpc.require(query.poolId().equalsIgnoreCase(topics[POOL_ID_TOPIC_POSITION]), "unexpected v4 pool id");
+            }
+        }
     }
 
     private static String[] topics(JsonNode node) throws IOException {

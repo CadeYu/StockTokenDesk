@@ -3286,3 +3286,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 mvn -q -Dtest=PoolSwapLogDecoderTest,PoolSyncWorkerConcurrencyTest,RpcPoolLogProviderTest test
 git diff --check
 ```
+
+## F18.89 · RPC Pool 日志格式策略化（已完成，2026-12-29）
+
+将 v3 与 v4 的 `eth_getLogs` 地址、topics 构造和返回日志校验收敛到不可变 `ProtocolLogFormat` 注册表。`RpcPoolLogProvider` 不再在多个位置重复判断协议；v3 的 pool address 过滤和 v4 的 PoolManager + pool id topic 规则仍保持独立表达。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+mvn -q -Dtest=RpcPoolLogProviderTest,PoolSwapLogDecoderTest,PoolSyncWorkerConcurrencyTest test
+git diff --check
+```
