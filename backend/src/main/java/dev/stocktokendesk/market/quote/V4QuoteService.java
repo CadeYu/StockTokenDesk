@@ -38,11 +38,12 @@ public final class V4QuoteService {
     }
 
     public Quote quote(VerifiedRoute route, Direction direction, String amountInRaw, int slippageBps) {
+        String protocol = UniswapProtocol.V4.wireName();
         if (!route.quoteSupported()) {
-            throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_NOT_SUPPORTED.value(), "Observe-only pool", "v4.quote.unsupported", null);
+            throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_NOT_SUPPORTED.value(), "Observe-only pool", protocol + ".quote.unsupported", null);
         }
         BigInteger amount = QuoteTerms.input(amountInRaw, AbiIntegerLimits.UINT128_BITS, slippageBps);
-        if (quoter == null) throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.QUOTE_RPC_NOT_CONFIGURED.value(), "Quote RPC is not configured", "v4.rpc.not_configured", null);
+        if (quoter == null) throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.QUOTE_RPC_NOT_CONFIGURED.value(), "Quote RPC is not configured", protocol + ".rpc.not_configured", null);
         boolean buy = direction == Direction.BUY;
         try {
             V4Quoter.Observation observation = quoter.quote(route, buy, amount);
@@ -54,12 +55,12 @@ public final class V4QuoteService {
                     slippageBps, minimum.toString(), observation.blockNumber(), observation.blockHash(), clock.instant(), false);
         } catch (V4Quoter.QuoteUnavailable unavailable) {
             ApiFailure error = new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.INSUFFICIENT_LIQUIDITY.value(), unavailable.reason(),
-                    "v4.quoter.insufficient_liquidity", unavailable);
+                    protocol + ".quoter.insufficient_liquidity", unavailable);
             error.getBody().setProperty("reason", unavailable.reason());
             throw error;
         } catch (IOException failure) {
             throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.QUOTE_SOURCE_UNAVAILABLE.value(), "Quote source unavailable",
-                    "v4." + SourceFailure.diagnostic(failure), failure);
+                    protocol + "." + SourceFailure.diagnostic(failure), failure);
         }
     }
 

@@ -3972,3 +3972,20 @@ mvn -q -Dtest=BlockNumberFormatTest,PoolActivityResultTest,RangeAnalysisTest tes
 ```
 
 `PoolScannerIT` 与 `SwapIndexControllerIT` 仍需要隔离 MySQL 环境变量，本轮未将其数据库前置失败计入代码测试通过。
+
+## F18.130 · 报价诊断协议前缀复用枚举（已完成，2026-12-29）
+
+`V3QuoteService` 和 `V4QuoteService` 的诊断路径不再直接写 `v3` / `v4`，统一从 `UniswapProtocol` 的 wire name 生成。两种协议各自的错误码、状态码和错误处理流程保持独立，只有重复的协议前缀来源被收敛。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=V3QuoteControllerTest,V4QuoteControllerTest,V3QuoterTest,V4QuoterTest,QuoteRoutesControllerTest test
+```

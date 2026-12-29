@@ -36,7 +36,8 @@ public final class V3QuoteService {
 
     public Quote quote(VerifiedRoute route, Direction direction, String amountInRaw, int slippageBps) {
         BigInteger amount = QuoteTerms.input(amountInRaw, V3Quoter.MAX_INPUT_BITS, slippageBps);
-        if (quoter == null) throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.QUOTE_RPC_NOT_CONFIGURED.value(), "Quote RPC is not configured", "v3.rpc.not_configured", null);
+        String protocol = UniswapProtocol.V3.wireName();
+        if (quoter == null) throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.QUOTE_RPC_NOT_CONFIGURED.value(), "Quote RPC is not configured", protocol + ".rpc.not_configured", null);
         boolean buy = direction == Direction.BUY;
         try {
             V3Quoter.Observation observation = quoter.quote(route, buy, amount);
@@ -46,10 +47,10 @@ public final class V3QuoteService {
                     direction, route.input(buy), route.output(buy), amountInRaw, observation.amountOut().toString(),
                     slippageBps, minimum.toString(), observation.blockNumber(), observation.blockHash(), clock.instant(), false);
         } catch (V3Quoter.QuoteUnavailable unavailable) {
-            throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_UNAVAILABLE_FOR_AMOUNT.value(), "No full exact-input quote for this amount", "v3.quoter." + unavailable.reason, unavailable);
+            throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_UNAVAILABLE_FOR_AMOUNT.value(), "No full exact-input quote for this amount", protocol + ".quoter." + unavailable.reason, unavailable);
         } catch (IOException failure) {
             throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.QUOTE_SOURCE_UNAVAILABLE.value(), "Quote source unavailable",
-                    "v3." + SourceFailure.diagnostic(failure), failure);
+                    protocol + "." + SourceFailure.diagnostic(failure), failure);
         }
     }
 
