@@ -63,7 +63,8 @@ final class PoolActivityService {
         try {
             activityWindow = PoolActivityWindow.parse(window);
         } catch (IllegalArgumentException failure) {
-            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_WINDOW.value(), "Choose 24h or 7d",
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_WINDOW.value(),
+                    "Choose " + PoolActivityWindow.supportedLabels(),
                     "activity.window", failure);
         }
         Instant now = currentChainTime();

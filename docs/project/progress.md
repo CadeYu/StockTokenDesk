@@ -3740,3 +3740,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=V3QuoteControllerTest,V4QuoteControllerTest,V3QuoterTest,V4QuoterTest,QuoteRoutesControllerTest test
 ```
+
+## F18.116 · 活动窗口公开契约集中化（已完成，2026-12-29）
+
+将池活动接口的支持窗口文案改为从 `PoolActivityWindow` 枚举动态生成，不再在 Service 中重复维护 `24h or 7d`。解析规则与错误提示现在共享同一组窗口定义；新增测试覆盖支持标签输出和非法窗口拒绝。未改变接口路径、默认窗口、时间范围或返回结构。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolActivityWindowTest,PoolActivityResultTest,PoolActivityAdapterTest,PoolActivityServiceChainTimeTest test
+```

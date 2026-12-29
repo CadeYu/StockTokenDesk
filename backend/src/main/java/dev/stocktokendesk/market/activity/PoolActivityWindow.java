@@ -3,6 +3,8 @@ package dev.stocktokendesk.market.activity;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 
 /**
  * Supported activity windows and their public labels.
@@ -19,6 +21,12 @@ public enum PoolActivityWindow {
     PoolActivityWindow(String label, Duration duration) {
         this.label = label;
         this.duration = duration;
+    }
+
+    static String supportedLabels() {
+        return Arrays.stream(values())
+                .map(PoolActivityWindow::label)
+                .collect(Collectors.joining(" or "));
     }
 
     static PoolActivityWindow parse(String value) {
