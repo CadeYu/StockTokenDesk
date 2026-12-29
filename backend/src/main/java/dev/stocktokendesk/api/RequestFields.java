@@ -1,5 +1,7 @@
 package dev.stocktokendesk.api;
 
+import dev.stocktokendesk.chain.AbiHexFormat;
+import dev.stocktokendesk.chain.EvmAddressFormat;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,7 +19,8 @@ final class RequestFields {
     private static final int MAX_LOG_VALUE_LENGTH = 80;
     private static final Pattern TICKER = Pattern.compile("[A-Z][A-Z0-9.-]{0,9}");
     private static final Pattern PROTOCOL = Pattern.compile("v[34]");
-    private static final Pattern ADDRESS = Pattern.compile("0x[0-9a-fA-F]{40}([0-9a-fA-F]{24})?");
+    private static final Pattern ADDRESS = Pattern.compile(EvmAddressFormat.PREFIX + "[0-9a-fA-F]{"
+            + EvmAddressFormat.ADDRESS_HEX_LENGTH + "}([0-9a-fA-F]{" + AbiHexFormat.ADDRESS_PADDING_HEX_LENGTH + "})?");
     private static final Pattern DIRECTION = Pattern.compile("BUY|SELL");
     private static final Pattern TIME = Pattern.compile("[0-9T:.+Z-]{10,35}");
     private static final Pattern DECIMAL = Pattern.compile("[0-9]+(\\.[0-9]+)?");

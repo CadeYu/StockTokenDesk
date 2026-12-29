@@ -3127,3 +3127,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.75 · 请求日志地址格式复用（已完成，2026-12-29）
+
+将 `RequestFields` 的 EVM 地址和 ABI padding 校验迁移到 `EvmAddressFormat` 与 `AbiHexFormat`。请求日志仍允许 20-byte 地址及带 32-byte ABI padding 的地址，但长度规则不再重复维护。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
