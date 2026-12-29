@@ -19,7 +19,9 @@ class PoolActivityWindowTest {
     void parsesOnlyTheDeclaredPublicWindowLabels() {
         assertEquals(PoolActivityWindow.DAY, PoolActivityWindow.parse(PoolActivityDefaults.DEFAULT_WINDOW_LABEL));
         assertEquals(PoolActivityWindow.WEEK, PoolActivityWindow.parse("7d"));
-        assertThrows(IllegalArgumentException.class, () -> PoolActivityWindow.parse("30d"));
+        IllegalArgumentException failure = assertThrows(IllegalArgumentException.class,
+                () -> PoolActivityWindow.parse("30d"));
+        assertEquals(PoolActivityValidationMessages.UNSUPPORTED_WINDOW_PREFIX + "30d", failure.getMessage());
     }
 
     @Test

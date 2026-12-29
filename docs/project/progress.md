@@ -6091,3 +6091,7 @@ mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ## F18.304 · 集中交易执行校验语义（2026-12-29）
 
 报价执行策略、路由选择和 v4 calldata 编码统一复用 `ExecutionFailureMessages`，集中管理无效报价策略、不支持协议和 uint128 输出边界错误。交易参数编码、spender 选择和执行计划行为保持不变。
+
+## F18.305 · 集中池活动窗口与链时间错误语义（2026-12-29）
+
+`PoolActivityWindow` 的非法窗口消息和 `PoolActivityService` 的最新链区块时间读取故障分别收敛到活动模块的消息/失败边界。窗口枚举、索引时间范围和 RPC 故障传播行为保持不变，并补充非法窗口消息验收。

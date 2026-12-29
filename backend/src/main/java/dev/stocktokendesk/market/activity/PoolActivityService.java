@@ -205,7 +205,7 @@ final class PoolActivityService {
         try {
             return rpc.get().latestBlockTimestamp();
         } catch (IOException failure) {
-            throw new IllegalStateException("Unable to read the latest chain block time", failure);
+            throw PoolActivityFailures.latestChainBlockTimeUnavailable(failure);
         }
     }
 }

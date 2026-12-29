@@ -37,7 +37,7 @@ public enum PoolActivityWindow {
                 return candidate;
             }
         }
-        throw new IllegalArgumentException("Unsupported activity window: " + value);
+        throw new IllegalArgumentException(PoolActivityValidationMessages.UNSUPPORTED_WINDOW_PREFIX + value);
     }
 
     String label() {

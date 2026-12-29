@@ -10,6 +10,7 @@ final class PoolActivityFailures {
     private static final String IDENTITY_DIAGNOSTIC = "activity.identity";
     private static final String WINDOW_DIAGNOSTIC = "activity.window";
     private static final String REPOSITORY_DIAGNOSTIC = "activity.repository";
+    private static final String LATEST_CHAIN_BLOCK_TIME_UNAVAILABLE = "Unable to read the latest chain block time";
 
     private PoolActivityFailures() {
     }
@@ -22,6 +23,10 @@ final class PoolActivityFailures {
     static ApiFailure invalidWindow(IllegalArgumentException cause) {
         return new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_WINDOW.value(),
                 "Choose " + PoolActivityWindow.supportedLabels(), WINDOW_DIAGNOSTIC, cause);
+    }
+
+    static IllegalStateException latestChainBlockTimeUnavailable(Exception cause) {
+        return new IllegalStateException(LATEST_CHAIN_BLOCK_TIME_UNAVAILABLE, cause);
     }
 
     static ApiFailure repositoryUnavailable(RuntimeException cause) {
