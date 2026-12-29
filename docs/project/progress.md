@@ -5178,3 +5178,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.219 · 财务观察值阈值规则集中化（已完成，2026-12-29）
+
+将财务覆盖状态和解释文案共用的“至少一条已验证指标才算有财务观察值”规则提取为 `hasVerifiedMetrics`，阈值由 `MIN_VERIFIED_METRIC_COUNT` 命名。状态分类和空状态文案保持一致。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

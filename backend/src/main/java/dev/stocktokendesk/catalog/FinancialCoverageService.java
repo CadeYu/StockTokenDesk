@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class FinancialCoverageService {
+    private static final long MIN_VERIFIED_METRIC_COUNT = 1L;
     private final FinancialCoverageMapper mapper;
     private final String adminToken;
 
@@ -47,7 +48,7 @@ final class FinancialCoverageService {
         if (securityStatus != SecurityMaster.QualityStatus.VERIFIED) {
             return FinancialCoverageReport.Status.SECURITY_REVIEW_REQUIRED;
         }
-        if (verifiedMetricCount == 0) {
+        if (!hasVerifiedMetrics(verifiedMetricCount)) {
             return FinancialCoverageReport.Status.NO_FINANCIAL_OBSERVATION;
         }
         return FinancialCoverageReport.Status.FINANCIAL_READY;
@@ -66,10 +67,14 @@ final class FinancialCoverageService {
         if (securityType == SecurityType.ETF && fundQualityStatus == SecurityFundIdentity.QualityStatus.VERIFIED) {
             return "Fund identity is verified; company financial statements are not required for this asset.";
         }
-        if (verifiedMetricCount == 0) {
+        if (!hasVerifiedMetrics(verifiedMetricCount)) {
             return "No confirmed SEC Company Facts observation is stored for this asset.";
         }
         return "Confirmed SEC Company Facts observations are available.";
+    }
+
+    private static boolean hasVerifiedMetrics(long verifiedMetricCount) {
+        return verifiedMetricCount >= MIN_VERIFIED_METRIC_COUNT;
     }
 
     private static String name(SecurityType securityType) {
