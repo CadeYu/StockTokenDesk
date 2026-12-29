@@ -2668,3 +2668,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=MarketIdentityTest,PoolRpcTest,QuoteRoutesControllerTest test
 ```
+
+## F18.36 · JSON-RPC 数量格式化集中化（已完成，2026-12-29）
+
+将链上区块号和 Chain ID 的 JSON-RPC quantity 编码集中到 `MarketRpc.quantity(long)`。Coordinator、Worker、日志 Provider 和链校验不再分别拼接十六进制前缀，负数会在 RPC 边界明确拒绝。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,RpcPoolLogProviderTest,PoolSyncCoordinatorTest test
+```

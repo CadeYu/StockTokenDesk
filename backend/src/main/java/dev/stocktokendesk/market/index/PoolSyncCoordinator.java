@@ -121,7 +121,7 @@ public final class PoolSyncCoordinator {
 
     private Instant blockTimestamp(long blockNumber) throws IOException {
         JsonNode block = rpc.call("eth_getBlockByNumber",
-                MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(blockNumber)).add(false));
+                MarketRpc.JSON.createArrayNode().add(MarketRpc.quantity(blockNumber)).add(false));
         return Instant.ofEpochSecond(MarketRpc.quantity(block, "timestamp", 63));
     }
 

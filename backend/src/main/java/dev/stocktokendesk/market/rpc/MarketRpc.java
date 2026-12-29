@@ -70,10 +70,17 @@ public final class MarketRpc {
     }
 
     public void verifyChain() throws IOException {
-        if (!("0x" + Integer.toHexString(expectedChainId)).equalsIgnoreCase(
+        if (!quantity(expectedChainId).equalsIgnoreCase(
                 call(CHAIN_ID_METHOD, JSON.createArrayNode()).textValue())) {
             throw new Failure("wrong_chain");
         }
+    }
+
+    public static String quantity(long value) {
+        if (value < 0) {
+            throw new IllegalArgumentException("RPC quantity must not be negative");
+        }
+        return "0x" + Long.toHexString(value);
     }
 
     public JsonNode call(String method, ArrayNode params) throws IOException {

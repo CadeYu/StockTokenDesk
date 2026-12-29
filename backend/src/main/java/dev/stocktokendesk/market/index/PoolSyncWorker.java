@@ -125,7 +125,7 @@ final class PoolSyncWorker {
 
     private PoolSwapEvent withTimestamp(PoolSwapEvent event) throws IOException {
         JsonNode block = rpc.call(RPC_GET_BLOCK_METHOD,
-                MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(event.blockNumber())).add(false));
+                MarketRpc.JSON.createArrayNode().add(MarketRpc.quantity(event.blockNumber())).add(false));
         MarketRpc.require(MarketRpc.quantity(block, BLOCK_NUMBER_FIELD, BLOCK_NUMBER_MAX_BITS) == event.blockNumber(),
                 "unexpected block number");
         return new PoolSwapEvent(event.chainId(), event.protocol(), event.poolId(), event.tokenAddress(),
@@ -136,7 +136,7 @@ final class PoolSyncWorker {
 
     private BlockObservation blockObservation(long blockNumber) throws IOException {
         JsonNode block = rpc.call(RPC_GET_BLOCK_METHOD,
-                MarketRpc.JSON.createArrayNode().add("0x" + Long.toHexString(blockNumber)).add(false));
+                MarketRpc.JSON.createArrayNode().add(MarketRpc.quantity(blockNumber)).add(false));
         MarketRpc.require(MarketRpc.quantity(block, BLOCK_NUMBER_FIELD, BLOCK_NUMBER_MAX_BITS) == blockNumber,
                 "unexpected checkpoint block");
         return new BlockObservation(MarketRpc.hash(block, BLOCK_HASH_FIELD),

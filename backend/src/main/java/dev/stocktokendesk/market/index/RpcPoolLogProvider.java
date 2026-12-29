@@ -88,6 +88,6 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
     }
 
     private static String quantity(long value) {
-        return "0x" + Long.toHexString(value);
+        return MarketRpc.quantity(value);
     }
 }
