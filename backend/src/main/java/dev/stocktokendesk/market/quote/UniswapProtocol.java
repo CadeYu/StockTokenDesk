@@ -76,6 +76,6 @@ public enum UniswapProtocol {
         for (UniswapProtocol protocol : values()) {
             if (protocol.wireName.equals(name)) return protocol;
         }
-        throw new IllegalArgumentException("Unsupported protocol");
+        throw new IllegalArgumentException(QuoteMessages.UNSUPPORTED_PROTOCOL);
     }
 }

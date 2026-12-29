@@ -5454,3 +5454,15 @@ mvn -q -f backend/pom.xml -Dtest=PoolProtocolTest,RpcPoolLogProviderTest test
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.243 · 报价协议错误文案集中化（已完成，2026-12-29）
+
+新增 `QuoteMessages`，统一协议解析和已验证路由 API 对 `Unsupported protocol` 的展示文案。路由仍返回原有 `UNSUPPORTED_PROTOCOL` 错误码和 `route.protocol.unsupported` 诊断，协议枚举解析仍抛原有异常类型。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=PoolProtocolTest,QuoteRoutesControllerTest,VerifiedRoutesTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

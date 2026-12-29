@@ -92,7 +92,7 @@ public final class VerifiedRoutes {
         try {
             version = UniswapProtocol.parse(protocol);
         } catch (IllegalArgumentException invalid) {
-            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.UNSUPPORTED_PROTOCOL.value(), "Unsupported protocol", "route.protocol.unsupported", null);
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.UNSUPPORTED_PROTOCOL.value(), QuoteMessages.UNSUPPORTED_PROTOCOL, "route.protocol.unsupported", null);
         }
         return forPool(chainId, version, pool);
     }
