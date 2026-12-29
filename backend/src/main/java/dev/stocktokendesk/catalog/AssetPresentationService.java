@@ -7,7 +7,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 final class AssetPresentationService {
@@ -29,12 +28,6 @@ final class AssetPresentationService {
             new AssetPresentation.AssetTheme("generic-slate", "#cbd5e1", "#94a3b8", "#111827",
                     "rgba(31, 41, 55, 0.86)", "rgba(203, 213, 225, 0.22)", "#f8fafc", "#a8b4c5", DARK_CONTRAST_MODE));
 
-    private record Identity(int chainId, String contractAddress) {
-        Identity {
-            contractAddress = contractAddress.toLowerCase(Locale.ROOT);
-        }
-    }
-
     private final CatalogService catalog;
     private final AssetPresentationMapper mapper;
     private final JsonMapper jsonMapper;
@@ -46,16 +39,11 @@ final class AssetPresentationService {
     }
 
     AssetPresentation find(int chainId, String address) throws SQLException {
-        CatalogSearch.Result result = catalog.token(chainId, address);
-        if (result.status() == CatalogSearch.Status.NO_SNAPSHOT) {
-            throw CatalogFailures.snapshotUnavailable();
-        }
-        if (result.status() == CatalogSearch.Status.NO_MATCH || result.candidates().isEmpty()) {
-            throw CatalogFailures.unknownToken();
-        }
-        CatalogSearch.Candidate token = result.candidates().getFirst();
-        String normalizedAddress = new Identity(token.chainId(), token.contractAddress()).contractAddress();
-        AssetPresentationMapper.Row row = mapper.find(token.chainId(), normalizedAddress);
+        return find(catalog.requireToken(chainId, address));
+    }
+
+    AssetPresentation find(CatalogSearch.Candidate token) {
+        AssetPresentationMapper.Row row = mapper.find(token.chainId(), token.normalizedAddress());
         return row == null ? fallback(token) : toPresentation(row);
     }
 
@@ -85,7 +73,7 @@ final class AssetPresentationService {
     }
 
     private static AssetPresentation.AssetTheme fallbackTheme(CatalogSearch.Candidate token) {
-        String identity = token.chainId() + ":" + token.contractAddress().toLowerCase(Locale.ROOT);
+        String identity = token.chainId() + ":" + token.normalizedAddress();
         byte[] digest;
         try {
             digest = MessageDigest.getInstance(CatalogHashAlgorithms.SHA_256).digest(identity.getBytes(StandardCharsets.UTF_8));

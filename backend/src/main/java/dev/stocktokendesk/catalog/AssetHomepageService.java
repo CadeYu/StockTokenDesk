@@ -40,16 +40,8 @@ final class AssetHomepageService {
     }
 
     AssetHomepageContext find(int chainId, String address) throws SQLException {
-        CatalogSearch.Result result = catalog.token(chainId, address);
-        if (result.status() == CatalogSearch.Status.NO_SNAPSHOT) {
-            throw CatalogFailures.snapshotUnavailable();
-        }
-        if (result.status() == CatalogSearch.Status.NO_MATCH || result.candidates().isEmpty()) {
-            throw CatalogFailures.unknownToken();
-        }
-
-        CatalogSearch.Candidate token = result.candidates().getFirst();
-        return homepage(token, securityMasterService.find(chainId, address));
+        CatalogSearch.Candidate token = catalog.requireToken(chainId, address);
+        return homepage(token, securityMasterService.find(token.chainId(), token.contractAddress()));
     }
 
     AssetHomepageContext homepage(CatalogSearch.Candidate token, Optional<SecurityMaster> securityMaster) throws SQLException {
@@ -75,10 +67,10 @@ final class AssetHomepageService {
                     review, review, review, review, review, poolDiscoveryStatus, tradingCapabilityStatus,
                     new AssetHomepageContext.DataQualitySummary(review.status(), reason));
         }
-        AssetPresentation presentation = presentationService.find(chainId, address);
-        CompanyProfileObservation companyProfile = companyProfileService.find(chainId, address);
+        AssetPresentation presentation = presentationService.find(token);
+        CompanyProfileObservation companyProfile = companyProfileService.find(token);
         presentation = identityPresentation(presentation, companyProfile);
-        List<FinancialMetricObservation> financialMetrics = financialMetricService.findAll(chainId, address);
+        List<FinancialMetricObservation> financialMetrics = financialMetricService.findAll(token);
         AssetHomepageContext.FundIdentityPresentation fundIdentity = fundIdentityPresentation(
                 fundIdentityMapper.findIdentity(chainId, address));
         FinancialPresentationPolicyMapper.Row policy = financialPresentationPolicyMapper.find(chainId, address);

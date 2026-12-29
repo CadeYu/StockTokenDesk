@@ -1,7 +1,6 @@
 package dev.stocktokendesk.catalog;
 
 import java.sql.SQLException;
-import java.util.Locale;
 import java.util.Optional;
 
 final class CompanyProfileService {
@@ -14,16 +13,11 @@ final class CompanyProfileService {
     }
 
     CompanyProfileObservation find(int chainId, String address) throws SQLException {
-        CatalogSearch.Result result = catalog.token(chainId, address);
-        if (result.status() == CatalogSearch.Status.NO_SNAPSHOT) {
-            throw CatalogFailures.snapshotUnavailable();
-        }
-        if (result.status() == CatalogSearch.Status.NO_MATCH || result.candidates().isEmpty()) {
-            throw CatalogFailures.unknownToken();
-        }
-        CatalogSearch.Candidate token = result.candidates().getFirst();
-        String normalizedAddress = token.contractAddress().toLowerCase(Locale.ROOT);
-        CompanyProfileMapper.Row row = mapper.find(token.chainId(), normalizedAddress);
+        return find(catalog.requireToken(chainId, address));
+    }
+
+    CompanyProfileObservation find(CatalogSearch.Candidate token) {
+        CompanyProfileMapper.Row row = mapper.find(token.chainId(), token.normalizedAddress());
         return row == null ? unavailable(token) : toObservation(row);
     }
 

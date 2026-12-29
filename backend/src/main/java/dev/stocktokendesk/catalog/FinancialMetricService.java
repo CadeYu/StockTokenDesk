@@ -3,7 +3,6 @@ package dev.stocktokendesk.catalog;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 final class FinancialMetricService {
@@ -16,17 +15,12 @@ final class FinancialMetricService {
     }
 
     List<FinancialMetricObservation> findAll(int chainId, String address) throws SQLException {
-        CatalogSearch.Result result = catalog.token(chainId, address);
-        if (result.status() == CatalogSearch.Status.NO_SNAPSHOT) {
-            throw CatalogFailures.snapshotUnavailable();
-        }
-        if (result.status() == CatalogSearch.Status.NO_MATCH || result.candidates().isEmpty()) {
-            throw CatalogFailures.unknownToken();
-        }
-        CatalogSearch.Candidate token = result.candidates().getFirst();
-        String normalizedAddress = token.contractAddress().toLowerCase(Locale.ROOT);
+        return findAll(catalog.requireToken(chainId, address));
+    }
+
+    List<FinancialMetricObservation> findAll(CatalogSearch.Candidate token) {
         List<FinancialMetricObservation> observations = new java.util.ArrayList<>();
-        for (FinancialMetricMapper.Row row : mapper.findAll(token.chainId(), normalizedAddress)) {
+        for (FinancialMetricMapper.Row row : mapper.findAll(token.chainId(), token.normalizedAddress())) {
             observations.add(toObservation(row));
         }
         return observations;

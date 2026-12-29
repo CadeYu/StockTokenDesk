@@ -25,6 +25,9 @@ public final class CatalogSearch {
 
     public record Candidate(int chainId, String contractAddress, String rhjUid, String ticker,
                             String tokenName, MappingStatus mappingStatus) {
+        String normalizedAddress() {
+            return contractAddress.toLowerCase(Locale.ROOT);
+        }
     }
 
     public record Result(LocalDate observedDate, Status status, List<Candidate> candidates) {

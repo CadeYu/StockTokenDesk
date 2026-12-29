@@ -11,6 +11,8 @@ import dev.stocktokendesk.storage.MapperSessions;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 class CatalogSearchTest {
     @Test void returnsExactTickerFirstAndUsesSecurityMappingStatus() throws Exception {
@@ -24,6 +26,9 @@ class CatalogSearchTest {
                 CatalogService service = new CatalogService(new CatalogDao(MapperSessions.factory(target)));
                 RhjSnapshot snapshot = RhjSnapshot.read(RhjSnapshotTest.FIXTURE);
                 assertEquals(CatalogSearch.Status.NO_SNAPSHOT, service.directory("").status());
+                RhjSnapshot.Token first = snapshot.tokens().getFirst();
+                assertEquals(HttpStatus.SERVICE_UNAVAILABLE, assertThrows(ResponseStatusException.class,
+                        () -> service.requireToken(first.chainId(), first.contractAddress())).getStatusCode());
                 service.publish(snapshot);
                 assertEquals(snapshot.tokens().size(), service.directory("  ").candidates().size());
                 for (String literal : java.util.List.of("%", "_")) {
@@ -35,6 +40,9 @@ class CatalogSearchTest {
                 assertEquals(CatalogSearch.Status.FOUND, result.status());
                 CatalogSearch.Candidate rblx = result.candidates().getFirst();
                 assertEquals("RBLX", rblx.ticker());
+                assertEquals(rblx, service.requireToken(rblx.chainId(), rblx.contractAddress()));
+                assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class,
+                        () -> service.requireToken(1, rblx.contractAddress())).getStatusCode());
                 assertEquals(java.util.List.of(rblx), service.token(rblx.chainId(), rblx.contractAddress()).candidates());
                 assertEquals(CatalogSearch.Status.NO_MATCH, service.token(1, rblx.contractAddress()).status());
                 assertEquals(CatalogSearch.MappingStatus.VERIFIED,
@@ -52,7 +60,7 @@ class CatalogSearchTest {
                 }
                 if (unmapped == null) throw new AssertionError("Expected an unmapped token");
                 assertEquals(CatalogSearch.MappingStatus.REVIEW_REQUIRED,
-                        service.token(unmapped.chainId(), unmapped.contractAddress()).candidates().getFirst().mappingStatus());
+                        service.requireToken(unmapped.chainId(), unmapped.contractAddress()).mappingStatus());
                 assertEquals(snapshot.observedDate(), result.observedDate());
                 assertTrue(service.directory("does-not-exist").candidates().isEmpty());
                 ArrayList<RhjSnapshot.Token> changed = new java.util.ArrayList<>(snapshot.tokens());

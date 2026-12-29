@@ -1,7 +1,5 @@
 package dev.stocktokendesk.market.event;
 
-import dev.stocktokendesk.catalog.CatalogFailures;
-import dev.stocktokendesk.catalog.CatalogSearch;
 import dev.stocktokendesk.catalog.SecIdentifierFormat;
 import java.io.InputStream;
 
@@ -51,15 +49,7 @@ final class MarketEventService {
     }
 
     List<Event> find(int chainId, String address) throws SQLException {
-        CatalogSearch.Result result = catalog.token(chainId, address);
-        return switch (result.status()) {
-            case FOUND -> forToken(result.candidates().getFirst());
-            case NO_MATCH -> throw CatalogFailures.unknownToken();
-            case NO_SNAPSHOT -> throw CatalogFailures.snapshotUnavailable();
-        };
-    }
-
-    private List<Event> forToken(Candidate token) {
+        Candidate token = catalog.requireToken(chainId, address);
         return byToken.getOrDefault(new Binding(token.chainId(), token.contractAddress(), token.rhjUid()), List.of());
     }
 

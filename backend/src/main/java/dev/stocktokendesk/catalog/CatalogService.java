@@ -35,6 +35,15 @@ public final class CatalogService {
         return candidates(dao.token(chainId, address));
     }
 
+    public CatalogSearch.Candidate requireToken(int chainId, String address) throws SQLException {
+        CatalogSearch.Result result = token(chainId, address);
+        if (result.status() == CatalogSearch.Status.NO_SNAPSHOT) throw CatalogFailures.snapshotUnavailable();
+        if (result.status() != CatalogSearch.Status.FOUND || result.candidates().isEmpty()) {
+            throw CatalogFailures.unknownToken();
+        }
+        return result.candidates().getFirst();
+    }
+
     private static CatalogSearch.Result candidates(List<CatalogMapper.Row> rows) {
         if (rows.isEmpty()) return new CatalogSearch.Result(null, CatalogSearch.Status.NO_SNAPSHOT, List.of());
         CatalogMapper.Row first = rows.getFirst();
@@ -42,13 +51,9 @@ public final class CatalogService {
         List<CatalogSearch.Candidate> candidates = new ArrayList<>();
         for (CatalogMapper.Row row : rows) {
             candidates.add(new CatalogSearch.Candidate(row.chainId(), row.contractAddress(), row.rhjUid(),
-                    row.ticker(), row.tokenName(), mappingStatus(row.mappingStatus())));
+                    row.ticker(), row.tokenName(), CatalogSearch.MappingStatus.parse(row.mappingStatus())));
         }
         return new CatalogSearch.Result(first.observedDate(), CatalogSearch.Status.FOUND, candidates);
-    }
-
-    private static CatalogSearch.MappingStatus mappingStatus(String value) {
-        return CatalogSearch.MappingStatus.parse(value);
     }
 
     private static byte[] fingerprint(RhjSnapshot snapshot) {

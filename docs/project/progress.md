@@ -5875,3 +5875,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dtest=CliArgumentsTest,CliDiagnosticsTest test
 git diff --check
 ```
+
+## F18.279 · 资产首页复用目录身份（已完成，2026-12-29）
+
+`CatalogService.requireToken` 统一处理目录未发布（503）和未知 Token（404）。正常首页路径的目录 Token 查询由四次减至一次，展示资料、公司资料和财务指标复用同一个候选，各自的资料查询仍保留。发行人冲突仍优先返回待核验状态。独立资料接口和市场事件入口自行解析身份，搜索与详情的状态契约不变。
+
+`CatalogSearchTest` 覆盖未发布快照、同地址不同链、已核验和待审核映射。使用测试 MySQL 环境验证：
+
+```sh
+mvn -f backend/pom.xml clean test
+git diff --check
+```
