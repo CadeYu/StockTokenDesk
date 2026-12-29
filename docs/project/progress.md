@@ -4121,3 +4121,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=UnixTimestampFormatTest,BlockNumberFormatTest test
 ```
+
+## F18.139 · RPC 日志查询复用区块范围规则（已完成，2026-12-29）
+
+`PoolLogQuery` 不再直接判断 `fromBlock < 0`，统一复用 `BlockNumberFormat` 的非负区块高度规则。新增构造校验测试，确认区块 0 仍然有效、负起始区块被拒绝。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolLogQueryTest,BlockNumberFormatTest test
+```
