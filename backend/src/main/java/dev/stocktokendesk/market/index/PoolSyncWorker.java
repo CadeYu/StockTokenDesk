@@ -1,15 +1,13 @@
 package dev.stocktokendesk.market.index;
 
-import dev.stocktokendesk.market.rpc.MarketRpcFields;
-import dev.stocktokendesk.market.rpc.MarketRpcMethods;
-
 import com.fasterxml.jackson.databind.JsonNode;
 import dev.stocktokendesk.market.rpc.MarketRpc;
-import dev.stocktokendesk.market.rpc.MarketRpcValidationMessages;
+import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcLimits;
+import dev.stocktokendesk.market.rpc.MarketRpcMethods;
+import dev.stocktokendesk.market.rpc.MarketRpcValidationMessages;
 import java.io.IOException;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,18 +15,8 @@ import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 
-@Component
-@ConditionalOnProperty(name = PoolIndexerDefaults.ENABLED_PROPERTY,
-        havingValue = PoolIndexerDefaults.ENABLED_VALUE, matchIfMissing = true)
-@ConditionalOnBean(MarketRpc.class)
 final class PoolSyncWorker {
     private static final int ERROR_MESSAGE_MAX_LENGTH = 500;
     private final PoolSyncJobRepository jobs;
@@ -36,18 +24,9 @@ final class PoolSyncWorker {
     private final MarketRpc rpc;
     private final PoolSyncPersistenceService persistence;
     private final Executor executor;
-    private final int workerCount;
     private final Clock clock;
     private final Semaphore permits;
     private final String owner = UUID.randomUUID().toString();
-
-    @Autowired
-    PoolSyncWorker(PoolSyncJobRepository jobs, PoolLogProvider logs, MarketRpc rpc,
-            PoolSyncPersistenceService persistence, @Qualifier("poolIndexerExecutor") Executor executor,
-            @Value("${" + PoolIndexerDefaults.WORKER_COUNT_PROPERTY + ":" + PoolIndexerDefaults.WORKER_COUNT + "}")
-            int workerCount) {
-        this(jobs, logs, rpc, persistence, executor, workerCount, Clock.systemUTC());
-    }
 
     PoolSyncWorker(PoolSyncJobRepository jobs, PoolLogProvider logs, MarketRpc rpc,
             PoolSyncPersistenceService persistence, Executor executor, int workerCount, Clock clock) {
@@ -56,12 +35,8 @@ final class PoolSyncWorker {
         this.rpc = rpc;
         this.persistence = persistence;
         this.executor = executor;
-        if (workerCount < PoolIndexerDefaults.MIN_WORKER_COUNT) {
-            throw new IllegalArgumentException(PoolSyncMessages.INVALID_WORKER_COUNT);
-        }
-        this.workerCount = workerCount;
         this.clock = clock;
-        this.permits = new Semaphore(workerCount);
+        this.permits = new Semaphore(PoolIndexerDefaults.requireWorkerCount(workerCount));
     }
 
     @Scheduled(fixedDelayString = "${" + PoolIndexerDefaults.POLL_INTERVAL_PROPERTY + ":"
@@ -71,21 +46,28 @@ final class PoolSyncWorker {
         if (available == PoolIndexerDefaults.NO_AVAILABLE_PERMITS) return;
 
         Instant now = clock.instant();
-        for (PoolSyncJob candidate : jobs.findClaimable(now, Math.min(workerCount, available))) {
+        for (PoolSyncJob candidate : jobs.findClaimable(now, available)) {
             if (!permits.tryAcquire()) return;
 
-            Instant leaseUntil = now.plus(PoolIndexerDefaults.LEASE);
-            if (!PoolSyncPersistenceRules.isExpectedSingleRowUpdate(jobs.claim(candidate.id(), owner, now, leaseUntil))) {
-                permits.release();
-                continue;
-            }
-
+            if (!claim(candidate, now)) continue;
             try {
                 executor.execute(() -> process(candidate));
             } catch (RejectedExecutionException failure) {
                 permits.release();
                 fail(candidate, failure);
             }
+        }
+    }
+
+    private boolean claim(PoolSyncJob candidate, Instant now) {
+        boolean claimed = false;
+        try {
+            int updated = jobs.claim(candidate.id(), owner, now, now.plus(PoolIndexerDefaults.LEASE));
+            claimed = PoolSyncPersistenceRules.isExpectedSingleRowUpdate(updated);
+            return claimed;
+        } finally {
+            // A lost race or database error leaves no task to release this permit.
+            if (!claimed) permits.release();
         }
     }
 

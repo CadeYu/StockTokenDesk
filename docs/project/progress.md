@@ -5935,3 +5935,13 @@ mvn -f backend/pom.xml -Dtest='*Review*Test' test
 补齐已提交的发行人冲突校验缺少的地址、CIK 和法定名称常量。`SecSubmissionClient` 的列声明同时用于表头校验与行读取，结果按 `(CIK, ticker)` 标识，不再引用 MyBatis 的 `SecCompanyMapper.Target`。同步调用方负责将持久化身份转换为目录查询键。`SecSubmissionClientTest` 覆盖同 ticker 不同发行人、重复与冲突交易所、缺失列和调换表头。
 
 工作区与仅含 Git 跟踪文件的构建须分别验证。后者的 `CatalogCli` 仍需本地 SEC 同步实现，单独复制 `SecCompanyMapper`、`SecCompanySync`、`SecCompanySnapshot`、`SicSector` 四个 Java 文件可补齐编译依赖；实际运行同步还需要对应 Mapper XML 和 V49 表。未将本地 SEC 功能或数据库迁移混入客户端重构。
+
+## F18.285 · 索引线程池装配与认领失败恢复（2026-12-29）
+
+索引配置统一创建协调与扫描线程池，由 Spring 管理初始化和关闭。Worker 的并发许可数取自扫描线程池的核心线程数，避免重复解析配置。认领操作未更新任务或抛异常时归还许可，不把未认领任务写成失败；已认领后拒绝提交仍进入原有失败处理。未修改活动窗口、租约时长、任务优先级和重试参数。
+
+`PoolSyncWorkerConcurrencyTest` 覆盖认领异常后恢复、认领竞争、拒绝提交、并发上限，以及 Spring 容器下的配置、调度与关闭。测试使用空任务列表验证调度装配，不请求真实 RPC。
+
+```sh
+mvn -f backend/pom.xml -Dtest=PoolSyncWorkerConcurrencyTest test
+```

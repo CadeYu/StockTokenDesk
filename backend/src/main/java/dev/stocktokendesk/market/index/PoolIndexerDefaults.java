@@ -12,7 +12,7 @@ final class PoolIndexerDefaults {
 
     static final long MIN_BLOCK_RANGE = 1L;
     static final long MAX_BLOCK_RANGE = 2_000L;
-    static final int MIN_WORKER_COUNT = 1;
+    private static final int MIN_WORKER_COUNT = 1;
     static final int NO_AVAILABLE_PERMITS = 0;
     static final int WORKER_COUNT = 2;
     static final long POLL_INTERVAL_MILLIS = 30_000L;
@@ -24,6 +24,11 @@ final class PoolIndexerDefaults {
     static final Instant NON_RECENT_WINDOW_ANCHOR = Instant.parse("1970-01-02T00:00:00Z");
     static final Duration LEASE = Duration.ofMinutes(2);
     static final Duration RETRY_DELAY = Duration.ofSeconds(30);
+
+    static int requireWorkerCount(int workerCount) {
+        if (workerCount < MIN_WORKER_COUNT) throw new IllegalArgumentException(PoolSyncMessages.INVALID_WORKER_COUNT);
+        return workerCount;
+    }
 
     private PoolIndexerDefaults() {
     }
