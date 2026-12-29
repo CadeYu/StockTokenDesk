@@ -2908,3 +2908,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=SecIdentifierFormatTest,MainnetExecutionControllerTest test
 ```
+
+## F18.56 · EVM Token 地址格式共享（已完成，2026-12-29）
+
+新增无业务归属的 `EvmAddressFormat`，集中维护 20-byte EVM 地址校验和小写规范化。`CatalogIdentity` 与 `MarketIdentity` 保留各自业务命名，但不再重复维护同一套正则和大小写逻辑。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=CatalogIdentityTest,MarketIdentityTest,PoolIdentityTest test
+```

@@ -1,0 +1,22 @@
+package dev.stocktokendesk.chain;
+
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+public final class EvmAddressFormat {
+    private static final Pattern ADDRESS = Pattern.compile("0x[0-9a-fA-F]{40}");
+
+    private EvmAddressFormat() {
+    }
+
+    public static boolean isAddress(String value) {
+        return value != null && ADDRESS.matcher(value).matches();
+    }
+
+    public static String normalize(String value) {
+        if (!isAddress(value)) {
+            throw new IllegalArgumentException("Invalid EVM address");
+        }
+        return value.toLowerCase(Locale.ROOT);
+    }
+}
