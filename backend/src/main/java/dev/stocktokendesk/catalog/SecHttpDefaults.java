@@ -13,9 +13,6 @@ final class SecHttpDefaults {
     static final String MUTUAL_FUNDS_URL = "https://www.sec.gov/files/company_tickers_mf.json";
     static final String COMPANY_FACTS_BASE_URL = "https://data.sec.gov/api/xbrl/companyfacts";
     static final String EXCHANGE_DIRECTORY_URL = "https://www.sec.gov/files/company_tickers_exchange.json";
-    static final String SUBMISSIONS_BASE_URL = "https://data.sec.gov/submissions";
-    static final String CIK_PATH_PREFIX = "/CIK";
-    static final String JSON_PATH_SUFFIX = ".json";
 
     private SecHttpDefaults() {
     }

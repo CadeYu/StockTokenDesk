@@ -28,8 +28,7 @@ final class SecCompanyFactsClient {
     }
 
     JsonNode fetch(String cik) throws IOException {
-        URI endpoint = URI.create(baseUri.toString().replaceAll("/$", "")
-                + SecHttpDefaults.CIK_PATH_PREFIX + cik + SecHttpDefaults.JSON_PATH_SUFFIX);
+        URI endpoint = URI.create(SecUrls.companyDocument(baseUri.toString(), cik));
         byte[] response;
         try {
             response = ProviderHttp.await(client.companyFacts(endpoint), SecHttpDefaults.STANDARD_REQUEST_TIMEOUT);

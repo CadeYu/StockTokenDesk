@@ -85,7 +85,6 @@ final class SecSubmissionClient {
     }
 
     JsonNode submissions(String cik) throws IOException {
-        return get(SecHttpDefaults.SUBMISSIONS_BASE_URL + SecHttpDefaults.CIK_PATH_PREFIX + cik
-                + SecHttpDefaults.JSON_PATH_SUFFIX);
+        return get(SecUrls.submissions(cik));
     }
 }

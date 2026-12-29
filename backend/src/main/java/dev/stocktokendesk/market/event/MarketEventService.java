@@ -1,13 +1,12 @@
 package dev.stocktokendesk.market.event;
 
-import dev.stocktokendesk.catalog.SecIdentifierFormat;
-import java.io.InputStream;
-
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import dev.stocktokendesk.catalog.CatalogSearch.Candidate;
 import dev.stocktokendesk.catalog.CatalogService;
-import java.sql.SQLException;
+import dev.stocktokendesk.catalog.SecUrls;
 import java.io.IOException;
+import java.io.InputStream;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -19,7 +18,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 final class MarketEventService {
-    private static final String SEC_FILING_URL_TEMPLATE = "https://www.sec.gov/Archives/edgar/data/%s/%s/%s-index.html";
+    private static final String FILINGS_RESOURCE = "/events/sec-quarterly-filings.json";
 
     record Event(String id, String title, Instant occurredAt, String sourceUrl) {}
     private record Binding(int chainId, String address, String rhjUid) {}
@@ -33,15 +32,12 @@ final class MarketEventService {
     MarketEventService(CatalogService catalog) throws IOException {
         this.catalog = catalog;
         JsonMapper mapper = JsonMapper.builder().findAndAddModules().build();
-        HashMap<Binding,List<Event>> bindings = new HashMap<Binding, List<Event>>();
-        try (InputStream input = Objects.requireNonNull(getClass().getResourceAsStream("/events/sec-quarterly-filings.json"))) {
+        Map<Binding, List<Event>> bindings = new HashMap<>();
+        try (InputStream input = Objects.requireNonNull(getClass().getResourceAsStream(FILINGS_RESOURCE))) {
             for (Issuer issuer : mapper.readValue(input, Issuer[].class)) {
                 Binding key = new Binding(issuer.chainId(), issuer.address(), issuer.rhjUid());
-                List<Event> events = new java.util.ArrayList<>();
-                for (Filing filing : issuer.filings()) {
-                    events.add(acceptance(issuer.cik(), filing));
-                }
-                events.sort(Comparator.comparing(Event::occurredAt).reversed());
+                List<Event> events = issuer.filings().stream().map(filing -> acceptance(issuer.cik(), filing))
+                        .sorted(Comparator.comparing(Event::occurredAt).reversed()).toList();
                 if (bindings.putIfAbsent(key, events) != null) throw new IllegalArgumentException("Duplicate token binding");
             }
         }
@@ -54,10 +50,7 @@ final class MarketEventService {
     }
 
     private static Event acceptance(String cik, Filing filing) {
-        if (!SecIdentifierFormat.isCikReference(cik) || !SecIdentifierFormat.isAccessionNumber(filing.accession())) {
-            throw new IllegalArgumentException("Invalid SEC filing identifier");
-        }
-        String url = SEC_FILING_URL_TEMPLATE.formatted(cik, filing.accession().replace("-", ""), filing.accession());
+        String url = SecUrls.filingIndex(cik, filing.accession());
         return new Event(filing.accession(), "SEC accepted Form 10-Q (quarter ended " + filing.periodEnd() + ")",
                 Objects.requireNonNull(filing.acceptedAt()), url);
     }

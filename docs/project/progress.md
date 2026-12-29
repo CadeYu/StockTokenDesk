@@ -5945,3 +5945,13 @@ mvn -f backend/pom.xml -Dtest='*Review*Test' test
 ```sh
 mvn -f backend/pom.xml -Dtest=PoolSyncWorkerConcurrencyTest test
 ```
+
+## F18.286 · SEC 请求与申报来源链接（2026-12-29）
+
+`SecUrls` 集中管理 Company Facts、Submissions 与 EDGAR 申报索引的路径格式。前两者保留十位 CIK，归档路径使用去掉前导零的发行人编号。申报目录去掉 accession 的连字符，文件名保留连字符，不从 accession 推断发行人。历史事件按时间倒序返回不可变结果。工作区中的 SEC 同步及首页快照也采用同一规则；目标查询改为引用证券质量枚举。
+
+验收显式纳入 `*IT`，涵盖目录发布、池历史回放、区间分析和成交索引。工作区与临时导出目录分别核验；后者另需 F18.284 记录的四个 Java 文件、Mapper XML 和 V49 建表脚本，不以临时补丁验证代替 Git 独立构建。
+
+```sh
+mvn -f backend/pom.xml clean test '-Dtest=*Test,*IT'
+```
