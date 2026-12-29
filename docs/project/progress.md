@@ -3723,3 +3723,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolIdentityTest,VerifiedRouteTest,VerifiedRoutesTest,QuoteRoutesControllerTest test
 ```
+
+## F18.115 · 删除报价术语中的未使用样本资产（已完成，2026-12-29）
+
+删除 `QuoteTerms` 中没有生产调用方的 `USDG` 和 `RBLX` 静态资产对象。它们原本让通用报价术语反向依赖 `V3Quoter` 和单一 RBLX 样本，但并未参与报价流程。报价输入、路由发现和 API 输出没有变化，通用领域模型的耦合更低。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=V3QuoteControllerTest,V4QuoteControllerTest,V3QuoterTest,V4QuoterTest,QuoteRoutesControllerTest test
+```

@@ -14,8 +14,6 @@ public final class QuoteTerms {
     enum PreviewKind { V3_EXACT_INPUT_PREVIEW, V4_EXACT_INPUT_PREVIEW }
     public enum Direction { BUY, SELL }
     public record Asset(String address, String symbol, @com.fasterxml.jackson.annotation.JsonProperty(required = true) int decimals) {}
-    static final Asset USDG = new Asset(V3Quoter.USDG, "USDG", 6);
-    static final Asset RBLX = new Asset(V3Quoter.RBLX, "RBLX", 18);
 
     static BigInteger input(String raw, int maxBits, int slippageBps) {
         if (slippageBps < 0 || slippageBps >= BASIS_POINTS_PER_UNIT) throw invalid(ApiErrorCode.INVALID_SLIPPAGE.value(), "Invalid slippage in basis points", "quote.slippage.invalid");
