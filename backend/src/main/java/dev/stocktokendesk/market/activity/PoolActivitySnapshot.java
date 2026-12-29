@@ -124,7 +124,7 @@ final class PoolActivitySnapshot {
                 : now.isAfter(end.plus(STALE_AFTER)) ? PoolActivityStatus.STALE : PoolActivityStatus.AVAILABLE;
         return new Window(MAINNET_ID, address, window, end.minusSeconds((long) hours * HOUR_SECONDS).toString(),
                 end.toString(), HOUR_SECONDS, coverage.subList(start, HOURS_PER_WEEK), result, SOURCE, end.toString(),
-                end.toString(), Long.toString(0L), PoolActivityFreshnessBasis.STATIC_SNAPSHOT.name(), status);
+                end.toString(), Long.toString(PoolActivityDefaults.NO_INDEXED_BLOCK), PoolActivityFreshnessBasis.STATIC_SNAPSHOT.name(), status);
     }
 
     private static void require(boolean valid) {

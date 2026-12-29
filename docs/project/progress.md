@@ -4891,3 +4891,14 @@ git diff --check
 ```
 
 `MarketRpcLatestBlockTest` 新增参数构造行为断言。
+
+## F18.191 · 静态活动快照复用未索引区块语义（已完成，2026-12-29）
+
+将 `PoolActivitySnapshot` 输出中的 `Long.toString(0L)` 改为复用 `PoolActivityDefaults.NO_INDEXED_BLOCK`。静态快照和 RPC 索引结果现在共享同一个“没有索引区块”的领域哨兵定义，未改动静态快照的时间窗口计算和外部响应结构。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
