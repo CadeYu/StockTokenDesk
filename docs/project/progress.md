@@ -5968,3 +5968,19 @@ mvn -f backend/pom.xml clean test '-Dtest=*Test,*IT'
 ```
 
 测试覆盖 205 项，包含目录发布、池扫描、区间分析和成交索引集成测试，失败、错误和跳过均为 0。
+
+## F18.288 · SEC 快照模块纳入版本控制与干净检出验收（2026-12-29）
+
+将已被 Catalog CLI、首页资料读取和定时刷新引用的 SEC 快照模块纳入 Git：Mapper、Submission 快照同步、SIC 分类、定时刷新、V49 表和 MyBatis XML。V48 资产品牌迁移仍保持工作区未跟踪，不与 SEC 快照功能混提。
+
+`SecCompanySyncTest` 仅验证 SEC 同步和快照自身，不依赖尚未提交的首页 `filingStatus` 重载，避免测试边界跨越工作区改动。干净 Git 导出目录的完整验证结果：
+
+```text
+Tests run: 206
+Failures: 0
+Errors: 0
+Skipped: 0
+BUILD SUCCESS
+```
+
+验证包含所有普通测试和 `*IT` 集成测试。
