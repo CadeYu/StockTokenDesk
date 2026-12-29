@@ -94,7 +94,7 @@ final class PoolActivityAdapter {
     }
 
     private static IllegalArgumentException invalidResult() {
-        return new IllegalArgumentException("Invalid pool activity result");
+        return new IllegalArgumentException(PoolActivityValidationMessages.INVALID_RESULT);
     }
 
     private static final class MutablePool {

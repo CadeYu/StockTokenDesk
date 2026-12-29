@@ -23,6 +23,7 @@ final class PoolActivityValidationMessages {
     static final String SWAP_SETTLEMENT_AMOUNT_REQUIRED = "settlementAmountRaw must not be blank";
     static final String INVALID_SNAPSHOT = "Invalid pool activity snapshot";
     static final String UNSUPPORTED_WINDOW_PREFIX = "Unsupported activity window: ";
+    static final String INVALID_RESULT = "Invalid pool activity result";
 
     private PoolActivityValidationMessages() {
     }

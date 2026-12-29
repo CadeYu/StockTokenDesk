@@ -6135,3 +6135,7 @@ v3/v4 Quoter 的 Factory 映射、PoolManager、ABI tuple、零输出、部分�
 ## F18.315 · 集中池日志解析校验语义（2026-12-30）
 
 `RpcPoolLogProvider` 与 `PoolLogFormat` 的日志地址、removed 标志、topics、事件主题和 v4 PoolId 校验错误统一收敛到 `PoolLogValidationMessages`，RPC 日志过滤与解码行为保持不变。
+
+## F18.316 · 集中池活动适配结果校验语义（2026-12-30）
+
+`PoolActivityAdapter` 的窗口、swap、池身份和覆盖结果校验失败统一复用 `PoolActivityValidationMessages.INVALID_RESULT`，聚合结果与 coverage 计算行为保持不变。
