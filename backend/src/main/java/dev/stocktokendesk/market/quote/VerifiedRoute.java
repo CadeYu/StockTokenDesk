@@ -3,7 +3,7 @@ package dev.stocktokendesk.market.quote;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import dev.stocktokendesk.chain.AbiHexFormat;
+import dev.stocktokendesk.chain.AbiArgument;
 import dev.stocktokendesk.chain.AbiIntegerLimits;
 import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.market.PoolIdentity;
@@ -70,15 +70,7 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
 
     private static String encodeKey(String a, String b, int fee, int spacing, String hooks) {
         boolean ordered = a.compareTo(b) < 0;
-        return abiAddressWord(ordered ? a : b) + abiAddressWord(ordered ? b : a)
-                + abiWord(fee) + abiWord(spacing) + abiAddressWord(hooks);
-    }
-
-    private static String abiAddressWord(String address) {
-        return AbiHexFormat.addressWord(address);
-    }
-
-    private static String abiWord(int value) {
-        return AbiHexFormat.word(value);
+        return AbiArgument.tuple(AbiArgument.address(ordered ? a : b), AbiArgument.address(ordered ? b : a),
+                AbiArgument.word(fee), AbiArgument.word(spacing), AbiArgument.address(hooks));
     }
 }

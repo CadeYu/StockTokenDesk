@@ -2,7 +2,6 @@ package dev.stocktokendesk.market.execution;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -17,17 +16,6 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RouterCallTest {
-    @Test
-    void accountsForMultiwordStaticArgumentsAndPaddedTails() {
-        String key = "ab".repeat(64);
-        String payload = "12".repeat(33);
-        String expected = key + "%064x%064x%064x".formatted(128, 224, 33)
-                + payload + "00".repeat(31) + "00".repeat(32);
-        assertEquals(expected, RouterAbi.tuple(RouterAbi.fixed(key), RouterAbi.bytes(payload), RouterAbi.bytes("")));
-        assertThrows(IllegalArgumentException.class, () -> RouterAbi.bytes("a"));
-        assertThrows(IllegalArgumentException.class, () -> RouterAbi.fixed("ff"));
-    }
-
     @Test
     void matchesWalletCalldataByteForByteInBothDirections() throws IOException {
         try (InputStream input = getClass().getResourceAsStream("/market/router-calldata.json")) {

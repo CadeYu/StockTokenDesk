@@ -5855,3 +5855,12 @@ git diff --check
 mvn -q -f backend/pom.xml -Dtest=RouterCallTest,VerifiedRoutesTest,MainnetExecutionControllerTest test
 git diff --check
 ```
+
+## F18.277 · 报价与执行共享 ABI 参数编码（已完成，2026-12-29）
+
+`RouterAbi` 迁移为 `chain.AbiArgument`，由 v3/v4 Quoter、PoolKey 与交易编码器共同使用。v4 请求元组和包装错误按真实参数长度编码，不再手写偏移、错误长度或补齐字节数。错误仍须完整匹配选中池；直接错误、包装错误均有正反例。共享编码器使用标准化地址，拒绝负数和超过一个字的无符号整数。原有交易对照样本不变。
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=AbiArgumentTest,V3QuoterTest,V4QuoterTest,VerifiedRoutesTest,VerifiedRouteTest,RouterCallTest test
+git diff --check
+```

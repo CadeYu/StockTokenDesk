@@ -1,38 +1,36 @@
 package dev.stocktokendesk.market.quote;
 
-import dev.stocktokendesk.chain.EvmAddressFormat;
+import static dev.stocktokendesk.chain.AbiArgument.bytes;
+import static dev.stocktokendesk.chain.AbiArgument.dynamicTuple;
+import static dev.stocktokendesk.chain.AbiArgument.fixed;
+import static dev.stocktokendesk.chain.AbiArgument.flag;
+import static dev.stocktokendesk.chain.AbiArgument.tuple;
+import static dev.stocktokendesk.chain.AbiArgument.word;
+import static dev.stocktokendesk.market.rpc.MarketRpc.JSON;
+import static dev.stocktokendesk.market.rpc.MarketRpc.require;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import dev.stocktokendesk.api.ApiErrorCode;
+import dev.stocktokendesk.chain.AbiArgument;
 import dev.stocktokendesk.chain.AbiHexFormat;
+import dev.stocktokendesk.chain.EvmAddressFormat;
+import dev.stocktokendesk.market.rpc.MarketRpc;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
-
-import dev.stocktokendesk.api.ApiErrorCode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
-import dev.stocktokendesk.market.rpc.MarketRpc;
-
-import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.URI;
 
-import static dev.stocktokendesk.market.rpc.MarketRpc.JSON;
-import static dev.stocktokendesk.market.rpc.MarketRpc.require;
-
 public final class V4Quoter implements ExactInputPreview.Source {
-    private static final int QUOTE_PARAMS_OFFSET_BYTES = 32;
-    private static final int EMPTY_HOOK_DATA_OFFSET_BYTES = 256;
-    private static final int ERROR_DATA_OFFSET_BYTES = 36;
-    private static final int ERROR_PADDING_BYTES = 28;
+    private static final AbiArgument EMPTY_HOOK_DATA = bytes("");
     private static final int QUOTE_RESPONSE_WORDS = 2;
     private static final int AMOUNT_OUT_WORD_INDEX = 0;
-    private static final BigInteger ZERO_FOR_ONE_FALSE = BigInteger.ZERO;
-    private static final BigInteger ZERO_FOR_ONE_TRUE = BigInteger.ONE;
     private static final String POOL_MANAGER_SELECTOR = "0xdc4c90d3";
     private static final String QUOTE_EXACT_INPUT_SINGLE_SELECTOR = "0xaa9d21cb";
     private static final String INSUFFICIENT_LIQUIDITY_SELECTOR = "7a5ed734";
     private static final String QUOTE_CALL_ERROR_SELECTOR = "0x6190b2b0";
-
 
     private static final String POOL_MANAGER = UniswapProtocol.V4.poolManagerAddress();
     private static final String QUOTER = UniswapProtocol.V4.quoterAddress();
@@ -62,17 +60,14 @@ public final class V4Quoter implements ExactInputPreview.Source {
             throw new SourceFailure(SourceFailure.Operation.POOL_MANAGER, failure);
         }
 
-        // The dynamic tuple starts at byte 32; its empty hookData starts at tuple byte 256.
-        String data = QUOTE_EXACT_INPUT_SINGLE_SELECTOR + AbiHexFormat.word(QUOTE_PARAMS_OFFSET_BYTES) + route.encodedKey()
-                + AbiHexFormat.word(route.zeroForOne(buy) ? ZERO_FOR_ONE_TRUE : ZERO_FOR_ONE_FALSE) + AbiHexFormat.word(amount)
-                + AbiHexFormat.word(EMPTY_HOOK_DATA_OFFSET_BYTES) + AbiHexFormat.zeroWord();
+        String data = QUOTE_EXACT_INPUT_SINGLE_SELECTOR + tuple(dynamicTuple(
+                fixed(route.encodedKey()), flag(route.zeroForOne(buy)), word(amount), EMPTY_HOOK_DATA));
         String result;
         try {
             result = call(data, pin);
         } catch (MarketRpc.ExecutionReverted e) {
             String error = INSUFFICIENT_LIQUIDITY_SELECTOR + route.poolId().substring(AbiHexFormat.HEX_PREFIX_LENGTH);
-            String wrapped = QUOTE_CALL_ERROR_SELECTOR + AbiHexFormat.word(QUOTE_PARAMS_OFFSET_BYTES) + AbiHexFormat.word(ERROR_DATA_OFFSET_BYTES)
-                    + error + "00".repeat(ERROR_PADDING_BYTES);
+            String wrapped = QUOTE_CALL_ERROR_SELECTOR + tuple(bytes(error));
             if (wrapped.equals(e.data()) || (EvmAddressFormat.PREFIX + error).equals(e.data())) {
                 throw new QuoteUnavailable();
             }

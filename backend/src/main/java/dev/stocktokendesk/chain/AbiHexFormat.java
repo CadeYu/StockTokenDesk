@@ -7,7 +7,7 @@ public final class AbiHexFormat {
     public static final int HEX_RADIX = 16;
     public static final int BYTE_HEX_LENGTH = 2;
     public static final int WORD_BYTES = 32;
-    public static final int WORD_HEX_LENGTH = WORD_BYTES * 2;
+    public static final int WORD_HEX_LENGTH = WORD_BYTES * BYTE_HEX_LENGTH;
     public static final int ADDRESS_PADDING_HEX_LENGTH = WORD_HEX_LENGTH - EvmAddressFormat.ADDRESS_HEX_LENGTH;
 
     private AbiHexFormat() {

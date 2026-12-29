@@ -1,24 +1,26 @@
 package dev.stocktokendesk.market.quote;
 
+import static dev.stocktokendesk.chain.AbiArgument.address;
+import static dev.stocktokendesk.chain.AbiArgument.tuple;
+import static dev.stocktokendesk.chain.AbiArgument.word;
+import static dev.stocktokendesk.market.rpc.MarketRpc.JSON;
+import static dev.stocktokendesk.market.rpc.MarketRpc.require;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import dev.stocktokendesk.chain.AbiArgument;
 import dev.stocktokendesk.chain.AbiHexFormat;
+import dev.stocktokendesk.market.rpc.MarketRpc;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
-
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
-import dev.stocktokendesk.market.rpc.MarketRpc;
 import dev.stocktokendesk.market.rpc.MarketRpcReasons;
-
-import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.URI;
 
-import static dev.stocktokendesk.market.rpc.MarketRpc.JSON;
-import static dev.stocktokendesk.market.rpc.MarketRpc.require;
-
 public final class V3Quoter implements ExactInputPreview.Source {
+    private static final AbiArgument NO_PRICE_LIMIT = word(BigInteger.ZERO);
     private static final int FACTORY_POOL_RESPONSE_WORDS = 1;
     private static final int QUOTE_RESPONSE_WORDS = 4;
     private static final int AMOUNT_OUT_WORD_INDEX = 0;
@@ -72,18 +74,17 @@ public final class V3Quoter implements ExactInputPreview.Source {
         }
         QuoteBlock head = QuoteBlock.latest(rpc);
         ObjectNode block = head.pin();
-        String fee = AbiHexFormat.word(BigInteger.valueOf(route.feePips()));
+        AbiArgument fee = word(route.feePips());
         try {
-            String pool = call(FACTORY, GET_POOL_SELECTOR + AbiHexFormat.addressWord(route.currency0()) + AbiHexFormat.addressWord(route.currency1()) + fee,
-                    block, FACTORY_POOL_RESPONSE_WORDS);
+            String lookup = GET_POOL_SELECTOR + tuple(address(route.currency0()), address(route.currency1()), fee);
+            String pool = call(FACTORY, lookup, block, FACTORY_POOL_RESPONSE_WORDS);
             require(pool.equalsIgnoreCase(AbiHexFormat.addressWord(route.poolId())), "unexpected factory pool mapping");
         } catch (IOException failure) {
             throw new SourceFailure(SourceFailure.Operation.FACTORY, failure);
         }
 
-        String tokenIn = route.input(buy).address();
-        String tokenOut = route.output(buy).address();
-        String data = QUOTE_EXACT_INPUT_SINGLE_SELECTOR + AbiHexFormat.addressWord(tokenIn) + AbiHexFormat.addressWord(tokenOut) + AbiHexFormat.word(amountIn) + fee + AbiHexFormat.zeroWord();
+        String data = QUOTE_EXACT_INPUT_SINGLE_SELECTOR + tuple(address(route.input(buy).address()),
+                address(route.output(buy).address()), word(amountIn), fee, NO_PRICE_LIMIT);
         String result;
         try {
             result = call(QUOTER, data, block, QUOTE_RESPONSE_WORDS);

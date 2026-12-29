@@ -127,6 +127,19 @@ class V4QuoterTest {
     }
 
     @Test
+    void acceptsOnlyTheSelectedPoolInUnwrappedLiquidityErrors() {
+        String direct = "0x7a5ed734" + QuoteFixtures.V4_POOL.substring(2);
+        edit = (request, reply) -> {
+            if (reply.get("error") instanceof ObjectNode error) error.put("data", direct);
+        };
+        assertEquals("INSUFFICIENT_LIQUIDITY", buyFailure().code());
+        edit = (request, reply) -> {
+            if (reply.get("error") instanceof ObjectNode error) error.put("data", "0x7a5ed734" + "ff".repeat(32));
+        };
+        assertEquals("QUOTE_SOURCE_UNAVAILABLE", buyFailure().code());
+    }
+
+    @Test
     void rejectsOtherPoolsSelectorsMalformedWrappersAndProviderErrors() {
         ApiFailure liquidity = buyFailure();
         assertEquals("INSUFFICIENT_LIQUIDITY", liquidity.code());
@@ -134,7 +147,8 @@ class V4QuoterTest {
         for (UnaryOperator<String> mutate : java.util.List.<java.util.function.UnaryOperator<String>>of(
                 data -> data.replace("8e0915e4", "8e0915e5"), data -> data.replace("7a5ed734", "7a5ed735"),
                 data -> data.replace("6190b2b0", "6190b2b1"), data -> data.substring(0, data.length() - 2),
-                data -> data + "00", data -> "provider secret " + data)) {
+                data -> data + "00", data -> data.substring(0, data.length() - 2) + "01",
+                data -> "provider secret " + data)) {
             edit = (request, reply) -> {
                 if (reply.get("error") instanceof ObjectNode error) error.put("data", mutate.apply(error.path("data").asText()));
             };

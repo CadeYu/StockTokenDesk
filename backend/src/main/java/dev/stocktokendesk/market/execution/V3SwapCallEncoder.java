@@ -1,16 +1,17 @@
 package dev.stocktokendesk.market.execution;
 
-import static dev.stocktokendesk.market.execution.RouterAbi.address;
-import static dev.stocktokendesk.market.execution.RouterAbi.byteArray;
-import static dev.stocktokendesk.market.execution.RouterAbi.tuple;
-import static dev.stocktokendesk.market.execution.RouterAbi.word;
+import static dev.stocktokendesk.chain.AbiArgument.address;
+import static dev.stocktokendesk.chain.AbiArgument.byteArray;
+import static dev.stocktokendesk.chain.AbiArgument.tuple;
+import static dev.stocktokendesk.chain.AbiArgument.word;
 
+import dev.stocktokendesk.chain.AbiArgument;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 import java.math.BigInteger;
 
 final class V3SwapCallEncoder implements ProtocolSwapCallEncoder {
-    private static final RouterAbi NO_PRICE_LIMIT = word(BigInteger.ZERO);
+    private static final AbiArgument NO_PRICE_LIMIT = word(BigInteger.ZERO);
     private static final String EXACT_INPUT_SINGLE_SELECTOR = "04e45aaf";
     private static final String MULTICALL_WITH_DEADLINE_SELECTOR = "5ae401dc";
 
