@@ -35,7 +35,7 @@ final class V4SwapCallEncoder implements ProtocolSwapCallEncoder {
     public String encode(VerifiedRoute route, boolean buy, String account, BigInteger amount, BigInteger minimum,
             long deadline) {
         if (minimum.bitLength() > AbiIntegerLimits.UINT128_BITS) {
-            throw new IllegalArgumentException("Minimum output exceeds uint128");
+            throw new IllegalArgumentException(ExecutionFailureMessages.minimumOutputExceedsUint128());
         }
         String input = route.input(buy).address();
         String output = route.output(buy).address();

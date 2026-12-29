@@ -32,7 +32,7 @@ final class RouterCall {
 
     private static ProtocolSwapCallEncoder encoder(UniswapProtocol protocol) {
         ProtocolSwapCallEncoder encoder = ENCODERS.get(protocol);
-        if (encoder == null) throw new IllegalArgumentException("Unsupported swap protocol");
+        if (encoder == null) throw new IllegalArgumentException(ExecutionFailureMessages.unsupportedSwapProtocol());
         return encoder;
     }
 }

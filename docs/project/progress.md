@@ -6087,3 +6087,7 @@ mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ## F18.303 · 集中 EVM/ABI 格式校验语义（2026-12-29）
 
 `EvmAddressFormat`、`EvmQuantityFormat`、`TokenAddressFormat` 和 `AbiArgument` 的基础格式错误统一收敛到 `ChainFormatMessages`。地址归一化、数量编码和 ABI 对齐/范围校验行为保持不变。
+
+## F18.304 · 集中交易执行校验语义（2026-12-29）
+
+报价执行策略、路由选择和 v4 calldata 编码统一复用 `ExecutionFailureMessages`，集中管理无效报价策略、不支持协议和 uint128 输出边界错误。交易参数编码、spender 选择和执行计划行为保持不变。

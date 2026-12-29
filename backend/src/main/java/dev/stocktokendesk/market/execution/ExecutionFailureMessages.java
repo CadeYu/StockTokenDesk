@@ -9,6 +9,9 @@ final class ExecutionFailureMessages {
     private static final String QUOTE_BLOCK_CHANGED = "Quote block changed";
     private static final String REQUEST_NEW_MAINNET_PLAN = "Request a new mainnet plan";
     private static final String ACCOUNT_INELIGIBLE = "Account is ineligible";
+    private static final String INVALID_QUOTE_EXECUTION_POLICY = "Invalid quote execution policy";
+    private static final String UNSUPPORTED_SWAP_PROTOCOL = "Unsupported swap protocol";
+    private static final String MINIMUM_OUTPUT_EXCEEDS_UINT128 = "Minimum output exceeds uint128";
 
     private ExecutionFailureMessages() {
     }
@@ -35,5 +38,17 @@ final class ExecutionFailureMessages {
 
     static String accountIneligible() {
         return ACCOUNT_INELIGIBLE;
+    }
+
+    static String invalidQuoteExecutionPolicy() {
+        return INVALID_QUOTE_EXECUTION_POLICY;
+    }
+
+    static String unsupportedSwapProtocol() {
+        return UNSUPPORTED_SWAP_PROTOCOL;
+    }
+
+    static String minimumOutputExceedsUint128() {
+        return MINIMUM_OUTPUT_EXCEEDS_UINT128;
     }
 }
