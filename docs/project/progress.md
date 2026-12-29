@@ -5236,3 +5236,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.224 · Worker 容量空闲状态命名化（已完成，2026-12-29）
+
+将 Worker 调度中“没有可用 permit 时不派发任务”的 `0` 提取为 `PoolIndexerDefaults.NO_AVAILABLE_PERMITS`。该值表达的是并发容量状态，不再以无上下文的数字直接参与调度判断；并发行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

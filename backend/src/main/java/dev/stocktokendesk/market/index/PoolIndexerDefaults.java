@@ -13,6 +13,7 @@ final class PoolIndexerDefaults {
     static final long MIN_BLOCK_RANGE = 1L;
     static final long MAX_BLOCK_RANGE = 2_000L;
     static final int MIN_WORKER_COUNT = 1;
+    static final int NO_AVAILABLE_PERMITS = 0;
     static final int WORKER_COUNT = 2;
     static final long POLL_INTERVAL_MILLIS = 30_000L;
     static final int MIN_RETRY_COUNT = 1;

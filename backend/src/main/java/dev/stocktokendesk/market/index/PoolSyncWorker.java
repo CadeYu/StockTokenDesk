@@ -67,7 +67,7 @@ final class PoolSyncWorker {
             + PoolIndexerDefaults.POLL_INTERVAL_MILLIS + "}")
     void dispatch() {
         int available = permits.availablePermits();
-        if (available == 0) return;
+        if (available == PoolIndexerDefaults.NO_AVAILABLE_PERMITS) return;
 
         Instant now = clock.instant();
         for (PoolSyncJob candidate : jobs.findClaimable(now, Math.min(workerCount, available))) {
