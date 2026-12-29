@@ -126,7 +126,7 @@ public final class PoolLedger {
                 if (!stored.equals(replay)) throw new SQLException("Conflicting swap replay");
                 return;
             }
-            if (tip != null && (PoolBlockBoundaries.before(block.height()) != tip.height()
+            if (tip != null && (BlockNumberFormat.before(block.height()) != tip.height()
                     || !tip.hash().equals(block.parentHash()))) {
                 throw new SQLException("Block does not extend the committed tip");
             }
@@ -209,11 +209,11 @@ public final class PoolLedger {
             ArrayList<CanonicalSwap> swaps = new ArrayList<CanonicalSwap>();
             ArrayList<Gap> gaps = new ArrayList<Gap>();
             BigInteger gross0 = BigInteger.ZERO, gross1 = BigInteger.ZERO;
-            long last = PoolBlockBoundaries.before(from);
+            long last = BlockNumberFormat.before(from);
             for (PoolLedgerMapper.BlockSwapRow row : rows) {
                 long height = row.height();
-                if (last < PoolBlockBoundaries.before(height)) {
-                    gaps.add(new Gap(PoolBlockBoundaries.after(last), PoolBlockBoundaries.before(height)));
+                if (last < BlockNumberFormat.before(height)) {
+                    gaps.add(new Gap(BlockNumberFormat.after(last), BlockNumberFormat.before(height)));
                 }
                 last = height;
                 if (row.transactionHash() == null) continue;
@@ -223,7 +223,7 @@ public final class PoolLedger {
                 gross0 = gross0.add(new BigInteger(swap.amount0()).abs());
                 gross1 = gross1.add(new BigInteger(swap.amount1()).abs());
             }
-            if (last < to) gaps.add(new Gap(PoolBlockBoundaries.after(last), to));
+            if (last < to) gaps.add(new Gap(BlockNumberFormat.after(last), to));
             boolean complete = gaps.isEmpty();
             return new Report(pool.chainId(), pool.address(), from, to, complete ? Status.COMPLETE : Status.PARTIAL,
                     List.copyOf(gaps), List.copyOf(swaps), complete ? (long) swaps.size() : null,

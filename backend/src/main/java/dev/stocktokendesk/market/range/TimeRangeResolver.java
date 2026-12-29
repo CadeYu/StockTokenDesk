@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.range;
 
+import dev.stocktokendesk.chain.BlockNumberFormat;
 import dev.stocktokendesk.market.poolindex.IndexedPool;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
@@ -23,12 +24,13 @@ final class TimeRangeResolver {
         if (guards.beforeHeight() == null || guards.afterHeight() == null || guards.beforeHeight() >= guards.afterHeight()) {
             return new Resolution(Coverage.TIME_COVERAGE_UNKNOWN, null, null);
         }
-        long count = guards.afterHeight() - guards.beforeHeight() - 1;
+        long count = guards.afterHeight() - guards.beforeHeight() - BlockNumberFormat.BLOCK_DISTANCE;
         if (count == 0) return new Resolution(Coverage.COMPLETE, null, null);
         if (count > RangeAnalysisLimits.MAX_BLOCKS) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Time window spans more than " + RangeAnalysisLimits.MAX_BLOCKS + " blocks");
         }
-        long first = guards.beforeHeight() + 1, last = guards.afterHeight() - 1;
+        long first = BlockNumberFormat.after(guards.beforeHeight()),
+                last = BlockNumberFormat.before(guards.afterHeight());
         if (mapper.matchingBlocks(pool, first, last, start, end) != count) {
             return new Resolution(Coverage.TIME_COVERAGE_UNKNOWN, null, null);
         }

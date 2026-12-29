@@ -20,7 +20,7 @@ public final class PoolScanner {
         try (PoolLedger.Session session = ledger.open()) {
             PoolChain.Header tip = session.tip();
             if (tip != null && ((from <= tip.height() && session.at(from) == null)
-                    || from > PoolBlockBoundaries.after(tip.height()))) {
+                    || from > BlockNumberFormat.after(tip.height()))) {
                 throw new IllegalArgumentException("Requested start is outside the contiguous scan window");
             }
             if (tip != null && !chain.header(tip.height()).hash().equals(tip.hash())) {
@@ -30,11 +30,11 @@ public final class PoolScanner {
                 tip = session.tip();
                 session.finishReorg();
                 // The shared parent may precede the first locally stored header.
-                if (tip == null) from = PoolBlockBoundaries.after(keepThrough);
+                if (tip == null) from = BlockNumberFormat.after(keepThrough);
             } else if (session.reorgPending()) {
                 session.finishReorg();
             }
-            long next = tip == null ? from : PoolBlockBoundaries.after(tip.height());
+            long next = tip == null ? from : BlockNumberFormat.after(tip.height());
             PoolChain.Header previous = tip;
             for (long height = next; height <= to; height++) {
                 PoolChain.Header block = chain.header(height);
@@ -56,14 +56,14 @@ public final class PoolScanner {
         while (stored != null) {
             PoolChain.Header current = chain.header(stored.height());
             if (stored.hash().equals(current.hash())) return stored.height();
-            if (stored.parentHash().equals(current.parentHash())) return PoolBlockBoundaries.before(stored.height());
-            stored = session.at(PoolBlockBoundaries.before(stored.height()));
+            if (stored.parentHash().equals(current.parentHash())) return BlockNumberFormat.before(stored.height());
+            stored = session.at(BlockNumberFormat.before(stored.height()));
         }
         throw new IOException("Fork predates coverage; rebuild from a trusted block in a fresh index database");
     }
 
     static void requireWindow(long from, long to) {
-        if (!BlockNumberFormat.isValid(from) || from > to || PoolBlockBoundaries.isUnbounded(to)) {
+        if (!BlockNumberFormat.isValid(from) || from > to || BlockNumberFormat.isUnbounded(to)) {
             throw new IllegalArgumentException("Invalid block range");
         }
     }

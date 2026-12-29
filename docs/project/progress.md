@@ -4830,3 +4830,16 @@ git diff --check
 ```
 
 新增 `PoolBlockBoundariesTest` 覆盖前后区块计算和无界结束值判断。完整 Maven 测试当前仍被工作区既有的 `AssetHomepageFundIdentityPresentationTest` 类型错误阻断，未将该用户改动纳入本 feature。
+
+## F18.186 · 区块边界工具上移到链编号领域（已完成，2026-12-29）
+
+将池索引专属的 `PoolBlockBoundaries` 收敛到已有的 `BlockNumberFormat`。新增 `after`、`before`、`isUnbounded` 和区块距离常量后，`PoolScanner`、`PoolLedger`、`TimeRangeResolver` 及区间分析缺口计算统一复用链编号规则，删除重复的池索引边界工具，避免跨模块出现多套相邻区块语义。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+`BlockNumberFormatTest` 新增相邻区块和无界结束值行为覆盖。完整测试仍受工作区既有 `AssetHomepageFundIdentityPresentationTest` 类型错误影响，未修改该用户改动。

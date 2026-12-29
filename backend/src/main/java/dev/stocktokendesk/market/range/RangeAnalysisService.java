@@ -86,11 +86,13 @@ class RangeAnalysisService {
         }
         ArrayList<Gap> gaps = new ArrayList<Gap>();
         ArrayList<Swap> swaps = new ArrayList<Swap>();
-        long last = from - 1;
+        long last = BlockNumberFormat.before(from);
         int inside = 0, outside = 0;
         for (RangeAnalysisMapper.Row row : rows) {
             if (row.height() == null) continue;
-            if (last < row.height() - 1) gaps.add(new Gap(last + 1, row.height() - 1));
+            if (last < BlockNumberFormat.before(row.height())) {
+                gaps.add(new Gap(BlockNumberFormat.after(last), BlockNumberFormat.before(row.height())));
+            }
             last = row.height();
             if (row.transactionHash() == null) continue;
             Swap swap = classify(row, route, low, high);
@@ -98,7 +100,7 @@ class RangeAnalysisService {
             if (Boolean.TRUE.equals(swap.inRange())) inside++;
             if (Boolean.FALSE.equals(swap.inRange())) outside++;
         }
-        if (last < to) gaps.add(new Gap(last + 1, to));
+        if (last < to) gaps.add(new Gap(BlockNumberFormat.after(last), to));
         Coverage coverage = rows.getFirst().pending() ? Coverage.REORG_PENDING : gaps.isEmpty() ? Coverage.COMPLETE : Coverage.PARTIAL;
         boolean complete = coverage == Coverage.COMPLETE;
         return new Report(route.chainId(), route.poolId(), route.stock(), route.settlement(), from, to, lower, upper,
