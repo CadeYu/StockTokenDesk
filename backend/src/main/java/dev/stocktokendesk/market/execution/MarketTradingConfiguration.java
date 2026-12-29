@@ -62,11 +62,6 @@ public class MarketTradingConfiguration {
                 AccountEligibilityConfiguration.configured(env, builder), Clock.systemUTC());
     }
 
-    MainnetExecutionService mainnetExecutionService(V3QuoteService v3, V4QuoteService v4, Environment env,
-            Optional<MarketRpc> rpc, WebClient.Builder builder) {
-        return mainnetExecutionService(new QuoteServiceRegistry(v3, v4), env, rpc, builder);
-    }
-
     @Bean
     @Profile(FORK_PROFILE)
     ForkExecutionService forkExecutionService(QuoteServiceRegistry quotes, Environment env, MarketRpc rpc) {

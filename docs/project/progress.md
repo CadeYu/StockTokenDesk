@@ -4268,3 +4268,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest,V3QuoteControllerTest,V4QuoteControllerTest test
 ```
+
+## F18.148 · 报价策略旧入口清理（已完成，2026-12-29）
+
+完成报价策略注册表迁移后，删除 `ExecutionPlans`、主网执行、Fork 执行和 Spring 配置中旧的 v3/v4 双参数入口。现有调用方和测试统一使用 `QuoteServiceRegistry`，后端只保留一套协议报价选择路径，避免兼容委托长期形成第二套架构。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest,V3QuoteControllerTest,V4QuoteControllerTest test
+```

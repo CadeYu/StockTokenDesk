@@ -13,8 +13,6 @@ import dev.stocktokendesk.market.quote.VerifiedRoute;
 import dev.stocktokendesk.market.quote.QuoteAnchor;
 import dev.stocktokendesk.market.quote.QuoteTerms;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
-import dev.stocktokendesk.market.quote.V3QuoteService;
-import dev.stocktokendesk.market.quote.V4QuoteService;
 import dev.stocktokendesk.market.quote.QuoteServiceRegistry;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import dev.stocktokendesk.market.rpc.MarketRpc;
@@ -33,11 +31,6 @@ final class ExecutionPlans {
     record Request(String protocol, String pool, QuoteTerms.Direction direction, String amountInRaw, int slippageBps, String account) implements TradeLogFields {}
     record Plan(int signingChainId, String account, String recipient, QuoteAnchor quote, long deadline, int maxBlockLag,
                 int ttlSeconds, String spender, RouterCall.Transaction transaction) {}
-
-    static Plan build(Request r, V3QuoteService v3, V4QuoteService v4, MarketRpc rpc,
-                      int signingChain, int ttlSeconds, int maxBlockLag) {
-        return build(r, new QuoteServiceRegistry(v3, v4), rpc, signingChain, ttlSeconds, maxBlockLag);
-    }
 
     static Plan build(Request r, QuoteServiceRegistry quotes, MarketRpc rpc,
                       int signingChain, int ttlSeconds, int maxBlockLag) {

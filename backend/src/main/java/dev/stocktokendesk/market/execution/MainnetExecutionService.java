@@ -7,8 +7,6 @@ import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 import dev.stocktokendesk.api.ApiErrorCode;
 import com.fasterxml.jackson.databind.JsonNode;
 
-import dev.stocktokendesk.market.quote.V3QuoteService;
-import dev.stocktokendesk.market.quote.V4QuoteService;
 import dev.stocktokendesk.market.quote.QuoteServiceRegistry;
 import dev.stocktokendesk.market.rpc.MarketRpc;
 import dev.stocktokendesk.market.rpc.MarketRpcLimits;
@@ -73,11 +71,6 @@ final class MainnetExecutionService {
     private final AccountEligibility eligibility;
     private final Clock clock;
     private final LinkedHashMap<String, Active> active = new LinkedHashMap<>();
-
-    MainnetExecutionService(V3QuoteService v3, V4QuoteService v4, Policy policy, MarketRpc rpc,
-                               AccountEligibility eligibility, Clock clock) {
-        this(new QuoteServiceRegistry(v3, v4), policy, rpc, eligibility, clock);
-    }
 
     MainnetExecutionService(QuoteServiceRegistry quotes, Policy policy, MarketRpc rpc,
             AccountEligibility eligibility, Clock clock) {

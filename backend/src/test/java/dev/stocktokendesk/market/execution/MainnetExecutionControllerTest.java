@@ -83,7 +83,8 @@ class MainnetExecutionControllerTest {
         server.start();
         URI uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
         Clock clock = ((InstantSource) () -> Instant.ofEpochSecond(now.get())).withZone(ZoneOffset.UTC);
-        api = new MainnetExecutionController(new MainnetExecutionService(new V3QuoteService(new V3Quoter(uri)), new V4QuoteService(new V4Quoter(uri)),
+        api = new MainnetExecutionController(new MainnetExecutionService(new dev.stocktokendesk.market.quote.QuoteServiceRegistry(
+                new V3QuoteService(new V3Quoter(uri)), new V4QuoteService(new V4Quoter(uri))),
                 new MainnetExecutionService.Policy(TTL, 2), new MarketRpc(uri), (account, deadline) -> {
                     checks.incrementAndGet();
                     RemoteAccountEligibility.validate(decision, account, deadline);
@@ -166,7 +167,7 @@ class MainnetExecutionControllerTest {
                 "MAINNET_ELIGIBILITY_URL", "https://example.invalid", "MAINNET_QUOTE_MAX_BLOCK_LAG", "0", "MAINNET_QUOTE_TTL_SECONDS", "")));
         WebClient.Builder builder = WebClient.builder();
         MarketTradingConfiguration config = new MarketTradingConfiguration();
-        MainnetExecutionController disabled = new MainnetExecutionController(config.mainnetExecutionService(null, null, env,
+        MainnetExecutionController disabled = new MainnetExecutionController(config.mainnetExecutionService(new dev.stocktokendesk.market.quote.QuoteServiceRegistry(null, null), env,
                 Optional.of(config.marketRpc(env, builder)), builder));
         status(503, () -> disabled.issue(request));
         env.getPropertySources().addFirst(new MapPropertySource("insecure", Map.of("MAINNET_ELIGIBILITY_URL", "http://example.invalid")));
