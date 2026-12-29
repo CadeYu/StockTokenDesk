@@ -71,7 +71,7 @@ public record AssetHomepageContext(
             try {
                 return valueOf(value);
             } catch (IllegalArgumentException | NullPointerException failure) {
-                throw new IllegalStateException("Unknown asset homepage display status", failure);
+                throw new IllegalStateException(AssetHomepageMessages.UNKNOWN_DISPLAY_STATUS, failure);
             }
         }
     }

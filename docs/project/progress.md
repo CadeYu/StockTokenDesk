@@ -6253,3 +6253,14 @@ bash scripts/verify/no-java-streams.sh
 mvn -f backend/pom.xml -Dtest=EditorialScenesTest,SecCompanySyncTest,SecSubmissionClientTest test
 git diff --check
 ```
+
+
+## F18.327 · 集中资产首页状态解析语义（2026-12-29）
+
+新增 `AssetHomepageMessages`，将资产首页数据库状态解析失败文案移出 `DisplayStatus` 枚举实现。只替换该错误文案维护位置，不改变状态枚举、首页字段或用户已有资产首页数据改动。
+
+```sh
+bash scripts/verify/no-java-streams.sh
+mvn -f backend/pom.xml -Dtest=AssetHomepageFundIdentityPresentationTest,AssetHomepageFinancialPresentationTest test
+git diff --check
+```
