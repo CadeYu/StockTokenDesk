@@ -16,7 +16,8 @@ public interface PoolSyncJobRepository {
 
     int upsertCheckpoint(@Param("checkpoint") PoolCheckpoint checkpoint, @Param("updatedAt") Instant updatedAt);
 
-    int complete(@Param("id") long id, @Param("owner") String owner, @Param("updatedAt") Instant updatedAt);
+    int complete(@Param("id") long id, @Param("owner") String owner, @Param("updatedAt") Instant updatedAt,
+            @Param("scannedThroughAt") Instant scannedThroughAt);
 
     int fail(@Param("id") long id, @Param("owner") String owner, @Param("status") PoolSyncJobStatus status,
             @Param("attemptCount") int attemptCount, @Param("nextAttemptAt") Instant nextAttemptAt,

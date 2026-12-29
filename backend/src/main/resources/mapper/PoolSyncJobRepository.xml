@@ -61,7 +61,8 @@
 
     <update id="complete">
         UPDATE pool_activity_sync_job
-        SET status = 'SUCCEEDED', lease_owner = NULL, lease_until = NULL, updated_at = #{updatedAt}
+        SET status = 'SUCCEEDED', lease_owner = NULL, lease_until = NULL, updated_at = #{updatedAt},
+            scanned_through_at = #{scannedThroughAt}
         WHERE id = #{id} AND status = 'RUNNING' AND lease_owner = #{owner}
     </update>
 

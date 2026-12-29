@@ -71,7 +71,7 @@ class PoolSyncWorkerConcurrencyTest {
         }
 
         @Override
-        public int complete(long id, String owner, Instant updatedAt) {
+        public int complete(long id, String owner, Instant updatedAt, Instant scannedThroughAt) {
             return 1;
         }
 

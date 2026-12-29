@@ -125,8 +125,15 @@ final class PoolActivityService {
         for (PoolActivityRepository.RecentCoverageObservation observation : recentCoverage) {
             if (observation.status() == PoolSyncJobStatus.SUCCEEDED) {
                 lastIndexedBlock = Math.max(lastIndexedBlock, observation.toBlock());
-                if (recentWindowComplete && observation.windowEnd().isAfter(lastIndexedAt)) {
-                    lastIndexedAt = observation.windowEnd();
+                if (recentWindowComplete) {
+                    Instant scannedThroughAt = observation.scannedThroughAt() == null
+                            ? observation.windowEnd() : observation.scannedThroughAt();
+                    if (scannedThroughAt.isAfter(query.endTime())) {
+                        scannedThroughAt = query.endTime();
+                    }
+                    if (scannedThroughAt.isAfter(lastIndexedAt)) {
+                        lastIndexedAt = scannedThroughAt;
+                    }
                 }
                 if (observation.completedAt() != null && observation.completedAt().isAfter(lastSyncedAt)) {
                     lastSyncedAt = observation.completedAt();

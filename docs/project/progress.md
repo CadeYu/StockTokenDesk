@@ -2639,3 +2639,18 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.34 · RECENT 实际扫描时间记录（已完成，2026-12-29）
+
+修正 RECENT 任务把整点去重窗口误当成实际链上覆盖终点的问题。任务仍以 UTC 整点窗口保持幂等，但 Worker 成功提交时会把 `toBlock` 的链上时间写入 `scanned_through_at`。24h API 在 RECENT 分段完整后使用该字段生成 `lastIndexedAt`，因此页面可以显示当前链头附近的实际覆盖时间，而不是固定停在上一整点。
+
+已有数据兼容规则：历史任务没有 `scanned_through_at` 时回退到 `window_end`。7d 仍使用连续 checkpoint，不使用 RECENT 覆盖记录。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dmaven.compiler.testExcludes=**/AssetHomepageFundIdentityPresentationTest.java \\
+  -Dtest=PoolActivityServiceRecentCoverageTest,PoolSyncCoordinatorTest,PoolSyncWorkerConcurrencyTest test
+```

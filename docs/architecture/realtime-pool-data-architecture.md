@@ -132,3 +132,9 @@ Worker -> RPC eth_getLogs -> V3/V4 decoder -> MySQL
 API 先返回已经提交的 MySQL 数据，再异步调用 Coordinator。`lastIndexedAt` 表示覆盖到的链上时间，`lastSyncedAt` 表示 Worker 最近一次成功写入 MySQL 的时间。`indexedThroughBlock` 和 coverage 说明索引实际追到哪里；旧 checkpoint 不会把当前滚动窗口错误标记为完整。7 天查询不会因为 RECENT 任务完成而误标为完整。
 
 Coordinator 使用本次 API 请求的 `query.endTime` 计算 RECENT 的 UTC 整点 `window_start` 和 `window_end`，而不是在异步线程中重新读取系统时间。这样即使请求与任务入队跨过整点，API 查询窗口和索引任务仍然属于同一个时间窗口；数据库唯一键继续负责重复请求去重。
+
+### RECENT 扫描终点
+
+RECENT 任务的 `window_start` 和 `window_end` 仍按 UTC 整点保存，只用于任务身份和重复投递去重。任务成功时，Worker 另外保存 `scanned_through_at`，其值来自 `toBlock` 的链上时间，而不是数据库提交时间或稳定窗口的 `window_end`。
+
+API 在 RECENT 覆盖完整后使用 `scanned_through_at` 计算 `lastIndexedAt`。因此任务可以在 12:34 扫描到当前链头，页面会显示实际链上覆盖时间，而不会停在 12:00。旧任务没有该值时回退到稳定窗口末端，保持迁移兼容。

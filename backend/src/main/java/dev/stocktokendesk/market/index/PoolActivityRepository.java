@@ -28,6 +28,6 @@ public interface PoolActivityRepository {
     }
 
     record RecentCoverageObservation(String poolId, Instant windowStart, Instant windowEnd,
-            long fromBlock, long toBlock, PoolSyncJobStatus status, Instant completedAt) {
+            long fromBlock, long toBlock, PoolSyncJobStatus status, Instant completedAt, Instant scannedThroughAt) {
     }
 }

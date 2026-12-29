@@ -53,9 +53,9 @@ class PoolActivityServiceRecentCoverageTest {
         List<PoolActivityRepository.RecentCoverageObservation> observations = new java.util.ArrayList<>();
         for (VerifiedRoute route : routes) {
             observations.add(recent(route, NOW.minusSeconds(24 * 3600L), NOW, 100, 199,
-                    PoolSyncJobStatus.SUCCEEDED, syncedAt));
+                    PoolSyncJobStatus.SUCCEEDED, syncedAt, NOW));
             observations.add(recent(route, NOW.minusSeconds(24 * 3600L), NOW, 200, 299,
-                    PoolSyncJobStatus.SUCCEEDED, syncedAt));
+                    PoolSyncJobStatus.SUCCEEDED, syncedAt, NOW));
         }
         PoolActivityService service = new PoolActivityService(new FakeRepository(observations), Optional.empty(),
                 fixedClock());
@@ -64,6 +64,28 @@ class PoolActivityServiceRecentCoverageTest {
 
         assertEquals(NOW, Instant.parse(snapshot.lastIndexedAt()));
         assertEquals(syncedAt, Instant.parse(snapshot.lastSyncedAt()));
+    }
+
+    @Test
+    void reportsTheActualRecentScanTimeInsteadOfTheStableHourlyBoundary() {
+        List<VerifiedRoute> routes = VerifiedRoutes.REGISTRY.forStock(4663, firstToken());
+        Instant scannedThroughAt = NON_ALIGNED_NOW.minusSeconds(26);
+        List<PoolActivityRepository.RecentCoverageObservation> observations = new java.util.ArrayList<>();
+        Instant windowEnd = NON_ALIGNED_NOW.truncatedTo(java.time.temporal.ChronoUnit.HOURS);
+        Instant windowStart = windowEnd.minusSeconds(24 * 3600L);
+        for (VerifiedRoute route : routes) {
+            observations.add(recent(route, windowStart, windowEnd, 100, 199, PoolSyncJobStatus.SUCCEEDED,
+                    NON_ALIGNED_NOW.minusSeconds(10), scannedThroughAt));
+            observations.add(recent(route, windowStart, windowEnd, 200, 299, PoolSyncJobStatus.SUCCEEDED,
+                    NON_ALIGNED_NOW.minusSeconds(10), scannedThroughAt));
+        }
+        PoolActivityService service = new PoolActivityService(new FakeRepository(observations), Optional.empty(),
+                Clock.fixed(NON_ALIGNED_NOW, ZoneOffset.UTC));
+
+        PoolActivitySnapshot.Window snapshot = service.window(4663, firstToken(), "24h");
+
+        assertEquals(scannedThroughAt, Instant.parse(snapshot.lastIndexedAt()));
+        assertEquals(PoolActivityStatus.SYNCING, snapshot.status());
     }
 
     @Test
@@ -126,13 +148,14 @@ class PoolActivityServiceRecentCoverageTest {
 
     private static PoolActivityRepository.RecentCoverageObservation recent(VerifiedRoute route, long fromBlock,
             long toBlock, PoolSyncJobStatus status) {
-        return recent(route, NOW.minusSeconds(24 * 3600L), NOW, fromBlock, toBlock, status, NOW);
+        return recent(route, NOW.minusSeconds(24 * 3600L), NOW, fromBlock, toBlock, status, NOW, NOW);
     }
 
     private static PoolActivityRepository.RecentCoverageObservation recent(VerifiedRoute route, Instant windowStart,
-            Instant windowEnd, long fromBlock, long toBlock, PoolSyncJobStatus status, Instant completedAt) {
+            Instant windowEnd, long fromBlock, long toBlock, PoolSyncJobStatus status, Instant completedAt,
+            Instant scannedThroughAt) {
         return new PoolActivityRepository.RecentCoverageObservation(route.poolId().toLowerCase(), windowStart,
-                windowEnd, fromBlock, toBlock, status, completedAt);
+                windowEnd, fromBlock, toBlock, status, completedAt, scannedThroughAt);
     }
 
     private static Clock fixedClock() {

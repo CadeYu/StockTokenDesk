@@ -39,7 +39,8 @@
                from_block AS fromBlock,
                to_block AS toBlock,
                status,
-               updated_at AS completedAt
+               updated_at AS completedAt,
+               scanned_through_at AS scannedThroughAt
         FROM pool_activity_sync_job
         WHERE chain_id = #{chainId}
           AND pool_id IN

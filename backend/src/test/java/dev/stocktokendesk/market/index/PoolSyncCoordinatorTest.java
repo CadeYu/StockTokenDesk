@@ -212,7 +212,7 @@ class PoolSyncCoordinatorTest {
         @Override
         public int upsertCheckpoint(PoolCheckpoint checkpoint, Instant updatedAt) { return 0; }
         @Override
-        public int complete(long id, String owner, Instant updatedAt) { return 0; }
+        public int complete(long id, String owner, Instant updatedAt, Instant scannedThroughAt) { return 0; }
         @Override
         public int fail(long id, String owner, PoolSyncJobStatus status, int attemptCount,
                 Instant nextAttemptAt, String lastError, Instant updatedAt) { return 0; }
