@@ -3,10 +3,14 @@ package dev.stocktokendesk.catalog;
 import dev.stocktokendesk.cli.CliDiagnostics;
 import dev.stocktokendesk.storage.MapperSessions;
 import dev.stocktokendesk.storage.ProjectDatabase;
+import javax.sql.DataSource;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.mybatis.spring.SqlSessionTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.sql.Timestamp;
 import java.time.Clock;
 import java.util.Optional;
 import org.flywaydb.core.Flyway;
@@ -32,8 +36,7 @@ public final class CatalogCli {
     public static void main(String[] args) throws Exception {
         if (args.length == 1 && args[0].equals(COMMAND_COMPANY_PROFILE_SEC_SYNC)) {
             CliDiagnostics.run("SEC company sync", () -> {
-                SecCompanyMapper mapper = new org.mybatis.spring.SqlSessionTemplate(
-                        MapperSessions.factory(ProjectDatabase.fromEnvironment())).getMapper(SecCompanyMapper.class);
+                SecCompanyMapper mapper = CliPersistence.open().sessions().getMapper(SecCompanyMapper.class);
                 String agent = System.getenv().getOrDefault(CatalogPropertyKeys.SEC_USER_AGENT, SecHttpDefaults.USER_AGENT);
                 SecCompanySync.sync(mapper, new SecSubmissionClient(agent), Clock.systemUTC());
             });
@@ -110,20 +113,14 @@ public final class CatalogCli {
     }
 
     private static AssetPresentationReviewService presentationReviewService() {
-        javax.sql.DataSource database = ProjectDatabase.fromEnvironment();
-        org.apache.ibatis.session.SqlSessionFactory factory = MapperSessions.factory(database);
-        org.mybatis.spring.SqlSessionTemplate sessions = new org.mybatis.spring.SqlSessionTemplate(factory);
-        AssetPresentationReviewMapper mapper = sessions.getMapper(AssetPresentationReviewMapper.class);
-        org.springframework.transaction.support.TransactionTemplate transactions =
-                new org.springframework.transaction.support.TransactionTemplate(
-                        new org.springframework.jdbc.datasource.DataSourceTransactionManager(database));
-        return new AssetPresentationReviewService(mapper, transactions, Clock.systemUTC(), "CLI");
+        CliPersistence persistence = CliPersistence.open();
+        AssetPresentationReviewMapper mapper = persistence.sessions().getMapper(AssetPresentationReviewMapper.class);
+        return new AssetPresentationReviewService(mapper, persistence.transactions(), Clock.systemUTC(), "CLI");
     }
 
     private static SecurityFundIdentitySyncService securityFundIdentitySyncService() {
-        javax.sql.DataSource database = ProjectDatabase.fromEnvironment();
-        org.apache.ibatis.session.SqlSessionFactory factory = MapperSessions.factory(database);
-        org.mybatis.spring.SqlSessionTemplate sessions = new org.mybatis.spring.SqlSessionTemplate(factory);
+        CliPersistence persistence = CliPersistence.open();
+        SqlSessionTemplate sessions = persistence.sessions();
         org.springframework.core.env.StandardEnvironment environment = new org.springframework.core.env.StandardEnvironment();
         com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
         org.springframework.web.reactive.function.client.WebClient.Builder builder =
@@ -133,33 +130,29 @@ public final class CatalogCli {
         SecMutualFundReferenceClient referenceClient = SecMutualFundReferenceApiClient.create(
                 builder.defaultHeader("User-Agent", environment.getProperty(CatalogPropertyKeys.SEC_USER_AGENT,
                         SecHttpDefaults.USER_AGENT)), objectMapper, endpoint);
-        return new SecurityFundIdentitySyncService(new CatalogService(new CatalogDao(factory)),
+        return new SecurityFundIdentitySyncService(new CatalogService(new CatalogDao(persistence.factory())),
                 sessions.getMapper(CompanyProfileCandidateMapper.class),
                 sessions.getMapper(SecurityFundIdentityMapper.class), referenceClient,
-                new org.springframework.transaction.support.TransactionTemplate(
-                        new org.springframework.jdbc.datasource.DataSourceTransactionManager(database)),
+                persistence.transactions(),
                 Clock.systemUTC());
     }
 
     private static SecurityMasterReviewService securityMasterReviewService() {
-        javax.sql.DataSource database = ProjectDatabase.fromEnvironment();
-        org.apache.ibatis.session.SqlSessionFactory factory = MapperSessions.factory(database);
-        org.mybatis.spring.SqlSessionTemplate sessions = new org.mybatis.spring.SqlSessionTemplate(factory);
+        CliPersistence persistence = CliPersistence.open();
+        SqlSessionTemplate sessions = persistence.sessions();
         com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
         return new SecurityMasterReviewService(
                 sessions.getMapper(SecurityMasterReviewMapper.class),
                 sessions.getMapper(SecurityMasterMapper.class),
                 sessions.getMapper(CompanyProfileMapper.class),
                 sessions.getMapper(SecurityFundIdentityMapper.class),
-                new org.springframework.transaction.support.TransactionTemplate(
-                        new org.springframework.jdbc.datasource.DataSourceTransactionManager(database)),
+                persistence.transactions(),
                 Clock.systemUTC(), objectMapper, "CLI");
     }
 
     private static CompanyProfileCandidateSyncService companyProfileCandidateSyncService() {
-        javax.sql.DataSource database = ProjectDatabase.fromEnvironment();
-        org.apache.ibatis.session.SqlSessionFactory factory = MapperSessions.factory(database);
-        org.mybatis.spring.SqlSessionTemplate sessions = new org.mybatis.spring.SqlSessionTemplate(factory);
+        CliPersistence persistence = CliPersistence.open();
+        SqlSessionTemplate sessions = persistence.sessions();
         org.springframework.core.env.StandardEnvironment environment = new org.springframework.core.env.StandardEnvironment();
         com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
         org.springframework.web.reactive.function.client.WebClient.Builder builder =
@@ -170,18 +163,17 @@ public final class CatalogCli {
                 builder.defaultHeader("User-Agent",
                         environment.getProperty(CatalogPropertyKeys.SEC_USER_AGENT, SecHttpDefaults.USER_AGENT)),
                 objectMapper, endpoint);
-        return new CompanyProfileCandidateSyncService(new CatalogService(new CatalogDao(factory)),
+        return new CompanyProfileCandidateSyncService(new CatalogService(new CatalogDao(persistence.factory())),
                 sessions.getMapper(CompanyProfileCandidateMapper.class), referenceClient, Clock.systemUTC());
     }
 
     private static FinancialCoverageService financialCoverageService() {
-        org.mybatis.spring.SqlSessionTemplate sessions = new org.mybatis.spring.SqlSessionTemplate(
-                MapperSessions.factory(ProjectDatabase.fromEnvironment()));
+        SqlSessionTemplate sessions = CliPersistence.open().sessions();
         return new FinancialCoverageService(sessions.getMapper(FinancialCoverageMapper.class), "CLI");
     }
 
     private static FinancialMetricSyncService financialSyncService() {
-        org.mybatis.spring.SqlSessionTemplate sessions = new org.mybatis.spring.SqlSessionTemplate(MapperSessions.factory(ProjectDatabase.fromEnvironment()));
+        SqlSessionTemplate sessions = CliPersistence.open().sessions();
         SecurityMasterMapper securityMapper = sessions.getMapper(SecurityMasterMapper.class);
         FinancialMetricMapper metricMapper = sessions.getMapper(FinancialMetricMapper.class);
         org.springframework.web.reactive.function.client.WebClient.Builder builder = org.springframework.web.reactive.function.client.WebClient.builder();
@@ -195,6 +187,18 @@ public final class CatalogCli {
     }
 
     private static CatalogService service() {
-        return new CatalogService(new CatalogDao(MapperSessions.factory(ProjectDatabase.fromEnvironment())));
+        return new CatalogService(new CatalogDao(CliPersistence.open().factory()));
+    }
+
+    private record CliPersistence(DataSource database, SqlSessionFactory factory, SqlSessionTemplate sessions) {
+        private static CliPersistence open() {
+            DataSource database = ProjectDatabase.fromEnvironment();
+            SqlSessionFactory factory = MapperSessions.factory(database);
+            return new CliPersistence(database, factory, new SqlSessionTemplate(factory));
+        }
+
+        private TransactionTemplate transactions() {
+            return new TransactionTemplate(new DataSourceTransactionManager(database));
+        }
     }
 }

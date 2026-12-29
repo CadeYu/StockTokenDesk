@@ -4924,3 +4924,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.194 · Catalog CLI 持久化装配上下文集中化（已完成，2026-12-29）
+
+新增 `CatalogCli.CliPersistence`，集中创建 CLI 命令共用的 `DataSource`、`SqlSessionFactory`、`SqlSessionTemplate` 和 `TransactionTemplate`。资产展示审核、基金身份同步、证券主数据审核、公司资料同步和财务同步不再分别重复装配同一持久化边界；每个命令仍按原有方式创建独立的短生命周期上下文，外部命令参数和业务调用保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
