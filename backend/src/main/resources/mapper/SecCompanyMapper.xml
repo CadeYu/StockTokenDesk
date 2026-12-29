@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.stocktokendesk.catalog.SecCompanyMapper">
+    <select id="targets" resultType="dev.stocktokendesk.catalog.SecCompanyMapper$Target">
+        <bind name="verifiedStatus" value="@dev.stocktokendesk.catalog.SecurityMaster$QualityStatus@VERIFIED.name()"/>
+        SELECT DISTINCT s.cik, e.ticker
+        FROM security_master s
+        JOIN catalog_snapshot_entry e USING (chain_id, contract_address)
+        LEFT JOIN security_fund_identity f USING (chain_id, contract_address)
+        WHERE e.snapshot_id = (SELECT MAX(id) FROM catalog_snapshot)
+          AND s.quality_status = #{verifiedStatus} AND f.contract_address IS NULL
+        ORDER BY e.ticker
+    </select>
+    <select id="find" resultType="dev.stocktokendesk.catalog.SecCompanyMapper$Row">
+        SELECT cik, ticker, exchange_name, sic, industry, website, reports, observed_at
+        FROM sec_company_snapshot WHERE cik = #{cik} AND ticker = #{ticker}
+    </select>
+    <insert id="save">
+        INSERT INTO sec_company_snapshot (cik, ticker, exchange_name, sic, industry, website, reports, observed_at)
+        VALUES (#{cik}, #{ticker}, #{exchange}, #{sic}, #{industry}, #{website}, #{reports}, #{observedAt}) AS incoming
+        ON DUPLICATE KEY UPDATE
+            exchange_name = IF(incoming.observed_at >= sec_company_snapshot.observed_at, incoming.exchange_name, sec_company_snapshot.exchange_name),
+            sic = IF(incoming.observed_at >= sec_company_snapshot.observed_at, incoming.sic, sec_company_snapshot.sic),
+            industry = IF(incoming.observed_at >= sec_company_snapshot.observed_at, incoming.industry, sec_company_snapshot.industry),
+            website = IF(incoming.observed_at >= sec_company_snapshot.observed_at, incoming.website, sec_company_snapshot.website),
+            reports = IF(incoming.observed_at >= sec_company_snapshot.observed_at, incoming.reports, sec_company_snapshot.reports),
+            observed_at = GREATEST(sec_company_snapshot.observed_at, incoming.observed_at)
+    </insert>
+</mapper>
