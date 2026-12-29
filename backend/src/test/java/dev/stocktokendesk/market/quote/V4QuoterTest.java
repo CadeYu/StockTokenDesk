@@ -100,7 +100,8 @@ class V4QuoterTest {
         assertEquals(V4Quoter.POOL_ID, log.at("/topics/1").asText());
         assertEquals("0x" + "0".repeat(24) + V3Quoter.USDG.substring(2), log.at("/topics/2").asText());
         assertEquals("0x" + "0".repeat(24) + V3Quoter.RBLX.substring(2), log.at("/topics/3").asText());
-        assertEquals("0x%064x%064x%s%s".formatted(V4Quoter.FEE, V4Quoter.TICK_SPACING,
+        int feePips = VerifiedRoutes.REGISTRY.forPool(V3Quoter.CHAIN_ID, UniswapProtocol.V4, V4Quoter.POOL_ID).feePips();
+        assertEquals("0x%064x%064x%s%s".formatted(feePips, V4Quoter.TICK_SPACING,
                 "0".repeat(24), V4Quoter.HOOKS.substring(2)), log.path("data").asText().substring(0, 194));
     }
 

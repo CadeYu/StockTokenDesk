@@ -3810,3 +3810,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=HttpSchemeTest,MarketRpcTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest test
 ```
+
+## F18.120 · 报价器移除未使用池费率常量（已完成，2026-12-29）
+
+删除 `V3Quoter.FEE` 和 `V4Quoter.FEE`。生产报价路径本来就从 `VerifiedRoute.feePips()` 读取已核验路由参数；测试也改为从同一路由注册表读取 fee，不再让 Quoter 类保留单一样本池的重复配置。未改变 calldata、报价结果或路由校验行为。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=V3QuoterTest,V4QuoterTest,V3QuoteControllerTest,V4QuoteControllerTest,QuoteRoutesControllerTest test
+```

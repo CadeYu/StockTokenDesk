@@ -37,7 +37,6 @@ public final class V4Quoter {
     public static final String POOL_ID = "0x8e0915e4860ad0426dd2f740f44cf6f4f675ae8c9f6a0ad42e323aba809a6149";
     public static final String POOL_MANAGER = "0x8366a39cc670b4001a1121b8f6a443a643e40951";
     public static final String QUOTER = "0x8dc178efb8111bb0973dd9d722ebeff267c98f94";
-    public static final int FEE = 10_000;
     public static final int TICK_SPACING = 100;
     public static final String HOOKS = "0x0000000000000000000000000000000000000000";
 
