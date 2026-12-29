@@ -2,6 +2,10 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="dev.stocktokendesk.catalog.AssetCoverageMapper">
     <select id="latestSnapshot" resultType="dev.stocktokendesk.catalog.AssetCoverageMapper$Row">
+        <bind name="presentationVerifiedStatus" value="@dev.stocktokendesk.catalog.AssetPresentation$QualityStatus@VERIFIED.name()"/>
+        <bind name="presentationApprovedStatus" value="@dev.stocktokendesk.catalog.AssetPresentation$ReviewStatus@APPROVED.name()"/>
+        <bind name="profileCuratedStatus" value="@dev.stocktokendesk.catalog.CompanyProfileObservation$QualityStatus@CURATED.name()"/>
+        <bind name="metricVerifiedStatus" value="@dev.stocktokendesk.catalog.FinancialMetricObservation$QualityStatus@VERIFIED.name()"/>
         WITH latest_snapshot AS (
             SELECT id
             FROM catalog_snapshot
@@ -10,15 +14,15 @@
         ), verified_metrics AS (
             SELECT chain_id, contract_address
             FROM financial_metric_observation
-            WHERE quality_status = 'VERIFIED'
+            WHERE quality_status = #{metricVerifiedStatus}
             GROUP BY chain_id, contract_address
         )
         SELECT
             CASE WHEN COUNT(DISTINCT snapshot.id) = 0 THEN NULL ELSE COUNT(entry.contract_address) END AS total_tokens,
-            COALESCE(SUM(CASE WHEN presentation.quality_status = 'VERIFIED'
-                AND presentation.review_status = 'APPROVED' THEN 1 ELSE 0 END), 0)
+            COALESCE(SUM(CASE WHEN presentation.quality_status = #{metricVerifiedStatus}
+                AND presentation.review_status = #{presentationApprovedStatus} THEN 1 ELSE 0 END), 0)
                 AS themed_assets,
-            COALESCE(SUM(CASE WHEN profile.quality_status = 'CURATED' THEN 1 ELSE 0 END), 0)
+            COALESCE(SUM(CASE WHEN profile.quality_status = #{profileCuratedStatus} THEN 1 ELSE 0 END), 0)
                 AS curated_company_profiles,
             COALESCE(SUM(CASE WHEN metrics.contract_address IS NOT NULL THEN 1 ELSE 0 END), 0)
                 AS verified_financial_metric_assets

@@ -4732,3 +4732,16 @@ git diff --check
 ```
 
 额外使用 MyBatis `XMLMapperBuilder` 解析 `FinancialCoverageMapper.xml`，确认 1 个 mapper statement 正常加载。
+
+## F18.178 · 资产覆盖统计状态枚举化（已完成，2026-12-29）
+
+将 `AssetCoverageMapper.xml` 中品牌资料、公司资料和财报指标统计所使用的 `VERIFIED`、`APPROVED`、`CURATED` 条件改为 MyBatis `<bind>` 引用对应领域枚举。首页覆盖率统计不再通过 SQL 字符串重复维护状态定义。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+额外使用 MyBatis `XMLMapperBuilder` 解析 `AssetCoverageMapper.xml`，确认 1 个 mapper statement 正常加载。
