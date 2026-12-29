@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.execution;
 
 import dev.stocktokendesk.chain.EvmAddressFormat;
+import dev.stocktokendesk.chain.EvmQuantityFormat;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 import java.math.BigInteger;
@@ -25,8 +26,8 @@ final class RouterCall {
             String minimum, long deadline) {
         ProtocolSwapCallEncoder encoder = encoder(route.protocol());
         String data = encoder.encode(route, buy, account, new BigInteger(raw), new BigInteger(minimum), deadline);
-        return new Transaction(account, encoder.router(), RouterAbi.nativeValue(), EvmAddressFormat.PREFIX + data,
-                EvmAddressFormat.PREFIX + Integer.toHexString(signingChain));
+        return new Transaction(account, encoder.router(), EvmQuantityFormat.ZERO_QUANTITY, EvmAddressFormat.PREFIX + data,
+                EvmQuantityFormat.encode(signingChain));
     }
 
     private static ProtocolSwapCallEncoder encoder(UniswapProtocol protocol) {

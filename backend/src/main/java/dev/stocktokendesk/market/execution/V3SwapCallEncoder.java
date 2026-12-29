@@ -1,11 +1,16 @@
 package dev.stocktokendesk.market.execution;
 
+import static dev.stocktokendesk.market.execution.RouterAbi.address;
+import static dev.stocktokendesk.market.execution.RouterAbi.byteArray;
+import static dev.stocktokendesk.market.execution.RouterAbi.tuple;
+import static dev.stocktokendesk.market.execution.RouterAbi.word;
+
 import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 import java.math.BigInteger;
 
 final class V3SwapCallEncoder implements ProtocolSwapCallEncoder {
-    private static final int BYTE_ARRAY_OFFSET_BYTES = 64;
+    private static final RouterAbi NO_PRICE_LIMIT = word(BigInteger.ZERO);
     private static final String EXACT_INPUT_SINGLE_SELECTOR = "04e45aaf";
     private static final String MULTICALL_WITH_DEADLINE_SELECTOR = "5ae401dc";
 
@@ -24,10 +29,8 @@ final class V3SwapCallEncoder implements ProtocolSwapCallEncoder {
             long deadline) {
         String input = route.input(buy).address();
         String output = route.output(buy).address();
-        String swap = EXACT_INPUT_SINGLE_SELECTOR + RouterAbi.address(input) + RouterAbi.address(output)
-                + RouterAbi.word(route.feePips()) + RouterAbi.address(account) + RouterAbi.word(amount)
-                + RouterAbi.word(minimum) + RouterAbi.zeroWord();
-        return MULTICALL_WITH_DEADLINE_SELECTOR + RouterAbi.word(deadline)
-                + RouterAbi.word(BYTE_ARRAY_OFFSET_BYTES) + RouterAbi.byteArray(swap);
+        String swap = EXACT_INPUT_SINGLE_SELECTOR + tuple(address(input), address(output), word(route.feePips()),
+                address(account), word(amount), word(minimum), NO_PRICE_LIMIT);
+        return MULTICALL_WITH_DEADLINE_SELECTOR + tuple(word(deadline), byteArray(swap));
     }
 }

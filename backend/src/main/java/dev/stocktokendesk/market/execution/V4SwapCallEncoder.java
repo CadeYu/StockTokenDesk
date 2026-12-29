@@ -1,17 +1,21 @@
 package dev.stocktokendesk.market.execution;
 
+import static dev.stocktokendesk.market.execution.RouterAbi.address;
+import static dev.stocktokendesk.market.execution.RouterAbi.byteArray;
+import static dev.stocktokendesk.market.execution.RouterAbi.bytes;
+import static dev.stocktokendesk.market.execution.RouterAbi.dynamicTuple;
+import static dev.stocktokendesk.market.execution.RouterAbi.fixed;
+import static dev.stocktokendesk.market.execution.RouterAbi.tuple;
+import static dev.stocktokendesk.market.execution.RouterAbi.word;
+
 import dev.stocktokendesk.chain.AbiIntegerLimits;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 import java.math.BigInteger;
 
 final class V4SwapCallEncoder implements ProtocolSwapCallEncoder {
-    private static final int POOL_KEY_OFFSET_BYTES = 32;
-    private static final int HOOK_DATA_OFFSET_BYTES = 320;
-    private static final int ACTION_INPUTS_OFFSET_BYTES = 64;
-    private static final int ACTIONS_ARRAY_OFFSET_BYTES = 128;
-    private static final int COMMANDS_OFFSET_BYTES = 96;
-    private static final int INPUTS_OFFSET_BYTES = 160;
+    private static final RouterAbi NO_MINIMUM_HOP_PRICE = word(BigInteger.ZERO);
+    private static final RouterAbi EMPTY_HOOK_DATA = bytes("");
     private static final String EXECUTE_WITH_DEADLINE_SELECTOR = "3593564c";
     private static final String SWAP_SETTLE_ALL_TAKE_ALL_ACTIONS = "060c0f";
     private static final String SWAP_COMMAND = "10";
@@ -34,16 +38,11 @@ final class V4SwapCallEncoder implements ProtocolSwapCallEncoder {
         }
         String input = route.input(buy).address();
         String output = route.output(buy).address();
-        String swap = RouterAbi.word(POOL_KEY_OFFSET_BYTES) + route.encodedKey()
-                + RouterAbi.booleanWord(route.zeroForOne(buy))
-                + RouterAbi.word(amount) + RouterAbi.word(minimum) + RouterAbi.zeroWord()
-                + RouterAbi.word(HOOK_DATA_OFFSET_BYTES) + RouterAbi.zeroWord();
-        String actions = RouterAbi.word(ACTION_INPUTS_OFFSET_BYTES) + RouterAbi.word(ACTIONS_ARRAY_OFFSET_BYTES)
-                + RouterAbi.bytes(SWAP_SETTLE_ALL_TAKE_ALL_ACTIONS)
-                + RouterAbi.byteArray(swap, RouterAbi.address(input) + RouterAbi.word(amount),
-                        RouterAbi.address(output) + RouterAbi.word(minimum));
-        return EXECUTE_WITH_DEADLINE_SELECTOR + RouterAbi.word(COMMANDS_OFFSET_BYTES)
-                + RouterAbi.word(INPUTS_OFFSET_BYTES) + RouterAbi.word(deadline)
-                + RouterAbi.bytes(SWAP_COMMAND) + RouterAbi.byteArray(actions);
+        String swap = tuple(dynamicTuple(fixed(route.encodedKey()), RouterAbi.flag(route.zeroForOne(buy)),
+                word(amount), word(minimum), NO_MINIMUM_HOP_PRICE, EMPTY_HOOK_DATA));
+        String settle = tuple(address(input), word(amount));
+        String take = tuple(address(output), word(minimum));
+        String actions = tuple(bytes(SWAP_SETTLE_ALL_TAKE_ALL_ACTIONS), byteArray(swap, settle, take));
+        return EXECUTE_WITH_DEADLINE_SELECTOR + tuple(bytes(SWAP_COMMAND), byteArray(actions), word(deadline));
     }
 }

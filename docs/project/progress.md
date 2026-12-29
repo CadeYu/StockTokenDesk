@@ -5844,3 +5844,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dtest=V3QuoterTest,V4QuoterTest,QuoteFailureContractTest,V3QuoteControllerTest,V4QuoteControllerTest,UniswapProtocolTest test
 git diff --check
 ```
+
+## F18.276 · Router ABI 按参数布局计算偏移（已完成，2026-12-29）
+
+`RouterAbi` 统一编码静态参数、动态元组、字节串和字节串数组。偏移按头部宽度与已填充的尾部长度计算，字节换算不再依赖十六进制前缀长度。v3/v4 编码器移除七个固定偏移值，保留各自的选择器、命令、参数顺序及授权对象。
+
+`RouterCallTest` 用 ethers 6.17.0 生成的四组本地样本逐字节对照 v3/v4 买卖 calldata，另覆盖多字静态参数、跨字填充、空字节串和非法长度。样本输入为 `9007199254740993`，对照 `frontend/src/features/wallet/execution.mjs` 中的 `checkedSwap`，不涉及签名或广播。
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=RouterCallTest,VerifiedRoutesTest,MainnetExecutionControllerTest test
+git diff --check
+```
