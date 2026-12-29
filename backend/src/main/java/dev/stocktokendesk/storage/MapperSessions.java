@@ -20,7 +20,7 @@ public final class MapperSessions {
             factory.setMapperLocations(new PathMatchingResourcePatternResolver().getResources("classpath*:mapper/*.xml"));
             return factory.getObject();
         } catch (Exception failure) {
-            throw new IllegalStateException("Cannot initialize persistence mappers", failure);
+            throw new IllegalStateException(StorageMessages.MAPPER_INITIALIZATION_FAILED, failure);
         }
     }
 }

@@ -17,7 +17,7 @@ public final class ProjectDatabase {
 
     private static String required(String name) {
         String value = System.getenv(name);
-        if (value == null) throw new IllegalArgumentException("Missing environment variable " + name);
+        if (value == null) throw new IllegalArgumentException(StorageMessages.MISSING_ENVIRONMENT_VARIABLE_PREFIX + name);
         return value;
     }
 }

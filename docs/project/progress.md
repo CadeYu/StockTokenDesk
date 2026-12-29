@@ -6095,3 +6095,7 @@ mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ## F18.305 · 集中池活动窗口与链时间错误语义（2026-12-29）
 
 `PoolActivityWindow` 的非法窗口消息和 `PoolActivityService` 的最新链区块时间读取故障分别收敛到活动模块的消息/失败边界。窗口枚举、索引时间范围和 RPC 故障传播行为保持不变，并补充非法窗口消息验收。
+
+## F18.306 · 集中持久化基础设施错误语义（2026-12-29）
+
+`MapperSessions` 和 `ProjectDatabase` 的 Mapper 初始化失败、缺少数据库环境变量等错误统一收敛到 `StorageMessages`。数据库连接参数、MyBatis 配置和异常类型保持不变。
