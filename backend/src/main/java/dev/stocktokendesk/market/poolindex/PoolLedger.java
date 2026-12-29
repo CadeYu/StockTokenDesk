@@ -102,7 +102,9 @@ public final class PoolLedger {
         }
 
         public void append(Header block, List<Swap> swaps) throws SQLException {
-            if (block.height() < 0) throw new IllegalArgumentException("Negative block height");
+            if (!BlockNumberFormat.isValid(block.height())) {
+                throw new IllegalArgumentException("Negative block height");
+            }
             if (block.timestamp() == null || block.timestamp() < 0) throw new IllegalArgumentException("Expected block timestamp");
             Header tip = tip();
             if (tip != null && block.height() <= tip.height()) {

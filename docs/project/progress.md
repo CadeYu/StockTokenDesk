@@ -4093,3 +4093,14 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolSyncCoordinatorTest test
 ```
+
+## F18.137 · 池账本追加入口复用区块高度规则（已完成，2026-12-29）
+
+`PoolLedger.Session.append` 不再直接实现负区块高度判断，统一复用 `BlockNumberFormat`。账本追加、报告查询和池扫描现在共享同一条非负区块高度规则，原有异常消息和事务行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
