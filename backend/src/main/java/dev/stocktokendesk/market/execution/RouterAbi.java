@@ -5,6 +5,9 @@ import dev.stocktokendesk.chain.EvmQuantityFormat;
 import java.math.BigInteger;
 
 final class RouterAbi {
+    private static final BigInteger ABI_FALSE = BigInteger.ZERO;
+    private static final BigInteger ABI_TRUE = BigInteger.ONE;
+
     private RouterAbi() {
     }
 
@@ -34,7 +37,7 @@ final class RouterAbi {
     }
 
     static String booleanWord(boolean value) {
-        return word(value ? 1 : 0);
+        return word(value ? ABI_TRUE : ABI_FALSE);
     }
 
     static String word(long value) {

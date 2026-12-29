@@ -4771,3 +4771,14 @@ git diff --check
 ```
 
 额外使用 MyBatis `XMLMapperBuilder` 解析 `CatalogMapper.xml`，确认 6 个 mapper statement 正常加载。
+
+## F18.181 · Router ABI 布尔编码常量化（已完成，2026-12-29）
+
+将 `RouterAbi.booleanWord(...)` 中直接写入的 ABI `1/0` 改为命名的 `ABI_TRUE`、`ABI_FALSE` 常量。交易 calldata 编码保持不变，协议布尔值不再以匿名数字存在。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
