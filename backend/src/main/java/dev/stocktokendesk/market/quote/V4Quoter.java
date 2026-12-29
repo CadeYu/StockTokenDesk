@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.market.rpc.MarketRpcMethods;
+
 import dev.stocktokendesk.api.ApiErrorCode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
@@ -92,7 +94,7 @@ public final class V4Quoter {
 
     private String call(String data, JsonNode block) throws IOException {
         ObjectNode tx = JSON.createObjectNode().put("to", QUOTER).put("data", data);
-        return rpc.call("eth_call", JSON.createArrayNode().add(tx).add(block)).textValue();
+        return rpc.call(MarketRpcMethods.ETH_CALL, JSON.createArrayNode().add(tx).add(block)).textValue();
     }
 
     private static String addressWord(String address) {

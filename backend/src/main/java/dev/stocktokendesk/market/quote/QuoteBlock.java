@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.market.rpc.MarketRpcMethods;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.stocktokendesk.market.rpc.MarketRpc;
@@ -13,7 +15,8 @@ record QuoteBlock(long number, String hash) {
             throw new SourceFailure("chain", failure);
         }
         try {
-            JsonNode head = rpc.call("eth_getBlockByNumber", MarketRpc.JSON.createArrayNode().add("latest").add(false));
+            JsonNode head = rpc.call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
+                    MarketRpc.JSON.createArrayNode().add("latest").add(false));
             return new QuoteBlock(MarketRpc.quantity(head, "number", 63), MarketRpc.hash(head, "hash"));
         } catch (IOException failure) {
             throw new SourceFailure("head", failure);

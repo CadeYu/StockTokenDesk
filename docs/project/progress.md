@@ -2692,3 +2692,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=PoolIdentityTest,PoolActivitySnapshotTest,PoolActivityAdapterTest,VerifiedRoutesTest test
 ```
+
+## F18.38 · JSON-RPC 方法名集中化（已完成，2026-12-29）
+
+将 `eth_chainId`、`eth_blockNumber`、`eth_call`、`eth_getBlockByNumber` 和 `eth_getLogs` 收敛到 `MarketRpcMethods`。报价、执行、池索引和活动索引适配器共享同一份协议方法定义，不再在各模块重复维护字符串。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=PoolSyncCoordinatorTest,RpcPoolLogProviderTest,PoolRpcTest,V3QuoteControllerTest,V4QuoteControllerTest test
+```

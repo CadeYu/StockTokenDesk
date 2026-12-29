@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.poolindex;
 
+import dev.stocktokendesk.market.rpc.MarketRpcMethods;
+
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import dev.stocktokendesk.market.rpc.MarketRpc;
@@ -18,8 +20,8 @@ import java.util.List;
 import static dev.stocktokendesk.market.rpc.MarketRpc.*;
 
 public final class UniswapV3PoolRpc implements PoolChain {
-    private static final String RPC_GET_BLOCK_METHOD = "eth_getBlockByNumber";
-    private static final String RPC_GET_LOGS_METHOD = "eth_getLogs";
+    private static final String RPC_GET_BLOCK_METHOD = MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER;
+    private static final String RPC_GET_LOGS_METHOD = MarketRpcMethods.ETH_GET_LOGS;
     private static final String BLOCK_HASH_FIELD = "blockHash";
     private static final String BLOCK_NUMBER_FIELD = "blockNumber";
     private static final String TRANSACTION_INDEX_FIELD = "transactionIndex";

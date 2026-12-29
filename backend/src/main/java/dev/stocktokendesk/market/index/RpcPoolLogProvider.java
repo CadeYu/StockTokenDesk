@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.index;
 
+import dev.stocktokendesk.market.rpc.MarketRpcMethods;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.stocktokendesk.market.quote.V4Quoter;
@@ -10,7 +12,6 @@ import java.util.List;
 import java.util.Locale;
 
 public final class RpcPoolLogProvider implements PoolLogProvider {
-    private static final String RPC_GET_LOGS_METHOD = "eth_getLogs";
     private static final String FROM_BLOCK_FIELD = "fromBlock";
     private static final String TO_BLOCK_FIELD = "toBlock";
     private static final String ADDRESS_FIELD = "address";
@@ -47,7 +48,7 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
             filter.put(ADDRESS_FIELD, V4_POOL_MANAGER);
             filter.putArray(TOPICS_FIELD).add(UniswapV4SwapLogDecoder.SWAP_TOPIC).add(query.poolId());
         }
-        JsonNode response = rpc.call(RPC_GET_LOGS_METHOD, MarketRpc.JSON.createArrayNode().add(filter));
+        JsonNode response = rpc.call(MarketRpcMethods.ETH_GET_LOGS, MarketRpc.JSON.createArrayNode().add(filter));
         MarketRpc.require(response.isArray(), "expected log array");
         List<RawPoolLog> result = new ArrayList<>();
         for (JsonNode log : response) {

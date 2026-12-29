@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.market.rpc.MarketRpcMethods;
+
 import dev.stocktokendesk.api.ApiErrorCode;
 import dev.stocktokendesk.api.ApiFailure;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -19,7 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 final class ExecutionPlans {
-    private static final String RPC_GET_BLOCK_METHOD = "eth_getBlockByNumber";
+    private static final String RPC_GET_BLOCK_METHOD = MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER;
     private static final String BLOCK_HASH_FIELD = "hash";
     private static final String BLOCK_TIMESTAMP_FIELD = "timestamp";
     private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;

@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.index;
 
+import dev.stocktokendesk.market.rpc.MarketRpcMethods;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import dev.stocktokendesk.market.activity.PoolActivityQuery;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
@@ -120,7 +122,7 @@ public final class PoolSyncCoordinator {
     }
 
     private Instant blockTimestamp(long blockNumber) throws IOException {
-        JsonNode block = rpc.call("eth_getBlockByNumber",
+        JsonNode block = rpc.call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
                 MarketRpc.JSON.createArrayNode().add(MarketRpc.quantity(blockNumber)).add(false));
         return Instant.ofEpochSecond(MarketRpc.quantity(block, "timestamp", 63));
     }
@@ -136,7 +138,7 @@ public final class PoolSyncCoordinator {
     }
 
     private long headBlock() throws IOException {
-        String value = rpc.call("eth_blockNumber", MarketRpc.JSON.createArrayNode()).asText();
+        String value = rpc.call(MarketRpcMethods.ETH_BLOCK_NUMBER, MarketRpc.JSON.createArrayNode()).asText();
         if (!value.matches(HEX_PREFIX + "(?:0|[1-9a-fA-F][0-9a-fA-F]*)")) throw new IOException("Invalid RPC block number");
         return Long.parseLong(value.substring(HEX_PREFIX.length()), HEX_RADIX);
     }

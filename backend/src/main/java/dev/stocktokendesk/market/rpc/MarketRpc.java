@@ -23,8 +23,8 @@ public final class MarketRpc {
     private static final String JSON_RPC_PARAMS_FIELD = "params";
     private static final String JSON_RPC_RESULT_FIELD = "result";
     private static final String JSON_RPC_ERROR_FIELD = "error";
-    private static final String CHAIN_ID_METHOD = "eth_chainId";
-    private static final String CALL_METHOD = "eth_call";
+    private static final String CHAIN_ID_METHOD = MarketRpcMethods.ETH_CHAIN_ID;
+    private static final String CALL_METHOD = MarketRpcMethods.ETH_CALL;
     private static final String EXECUTION_REVERTED_MESSAGE = "execution reverted";
     private static final int EXECUTION_REVERTED_ERROR_CODE = 3;
     private static final int INTERNAL_ERROR_CODE = -32_000;

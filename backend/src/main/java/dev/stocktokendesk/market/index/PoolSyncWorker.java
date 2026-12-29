@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.index;
 
+import dev.stocktokendesk.market.rpc.MarketRpcMethods;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import dev.stocktokendesk.market.rpc.MarketRpc;
 import java.io.IOException;
@@ -24,7 +26,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 @ConditionalOnProperty(name = PoolIndexerDefaults.ENABLED_PROPERTY, havingValue = "true", matchIfMissing = true)
 @ConditionalOnBean(MarketRpc.class)
 final class PoolSyncWorker {
-    private static final String RPC_GET_BLOCK_METHOD = "eth_getBlockByNumber";
     private static final String BLOCK_NUMBER_FIELD = "number";
     private static final String BLOCK_TIMESTAMP_FIELD = "timestamp";
     private static final String BLOCK_HASH_FIELD = "hash";
@@ -124,7 +125,7 @@ final class PoolSyncWorker {
     }
 
     private PoolSwapEvent withTimestamp(PoolSwapEvent event) throws IOException {
-        JsonNode block = rpc.call(RPC_GET_BLOCK_METHOD,
+        JsonNode block = rpc.call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
                 MarketRpc.JSON.createArrayNode().add(MarketRpc.quantity(event.blockNumber())).add(false));
         MarketRpc.require(MarketRpc.quantity(block, BLOCK_NUMBER_FIELD, BLOCK_NUMBER_MAX_BITS) == event.blockNumber(),
                 "unexpected block number");
@@ -135,7 +136,7 @@ final class PoolSyncWorker {
     }
 
     private BlockObservation blockObservation(long blockNumber) throws IOException {
-        JsonNode block = rpc.call(RPC_GET_BLOCK_METHOD,
+        JsonNode block = rpc.call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
                 MarketRpc.JSON.createArrayNode().add(MarketRpc.quantity(blockNumber)).add(false));
         MarketRpc.require(MarketRpc.quantity(block, BLOCK_NUMBER_FIELD, BLOCK_NUMBER_MAX_BITS) == blockNumber,
                 "unexpected checkpoint block");
