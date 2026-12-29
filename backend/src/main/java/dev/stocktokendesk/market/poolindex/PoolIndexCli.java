@@ -8,14 +8,36 @@ import java.net.URI;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 public final class PoolIndexCli {
-    public static void main(String[] args) throws Exception {
-        if ((args.length != 3 && args.length != 4) || !(args[0].equals("scan") || args[0].equals("report"))) {
-            throw new IllegalArgumentException("Usage: PoolIndexCli scan|report <fromBlock> <toBlock> [verifiedV3PoolAddress]");
+    private enum Command {
+        SCAN("scan"),
+        REPORT("report");
+
+        private final String value;
+
+        Command(String value) {
+            this.value = value;
         }
-        CliDiagnostics.run("pool " + args[0], () -> execute(args));
+
+        private static Command parse(String value) {
+            for (Command command : values()) {
+                if (command.value.equals(value)) return command;
+            }
+            return null;
+        }
     }
 
-    private static void execute(String[] args) throws Exception {
+    public static void main(String[] args) throws Exception {
+        if (args.length != 3 && args.length != 4) {
+            throw new IllegalArgumentException("Usage: PoolIndexCli scan|report <fromBlock> <toBlock> [verifiedV3PoolAddress]");
+        }
+        Command command = Command.parse(args[0]);
+        if (command == null) {
+            throw new IllegalArgumentException("Usage: PoolIndexCli scan|report <fromBlock> <toBlock> [verifiedV3PoolAddress]");
+        }
+        CliDiagnostics.run("pool " + command.value, () -> execute(args, command));
+    }
+
+    private static void execute(String[] args, Command command) throws Exception {
         long from = Long.parseLong(args[1]);
         long to = Long.parseLong(args[2]);
         PoolScanner.requireWindow(from, to);
@@ -23,7 +45,7 @@ public final class PoolIndexCli {
         IndexedPool pool = IndexedPool.verified(MAINNET_ID, address)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown verified v3 pool"));
         PoolLedger ledger = new PoolLedger(ProjectDatabase.fromEnvironment(), pool);
-        if (args[0].equals("scan")) {
+        if (command == Command.SCAN) {
             String endpoint = System.getenv("ROBINHOOD_RPC_URL");
             if (endpoint == null) throw new IllegalArgumentException("Missing ROBINHOOD_RPC_URL");
             new PoolScanner(new UniswapV3PoolRpc(URI.create(endpoint), pool), ledger).scan(from, to);

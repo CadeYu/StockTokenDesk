@@ -2932,3 +2932,14 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=PoolRpcTest,SwapIndexControllerTest,MarketRpcQuantityTest test
 ```
+
+## F18.58 · Pool index CLI 命令类型化（已完成，2026-12-29）
+
+将 `PoolIndexCli` 的 `scan` 和 `report` 从裸字符串收敛到 `Command` 枚举。命令只在入口解析一次，日志标签和执行分支共享同一类型，非法命令仍返回原有 usage 错误。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
