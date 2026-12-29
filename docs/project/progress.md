@@ -4666,3 +4666,17 @@ mvn -q -Dtest=PoolSyncJobTest,PoolSyncWorkerConcurrencyTest -Dsurefire.failIfNoS
 ```
 
 聚焦测试在隔离副本中执行，以排除工作区已有资产首页测试编译错误。
+
+## F18.173 · Quoter 资产参数泛化（已完成，2026-12-29）
+
+移除 `V3Quoter`、`V4Quoter` 中只服务 RBLX/USDG 样本的生产常量和 `quote(boolean, amount)` 入口。Quoter 现在统一要求调用方传入已核验的 `VerifiedRoute`，资产、池、v4 PoolId、tick spacing 和 hooks 均来自路由或协议枚举；RBLX/USDG 仅保留在测试 fixture 中。`IndexedPool` 的历史默认池地址也迁移到 pool-index 默认配置，避免 Quoter 反向承担演示资产职责。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+mvn -q -Dtest=V3QuoterTest,V4QuoterTest,V3QuoteControllerTest,V4QuoteControllerTest,QuoteRoutesControllerTest,VerifiedRoutesTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+聚焦测试在隔离副本中执行，以排除工作区已有资产首页测试编译错误。

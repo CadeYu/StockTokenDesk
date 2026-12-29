@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.market.quote.UniswapProtocol;
+import dev.stocktokendesk.market.quote.QuoteFixtures;
 import dev.stocktokendesk.AnvilChain;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 import java.io.InputStream;
@@ -44,9 +46,9 @@ class VerifiedRoutesTest {
     }
 
     @Test void unreviewedPoolsOfReviewedStockCannotPrepareExecutionPlans() {
-        List<VerifiedRoute> reviewed = VerifiedRoutes.EXECUTION.forStock(4663, V3Quoter.RBLX);
+        List<VerifiedRoute> reviewed = VerifiedRoutes.EXECUTION.forStock(4663, QuoteFixtures.RBLX);
         List<VerifiedRoute> unreviewed = new java.util.ArrayList<>();
-        for (VerifiedRoute route : VerifiedRoutes.REGISTRY.forStock(4663, V3Quoter.RBLX)) {
+        for (VerifiedRoute route : VerifiedRoutes.REGISTRY.forStock(4663, QuoteFixtures.RBLX)) {
             if (!reviewed.contains(route)) {
                 unreviewed.add(route);
             }
@@ -63,7 +65,7 @@ class VerifiedRoutesTest {
 
     @Test void secondStockSelectsItsOwnFeeAndEncodesBothSwapDirections() throws IOException {
         ArrayNode rows = records();
-        String key = "%064x%024x%s%064x%064x%064x".formatted(1, 0, V3Quoter.USDG.substring(2), 500, 10, 0);
+        String key = "%064x%024x%s%064x%064x%064x".formatted(1, 0, QuoteFixtures.USDG.substring(2), 500, 10, 0);
         HexFormat hex = HexFormat.of();
         String id = "0x" + hex.formatHex(new Keccak.Digest256().digest(hex.parseHex(key)));
         for (String protocol : new String[]{"v3", "v4"}) {
@@ -80,7 +82,7 @@ class VerifiedRoutesTest {
         assertEquals(routes.get(1), registry.forPool(4663, "v4", id));
         for (boolean buy : new boolean[]{true, false}) {
             RouterCall.Transaction v3 = RouterCall.swap(AnvilChain.LOCAL_ID, routes.get(0), buy, PAIR, "42", "3", 100);
-            String in = buy ? V3Quoter.USDG : STOCK, out = buy ? STOCK : V3Quoter.USDG;
+            String in = buy ? QuoteFixtures.USDG : STOCK, out = buy ? STOCK : QuoteFixtures.USDG;
             assertEquals(v3.to(), RouterCall.spender(routes.get(0).protocol()));
             assertTrue(v3.data().contains("04e45aaf%024x%s%024x%s%064x".formatted(0, in.substring(2), 0, out.substring(2), 500)));
             RouterCall.Transaction v4 = RouterCall.swap(AnvilChain.LOCAL_ID, routes.get(1), buy, PAIR, "42", "3", 100);

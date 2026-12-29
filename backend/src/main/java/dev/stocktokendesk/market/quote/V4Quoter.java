@@ -27,19 +27,16 @@ public final class V4Quoter {
     private static final int ERROR_PADDING_BYTES = 28;
     private static final int QUOTE_RESPONSE_WORDS = 2;
     private static final int AMOUNT_OUT_WORD_INDEX = 0;
-    private static final int ZERO_FOR_ONE_FALSE = 0;
-    private static final int ZERO_FOR_ONE_TRUE = 1;
+    private static final BigInteger ZERO_FOR_ONE_FALSE = BigInteger.ZERO;
+    private static final BigInteger ZERO_FOR_ONE_TRUE = BigInteger.ONE;
     private static final String POOL_MANAGER_SELECTOR = "0xdc4c90d3";
     private static final String QUOTE_EXACT_INPUT_SINGLE_SELECTOR = "0xaa9d21cb";
     private static final String INSUFFICIENT_LIQUIDITY_SELECTOR = "7a5ed734";
     private static final String QUOTE_CALL_ERROR_SELECTOR = "0x6190b2b0";
 
-    public static final String POOL_ID = "0x8e0915e4860ad0426dd2f740f44cf6f4f675ae8c9f6a0ad42e323aba809a6149";
-    public static final String POOL_MANAGER = UniswapProtocol.V4.poolManagerAddress();
-    public static final String QUOTER = UniswapProtocol.V4.quoterAddress();
-    public static final int TICK_SPACING = 100;
-    public static final String HOOKS = UniswapProtocol.V4.defaultHooks();
 
+    private static final String POOL_MANAGER = UniswapProtocol.V4.poolManagerAddress();
+    private static final String QUOTER = UniswapProtocol.V4.quoterAddress();
     private final MarketRpc rpc;
 
     public V4Quoter(MarketRpc rpc) { this.rpc = rpc; }
@@ -53,11 +50,7 @@ public final class V4Quoter {
         public String reason() { return getMessage(); }
     }
 
-    public Observation quote(boolean buy, BigInteger amount) throws IOException {
-        return quote(VerifiedRoutes.REGISTRY.forPool(dev.stocktokendesk.RobinhoodChain.MAINNET_ID, UniswapProtocol.V4, POOL_ID), buy, amount);
-    }
-
-    Observation quote(VerifiedRoute route, boolean buy, BigInteger amount) throws IOException {
+    public Observation quote(VerifiedRoute route, boolean buy, BigInteger amount) throws IOException {
         if (amount == null || amount.signum() <= 0 || amount.bitLength() > AbiIntegerLimits.UINT128_BITS) {
             throw new IllegalArgumentException("amount must be a positive uint128");
         }

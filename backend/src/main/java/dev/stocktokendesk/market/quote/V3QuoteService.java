@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.quote;
 
 import dev.stocktokendesk.api.ApiErrorCode;
+import dev.stocktokendesk.chain.AbiIntegerLimits;
 import dev.stocktokendesk.api.ApiFailure;
 import java.math.BigInteger;
 
@@ -35,7 +36,7 @@ public final class V3QuoteService implements ProtocolQuoteService {
     }
 
     public Quote quote(VerifiedRoute route, Direction direction, String amountInRaw, int slippageBps) {
-        BigInteger amount = QuoteTerms.input(amountInRaw, V3Quoter.MAX_INPUT_BITS, slippageBps);
+        BigInteger amount = QuoteTerms.input(amountInRaw, AbiIntegerLimits.INT256_POSITIVE_BITS, slippageBps);
         String protocol = UniswapProtocol.V3.wireName();
         if (quoter == null) throw QuoteFailures.rpcNotConfigured(protocol);
         boolean buy = direction == Direction.BUY;

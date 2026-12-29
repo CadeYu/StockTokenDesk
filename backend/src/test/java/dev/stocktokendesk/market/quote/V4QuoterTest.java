@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.market.quote.QuoteFixtures;
 import java.util.function.UnaryOperator;
 
 import dev.stocktokendesk.market.rpc.MarketRpc;
@@ -83,26 +84,26 @@ class V4QuoterTest {
 
     private ApiFailure buyFailure() {
         return assertThrows(ApiFailure.class, () -> new V4QuoteService(quoter).quote(
-                V3Quoter.CHAIN_ID, V4Quoter.POOL_ID, QuoteTerms.Direction.BUY, "100000000", 50));
+                QuoteFixtures.CHAIN_ID, QuoteFixtures.V4_POOL, QuoteTerms.Direction.BUY, "100000000", 50));
     }
 
     @Test
     void replaysBothPinnedQuotesFromFrozenCalldata() throws IOException {
         assertEquals(new V4Quoter.Observation(sample.path("blockNumber").asLong(), sample.path("blockHash").asText(),
-                BigInteger.valueOf(50_041_252)), quoter.quote(false, BigInteger.TEN.pow(18)));
+                BigInteger.valueOf(50_041_252)), quoter.quote(route(), false, BigInteger.TEN.pow(18)));
         assertEquals("INSUFFICIENT_LIQUIDITY", assertThrows(V4Quoter.QuoteUnavailable.class, this::buy).reason());
     }
 
     @Test
     void matchesSupportedKeyToPoolManagerInitializeEvent() throws IOException {
         JsonNode log = JSON.readTree(Path.of("src/test/resources/market/rblx-usdg-v4-initialize.json").toFile());
-        assertEquals(V4Quoter.POOL_MANAGER, log.path("address").asText());
-        assertEquals(V4Quoter.POOL_ID, log.at("/topics/1").asText());
-        assertEquals("0x" + "0".repeat(24) + V3Quoter.USDG.substring(2), log.at("/topics/2").asText());
-        assertEquals("0x" + "0".repeat(24) + V3Quoter.RBLX.substring(2), log.at("/topics/3").asText());
-        int feePips = VerifiedRoutes.REGISTRY.forPool(V3Quoter.CHAIN_ID, UniswapProtocol.V4, V4Quoter.POOL_ID).feePips();
-        assertEquals("0x%064x%064x%s%s".formatted(feePips, V4Quoter.TICK_SPACING,
-                "0".repeat(24), V4Quoter.HOOKS.substring(2)), log.path("data").asText().substring(0, 194));
+        assertEquals(UniswapProtocol.V4.poolManagerAddress(), log.path("address").asText());
+        assertEquals(QuoteFixtures.V4_POOL, log.at("/topics/1").asText());
+        assertEquals("0x" + "0".repeat(24) + QuoteFixtures.USDG.substring(2), log.at("/topics/2").asText());
+        assertEquals("0x" + "0".repeat(24) + QuoteFixtures.RBLX.substring(2), log.at("/topics/3").asText());
+        int feePips = VerifiedRoutes.REGISTRY.forPool(QuoteFixtures.CHAIN_ID, UniswapProtocol.V4, QuoteFixtures.V4_POOL).feePips();
+        assertEquals("0x%064x%064x%s%s".formatted(feePips, QuoteFixtures.V4_TICK_SPACING,
+                "0".repeat(24), UniswapProtocol.V4.defaultHooks().substring(2)), log.path("data").asText().substring(0, 194));
     }
 
     @Test
@@ -144,7 +145,7 @@ class V4QuoterTest {
             edit = (request, reply) -> {
                 if (request.at("/params/0/data").asText().startsWith("0xaa9d21cb")) reply.put("result", invalid);
             };
-            assertThrows(IOException.class, () -> quoter.quote(false, BigInteger.TEN.pow(18)));
+            assertThrows(IOException.class, () -> quoter.quote(route(), false, BigInteger.TEN.pow(18)));
         }
     }
 
@@ -152,7 +153,7 @@ class V4QuoterTest {
     void acceptsFullUint128AndRejectsOutOfRangeInputs() throws IOException {
         BigInteger limit = BigInteger.ONE.shiftLeft(128);
         for (BigInteger invalid : new BigInteger[]{null, BigInteger.ZERO, BigInteger.ONE.negate(), limit}) {
-            assertThrows(IllegalArgumentException.class, () -> quoter.quote(false, invalid));
+            assertThrows(IllegalArgumentException.class, () -> quoter.quote(route(), false, invalid));
         }
         String sell = null;
         for (JsonNode value : sample.path("calls").findValues("data")) {
@@ -167,8 +168,12 @@ class V4QuoterTest {
         edit = (request, reply) -> {
             if (request.at("/params/0/data").asText().equals(maxInput)) reply.put("result", "0x" + "%064x%064x".formatted(1, 1));
         };
-        assertEquals(BigInteger.ONE, quoter.quote(false, limit.subtract(BigInteger.ONE)).amountOut());
+        assertEquals(BigInteger.ONE, quoter.quote(route(), false, limit.subtract(BigInteger.ONE)).amountOut());
     }
 
-    private void buy() throws IOException { quoter.quote(true, BigInteger.valueOf(100_000_000)); }
+    private VerifiedRoute route() {
+        return VerifiedRoutes.REGISTRY.forPool(QuoteFixtures.CHAIN_ID, UniswapProtocol.V4, QuoteFixtures.V4_POOL);
+    }
+
+    private void buy() throws IOException { quoter.quote(route(), true, BigInteger.valueOf(100_000_000)); }
 }

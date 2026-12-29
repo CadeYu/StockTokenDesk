@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.market.quote.QuoteFixtures;
 import dev.stocktokendesk.AnvilChain;
 import java.time.Clock;
 import org.springframework.http.ResponseEntity;
@@ -45,7 +46,7 @@ class MainnetExecutionControllerTest {
     final AtomicLong now = new AtomicLong(START);
     final AtomicLong checks = new AtomicLong();
     final MainnetExecutionService.Wallet wallet = new MainnetExecutionService.Wallet(4663, ACCOUNT);
-    final ExecutionPlans.Request request = new ExecutionPlans.Request("v3", V3Quoter.POOL, QuoteTerms.Direction.BUY,
+    final ExecutionPlans.Request request = new ExecutionPlans.Request("v3", QuoteFixtures.V3_POOL, QuoteTerms.Direction.BUY,
             "100000000", 50, ACCOUNT);
     final ObjectNode decision = MarketRpc.JSON.createObjectNode().put("chainId", 4663).put("account", ACCOUNT)
             .put("eligible", true).put("expiresAt", START + TTL);
@@ -114,7 +115,7 @@ class MainnetExecutionControllerTest {
         String id = api.issue(request).getBody().planId();
         status(409, () -> api.recheck("unknown", wallet));
         status(409, () -> api.recheck(id, new MainnetExecutionService.Wallet(AnvilChain.LOCAL_ID, ACCOUNT)));
-        status(409, () -> api.recheck(id, new MainnetExecutionService.Wallet(4663, V3Quoter.POOL)));
+        status(409, () -> api.recheck(id, new MainnetExecutionService.Wallet(4663, QuoteFixtures.V3_POOL)));
         headLag = 2;
         assertEquals(204, api.recheck(id, wallet).getStatusCode().value());
         headLag++;
@@ -143,7 +144,7 @@ class MainnetExecutionControllerTest {
         decision.put("expiresAt", START + TTL - 1);
         status(503, () -> api.recheck(id, wallet));
         status(503, () -> api.issue(request));
-        decision.put("expiresAt", START + TTL).put("account", V3Quoter.POOL);
+        decision.put("expiresAt", START + TTL).put("account", QuoteFixtures.V3_POOL);
         status(503, () -> api.issue(request));
         decision.put("account", ACCOUNT).put("chainId", AnvilChain.LOCAL_ID);
         status(503, () -> api.issue(request));

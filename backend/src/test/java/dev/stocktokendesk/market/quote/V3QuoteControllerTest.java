@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.market.quote.QuoteFixtures;
 import java.math.BigInteger;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
@@ -10,11 +11,11 @@ class V3QuoteControllerTest {
 
     @Test void invalidIntentIsRejectedBeforeOpeningAnRpcConnection() {
         for (String input : new String[]{"0", "-1", "01", "1e18", "0.5", BigInteger.ONE.shiftLeft(255).toString()}) {
-            assertEquals(400, failure(V3Quoter.POOL, input, 50));
+            assertEquals(400, failure(QuoteFixtures.V3_POOL, input, 50));
         }
-        assertEquals(400, failure(V3Quoter.POOL, "1", 10_000));
+        assertEquals(400, failure(QuoteFixtures.V3_POOL, "1", 10_000));
         assertEquals(404, failure("0x" + "0".repeat(40), "1", 50));
-        assertEquals(503, failure(V3Quoter.POOL, "9007199254740993", 0));
+        assertEquals(503, failure(QuoteFixtures.V3_POOL, "9007199254740993", 0));
     }
 
     @Test void minimumOutputUsesRawIntegerUnitsInBothDirections() {
@@ -25,7 +26,7 @@ class V3QuoteControllerTest {
     }
 
     private int failure(String pool, String amount, int slippage) {
-        return assertThrows(ResponseStatusException.class, () -> api.quote(V3Quoter.CHAIN_ID, pool,
+        return assertThrows(ResponseStatusException.class, () -> api.quote(QuoteFixtures.CHAIN_ID, pool,
                 QuoteTerms.Direction.BUY, amount, slippage)).getStatusCode().value();
     }
 }

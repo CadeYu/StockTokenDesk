@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.market.quote.QuoteFixtures;
 import java.math.BigInteger;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
@@ -10,15 +11,15 @@ class V4QuoteControllerTest {
 
     @Test void validatesPoolIdAndUint128BeforeRpc() {
         String max = BigInteger.ONE.shiftLeft(128).subtract(BigInteger.ONE).toString();
-        assertEquals(503, status(V4Quoter.POOL_ID, max));
-        assertEquals(400, status(V4Quoter.POOL_ID, BigInteger.ONE.shiftLeft(128).toString()));
-        assertEquals(400, status(V3Quoter.POOL, "1"));
+        assertEquals(503, status(QuoteFixtures.V4_POOL, max));
+        assertEquals(400, status(QuoteFixtures.V4_POOL, BigInteger.ONE.shiftLeft(128).toString()));
+        assertEquals(400, status(QuoteFixtures.V3_POOL, "1"));
         assertEquals(404, status("0x" + "0".repeat(64), "1"));
     }
 
     @Test void hookedPoolIsVisibleButCannotRequestAQuote() {
         VerifiedRoute hooked = null;
-        for (VerifiedRoute route : VerifiedRoutes.REGISTRY.forStock(4663, V3Quoter.RBLX)) {
+        for (VerifiedRoute route : VerifiedRoutes.REGISTRY.forStock(4663, QuoteFixtures.RBLX)) {
             if (!route.quoteSupported()) {
                 hooked = route;
                 break;

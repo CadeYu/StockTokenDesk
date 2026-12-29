@@ -78,7 +78,7 @@ public class V3QuoterTest {
 
     private ApiFailure buyFailure() {
         return assertThrows(ApiFailure.class, () -> new V3QuoteService(quoter).quote(
-                V3Quoter.CHAIN_ID, V3Quoter.POOL, QuoteTerms.Direction.BUY, "100000000", 50));
+                QuoteFixtures.CHAIN_ID, QuoteFixtures.V3_POOL, QuoteTerms.Direction.BUY, "100000000", 50));
     }
 
     @Test
@@ -87,7 +87,7 @@ public class V3QuoterTest {
             if (!row.path("protocol").asText().equals("v3")) continue;
             V3Quoter.Observation expected = new V3Quoter.Observation(sample.path("blockNumber").asLong(), sample.path("blockHash").asText(),
                     new BigInteger(row.path("amountOut").asText()));
-            assertEquals(expected, quoter.quote(row.path("direction").asText().equals("buy"), new BigInteger(row.path("amountIn").asText())));
+            assertEquals(expected, quoter.quote(route(), row.path("direction").asText().equals("buy"), new BigInteger(row.path("amountIn").asText())));
         }
     }
 
@@ -99,7 +99,7 @@ public class V3QuoterTest {
                 String tuple = reply.path("result").asText();
                 reply.put("result", tuple.substring(0, 66) + "%064x".formatted(limit) + tuple.substring(130));
             });
-            assertThrows(V3Quoter.QuoteUnavailable.class, () -> quoter.quote(buy, buy ? BigInteger.valueOf(100000000) : BigInteger.TEN.pow(18)));
+            assertThrows(V3Quoter.QuoteUnavailable.class, () -> quoter.quote(route(), buy, buy ? BigInteger.valueOf(100000000) : BigInteger.TEN.pow(18)));
         }
         onQuoter(reply -> reply.put("result", "0x" + "0".repeat(64) + reply.path("result").asText().substring(66)));
         assertThrows(V3Quoter.QuoteUnavailable.class, this::buy);
@@ -125,8 +125,8 @@ public class V3QuoterTest {
             if (request.at("/params/0/data").asText().startsWith("0x1698ee82")) reply.put("result", "0x" + "0".repeat(64));
         };
         assertThrows(IOException.class, this::buy);
-        assertThrows(IllegalArgumentException.class, () -> quoter.quote(true, BigInteger.ZERO));
-        assertThrows(IllegalArgumentException.class, () -> quoter.quote(false, BigInteger.ONE.shiftLeft(255)));
+        assertThrows(IllegalArgumentException.class, () -> quoter.quote(route(), true, BigInteger.ZERO));
+        assertThrows(IllegalArgumentException.class, () -> quoter.quote(route(), false, BigInteger.ONE.shiftLeft(255)));
     }
 
     @Test
@@ -154,11 +154,15 @@ public class V3QuoterTest {
         assertEquals("v3.minimum_output.rounded_zero", rounded.diagnostic());
     }
 
-    private void buy() throws IOException { quoter.quote(true, BigInteger.valueOf(100000000)); }
+    private VerifiedRoute route() {
+        return VerifiedRoutes.REGISTRY.forPool(QuoteFixtures.CHAIN_ID, UniswapProtocol.V3, QuoteFixtures.V3_POOL);
+    }
+
+    private void buy() throws IOException { quoter.quote(route(), true, BigInteger.valueOf(100000000)); }
 
     private void onQuoter(java.util.function.Consumer<ObjectNode> change) {
         edit = (request, reply) -> {
-            if (request.at("/params/0/to").asText().equalsIgnoreCase(V3Quoter.QUOTER)) change.accept(reply);
+            if (request.at("/params/0/to").asText().equalsIgnoreCase(UniswapProtocol.V3.quoterAddress())) change.accept(reply);
         };
     }
 

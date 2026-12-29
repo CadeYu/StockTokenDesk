@@ -4,7 +4,6 @@ import dev.stocktokendesk.market.MarketIdentity;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 
 import dev.stocktokendesk.market.quote.UniswapProtocol;
-import dev.stocktokendesk.market.quote.V3Quoter;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 
 import java.util.Optional;
@@ -14,7 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 public record IndexedPool(int chainId, String address) {
-    public static final IndexedPool RBLX_USDG_V3 = new IndexedPool(MAINNET_ID, V3Quoter.POOL);
+    public static final IndexedPool RBLX_USDG_V3 = new IndexedPool(MAINNET_ID, PoolIndexDefaults.DEFAULT_V3_POOL_ADDRESS);
 
     public IndexedPool {
         if (chainId != MAINNET_ID || !MarketIdentity.isTokenAddress(address)) {

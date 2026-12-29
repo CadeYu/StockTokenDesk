@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.market.quote.QuoteFixtures;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.HashMap;
 import java.util.Map;
@@ -46,9 +47,9 @@ class QuoteRoutesControllerTest {
             assertEquals(!fork && java.util.Arrays.asList(profiles).contains("mainnet-execution"),
                     !ctx.getBeansOfType(MainnetExecutionController.class).isEmpty());
             QuoteRoutesController routes = ctx.getBean(QuoteRoutesController.class);
-            assertEquals(fork, routes.routes(V3Quoter.CHAIN_ID, V3Quoter.RBLX).localFork());
-            assertFalse(routes.routes(1, V3Quoter.RBLX).mainnetExecution());
-            JsonNode book = MarketRpc.JSON.valueToTree(routes.routes(V3Quoter.CHAIN_ID, V3Quoter.RBLX));
+            assertEquals(fork, routes.routes(QuoteFixtures.CHAIN_ID, QuoteFixtures.RBLX).localFork());
+            assertFalse(routes.routes(1, QuoteFixtures.RBLX).mainnetExecution());
+            JsonNode book = MarketRpc.JSON.valueToTree(routes.routes(QuoteFixtures.CHAIN_ID, QuoteFixtures.RBLX));
             assertTrue(book.path("mainnetExecution").isBoolean());
             return book.get("mainnetExecution").booleanValue();
         }
@@ -80,18 +81,18 @@ class QuoteRoutesControllerTest {
 
     @Test void listsDiscoveredPoolsWithoutInheritingTokenExecutionPermission() {
         QuoteRoutesController controller = new QuoteRoutesController(new QuoteRoutesService(false, true));
-        QuoteRoutesService.Routes book = controller.routes(V3Quoter.CHAIN_ID, V3Quoter.RBLX);
-        assertEquals(V3Quoter.POOL, book.routes().getFirst().poolId());
+        QuoteRoutesService.Routes book = controller.routes(QuoteFixtures.CHAIN_ID, QuoteFixtures.RBLX);
+        assertEquals(QuoteFixtures.V3_POOL, book.routes().getFirst().poolId());
         java.util.List<String> reviewedPools = new java.util.ArrayList<>();
         boolean unreviewedQuoteSupported = false;
         for (QuoteRoutesService.Route route : book.routes()) {
             if (route.executionReviewed()) reviewedPools.add(route.poolId());
             if (route.quoteSupported() && !route.executionReviewed()) unreviewedQuoteSupported = true;
         }
-        assertEquals(java.util.List.of(V3Quoter.POOL, V4Quoter.POOL_ID), reviewedPools);
+        assertEquals(java.util.List.of(QuoteFixtures.V3_POOL, QuoteFixtures.V4_POOL), reviewedPools);
         assertTrue(unreviewedQuoteSupported);
         for (QuoteRoutesService.Route route : book.routes()) {
-            assertEquals(route.protocol().equals("v3") ? V3Quoter.QUOTER : V4Quoter.QUOTER, route.quoter());
+            assertEquals(route.protocol().equals("v3") ? UniswapProtocol.V3.quoterAddress() : UniswapProtocol.V4.quoterAddress(), route.quoter());
         }
         String hookedPool = "0x12d4c9006f5547c66a1fe8735f0d0a146f46e1b53f443cbef9813b8a6eaff9af";
         QuoteRoutesService.Route hooked = null;
@@ -103,14 +104,14 @@ class QuoteRoutesControllerTest {
         }
         if (hooked == null) throw new AssertionError("Expected hooked pool");
         assertEquals(8388608, hooked.feePips());
-        assertNotEquals(V4Quoter.HOOKS, hooked.hooks());
+        assertNotEquals(UniswapProtocol.V4.defaultHooks(), hooked.hooks());
         assertFalse(hooked.quoteSupported());
         assertFalse(hooked.executionReviewed());
         assertTrue(book.metadata().cutoffBlock() >= 132063868L);
         assertTrue(book.metadata().cutoffBlockHash().matches("0x[0-9a-f]{64}"));
         assertNotNull(java.time.OffsetDateTime.parse(book.metadata().cutoffTime()));
-        assertTrue(controller.routes(1, V3Quoter.RBLX).routes().isEmpty());
-        assertNull(controller.routes(1, V3Quoter.RBLX).metadata());
-        assertTrue(controller.routes(V3Quoter.CHAIN_ID, V3Quoter.USDG).routes().isEmpty());
+        assertTrue(controller.routes(1, QuoteFixtures.RBLX).routes().isEmpty());
+        assertNull(controller.routes(1, QuoteFixtures.RBLX).metadata());
+        assertTrue(controller.routes(QuoteFixtures.CHAIN_ID, QuoteFixtures.USDG).routes().isEmpty());
     }
 }

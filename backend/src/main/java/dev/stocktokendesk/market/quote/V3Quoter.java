@@ -28,15 +28,10 @@ public final class V3Quoter {
     private static final String GET_POOL_SELECTOR = "0x1698ee82";
     private static final String QUOTE_EXACT_INPUT_SINGLE_SELECTOR = "0xc6a5026a";
 
-    public static final String USDG = "0x5fc5360d0400a0fd4f2af552add042d716f1d168";
-    public static final String RBLX = "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8";
-    public static final String QUOTER = UniswapProtocol.V3.quoterAddress();
-    public static final String POOL = "0x2ef5945cd5664876b6481fdacfaa2942995a4da8";
-    public static final int CHAIN_ID = dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
     private static final String FACTORY = UniswapProtocol.V3.factoryAddress();
+    private static final String QUOTER = UniswapProtocol.V3.quoterAddress();
     private static final BigInteger LOWER_LIMIT = new BigInteger("4295128740");
     private static final BigInteger UPPER_LIMIT = new BigInteger("1461446703485210103287273052203988822378723970341");
-    static final int MAX_INPUT_BITS = AbiIntegerLimits.INT256_POSITIVE_BITS; // v3 core casts the exact input to int256.
     private final MarketRpc rpc;
 
     public record Observation(long blockNumber, String blockHash, BigInteger amountOut) {}
@@ -57,12 +52,8 @@ public final class V3Quoter {
         rpc = new MarketRpc(endpoint);
     }
 
-    public Observation quote(boolean buy, BigInteger amountIn) throws IOException {
-        return quote(VerifiedRoutes.REGISTRY.forPool(dev.stocktokendesk.RobinhoodChain.MAINNET_ID, UniswapProtocol.V3, POOL), buy, amountIn);
-    }
-
-    Observation quote(VerifiedRoute route, boolean buy, BigInteger amountIn) throws IOException {
-        if (amountIn == null || amountIn.signum() <= 0 || amountIn.bitLength() > MAX_INPUT_BITS) {
+    public Observation quote(VerifiedRoute route, boolean buy, BigInteger amountIn) throws IOException {
+        if (amountIn == null || amountIn.signum() <= 0 || amountIn.bitLength() > AbiIntegerLimits.INT256_POSITIVE_BITS) {
             throw new IllegalArgumentException("amountIn must be a positive int256");
         }
         QuoteBlock head = QuoteBlock.latest(rpc);
