@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
@@ -24,10 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 final class ExecutionPlans {
     private static final String RPC_GET_BLOCK_METHOD = MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER;
     private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;
-    private static final int ADDRESS_HEX_LENGTH = 40;
-    private static final String ZERO_ADDRESS = "0x" + "0".repeat(ADDRESS_HEX_LENGTH);
-    private static final java.util.regex.Pattern ADDRESS = java.util.regex.Pattern.compile(
-            "0x[0-9a-fA-F]{" + ADDRESS_HEX_LENGTH + "}");
+    private static final String ZERO_ADDRESS = "0x" + "0".repeat(EvmAddressFormat.ADDRESS_HEX_LENGTH);
 
     private ExecutionPlans() {}
 
@@ -62,7 +60,7 @@ final class ExecutionPlans {
     }
 
     private static void validate(Request r) {
-        if (r.protocol == null || r.account == null || !ADDRESS.matcher(r.account).matches()
+        if (r.protocol == null || r.account == null || !EvmAddressFormat.isAddress(r.account)
                 || r.account.equalsIgnoreCase(ZERO_ADDRESS) ||
                 r.pool == null || r.direction == null || r.amountInRaw == null) throw invalid();
     }

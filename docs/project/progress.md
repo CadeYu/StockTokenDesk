@@ -3094,3 +3094,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.72 · EVM 地址宽度单一来源（已完成，2026-12-29）
+
+将 20-byte EVM 地址的 40 位 hex 宽度收敛到 `EvmAddressFormat.ADDRESS_HEX_LENGTH`。ABI 地址 padding、执行账户校验和 v3 pool identity 复用同一宽度定义，避免地址长度在不同模块漂移；v4 pool id 仍保持 64 位规则。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```

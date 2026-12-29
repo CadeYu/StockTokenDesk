@@ -1,9 +1,10 @@
 package dev.stocktokendesk.market;
 
+import dev.stocktokendesk.chain.EvmAddressFormat;
 import java.util.regex.Pattern;
 
 public final class PoolIdentity {
-    private static final Pattern V3_POOL = Pattern.compile("0x[0-9a-f]{40}");
+    private static final Pattern V3_POOL = Pattern.compile("0x[0-9a-f]{" + EvmAddressFormat.ADDRESS_HEX_LENGTH + "}");
     private static final Pattern V4_POOL = Pattern.compile("0x[0-9a-f]{64}");
 
     private PoolIdentity() {
