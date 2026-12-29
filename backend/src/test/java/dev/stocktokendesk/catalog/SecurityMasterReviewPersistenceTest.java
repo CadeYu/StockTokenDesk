@@ -95,7 +95,7 @@ class SecurityMasterReviewPersistenceTest {
                 assertEquals(SecurityMasterReview.ReviewStatus.APPROVED, approved.reviewStatus());
                 assertEquals("ETF", approved.securityType());
                 assertEquals("0001100663", securityMasterMapper(target).find(4663, etfAddress()).cik());
-                assertEquals("VERIFIED", fundMapper.findIdentity(4663, etfAddress()).qualityStatus());
+                assertEquals(SecurityFundIdentity.QualityStatus.VERIFIED, fundMapper.findIdentity(4663, etfAddress()).qualityStatus());
 
                 SecurityMasterReview retired = service.review(4663, etfAddress(),
                         new SecurityMasterReviewService.ReviewRequest("RETIRED", "ETF", "0001100663",
@@ -103,7 +103,7 @@ class SecurityMasterReviewPersistenceTest {
                                 List.of("SEC_COMPANY_TICKERS_MF"), "reviewer@test", "Retired for re-review.", "SOXX"));
 
                 assertEquals(SecurityMasterReview.ReviewStatus.RETIRED, retired.reviewStatus());
-                assertEquals("REVIEW_REQUIRED", fundMapper.findIdentity(4663, etfAddress()).qualityStatus());
+                assertEquals(SecurityFundIdentity.QualityStatus.REVIEW_REQUIRED, fundMapper.findIdentity(4663, etfAddress()).qualityStatus());
             } finally {
                 ddl.execute("DROP DATABASE " + schema);
             }

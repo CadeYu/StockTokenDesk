@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Param;
 interface SecurityFundIdentityMapper {
     record Row(Integer chainId, String contractAddress, String ticker, String registrantCik,
                String seriesId, String classId, String sourceName, String sourceUrl,
-               Timestamp observedAt, String qualityStatus, String reason) {
+               Timestamp observedAt, SecurityFundIdentity.QualityStatus qualityStatus, String reason) {
     }
 
     void upsert(@Param("identity") SecurityFundIdentity identity);

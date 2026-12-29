@@ -73,7 +73,7 @@ class SecurityFundIdentitySyncPersistenceTest {
                 assertEquals("0000036405", row.registrantCik());
                 assertEquals("S000002848", row.seriesId());
                 assertEquals("C000007808", row.classId());
-                assertEquals("REVIEW_REQUIRED", row.qualityStatus());
+                assertEquals(SecurityFundIdentity.QualityStatus.REVIEW_REQUIRED, row.qualityStatus());
                 assertTrue(row.reason().contains("manual security review"));
             } finally {
                 ddl.execute("DROP DATABASE " + schema);
