@@ -5692,3 +5692,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 mvn -q -f backend/pom.xml -Dtest=ApiErrorsTest,CliDiagnosticsTest test
 git diff --check
 ```
+
+## F18.263 · 池同步生命周期日志文案集中化（已完成，2026-12-29）
+
+将池同步任务入队失败的日志模板纳入 `PoolSyncMessages`，协调器只负责记录上下文参数。日志内容和重试行为保持不变，池同步生命周期文案继续由一个模块维护。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+mvn -q -f backend/pom.xml -Dtest=PoolSyncCoordinatorTest,PoolSyncWorkerTest,PoolSyncJobTest test
+git diff --check
+```

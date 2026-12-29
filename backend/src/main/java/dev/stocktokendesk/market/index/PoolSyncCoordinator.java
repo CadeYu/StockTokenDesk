@@ -97,7 +97,7 @@ public final class PoolSyncCoordinator {
                         recentWindowStart, recentWindowEnd);
             }
         } catch (IOException | RuntimeException failure) {
-            LOGGER.warn("Pool activity sync enqueue failed for chain {} and token {}: {}", query.chainId(),
+            LOGGER.warn(PoolSyncMessages.ENQUEUE_FAILED, query.chainId(),
                     query.tokenAddress(), failure.getMessage());
             // The page already returned its current data. A later page refresh retries task creation.
         }

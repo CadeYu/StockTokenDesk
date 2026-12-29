@@ -6,6 +6,7 @@ final class PoolSyncMessages {
     static final String UNEXPECTED_CHECKPOINT_BLOCK = "unexpected checkpoint block";
     static final String LEASE_LOST = "Pool sync job lease was lost";
     static final String UNKNOWN_FAILURE = "unknown failure";
+    static final String ENQUEUE_FAILED = "Pool activity sync enqueue failed for chain {} and token {}: {}";
 
     private PoolSyncMessages() {
     }
