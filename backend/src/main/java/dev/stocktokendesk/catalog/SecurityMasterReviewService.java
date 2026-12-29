@@ -155,7 +155,7 @@ final class SecurityMasterReviewService {
                 SecurityMasterReview.ReviewStatus next = parseStatus(request.targetStatus());
                 if (!canTransition(previous, next)) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
-                            "Invalid security master review transition: " + previous + " -> " + next);
+                            SecurityMasterReviewMessages.invalidTransition(previous, next));
                 }
                 if (next == SecurityMasterReview.ReviewStatus.APPROVED) {
                     validateApprovedPublication(current, request, fundIdentity);
@@ -180,7 +180,7 @@ final class SecurityMasterReviewService {
             });
             return Objects.requireNonNull(result);
         } catch (DataAccessException failure) {
-            throw new SQLException("Security master review failed", failure);
+            throw new SQLException(SecurityMasterReviewMessages.REVIEW_FAILURE, failure);
         }
     }
 
@@ -253,7 +253,7 @@ final class SecurityMasterReviewService {
         try {
             return objectMapper.readValue(value, objectMapper.getTypeFactory().constructCollectionType(List.class, String.class));
         } catch (JsonProcessingException failure) {
-            throw new IllegalStateException("Invalid security review source set", failure);
+            throw new IllegalStateException(SecurityMasterReviewMessages.INVALID_SOURCE_SET, failure);
         }
     }
 
@@ -274,7 +274,7 @@ final class SecurityMasterReviewService {
             }
             return objectMapper.writeValueAsString(values);
         } catch (JsonProcessingException failure) {
-            throw new IllegalArgumentException("Security review source set cannot be serialized", failure);
+            throw new IllegalArgumentException(SecurityMasterReviewMessages.SOURCE_SET_SERIALIZATION_FAILED, failure);
         }
     }
 
@@ -288,7 +288,7 @@ final class SecurityMasterReviewService {
 
     private static String normalizeAddress(String address) {
         if (!CatalogIdentity.isTokenAddress(address)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid contract address");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, SecurityMasterReviewMessages.INVALID_CONTRACT_ADDRESS);
         }
         return address.toLowerCase(Locale.ROOT);
     }
@@ -301,23 +301,23 @@ final class SecurityMasterReviewService {
         }
         if (fundIdentity == null || !ETF_SOURCE.equals(fundIdentity.sourceName())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "ETF approval requires SEC mutual fund identity evidence");
+                    SecurityMasterReviewMessages.ETF_IDENTITY_REQUIRED);
         }
         if (request.displayName() == null || request.displayName().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "ETF approval requires a display name");
+                    SecurityMasterReviewMessages.ETF_DISPLAY_NAME_REQUIRED);
         }
         if (!fundIdentity.registrantCik().equals(request.cik())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "ETF approval CIK must match the SEC mutual fund registrant CIK");
+                    SecurityMasterReviewMessages.ETF_CIK_MISMATCH);
         }
         if (!containsSource(request.sourceSet(), ETF_SOURCE)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "ETF approval requires SEC mutual fund evidence in sourceSet");
+                    SecurityMasterReviewMessages.ETF_SOURCE_REQUIRED);
         }
         if (fundIdentity.qualityStatus() == SecurityFundIdentity.QualityStatus.UNAVAILABLE) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "ETF approval cannot use unavailable fund identity evidence");
+                    SecurityMasterReviewMessages.ETF_IDENTITY_UNAVAILABLE);
         }
     }
 
@@ -326,13 +326,13 @@ final class SecurityMasterReviewService {
                                          SecurityFundIdentity.QualityStatus qualityStatus) {
         if (fundIdentity == null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "ETF review requires a persisted fund identity");
+                    SecurityMasterReviewMessages.ETF_IDENTITY_REQUIRED_FOR_REVIEW);
         }
         int updated = fundIdentityMapper.setQualityStatus(current.chainId(), current.contractAddress(),
                 qualityStatus.name());
         if (updated == NO_ROWS_UPDATED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "ETF fund identity could not be updated");
+                    SecurityMasterReviewMessages.ETF_IDENTITY_UPDATE_FAILED);
         }
     }
 
@@ -359,22 +359,22 @@ final class SecurityMasterReviewService {
     private static void validate(ReviewRequest request) {
         if (request == null || request.targetStatus() == null || request.reviewer() == null || request.reviewer().isBlank()
                 || request.reason() == null || request.reason().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Target status, reviewer, and reason are required");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, SecurityMasterReviewMessages.REVIEW_REQUEST_REQUIRED);
         }
         if (request.securityType() != null && !SecurityType.isSupported(request.securityType())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown security type");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, SecurityMasterReviewMessages.UNKNOWN_SECURITY_TYPE);
         }
         SecurityMasterReview.ReviewStatus target;
         try {
             target = parseStatus(request.targetStatus());
         } catch (IllegalStateException failure) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown security review status");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, SecurityMasterReviewMessages.UNKNOWN_REVIEW_STATUS);
         }
         if (target == SecurityMasterReview.ReviewStatus.APPROVED) {
             if (!SecIdentifierFormat.isCik(request.cik()) || request.legalName() == null
                     || request.legalName().isBlank() || request.sourceSet() == null || request.sourceSet().isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Approved publication requires a ten-digit CIK, legal name, and source set");
+                        SecurityMasterReviewMessages.APPROVED_PUBLICATION_REQUIREMENTS);
             }
         }
     }

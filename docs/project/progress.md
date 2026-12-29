@@ -5728,3 +5728,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD='...' mvn -q -f backend/pom.xml -Dtest=AssetPresentationReviewServiceTest,AssetPresentationReviewPersistenceTest test
 git diff --check
 ```
+
+## F18.266 · 安全主数据审核文案集中化（已完成，2026-12-29）
+
+新增 `SecurityMasterReviewMessages`，集中维护安全主数据审核、ETF 身份证据校验、发布前置条件和审核状态转换文案。审核状态机、ETF 证据约束、数据库事务和发布逻辑保持不变；SEC 同步模块未改动。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD='...' mvn -q -f backend/pom.xml -Dtest=SecurityMasterReviewPersistenceTest test
+git diff --check
+```
