@@ -6139,3 +6139,16 @@ v3/v4 Quoter 的 Factory 映射、PoolManager、ABI tuple、零输出、部分�
 ## F18.316 · 集中池活动适配结果校验语义（2026-12-30）
 
 `PoolActivityAdapter` 的窗口、swap、池身份和覆盖结果校验失败统一复用 `PoolActivityValidationMessages.INVALID_RESULT`，聚合结果与 coverage 计算行为保持不变。
+
+
+## F18.317 · 集中资产覆盖摘要校验语义（2026-12-29）
+
+新增 `AssetCoverageMessages`，将 `AssetCoverageSummary` 的负数计数和超过总资产数校验文案集中到目录模块边界。摘要仍只负责校验计数关系，没有引入额外服务或改变覆盖统计结果。
+
+由于工作区已有的资产首页测试当前与 `SecurityFundIdentity.QualityStatus` 强类型构造器不一致，本切片使用生产代码编译和静态检查验证；未修改该用户已有测试。
+
+```sh
+bash scripts/verify/no-java-streams.sh
+mvn -f backend/pom.xml -Dmaven.test.skip=true package
+git diff --check
+```
