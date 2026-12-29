@@ -41,7 +41,7 @@ final class PoolActivityAdapter {
             // Keep those observations visible and let the coverage/status fields explain the limitation.
             MutablePool pool = pools.computeIfAbsent(poolId, ignored -> new MutablePool(bucketCount));
             pool.volumeRaw.set(bucket, pool.volumeRaw.get(bucket).add(new BigInteger(swap.settlementAmountRaw())));
-            pool.swapCount.set(bucket, pool.swapCount.get(bucket) + 1);
+            pool.swapCount.set(bucket, pool.swapCount.get(bucket) + PoolActivityFormats.SWAP_COUNT_INCREMENT);
         }
 
         List<PoolActivitySnapshot.Pool> resultPools = new ArrayList<>();
@@ -69,7 +69,7 @@ final class PoolActivityAdapter {
     private static List<Boolean> coverage(PoolActivityQuery query, Instant coverageEnd, int bucketCount) {
         List<Boolean> result = new ArrayList<>(bucketCount);
         for (int index = 0; index < bucketCount; index++) {
-            Instant bucketEnd = query.startTime().plusSeconds((long) (index + 1) * query.bucketSeconds());
+            Instant bucketEnd = query.startTime().plusSeconds((long) (index + PoolActivityFormats.NEXT_BUCKET_OFFSET) * query.bucketSeconds());
             result.add(!bucketEnd.isAfter(coverageEnd));
         }
         return List.copyOf(result);

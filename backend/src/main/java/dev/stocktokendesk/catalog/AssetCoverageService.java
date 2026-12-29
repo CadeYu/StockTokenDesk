@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 final class AssetCoverageService {
+    private static final long EMPTY_COUNT = 0L;
     private final AssetCoverageMapper mapper;
 
     AssetCoverageService(AssetCoverageMapper mapper) {
@@ -25,6 +26,6 @@ final class AssetCoverageService {
     }
 
     private static long countOrZero(Long count) {
-        return count == null ? 0L : count;
+        return count == null ? EMPTY_COUNT : count;
     }
 }

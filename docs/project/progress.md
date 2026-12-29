@@ -5001,3 +5001,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.201 · 覆盖统计和活动桶缺省规则命名化（已完成，2026-12-29）
+
+将 `AssetCoverageService` 的空计数以及 `PoolActivityAdapter` 的 Swap 计数递进、下一个桶偏移提取为命名常量。覆盖统计和活动桶聚合不再直接使用匿名 `0`、`1` 表达业务默认值，普通循环下标仍保持原样。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
