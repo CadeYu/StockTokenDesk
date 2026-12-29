@@ -38,6 +38,23 @@ final class MainnetExecutionService {
     record Wallet(Integer chainId, String account) {}
     private record Active(String account, long deadline, long height, String hash) {}
 
+    private enum ConflictReason {
+        UNKNOWN_PLAN("unknown_plan"),
+        WRONG_CHAIN("wrong_chain"),
+        ACCOUNT_MISMATCH("account_mismatch"),
+        EXPIRED("expired"),
+        ANCHOR_CHANGED("anchor_changed"),
+        BLOCK_LAG("block_lag"),
+        HEAD_CHANGED("head_changed"),
+        HEAD_TIME("head_time");
+
+        private final String code;
+
+        ConflictReason(String code) {
+            this.code = code;
+        }
+    }
+
     private final V3QuoteService v3;
     private final V4QuoteService v4;
     private final Policy policy;
@@ -73,14 +90,14 @@ final class MainnetExecutionService {
         configured();
         Active anchor;
         synchronized (active) { anchor = active.get(planId); }
-        if (anchor == null) throw conflict("unknown_plan");
-        if (!Integer.valueOf(MAINNET_ID).equals(wallet.chainId())) throw conflict("wrong_chain");
-        if (!anchor.account().equalsIgnoreCase(wallet.account())) throw conflict("account_mismatch");
+        if (anchor == null) throw conflict(ConflictReason.UNKNOWN_PLAN);
+        if (!Integer.valueOf(MAINNET_ID).equals(wallet.chainId())) throw conflict(ConflictReason.WRONG_CHAIN);
+        if (!anchor.account().equalsIgnoreCase(wallet.account())) throw conflict(ConflictReason.ACCOUNT_MISMATCH);
         check(anchor);
     }
 
     private void check(Active anchor) {
-        if (clock.instant().getEpochSecond() >= anchor.deadline()) throw conflict("expired");
+        if (clock.instant().getEpochSecond() >= anchor.deadline()) throw conflict(ConflictReason.EXPIRED);
         try {
             eligibility.require(anchor.account(), anchor.deadline());
         } catch (IOException failure) {
@@ -96,7 +113,7 @@ final class MainnetExecutionService {
             JsonNode block = block(HEX_PREFIX + Long.toHexString(anchor.height()));
             if (!anchor.hash().equalsIgnoreCase(MarketRpc.hash(block, BLOCK_HASH_FIELD))
                     || anchor.height() != MarketRpc.quantity(block, BLOCK_NUMBER_FIELD, BLOCK_NUMBER_MAX_BITS)) {
-                throw conflict("anchor_changed");
+                throw conflict(ConflictReason.ANCHOR_CHANGED);
             }
         } catch (IOException failure) {
             throw unavailable("execution.anchor." + MarketRpc.reason(failure), failure);
@@ -107,10 +124,10 @@ final class MainnetExecutionService {
             long timestamp = MarketRpc.quantity(head, BLOCK_TIMESTAMP_FIELD, BLOCK_NUMBER_MAX_BITS);
             long now = clock.instant().getEpochSecond();
             long quoteTime = anchor.deadline() - policy.ttlSeconds();
-            if (height < anchor.height() || height - anchor.height() > policy.maxBlockLag()) throw conflict("block_lag");
-            if (height == anchor.height() && !anchor.hash().equalsIgnoreCase(MarketRpc.hash(head, "hash"))) throw conflict("head_changed");
-            if (timestamp < quoteTime || timestamp > now || now - timestamp >= policy.ttlSeconds()) throw conflict("head_time");
-            if (now >= anchor.deadline()) throw conflict("expired");
+            if (height < anchor.height() || height - anchor.height() > policy.maxBlockLag()) throw conflict(ConflictReason.BLOCK_LAG);
+            if (height == anchor.height() && !anchor.hash().equalsIgnoreCase(MarketRpc.hash(head, "hash"))) throw conflict(ConflictReason.HEAD_CHANGED);
+            if (timestamp < quoteTime || timestamp > now || now - timestamp >= policy.ttlSeconds()) throw conflict(ConflictReason.HEAD_TIME);
+            if (now >= anchor.deadline()) throw conflict(ConflictReason.EXPIRED);
         } catch (IOException failure) {
             throw unavailable("execution.head." + MarketRpc.reason(failure), failure);
         }
@@ -127,8 +144,8 @@ final class MainnetExecutionService {
     private void configured() {
         if (!available()) throw unavailable("execution.policy.not_configured", null);
     }
-    private static ApiFailure conflict(String reason) {
-        return new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.MAINNET_PLAN_CONFLICT.value(), "Request a new mainnet plan", "execution.recheck." + reason, null);
+    private static ApiFailure conflict(ConflictReason reason) {
+        return new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.MAINNET_PLAN_CONFLICT.value(), "Request a new mainnet plan", "execution.recheck." + reason.code, null);
     }
     private static ApiFailure unavailable(String diagnostic, IOException cause) {
         return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.EXECUTION_UNAVAILABLE.value(), "Mainnet execution checks unavailable", diagnostic, cause);

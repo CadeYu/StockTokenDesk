@@ -2740,3 +2740,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=PoolSyncCoordinatorTest,RpcPoolLogProviderTest,ProviderHttpTest test
 ```
+
+## F18.42 · 主网执行冲突状态类型化（已完成，2026-12-29）
+
+将主网执行重审中的 `unknown_plan`、`wrong_chain`、`account_mismatch`、`expired`、`anchor_changed`、`block_lag`、`head_changed` 和 `head_time` 收敛到 `MainnetExecutionService.ConflictReason`。外部 diagnostic 字符串保持不变，调用方不需要迁移。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=MainnetExecutionControllerTest test
+```
