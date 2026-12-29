@@ -5258,3 +5258,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.226 · 活动窗口 Duration 行为测试补充（已完成，2026-12-29）
+
+为 `PoolActivityWindow.matches(Duration)` 增加行为测试，覆盖精确的 24 小时、非完整 24 小时和 7 天窗口。测试验证窗口匹配依赖领域 Duration，而不是近似小时数。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

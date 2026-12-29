@@ -1,7 +1,11 @@
 package dev.stocktokendesk.market.activity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.time.Duration;
 
 import org.junit.jupiter.api.Test;
 
@@ -16,5 +20,12 @@ class PoolActivityWindowTest {
         assertEquals(PoolActivityWindow.DAY, PoolActivityWindow.parse(PoolActivityDefaults.DEFAULT_WINDOW_LABEL));
         assertEquals(PoolActivityWindow.WEEK, PoolActivityWindow.parse("7d"));
         assertThrows(IllegalArgumentException.class, () -> PoolActivityWindow.parse("30d"));
+    }
+
+    @Test
+    void matchesOnlyTheExactDomainDuration() {
+        assertTrue(PoolActivityWindow.DAY.matches(Duration.ofDays(1)));
+        assertFalse(PoolActivityWindow.DAY.matches(Duration.ofHours(23)));
+        assertTrue(PoolActivityWindow.WEEK.matches(Duration.ofDays(7)));
     }
 }
