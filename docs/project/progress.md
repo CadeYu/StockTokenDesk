@@ -4183,3 +4183,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolSwapLogDecoderTest,RpcPoolLogProviderTest test
 ```
+
+## F18.143 · Quoter ABI word 读取统一（已完成，2026-12-29）
+
+`AbiHexFormat` 新增 `wordAt`，统一读取无 `0x` 前缀 ABI payload 中的固定宽度 word。v3 和 v4 Quoter 都先完成各自的响应校验，再复用同一读取规则；删除两份重复的 `abiWord` 实现，保持报价结果和错误行为不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=AbiHexFormatTest,V3QuoterTest,V4QuoterTest test
+```

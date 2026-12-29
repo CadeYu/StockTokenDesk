@@ -24,4 +24,9 @@ public final class AbiHexFormat {
     public static String word(BigInteger value) {
         return ("%0" + WORD_HEX_LENGTH + "x").formatted(value);
     }
+
+    public static String wordAt(String words, int index) {
+        int start = index * WORD_HEX_LENGTH;
+        return words.substring(start, start + WORD_HEX_LENGTH);
+    }
 }

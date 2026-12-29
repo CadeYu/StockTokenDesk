@@ -85,10 +85,10 @@ public final class V3Quoter {
         } catch (MarketRpc.ExecutionReverted e) {
             throw new QuoteUnavailable("QuoterV2 execution reverted", "execution_reverted", e);
         }
-        BigInteger amountOut = new BigInteger(abiWord(result, AMOUNT_OUT_WORD_INDEX), AbiHexFormat.HEX_RADIX);
-        BigInteger priceAfter = new BigInteger(abiWord(result, PRICE_AFTER_WORD_INDEX), AbiHexFormat.HEX_RADIX);
+        BigInteger amountOut = new BigInteger(AbiHexFormat.wordAt(result, AMOUNT_OUT_WORD_INDEX), AbiHexFormat.HEX_RADIX);
+        BigInteger priceAfter = new BigInteger(AbiHexFormat.wordAt(result, PRICE_AFTER_WORD_INDEX), AbiHexFormat.HEX_RADIX);
         require(priceAfter.compareTo(LOWER_LIMIT) >= 0 && priceAfter.compareTo(UPPER_LIMIT) <= 0
-                && new BigInteger(abiWord(result, INITIALIZED_TICKS_CROSSED_WORD_INDEX), AbiHexFormat.HEX_RADIX).bitLength()
+                && new BigInteger(AbiHexFormat.wordAt(result, INITIALIZED_TICKS_CROSSED_WORD_INDEX), AbiHexFormat.HEX_RADIX).bitLength()
                         <= INITIALIZED_TICKS_CROSSED_BITS,
                 "invalid QuoterV2 tuple");
         // The pool loop can exit with unspent input at its directional price limit.
@@ -103,11 +103,6 @@ public final class V3Quoter {
         String result = rpc.call(MarketRpcMethods.ETH_CALL, JSON.createArrayNode().add(transaction).add(block)).asText();
         require(MarketRpcFormats.isHexValue(result, AbiHexFormat.HEX_PREFIX_LENGTH + AbiHexFormat.WORD_HEX_LENGTH * words), "invalid ABI response");
         return result.substring(AbiHexFormat.HEX_PREFIX_LENGTH);
-    }
-
-    private static String abiWord(String response, int index) {
-        int start = index * AbiHexFormat.WORD_HEX_LENGTH;
-        return response.substring(start, start + AbiHexFormat.WORD_HEX_LENGTH);
     }
 
 }

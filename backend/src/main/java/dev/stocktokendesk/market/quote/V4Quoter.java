@@ -87,7 +87,9 @@ public final class V4Quoter {
         }
         require(MarketRpcFormats.isHexValue(result, AbiHexFormat.HEX_PREFIX_LENGTH + AbiHexFormat.WORD_HEX_LENGTH * QUOTE_RESPONSE_WORDS),
                 "invalid v4 quote tuple");
-        BigInteger amountOut = new BigInteger(abiWord(result, AMOUNT_OUT_WORD_INDEX), AbiHexFormat.HEX_RADIX);
+        String words = result.substring(AbiHexFormat.HEX_PREFIX_LENGTH);
+        BigInteger amountOut = new BigInteger(AbiHexFormat.wordAt(words, AMOUNT_OUT_WORD_INDEX),
+                AbiHexFormat.HEX_RADIX);
         require(amountOut.signum() > 0, "zero v4 quote output");
         return new Observation(head.number(), head.hash(), amountOut);
     }
@@ -95,11 +97,6 @@ public final class V4Quoter {
     private String call(String data, JsonNode block) throws IOException {
         ObjectNode tx = JSON.createObjectNode().put(MarketRpcFields.TRANSACTION_TO, QUOTER).put(MarketRpcFields.DATA, data);
         return rpc.call(MarketRpcMethods.ETH_CALL, JSON.createArrayNode().add(tx).add(block)).textValue();
-    }
-
-    private static String abiWord(String response, int index) {
-        int start = AbiHexFormat.HEX_PREFIX_LENGTH + index * AbiHexFormat.WORD_HEX_LENGTH;
-        return response.substring(start, start + AbiHexFormat.WORD_HEX_LENGTH);
     }
 
 }
