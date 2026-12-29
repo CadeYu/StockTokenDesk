@@ -63,7 +63,7 @@ final class SecurityMasterReviewService {
         try {
             SecurityMasterReviewMapper.QueueRow row = reviewMapper.find(chainId, normalizedAddress);
             if (row == null) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Security master candidate not found");
+                throw CatalogReviewFailures.securityMasterCandidateNotFound();
             }
             return toReview(row);
         } catch (DataAccessException failure) {
@@ -148,7 +148,7 @@ final class SecurityMasterReviewService {
             SecurityMasterReview result = transactions.execute(status -> {
                 SecurityMasterReviewMapper.QueueRow current = reviewMapper.find(chainId, normalizedAddress);
                 if (current == null) {
-                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Security master candidate not found");
+                    throw CatalogReviewFailures.securityMasterCandidateNotFound();
                 }
                 SecurityFundIdentityMapper.Row fundIdentity = fundIdentityMapper.findIdentity(chainId, normalizedAddress);
                 SecurityMasterReview.ReviewStatus previous = current.reviewStatus();

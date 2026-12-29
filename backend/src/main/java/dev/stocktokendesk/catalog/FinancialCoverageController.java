@@ -21,7 +21,7 @@ final class FinancialCoverageController {
     FinancialCoverageReport report(@RequestHeader(name = CatalogHttpHeaders.ASSET_REVIEW_TOKEN, required = false) String token)
             throws SQLException {
         if (!service.isAuthorized(token)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Asset review authorization required");
+            throw CatalogReviewFailures.authorizationRequired();
         }
         return service.latest();
     }

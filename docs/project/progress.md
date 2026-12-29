@@ -5419,3 +5419,15 @@ CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' 
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.240 · 运营审核错误语义集中化（已完成，2026-12-29）
+
+新增 `CatalogReviewFailures`，统一资产展示审核、财务覆盖审核和证券主数据审核中的授权失败与候选缺失错误。审核入口仍返回相同的 HTTP 状态和文案，但审核领域错误不再由多个 Controller/Service 分别构造。
+
+验证命令：
+
+```sh
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD="$(cat ~/.mysql-root-3306.password)" mvn -q -f backend/pom.xml -Dtest=SecurityMasterReviewPersistenceTest,AssetPresentationReviewPersistenceTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

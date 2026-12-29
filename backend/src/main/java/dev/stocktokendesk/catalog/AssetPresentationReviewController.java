@@ -53,7 +53,7 @@ final class AssetPresentationReviewController {
 
     private void requireToken(String token) {
         if (!service.isAuthorized(token)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Asset review authorization required");
+            throw CatalogReviewFailures.authorizationRequired();
         }
     }
 
