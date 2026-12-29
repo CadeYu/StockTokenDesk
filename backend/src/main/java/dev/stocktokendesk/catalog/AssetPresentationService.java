@@ -3,8 +3,6 @@ package dev.stocktokendesk.catalog;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
@@ -74,12 +72,7 @@ final class AssetPresentationService {
 
     private static AssetPresentation.AssetTheme fallbackTheme(CatalogSearch.Candidate token) {
         String identity = token.chainId() + ":" + token.normalizedAddress();
-        byte[] digest;
-        try {
-            digest = MessageDigest.getInstance(CatalogHashAlgorithms.SHA_256).digest(identity.getBytes(StandardCharsets.UTF_8));
-        } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException(CatalogHashAlgorithms.SHA_256_UNAVAILABLE, exception);
-        }
+        byte[] digest = CatalogHashes.sha256().digest(identity.getBytes(StandardCharsets.UTF_8));
         int index = Byte.toUnsignedInt(digest[0]) % FALLBACK_THEMES.size();
         return FALLBACK_THEMES.get(index);
     }

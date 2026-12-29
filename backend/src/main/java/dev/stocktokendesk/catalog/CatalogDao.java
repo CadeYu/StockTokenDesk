@@ -25,8 +25,8 @@ final class CatalogDao {
         transactions = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
     }
 
-    long publish(RhjSnapshot snapshot, byte[] fingerprint) throws SQLException {
-        CatalogMapper.Header header = new CatalogMapper.Header(snapshot.observedDate(), fingerprint);
+    long publish(RhjSnapshot snapshot) throws SQLException {
+        CatalogMapper.Header header = new CatalogMapper.Header(snapshot.observedDate(), CatalogHashes.fingerprint(snapshot));
         return database(() -> transactions.execute(status -> {
             try {
                 mapper.insert(header);

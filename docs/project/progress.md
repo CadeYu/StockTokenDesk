@@ -5886,3 +5886,14 @@ git diff --check
 mvn -f backend/pom.xml clean test
 git diff --check
 ```
+
+## F18.280 · 目录快照指纹与发布一致性（已完成，2026-12-29）
+
+`CatalogDao.publish` 只接收快照，在事务开始前从同一份快照生成指纹，调用方不再分别传入两者。`CatalogHashes` 替代仅保存名称的 `CatalogHashAlgorithms`，封装快照排序和字段编码。目录发布与兜底主题各自获取新的摘要实例，不共享可变状态。摘要算法不可用时统一抛出带原始原因的 `IllegalStateException`，不再由发布路径抛出 `AssertionError`。
+
+`CatalogHashesTest` 用固定指纹验证跨链排序、输入顺序和 UTF-8 字节长度；`AssetPresentationFallbackTest` 固定既有地址的主题选择。无需迁移历史数据。
+
+```sh
+mvn -f backend/pom.xml clean test
+git diff --check
+```

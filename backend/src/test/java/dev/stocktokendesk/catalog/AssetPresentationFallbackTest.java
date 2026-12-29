@@ -16,6 +16,7 @@ class AssetPresentationFallbackTest {
         AssetPresentation first = AssetPresentationService.fallback(token);
         AssetPresentation second = AssetPresentationService.fallback(sameIdentityWithDifferentAddressCase);
 
+        assertEquals("generic-teal", first.theme().id());
         assertEquals(first.theme(), second.theme());
         assertEquals("GENERIC_MARKET", first.motif());
         assertNull(first.logoSrc());

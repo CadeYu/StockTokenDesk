@@ -1,9 +1,5 @@
 package dev.stocktokendesk.catalog;
 
-import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +15,7 @@ public final class CatalogService {
     }
 
     long publish(RhjSnapshot snapshot) throws SQLException {
-        return dao.publish(snapshot, fingerprint(snapshot));
+        return dao.publish(snapshot);
     }
 
     Optional<RhjSnapshot> latest() throws SQLException {
@@ -54,34 +50,5 @@ public final class CatalogService {
                     row.ticker(), row.tokenName(), CatalogSearch.MappingStatus.parse(row.mappingStatus())));
         }
         return new CatalogSearch.Result(first.observedDate(), CatalogSearch.Status.FOUND, candidates);
-    }
-
-    private static byte[] fingerprint(RhjSnapshot snapshot) {
-        MessageDigest digest;
-        try {
-            digest = MessageDigest.getInstance(CatalogHashAlgorithms.SHA_256);
-        } catch (NoSuchAlgorithmException impossible) {
-            throw new AssertionError(impossible);
-        }
-        append(digest, snapshot.observedDate().toString());
-        List<RhjSnapshot.Token> tokens = new ArrayList<>(snapshot.tokens());
-        tokens.sort((left, right) -> {
-            int chainComparison = Integer.compare(left.chainId(), right.chainId());
-            return chainComparison != 0 ? chainComparison : left.contractAddress().compareTo(right.contractAddress());
-        });
-        for (RhjSnapshot.Token token : tokens) {
-                    append(digest, Integer.toString(token.chainId()));
-                    append(digest, token.contractAddress());
-                    append(digest, token.rhjUid());
-                    append(digest, token.ticker());
-                    append(digest, token.tokenName());
-        }
-        return digest.digest();
-    }
-
-    private static void append(MessageDigest digest, String value) {
-        byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
-        digest.update(ByteBuffer.allocate(Integer.BYTES).putInt(bytes.length).array());
-        digest.update(bytes);
     }
 }
