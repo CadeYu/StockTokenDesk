@@ -4957,3 +4957,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.197 · Catalog CLI 参数契约常量化（已完成，2026-12-29）
+
+将 `CatalogCli` 命令分派中的裸参数数量 `1`、`2`、`5` 提取为 `COMMAND_ONLY_ARGUMENT_COUNT`、`COMMAND_WITH_FILE_ARGUMENT_COUNT`、`PRESENTATION_REVIEW_ARGUMENT_COUNT`。CLI 参数契约现在有明确名称，命令行为和 usage 文案保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
