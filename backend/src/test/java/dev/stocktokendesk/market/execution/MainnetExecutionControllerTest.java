@@ -85,7 +85,7 @@ class MainnetExecutionControllerTest {
         Clock clock = ((InstantSource) () -> Instant.ofEpochSecond(now.get())).withZone(ZoneOffset.UTC);
         api = new MainnetExecutionController(new MainnetExecutionService(new dev.stocktokendesk.market.quote.QuoteServiceRegistry(
                 new V3QuoteService(new V3Quoter(uri)), new V4QuoteService(new V4Quoter(uri))),
-                new MainnetExecutionService.Policy(TTL, 2), new MarketRpc(uri), (account, deadline) -> {
+                new QuoteExecutionPolicy(TTL, 2), new MarketRpc(uri), (account, deadline) -> {
                     checks.incrementAndGet();
                     RemoteAccountEligibility.validate(decision, account, deadline);
                 }, clock));

@@ -4370,3 +4370,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolActivityAdapterTest,PoolActivitySnapshotTest,PoolActivityServiceRecentCoverageTest,PoolActivityWindowTest test
 ```
+
+## F18.155 · 报价执行策略统一（已完成，2026-12-29）
+
+新增 `QuoteExecutionPolicy` 作为主网和本地 Fork 共用的报价执行策略值对象，统一校验 TTL 与最大区块差。`MainnetExecutionService` 和 `ForkExecutionService` 不再各自重复保存和校验同一组策略字段，配置层也复用统一构造路径。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=MainnetExecutionControllerTest,VerifiedRoutesTest,QuoteRoutesControllerTest test
+```

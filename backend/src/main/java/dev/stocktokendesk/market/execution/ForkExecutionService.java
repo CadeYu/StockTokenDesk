@@ -10,18 +10,15 @@ final class ForkExecutionService {
     static final int SIGNING_CHAIN = AnvilChain.LOCAL_ID;
     private final QuoteServiceRegistry quotes;
     private final MarketRpc rpc;
-    private final int ttlSeconds;
-    private final int maxBlockLag;
+    private final QuoteExecutionPolicy policy;
 
-    ForkExecutionService(QuoteServiceRegistry quotes, MarketRpc rpc, int ttlSeconds, int maxBlockLag) {
-        if (ttlSeconds <= 0 || maxBlockLag < 0) throw new IllegalArgumentException("Invalid fork quote policy");
+    ForkExecutionService(QuoteServiceRegistry quotes, MarketRpc rpc, QuoteExecutionPolicy policy) {
         this.quotes = quotes;
         this.rpc = rpc;
-        this.ttlSeconds = ttlSeconds;
-        this.maxBlockLag = maxBlockLag;
+        this.policy = policy;
     }
 
     ExecutionPlans.Plan plan(ExecutionPlans.Request request) throws IOException {
-        return ExecutionPlans.build(request, quotes, rpc, SIGNING_CHAIN, ttlSeconds, maxBlockLag);
+        return ExecutionPlans.build(request, quotes, rpc, SIGNING_CHAIN, policy.ttlSeconds(), policy.maxBlockLag());
     }
 }

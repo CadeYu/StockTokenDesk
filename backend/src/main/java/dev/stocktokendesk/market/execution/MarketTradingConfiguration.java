@@ -65,8 +65,7 @@ public class MarketTradingConfiguration {
     @Bean
     @Profile(FORK_PROFILE)
     ForkExecutionService forkExecutionService(QuoteServiceRegistry quotes, Environment env, MarketRpc rpc) {
-        return new ForkExecutionService(quotes, rpc, env.getRequiredProperty(FORK_QUOTE_TTL_SECONDS, Integer.class),
-                env.getRequiredProperty(FORK_QUOTE_MAX_BLOCK_LAG, Integer.class));
+        return new ForkExecutionService(quotes, rpc, requiredPolicy(env, FORK_QUOTE_TTL_SECONDS, FORK_QUOTE_MAX_BLOCK_LAG));
     }
 
     @Bean
@@ -74,13 +73,18 @@ public class MarketTradingConfiguration {
         return env.matchesProfiles(FORK_PROFILE) ? forkRpc(env, builder) : mainnetRpc(env, builder);
     }
 
-    private static MainnetExecutionService.Policy policy(Environment env) {
+    private static QuoteExecutionPolicy policy(Environment env) {
         try {
-            return new MainnetExecutionService.Policy(Integer.parseInt(env.getProperty(MAINNET_QUOTE_TTL_SECONDS)),
+            return new QuoteExecutionPolicy(Integer.parseInt(env.getProperty(MAINNET_QUOTE_TTL_SECONDS)),
                     Integer.parseInt(env.getProperty(MAINNET_QUOTE_MAX_BLOCK_LAG)));
         } catch (IllegalArgumentException invalid) {
             return null;
         }
+    }
+
+    private static QuoteExecutionPolicy requiredPolicy(Environment env, String ttlProperty, String lagProperty) {
+        return new QuoteExecutionPolicy(env.getRequiredProperty(ttlProperty, Integer.class),
+                env.getRequiredProperty(lagProperty, Integer.class));
     }
 
     private static MarketRpc mainnetRpc(Environment env, WebClient.Builder builder) {

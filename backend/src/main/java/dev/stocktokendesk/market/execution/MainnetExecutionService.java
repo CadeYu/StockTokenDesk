@@ -25,11 +25,6 @@ final class MainnetExecutionService {
     private static final String RPC_GET_BLOCK_METHOD = MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER;
     private static final int MAX_ACTIVE_PLANS = 8192;
 
-    record Policy(int ttlSeconds, int maxBlockLag) {
-        Policy {
-            if (ttlSeconds <= 0 || maxBlockLag < 0) throw new IllegalArgumentException("Invalid production quote policy");
-        }
-    }
     record Issued(String planId, @JsonUnwrapped ExecutionPlans.Plan plan) {}
     record Wallet(Integer chainId, String account) {}
     private record Active(String account, long deadline, long height, String hash) {}
@@ -66,13 +61,13 @@ final class MainnetExecutionService {
     }
 
     private final QuoteServiceRegistry quotes;
-    private final Policy policy;
+    private final QuoteExecutionPolicy policy;
     private final MarketRpc rpc;
     private final AccountEligibility eligibility;
     private final Clock clock;
     private final LinkedHashMap<String, Active> active = new LinkedHashMap<>();
 
-    MainnetExecutionService(QuoteServiceRegistry quotes, Policy policy, MarketRpc rpc,
+    MainnetExecutionService(QuoteServiceRegistry quotes, QuoteExecutionPolicy policy, MarketRpc rpc,
             AccountEligibility eligibility, Clock clock) {
         this.quotes = quotes;
         this.policy = policy;
