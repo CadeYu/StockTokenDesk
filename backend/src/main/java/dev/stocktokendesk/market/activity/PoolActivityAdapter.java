@@ -77,7 +77,7 @@ final class PoolActivityAdapter {
 
     private static int bucketCount(PoolActivityQuery query) {
         long seconds = Duration.between(query.startTime(), query.endTime()).getSeconds();
-        if (seconds <= 0 || seconds % query.bucketSeconds() != 0 || seconds / query.bucketSeconds() > PoolActivityDefaults.MAX_BUCKET_COUNT) {
+        if (seconds < PoolActivityDefaults.MIN_WINDOW_SECONDS || seconds % query.bucketSeconds() != 0 || seconds / query.bucketSeconds() > PoolActivityDefaults.MAX_BUCKET_COUNT) {
             throw invalidResult();
         }
         return Math.toIntExact(seconds / query.bucketSeconds());

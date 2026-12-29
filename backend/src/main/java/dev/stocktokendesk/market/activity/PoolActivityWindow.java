@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
  */
 public enum PoolActivityWindow {
     DAY(PoolActivityDefaults.DEFAULT_WINDOW_LABEL, Duration.ofDays(1)),
-    WEEK("7d", Duration.ofDays(7));
+    WEEK(PoolActivityDefaults.WEEK_WINDOW_LABEL, Duration.ofDays(7));
 
     private static final int HOUR_SECONDS = Math.toIntExact(Duration.ofHours(1).getSeconds());
 

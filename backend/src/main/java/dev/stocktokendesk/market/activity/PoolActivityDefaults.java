@@ -6,6 +6,8 @@ import java.time.Instant;
 
 final class PoolActivityDefaults {
     static final String DEFAULT_WINDOW_LABEL = "24h";
+    static final String WEEK_WINDOW_LABEL = "7d";
+    static final long MIN_WINDOW_SECONDS = 1L;
     static final Duration STALE_AFTER = Duration.ofHours(2);
     static final int MIN_BUCKET_SECONDS = 1;
     static final long MAX_BUCKET_COUNT = Integer.MAX_VALUE;

@@ -5097,3 +5097,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.211 · 活动窗口输入契约集中化（已完成，2026-12-29）
+
+将活动窗口的周标签和最小正时长提取到 `PoolActivityDefaults`。`PoolActivityAdapter` 不再直接使用 `seconds <= 0` 判断窗口有效性，`PoolActivityWindow` 也不再内联周窗口公开标签，接口行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
