@@ -5075,3 +5075,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.209 · 运营审核单行写入契约命名化（已完成，2026-12-29）
+
+将资产展示审核事务中“必须恰好更新一条当前状态并插入一条审核事件”的数据库写入契约提取为 `EXPECTED_SINGLE_ROW_COUNT`。事务边界、失败处理和审核事件历史行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

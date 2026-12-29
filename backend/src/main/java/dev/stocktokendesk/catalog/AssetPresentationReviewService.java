@@ -12,6 +12,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 final class AssetPresentationReviewService {
+    private static final int EXPECTED_SINGLE_ROW_COUNT = 1;
     private final AssetPresentationReviewMapper mapper;
     private final TransactionTemplate transactions;
     private final Clock clock;
@@ -81,7 +82,7 @@ final class AssetPresentationReviewService {
                 int updated = mapper.updateCurrent(chainId, normalizedAddress, targetStatus.name(), now, normalizedReviewer);
                 int inserted = mapper.insertEvent(chainId, normalizedAddress, currentStatus.name(), targetStatus.name(),
                         normalizedReviewer, normalizedReason, now);
-                if (updated != 1 || inserted != 1) {
+                if (updated != EXPECTED_SINGLE_ROW_COUNT || inserted != EXPECTED_SINGLE_ROW_COUNT) {
                     throw new IllegalStateException("Review transition did not update exactly one state and event");
                 }
                 return findUnchecked(chainId, normalizedAddress);
