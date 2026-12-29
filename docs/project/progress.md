@@ -5407,3 +5407,15 @@ mvn -q -f backend/pom.xml -Dtest=MainnetExecutionControllerTest,VerifiedRoutesTe
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.239 · 池索引区块范围错误集中化（已完成，2026-12-29）
+
+新增 `PoolIndexFailures`，统一 `PoolLedger` 报告和 `PoolScanner` 扫描窗口对无效区块范围的异常构造。两个入口继续抛出相同的 `IllegalArgumentException` 和错误文案，但池索引领域错误不再散落在不同类中。
+
+验证命令：
+
+```sh
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD="$(cat ~/.mysql-root-3306.password)" mvn -q -f backend/pom.xml -Dtest=PoolScannerIT test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

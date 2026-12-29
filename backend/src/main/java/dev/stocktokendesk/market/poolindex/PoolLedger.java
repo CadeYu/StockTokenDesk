@@ -187,7 +187,7 @@ public final class PoolLedger {
         }
 
         public Report report(long from, long to) throws SQLException {
-            if (!BlockNumberFormat.isValid(from) || from > to) throw new IllegalArgumentException("Invalid block range");
+            if (!BlockNumberFormat.isValid(from) || from > to) throw PoolIndexFailures.invalidBlockRange();
             if (reorgPending()) {
                 return new Report(pool.chainId(), pool.address(), from, to, Status.PARTIAL,
                         List.of(new Gap(from, to)), List.of(), null, null, null);

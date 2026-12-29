@@ -64,7 +64,7 @@ public final class PoolScanner {
 
     static void requireWindow(long from, long to) {
         if (!BlockNumberFormat.isValid(from) || from > to || BlockNumberFormat.isUnbounded(to)) {
-            throw new IllegalArgumentException("Invalid block range");
+            throw PoolIndexFailures.invalidBlockRange();
         }
     }
 }
