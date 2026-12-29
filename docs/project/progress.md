@@ -5313,3 +5313,15 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.231 · 报价来源操作枚举化（已完成，2026-12-29）
+
+将报价链路中的 `chain`、`head`、`factory` 和 `pool_manager` 诊断操作收敛到 `SourceFailure.Operation` 枚举。`QuoteBlock`、v3 Quoter 和 v4 Quoter 不再散落传递来源字符串，诊断码格式保持兼容，来源操作的新增和修改只需维护枚举定义。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=V3QuoterTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

@@ -59,7 +59,7 @@ public final class V4Quoter {
         try {
             require((EvmAddressFormat.PREFIX + AbiHexFormat.addressWord(POOL_MANAGER)).equalsIgnoreCase(call(POOL_MANAGER_SELECTOR, pin)), "unexpected v4 pool manager");
         } catch (IOException failure) {
-            throw new SourceFailure("pool_manager", failure);
+            throw new SourceFailure(SourceFailure.Operation.POOL_MANAGER, failure);
         }
 
         // The dynamic tuple starts at byte 32; its empty hookData starts at tuple byte 256.

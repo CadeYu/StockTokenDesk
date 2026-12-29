@@ -64,7 +64,7 @@ public final class V3Quoter {
                     block, FACTORY_POOL_RESPONSE_WORDS);
             require(pool.equalsIgnoreCase(AbiHexFormat.addressWord(route.poolId())), "unexpected factory pool mapping");
         } catch (IOException failure) {
-            throw new SourceFailure("factory", failure);
+            throw new SourceFailure(SourceFailure.Operation.FACTORY, failure);
         }
 
         String tokenIn = route.input(buy).address();
