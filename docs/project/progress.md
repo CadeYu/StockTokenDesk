@@ -2578,3 +2578,14 @@ mvn -q -f backend/pom.xml -Dtest=CatalogIdentityTest test
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.28 · Asset Presentation 审核输入解析集中化（已完成，2026-12-29）
+
+将 HTTP Controller 和 Catalog CLI 中重复的审核状态大小写归一化与非法输入处理收敛到 `AssetPresentation.ReviewStatus.fromInput`。数据库状态继续使用严格的 `fromDatabase` 路径，输入和持久化两种边界语义不混用。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
