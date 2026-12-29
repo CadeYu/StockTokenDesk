@@ -3358,3 +3358,31 @@ mvn -q -f backend/pom.xml -DskipTests compile
 mvn -q -Dtest=V4QuoterTest test
 git diff --check
 ```
+
+## F18.95 · 索引窗口改用链头时间并稳定 RECENT 任务身份（已完成，2026-12-29）
+
+修复池活动索引使用应用服务器时间作为窗口右边界的问题。配置了 RPC 时，池活动 API 先读取 `eth_getBlockByNumber("latest", false)` 的区块时间，再用该链上时间计算 `24h` 或 `7d` 的精确窗口。应用服务器时钟只保留给没有 RPC 的测试和离线路径，不能覆盖生产链头时间。
+
+RECENT 任务不再把每次请求的秒级时间直接写入任务唯一键。任务身份使用请求结束时间所在 UTC 小时的稳定窗口，区块扫描范围仍以本次精确查询的 24 小时起点和当前链头为准。页面可以继续展示精确滚动窗口，重复刷新不会持续生成新的重叠时间任务。
+
+覆盖判断增加 `scanned_through_at` 约束。即使区块段连续，索引时间没有追上本次链头时仍显示 `SYNCING`。部分 RECENT 扫描不会把未确认的桶标记为已覆盖。
+
+新增测试覆盖：
+
+- RPC 最新区块时间成为活动窗口的右边界；
+- 非整点请求仍保留精确的 API 时间范围；
+- RECENT 任务使用稳定的 UTC 小时身份；
+- 区块段未全部成功或扫描时间未追上链头时保持 `SYNCING`。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
+
+完整测试受工作区已有的资产首页测试编译错误影响。隔离 `backend` 并排除该组已有测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=MarketRpcLatestBlockTest,PoolActivityServiceChainTimeTest,PoolActivityServiceRecentCoverageTest,PoolSyncCoordinatorTest,PoolActivityAdapterTest,PoolActivitySnapshotTest test
+```

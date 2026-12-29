@@ -1,6 +1,8 @@
 package dev.stocktokendesk.market.activity;
 
 import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 /**
  * Supported activity windows and their public labels.
@@ -42,5 +44,13 @@ public enum PoolActivityWindow {
 
     public Duration duration() {
         return duration;
+    }
+
+    public Instant recentIndexWindowEnd(Instant requestEnd) {
+        return requestEnd.truncatedTo(ChronoUnit.HOURS);
+    }
+
+    public Instant recentIndexWindowStart(Instant requestEnd) {
+        return recentIndexWindowEnd(requestEnd).minus(duration);
     }
 }

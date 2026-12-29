@@ -62,9 +62,10 @@ public final class PoolSyncCoordinator {
         try {
             long head = headBlock();
             Instant now = clock.instant();
-            Instant recentWindowEnd = query.endTime();
-            Instant recentWindowStart = recentWindowEnd.minus(PoolActivityWindow.DAY.duration());
-            long recentStart = recentStartBlock(head, recentWindowStart);
+            PoolActivityWindow recentWindow = PoolActivityWindow.DAY;
+            Instant recentWindowEnd = recentWindow.recentIndexWindowEnd(query.endTime());
+            Instant recentWindowStart = recentWindow.recentIndexWindowStart(query.endTime());
+            long recentStart = recentStartBlock(head, query.startTime());
             for (VerifiedRoute route : routes) {
                 long start = Math.max(firstScannableBlock(), nextBlock(query.chainId(), route));
                 while (start <= head) {

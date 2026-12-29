@@ -72,11 +72,12 @@ class PoolActivityServiceRecentCoverageTest {
         Instant scannedThroughAt = NON_ALIGNED_NOW.minusSeconds(26);
         List<PoolActivityRepository.RecentCoverageObservation> observations = new java.util.ArrayList<>();
         Instant windowEnd = NON_ALIGNED_NOW;
-        Instant windowStart = windowEnd.minusSeconds(24 * 3600L);
+        Instant indexWindowEnd = PoolActivityWindow.DAY.recentIndexWindowEnd(windowEnd);
+        Instant windowStart = PoolActivityWindow.DAY.recentIndexWindowStart(windowEnd);
         for (VerifiedRoute route : routes) {
-            observations.add(recent(route, windowStart, windowEnd, 100, 199, PoolSyncJobStatus.SUCCEEDED,
+            observations.add(recent(route, windowStart, indexWindowEnd, 100, 199, PoolSyncJobStatus.SUCCEEDED,
                     NON_ALIGNED_NOW.minusSeconds(10), scannedThroughAt));
-            observations.add(recent(route, windowStart, windowEnd, 200, 299, PoolSyncJobStatus.SUCCEEDED,
+            observations.add(recent(route, windowStart, indexWindowEnd, 200, 299, PoolSyncJobStatus.SUCCEEDED,
                     NON_ALIGNED_NOW.minusSeconds(10), scannedThroughAt));
         }
         PoolActivityService service = new PoolActivityService(new FakeRepository(observations), Optional.empty(),
@@ -103,7 +104,7 @@ class PoolActivityServiceRecentCoverageTest {
     }
 
     @Test
-    void usesTheRequestInstantForARecentWindowInsteadOfThePreviousHourBoundary() {
+    void usesTheRequestInstantForTheApiAndAStableHourForIndexCoverage() {
         FakeRepository repository = new FakeRepository(List.of());
         PoolActivityService service = new PoolActivityService(repository, Optional.empty(),
                 Clock.fixed(NON_ALIGNED_NOW, ZoneOffset.UTC));
@@ -114,8 +115,8 @@ class PoolActivityServiceRecentCoverageTest {
         assertEquals(NON_ALIGNED_NOW, Instant.parse(snapshot.endTime()));
         assertEquals(NON_ALIGNED_NOW.minusSeconds(24 * 3600L), repository.lastSwapStart);
         assertEquals(NON_ALIGNED_NOW, repository.lastSwapEnd);
-        assertEquals(NON_ALIGNED_NOW.minusSeconds(24 * 3600L), repository.lastCoverageStart);
-        assertEquals(NON_ALIGNED_NOW, repository.lastCoverageEnd);
+        assertEquals(PoolActivityWindow.DAY.recentIndexWindowStart(NON_ALIGNED_NOW), repository.lastCoverageStart);
+        assertEquals(PoolActivityWindow.DAY.recentIndexWindowEnd(NON_ALIGNED_NOW), repository.lastCoverageEnd);
     }
 
     @Test

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sun.net.httpserver.HttpServer;
 import dev.stocktokendesk.market.activity.PoolActivityQuery;
+import dev.stocktokendesk.market.activity.PoolActivityWindow;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import dev.stocktokendesk.market.rpc.MarketRpc;
@@ -100,7 +101,7 @@ class PoolSyncCoordinatorTest {
         try {
             CapturingJobs jobs = new CapturingJobs();
             PoolActivityRepository activity = emptyActivityRepository();
-            Instant requestEnd = NOW.minusSeconds(3600L);
+            Instant requestEnd = NOW.minusSeconds(3600L).plusSeconds(34L);
             PoolSyncCoordinator coordinator = new PoolSyncCoordinator(jobs, activity,
                     new MarketRpc(URI.create("http://127.0.0.1:" + server.getAddress().getPort())),
                     Runnable::run, 1_000, Clock.fixed(NOW, ZoneOffset.UTC));
@@ -117,8 +118,8 @@ class PoolSyncCoordinatorTest {
                 }
             }
             if (recent == null) throw new AssertionError("Expected RECENT job");
-            assertEquals(requestEnd.minusSeconds(24 * 3600L), recent.windowStart());
-            assertEquals(requestEnd, recent.windowEnd());
+            assertEquals(PoolActivityWindow.DAY.recentIndexWindowStart(requestEnd), recent.windowStart());
+            assertEquals(PoolActivityWindow.DAY.recentIndexWindowEnd(requestEnd), recent.windowEnd());
         } finally {
             server.stop(0);
         }

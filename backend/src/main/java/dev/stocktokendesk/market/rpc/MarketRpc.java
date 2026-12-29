@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.math.BigInteger;
 import java.net.URI;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.concurrent.atomic.AtomicLong;
@@ -99,6 +100,13 @@ public final class MarketRpc {
                 call(CHAIN_ID_METHOD, JSON.createArrayNode()).textValue())) {
             throw new Failure(FailureReason.WRONG_CHAIN);
         }
+    }
+
+    public Instant latestBlockTimestamp() throws IOException {
+        JsonNode block = call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
+                JSON.createArrayNode().add(MarketRpcFields.LATEST_BLOCK_TAG).add(false));
+        return Instant.ofEpochSecond(
+                quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS));
     }
 
     public static String quantity(long value) {

@@ -23,7 +23,9 @@ final class PoolActivityAdapter {
         int bucketCount = bucketCount(query);
         Map<String, MutablePool> pools = new HashMap<>();
         Set<String> seenSwapIds = new HashSet<>();
-        Instant coverageEnd = result.lastIndexedAt().isBefore(query.endTime()) ? result.lastIndexedAt() : query.endTime();
+        Instant coverageEnd = result.recentWindowPending()
+                ? query.startTime()
+                : result.lastIndexedAt().isBefore(query.endTime()) ? result.lastIndexedAt() : query.endTime();
         List<Boolean> coverage = coverage(query, coverageEnd, bucketCount);
 
         for (PoolActivityResult.Swap swap : result.swaps()) {

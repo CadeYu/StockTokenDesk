@@ -9,7 +9,9 @@ import dev.stocktokendesk.market.index.PoolActivityRepository;
 import dev.stocktokendesk.market.index.PoolProtocol;
 import dev.stocktokendesk.market.index.PoolSyncCoordinator;
 import dev.stocktokendesk.market.index.PoolSyncJobStatus;
+import dev.stocktokendesk.market.rpc.MarketRpc;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
+import java.io.IOException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -30,16 +32,24 @@ final class PoolActivityService {
 
     private final PoolActivityRepository repository;
     private final Optional<PoolSyncCoordinator> coordinator;
+    private final Optional<MarketRpc> rpc;
     private final Clock clock;
 
     @Autowired
-    PoolActivityService(PoolActivityRepository repository, Optional<PoolSyncCoordinator> coordinator) {
-        this(repository, coordinator, Clock.systemUTC());
+    PoolActivityService(PoolActivityRepository repository, Optional<PoolSyncCoordinator> coordinator,
+            Optional<MarketRpc> rpc) {
+        this(repository, coordinator, rpc, Clock.systemUTC());
     }
 
     PoolActivityService(PoolActivityRepository repository, Optional<PoolSyncCoordinator> coordinator, Clock clock) {
+        this(repository, coordinator, Optional.empty(), clock);
+    }
+
+    PoolActivityService(PoolActivityRepository repository, Optional<PoolSyncCoordinator> coordinator,
+            Optional<MarketRpc> rpc, Clock clock) {
         this.repository = repository;
         this.coordinator = coordinator;
+        this.rpc = rpc;
         this.clock = clock;
     }
 
@@ -56,7 +66,7 @@ final class PoolActivityService {
             throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_WINDOW.value(), "Choose 24h or 7d",
                     "activity.window", failure);
         }
-        Instant now = clock.instant();
+        Instant now = currentChainTime();
         Instant start = now.minus(activityWindow.duration());
         List<String> poolIds = new java.util.ArrayList<>();
         for (dev.stocktokendesk.market.quote.VerifiedRoute route : VerifiedRoutes.REGISTRY.forStock(chainId, address)) {
@@ -117,7 +127,7 @@ final class PoolActivityService {
                     poolCoverage.add(observation);
                 }
             }
-            if (!coversCompleteRecentWindow(poolCoverage)) {
+            if (!coversCompleteRecentWindow(poolCoverage, query.endTime())) {
                 recentWindowComplete = false;
                 break;
             }
@@ -125,15 +135,13 @@ final class PoolActivityService {
         for (PoolActivityRepository.RecentCoverageObservation observation : recentCoverage) {
             if (observation.status() == PoolSyncJobStatus.SUCCEEDED) {
                 lastIndexedBlock = Math.max(lastIndexedBlock, observation.toBlock());
-                if (recentWindowComplete) {
-                    Instant scannedThroughAt = observation.scannedThroughAt() == null
-                            ? observation.windowEnd() : observation.scannedThroughAt();
-                    if (scannedThroughAt.isAfter(query.endTime())) {
-                        scannedThroughAt = query.endTime();
-                    }
-                    if (scannedThroughAt.isAfter(lastIndexedAt)) {
-                        lastIndexedAt = scannedThroughAt;
-                    }
+                Instant scannedThroughAt = observation.scannedThroughAt() == null
+                        ? observation.windowEnd() : observation.scannedThroughAt();
+                if (scannedThroughAt.isAfter(query.endTime())) {
+                    scannedThroughAt = query.endTime();
+                }
+                if (scannedThroughAt.isAfter(lastIndexedAt)) {
+                    lastIndexedAt = scannedThroughAt;
                 }
                 if (observation.completedAt() != null && observation.completedAt().isAfter(lastSyncedAt)) {
                     lastSyncedAt = observation.completedAt();
@@ -157,11 +165,14 @@ final class PoolActivityService {
         if (query.durationHours() != PoolActivityWindow.DAY.hours()) {
             return List.of();
         }
-        return repository.findRecentCoverage(query.chainId(), query.poolIds(), query.startTime(), query.endTime());
+        PoolActivityWindow recentWindow = PoolActivityWindow.DAY;
+        return repository.findRecentCoverage(query.chainId(), query.poolIds(),
+                recentWindow.recentIndexWindowStart(query.endTime()),
+                recentWindow.recentIndexWindowEnd(query.endTime()));
     }
 
     private static boolean coversCompleteRecentWindow(
-            List<PoolActivityRepository.RecentCoverageObservation> observations) {
+            List<PoolActivityRepository.RecentCoverageObservation> observations, Instant requiredEnd) {
         if (observations.isEmpty()) {
             return false;
         }
@@ -172,6 +183,7 @@ final class PoolActivityService {
             expectedEnd = Math.max(expectedEnd, observation.toBlock());
         }
         long cursor = expectedStart;
+        Instant latestScannedThroughAt = Instant.MIN;
         for (PoolActivityRepository.RecentCoverageObservation observation : observations) {
             if (observation.status() != PoolSyncJobStatus.SUCCEEDED) {
                 continue;
@@ -182,7 +194,22 @@ final class PoolActivityService {
             if (observation.toBlock() >= cursor) {
                 cursor = observation.toBlock() + 1;
             }
+            if (observation.scannedThroughAt() != null
+                    && observation.scannedThroughAt().isAfter(latestScannedThroughAt)) {
+                latestScannedThroughAt = observation.scannedThroughAt();
+            }
         }
-        return cursor > expectedEnd;
+        return cursor > expectedEnd && !latestScannedThroughAt.isBefore(requiredEnd);
+    }
+
+    private Instant currentChainTime() {
+        if (rpc.isEmpty()) {
+            return clock.instant();
+        }
+        try {
+            return rpc.get().latestBlockTimestamp();
+        } catch (IOException failure) {
+            throw new IllegalStateException("Unable to read the latest chain block time", failure);
+        }
     }
 }
