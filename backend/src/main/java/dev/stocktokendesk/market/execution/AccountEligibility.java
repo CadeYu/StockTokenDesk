@@ -8,6 +8,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.stocktokendesk.http.ProviderHttp;
+import dev.stocktokendesk.http.HttpScheme;
 import dev.stocktokendesk.market.rpc.MarketRpc;
 import java.io.IOException;
 import java.net.URI;
@@ -18,7 +19,6 @@ import org.springframework.web.reactive.function.client.WebClient;
 @FunctionalInterface
 interface AccountEligibility {
     String ELIGIBILITY_URL_PROPERTY = "MAINNET_ELIGIBILITY_URL";
-    String HTTPS_SCHEME = "https";
     String EMPTY_VALUE = "";
     String ACCOUNT_FIELD = "account";
     String CHAIN_ID_FIELD = "chainId";
@@ -48,7 +48,7 @@ interface AccountEligibility {
         } catch (IllegalArgumentException invalid) {
             return null;
         }
-        if (!HTTPS_SCHEME.equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null
+        if (!HttpScheme.HTTPS.matches(uri) || uri.getHost() == null || uri.getUserInfo() != null
                 || uri.getFragment() != null) return null;
         return remote(uri, builder);
     }

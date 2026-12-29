@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.execution;
 
 import dev.stocktokendesk.AnvilChain;
+import dev.stocktokendesk.http.HttpScheme;
 import dev.stocktokendesk.market.quote.QuoteRoutesService;
 import dev.stocktokendesk.market.quote.V3QuoteService;
 import dev.stocktokendesk.market.quote.V3Quoter;
@@ -30,7 +31,6 @@ public class MarketTradingConfiguration {
     private static final String FORK_RPC_URL = "FORK_RPC_URL";
     private static final String ROBINHOOD_RPC_URL = "ROBINHOOD_RPC_URL";
     private static final String EMPTY_VALUE = "";
-    private static final String HTTP_SCHEME = "http";
     private static final String LOCALHOST = "127.0.0.1";
 
     @Bean
@@ -83,7 +83,7 @@ public class MarketTradingConfiguration {
 
     private static MarketRpc forkRpc(Environment env, WebClient.Builder builder) {
         URI endpoint = URI.create(env.getRequiredProperty(FORK_RPC_URL));
-        if (!HTTP_SCHEME.equals(endpoint.getScheme()) || !LOCALHOST.equals(endpoint.getHost())) {
+        if (!HttpScheme.HTTP.matches(endpoint) || !LOCALHOST.equals(endpoint.getHost())) {
             throw new IllegalArgumentException(FORK_RPC_URL + " must use HTTP on " + LOCALHOST);
         }
         return new MarketRpc(builder, endpoint, AnvilChain.LOCAL_ID);

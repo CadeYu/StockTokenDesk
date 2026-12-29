@@ -3793,3 +3793,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=MainnetExecutionControllerTest test
 ```
+
+## F18.119 · HTTP 方案契约枚举化（已完成，2026-12-29）
+
+新增 `HttpScheme` 枚举，统一 RPC endpoint、账户资格服务和本地 fork RPC 的 `http` / `https` 方案判断。删除三个模块中重复的方案字符串；HTTPS 资格服务仍只接受 HTTPS，本地 fork 仍只接受 HTTP localhost，RPC 公共 endpoint 仍接受 HTTP 或 HTTPS。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=HttpSchemeTest,MarketRpcTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest test
+```

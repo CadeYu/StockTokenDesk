@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.http.ProviderHttp;
+import dev.stocktokendesk.http.HttpScheme;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.URI;
@@ -25,8 +26,6 @@ public final class MarketRpc {
     private static final String CALL_METHOD = MarketRpcMethods.ETH_CALL;
     private static final String EXECUTION_REVERTED_MESSAGE = "execution reverted";
     private static final Pattern RPC_QUANTITY = Pattern.compile(EvmAddressFormat.PREFIX + "(?:0|[1-9a-fA-F][0-9a-fA-F]*)");
-    private static final String HTTP_SCHEME = "http";
-    private static final String HTTPS_SCHEME = "https";
     public static final ObjectMapper JSON = new ObjectMapper()
             .enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY, DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     private final JsonRpcHttpClient client;
@@ -83,7 +82,7 @@ public final class MarketRpc {
         try {
             URI uri = URI.create(value);
             if (uri.getHost() == null || uri.getUserInfo() != null || uri.getFragment() != null) return null;
-            return HTTPS_SCHEME.equalsIgnoreCase(uri.getScheme()) || HTTP_SCHEME.equalsIgnoreCase(uri.getScheme())
+            return HttpScheme.HTTPS.matches(uri) || HttpScheme.HTTP.matches(uri)
                     ? uri : null;
         } catch (IllegalArgumentException invalid) {
             return null;
