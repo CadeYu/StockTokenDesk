@@ -4856,3 +4856,14 @@ git diff --check
 ```
 
 更新 `PoolActivityResultTest` 断言命名哨兵值。完整测试仍受工作区已有资产首页测试的类型错误阻断，未修改该无关问题。
+
+## F18.188 · 同步调度复用链区块边界规则（已完成，2026-12-29）
+
+将 `PoolSyncCoordinator` 中重复维护的 `BLOCK_INCREMENT` 和 `BLOCK_RANGE_END_OFFSET` 删除。扫描范围切分、checkpoint 后续扫描起点、最近窗口二分查找和 cutoff 后首个可扫描区块统一复用 `BlockNumberFormat.BLOCK_DISTANCE` 与 `BlockNumberFormat.after(...)`，索引调度不再拥有第二套区块递进规则。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

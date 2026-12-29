@@ -1,6 +1,6 @@
 package dev.stocktokendesk.market.index;
 
-import dev.stocktokendesk.chain.EvmAddressFormat;
+import dev.stocktokendesk.chain.BlockNumberFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
@@ -21,8 +21,6 @@ import org.slf4j.LoggerFactory;
 
 public final class PoolSyncCoordinator {
     private static final Logger LOGGER = LoggerFactory.getLogger(PoolSyncCoordinator.class);
-    private static final long BLOCK_INCREMENT = 1L;
-    private static final long BLOCK_RANGE_END_OFFSET = 1L;
     private static final int BLOCK_SEARCH_DIVISOR = 2;
     private final PoolSyncJobRepository jobs;
     private final PoolActivityRepository activity;
@@ -105,11 +103,11 @@ public final class PoolSyncCoordinator {
     }
 
     private long scanRangeEnd(long start, long head) {
-        return Math.min(head, start + maxBlockRange - BLOCK_RANGE_END_OFFSET);
+        return Math.min(head, start + maxBlockRange - BlockNumberFormat.BLOCK_DISTANCE);
     }
 
     private long nextScanStart(long rangeEnd) {
-        return rangeEnd + BLOCK_INCREMENT;
+        return BlockNumberFormat.after(rangeEnd);
     }
 
     private long recentStartBlock(long head, Instant target) throws IOException {
@@ -121,7 +119,7 @@ public final class PoolSyncCoordinator {
         while (low < high) {
             long middle = low + (high - low) / BLOCK_SEARCH_DIVISOR;
             if (blockTimestamp(middle).isBefore(target)) {
-                low = middle + 1;
+                low = BlockNumberFormat.after(middle);
             } else {
                 high = middle;
             }
@@ -142,7 +140,7 @@ public final class PoolSyncCoordinator {
         for (PoolActivityRepository.PoolCheckpointObservation checkpoint : checkpoints) {
             lastScannedBlock = Math.max(lastScannedBlock, checkpoint.lastScannedBlock());
         }
-        return lastScannedBlock + BLOCK_INCREMENT;
+        return BlockNumberFormat.after(lastScannedBlock);
     }
 
     private long headBlock() throws IOException {
@@ -151,7 +149,7 @@ public final class PoolSyncCoordinator {
     }
 
     private long firstScannableBlock() {
-        return cutoffBlock + BLOCK_INCREMENT;
+        return BlockNumberFormat.after(cutoffBlock);
     }
 
 }
