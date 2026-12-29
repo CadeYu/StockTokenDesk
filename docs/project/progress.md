@@ -6131,3 +6131,7 @@ v3/v4 Quoter 的 Factory 映射、PoolManager、ABI tuple、零输出、部分�
 ## F18.314 · 集中资产展示状态错误语义（2026-12-30）
 
 `AssetPresentation` 的未知审核状态和 `AssetPresentationService` 的损坏主题 JSON 错误统一复用 `AssetPresentationReviewMessages`，展示状态解析与 fallback 主题行为保持不变。
+
+## F18.315 · 集中池日志解析校验语义（2026-12-30）
+
+`RpcPoolLogProvider` 与 `PoolLogFormat` 的日志地址、removed 标志、topics、事件主题和 v4 PoolId 校验错误统一收敛到 `PoolLogValidationMessages`，RPC 日志过滤与解码行为保持不变。

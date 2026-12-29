@@ -40,8 +40,8 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
     }
 
     private static RawPoolLog parse(PoolLogQuery query, PoolLogFormat format, JsonNode log) throws IOException {
-        MarketRpc.require(format.address(query).equalsIgnoreCase(log.path(MarketRpcFields.ADDRESS).asText()), "unexpected log address");
-        MarketRpc.require(!log.path(MarketRpcFields.REMOVED).asBoolean(REMOVED_LOG_DEFAULT), "removed log");
+        MarketRpc.require(format.address(query).equalsIgnoreCase(log.path(MarketRpcFields.ADDRESS).asText()), PoolLogValidationMessages.UNEXPECTED_LOG_ADDRESS);
+        MarketRpc.require(!log.path(MarketRpcFields.REMOVED).asBoolean(REMOVED_LOG_DEFAULT), PoolLogValidationMessages.REMOVED_LOG);
         String[] topics = topics(log.path(MarketRpcFields.TOPICS));
         format.validateTopics(query, topics);
         return new RawPoolLog(query.chainId(), query.protocol(), query.poolId().toLowerCase(Locale.ROOT),
@@ -53,11 +53,11 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
     }
 
     private static String[] topics(JsonNode node) throws IOException {
-        MarketRpc.require(node.isArray() && node.size() == PoolLogFormat.TOPIC_COUNT, "invalid topics");
+        MarketRpc.require(node.isArray() && node.size() == PoolLogFormat.TOPIC_COUNT, PoolLogValidationMessages.INVALID_TOPICS);
         String[] result = new String[node.size()];
         for (int index = 0; index < node.size(); index++) {
             String topic = node.get(index).asText();
-            MarketRpc.require(MarketRpcFormats.TOPIC.matcher(topic).matches(), "invalid topic");
+            MarketRpc.require(MarketRpcFormats.TOPIC.matcher(topic).matches(), PoolLogValidationMessages.INVALID_TOPIC);
             result[index] = topic.toLowerCase(Locale.ROOT);
         }
         return result;

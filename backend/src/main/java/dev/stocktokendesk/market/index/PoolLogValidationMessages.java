@@ -9,6 +9,12 @@ final class PoolLogValidationMessages {
     static final String UNEXPECTED_SWAP_LOG_PREFIX = "Unexpected Uniswap ";
     static final String SWAP_LOG_SUFFIX = " Swap log";
     static final String INVALID_SWAP_DATA = "Invalid Swap data length";
+    static final String UNEXPECTED_LOG_ADDRESS = "unexpected log address";
+    static final String REMOVED_LOG = "removed log";
+    static final String INVALID_TOPICS = "invalid topics";
+    static final String INVALID_TOPIC = "invalid topic";
+    static final String UNEXPECTED_LOG_TOPICS = "unexpected log topics";
+    static final String UNEXPECTED_V4_POOL_ID = "unexpected v4 pool id";
 
     private PoolLogValidationMessages() {
     }

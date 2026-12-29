@@ -27,9 +27,9 @@ record PoolLogFormat(String eventTopic, int dataWords, String poolManagerAddress
     }
 
     void validateTopics(PoolLogQuery query, String[] topics) throws IOException {
-        MarketRpc.require(matchesEvent(topics), "unexpected log topics");
+        MarketRpc.require(matchesEvent(topics), PoolLogValidationMessages.UNEXPECTED_LOG_TOPICS);
         if (poolManagerAddress != null) {
-            MarketRpc.require(query.poolId().equalsIgnoreCase(topics[POOL_ID_TOPIC_POSITION]), "unexpected v4 pool id");
+            MarketRpc.require(query.poolId().equalsIgnoreCase(topics[POOL_ID_TOPIC_POSITION]), PoolLogValidationMessages.UNEXPECTED_V4_POOL_ID);
         }
     }
 }
