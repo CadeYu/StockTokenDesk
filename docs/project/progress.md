@@ -5740,3 +5740,14 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD='...' mvn -q -f backend/pom.xml -Dtest=SecurityMasterReviewPersistenceTest test
 git diff --check
 ```
+
+## F18.267 · 目录查询边界文案集中化（已完成，2026-12-29）
+
+新增 `CatalogMessages`，集中维护目录查询超长输入文案。`MAX_QUERY_LENGTH`、HTTP 400 行为和目录查询逻辑保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
