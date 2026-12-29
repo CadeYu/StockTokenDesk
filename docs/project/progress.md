@@ -3936,3 +3936,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolActivityAdapterTest,PoolActivitySnapshotTest,PoolActivityResultTest test
 ```
+
+## F18.128 · 活动快照零交易判断复用领域常量（已完成，2026-12-29）
+
+将 `PoolActivitySnapshot` 中的 `count >= 0`、`count > 0` 和 `count == 0` 判断统一改为使用 `PoolActivityFormats.ZERO_SWAP_COUNT`。空 bucket 的校验、覆盖缺口处理和有交易 bucket 的筛选逻辑保持不变；没有触碰静态快照时间或未索引区块语义。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolActivityAdapterTest,PoolActivitySnapshotTest,PoolActivityResultTest test
+```

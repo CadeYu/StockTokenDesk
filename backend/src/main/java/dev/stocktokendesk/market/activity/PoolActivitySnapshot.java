@@ -91,7 +91,10 @@ final class PoolActivitySnapshot {
             for (int i = 0; i < HOURS_PER_WEEK; i++) {
                 int count = series.swapCount().get(i);
                 String raw = series.volumeRaw().get(i);
-                require(count >= 0 && PoolActivityFormats.RAW_AMOUNT.matcher(raw).matches() && (count > 0 || raw.equals(PoolActivityFormats.ZERO_RAW_AMOUNT)) && (coverage.get(i) || count == 0));
+                require(count >= PoolActivityFormats.ZERO_SWAP_COUNT
+                        && PoolActivityFormats.RAW_AMOUNT.matcher(raw).matches()
+                        && (count > PoolActivityFormats.ZERO_SWAP_COUNT || raw.equals(PoolActivityFormats.ZERO_RAW_AMOUNT))
+                        && (coverage.get(i) || count == PoolActivityFormats.ZERO_SWAP_COUNT));
             }
             byToken.computeIfAbsent(series.token(), ignored -> new ArrayList<>()).add(series);
         }
@@ -108,7 +111,7 @@ final class PoolActivitySnapshot {
             List<Integer> counts = series.swapCount().subList(start, HOURS_PER_WEEK);
             boolean hasSwap = false;
             for (Integer count : counts) {
-                if (count > 0) {
+                if (count > PoolActivityFormats.ZERO_SWAP_COUNT) {
                     hasSwap = true;
                     break;
                 }
