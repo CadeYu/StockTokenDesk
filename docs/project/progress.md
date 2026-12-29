@@ -3116,3 +3116,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.74 · Uniswap 协议地址前缀复用（已完成，2026-12-29）
+
+将 `UniswapProtocol` 的 EVM 地址前缀和 v3 pool 地址宽度迁移到 `EvmAddressFormat`。协议身份校验继续区分 v3 的 20-byte 地址和 v4 的 32-byte pool id，但不再重复维护 `0x` 和 `40`。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```

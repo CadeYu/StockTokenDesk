@@ -4,8 +4,9 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 public final class EvmAddressFormat {
+    public static final String PREFIX = "0x";
     public static final int ADDRESS_HEX_LENGTH = 40;
-    private static final Pattern ADDRESS = Pattern.compile("0x[0-9a-fA-F]{" + ADDRESS_HEX_LENGTH + "}");
+    private static final Pattern ADDRESS = Pattern.compile(PREFIX + "[0-9a-fA-F]{" + ADDRESS_HEX_LENGTH + "}");
 
     private EvmAddressFormat() {
     }

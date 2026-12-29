@@ -2,19 +2,18 @@ package dev.stocktokendesk.market.quote;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import dev.stocktokendesk.chain.EvmAddressFormat;
 import java.util.regex.Pattern;
 
 public enum UniswapProtocol {
     V3("v3", PoolIdentityLength.V3.hexDigits), V4("v4", PoolIdentityLength.V4.hexDigits);
-
-    private static final String ADDRESS_PREFIX = "0x";
 
     private final String wireName;
     private final Pattern poolIdentity;
 
     UniswapProtocol(String wireName, int hexDigits) {
         this.wireName = wireName;
-        this.poolIdentity = Pattern.compile(ADDRESS_PREFIX + "[0-9a-fA-F]{" + hexDigits + "}");
+        this.poolIdentity = Pattern.compile(EvmAddressFormat.PREFIX + "[0-9a-fA-F]{" + hexDigits + "}");
     }
 
     @JsonValue
@@ -35,7 +34,7 @@ public enum UniswapProtocol {
     }
 
     private enum PoolIdentityLength {
-        V3(40),
+        V3(EvmAddressFormat.ADDRESS_HEX_LENGTH),
         V4(64);
 
         private final int hexDigits;
