@@ -25,6 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 class RangeAnalysisService {
+    private static final int OPPOSITE_SIGN_PRODUCT = -1;
     private static final Pattern PRICE = Pattern.compile("[0-9]{1," + RangeAnalysisLimits.MAX_PRICE_DIGITS
             + "}(?:\\.[0-9]{1," + RangeAnalysisLimits.MAX_PRICE_DIGITS + "})?");
     private final RangeAnalysisMapper mapper;
@@ -151,7 +152,7 @@ class RangeAnalysisService {
         String settlementRaw = stockFirst ? row.amount1() : row.amount0();
         BigDecimal stock = new BigDecimal(stockRaw).movePointLeft(route.stock().decimals());
         BigDecimal settlement = new BigDecimal(settlementRaw).movePointLeft(route.settlement().decimals());
-        if (stock.signum() * settlement.signum() != -1) {
+        if (stock.signum() * settlement.signum() != OPPOSITE_SIGN_PRODUCT) {
             return new Swap(row.height(), row.transactionHash(), row.logIndex(), stockRaw, settlementRaw, null, null);
         }
         stock = stock.abs();

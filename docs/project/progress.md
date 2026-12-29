@@ -4902,3 +4902,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.192 · 区间交易腿符号规则命名化（已完成，2026-12-29）
+
+将 `RangeAnalysisService` 中代表“交易两条腿必须符号相反”的 `-1` 提取为 `OPPOSITE_SIGN_PRODUCT`。区间分析的成交有效性规则现在直接表达业务含义，未改变成交分类和价格计算行为。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
