@@ -52,42 +52,42 @@ public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
         JsonMapper mapper = JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY,
                 DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
         JsonNode root = mapper.readTree(file.toFile());
-        require(root != null && root.isObject(), "Expected a reconciliation snapshot");
-        require(integer(root, SCHEMA_VERSION_FIELD) == SNAPSHOT_SCHEMA_VERSION, "Unsupported reconciliation schema");
+        require(root != null && root.isObject(), RhjSnapshotMessages.EXPECTED_SNAPSHOT);
+        require(integer(root, SCHEMA_VERSION_FIELD) == SNAPSHOT_SCHEMA_VERSION, RhjSnapshotMessages.UNSUPPORTED_SCHEMA);
         int chain = integer(root, CHAIN_ID_FIELD);
-        require(chain == MAINNET_ID, "Unexpected snapshot chain");
+        require(chain == MAINNET_ID, RhjSnapshotMessages.UNEXPECTED_CHAIN);
         LocalDate date = LocalDate.parse(text(root, SNAPSHOT_DATE_FIELD));
         ArrayList<Token> tokens = new ArrayList<Token>();
         HashSet<String> addresses = new HashSet<String>();
         for (IncludedGroup group : IncludedGroup.values()) {
             JsonNode rows = root.path(SETS_FIELD).path(group.wireName);
-            require(rows.isArray(), "Missing group: " + group);
+            require(rows.isArray(), RhjSnapshotMessages.missingGroup(group.name()));
             for (JsonNode row : rows) {
-                require(integer(row, CHAIN_ID_FIELD) == chain, "Unexpected token chain");
+                require(integer(row, CHAIN_ID_FIELD) == chain, RhjSnapshotMessages.UNEXPECTED_TOKEN_CHAIN);
                 String address = hex(row, CONTRACT_ADDRESS_FIELD, EvmAddressFormat.ADDRESS_HEX_LENGTH);
-                require(addresses.add(address), "Duplicate token address: " + address);
+                require(addresses.add(address), RhjSnapshotMessages.duplicateTokenAddress(address));
                 tokens.add(new Token(chain, address, hex(row, RHJ_UID_FIELD, AbiHexFormat.WORD_HEX_LENGTH), text(row, TICKER_FIELD), text(row, TOKEN_NAME_FIELD)));
             }
         }
-        require(tokens.size() == integer(root.path(COUNTS_FIELD), RHJ_DIRECTORY_COUNT_FIELD), "RHJ record count mismatch");
+        require(tokens.size() == integer(root.path(COUNTS_FIELD), RHJ_DIRECTORY_COUNT_FIELD), RhjSnapshotMessages.RECORD_COUNT_MISMATCH);
         return new RhjSnapshot(date, tokens);
     }
 
     private static String hex(JsonNode row, String name, int length) {
         String value = text(row, name);
-        require(value.matches(EvmAddressFormat.PREFIX + "[0-9a-fA-F]{" + length + "}"), "Invalid " + name);
+        require(value.matches(EvmAddressFormat.PREFIX + "[0-9a-fA-F]{" + length + "}"), RhjSnapshotMessages.invalidField(name));
         return value.toLowerCase(Locale.ROOT);
     }
 
     private static int integer(JsonNode row, String name) {
         JsonNode field = row.path(name);
-        require(field.isIntegralNumber() && field.canConvertToInt(), "Invalid " + name);
+        require(field.isIntegralNumber() && field.canConvertToInt(), RhjSnapshotMessages.invalidField(name));
         return field.intValue();
     }
 
     private static String text(JsonNode row, String name) {
         JsonNode field = row.path(name);
-        require(field.isTextual() && !field.textValue().isBlank(), "Missing " + name);
+        require(field.isTextual() && !field.textValue().isBlank(), RhjSnapshotMessages.missingField(name));
         return field.textValue();
     }
 
@@ -96,7 +96,7 @@ public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
     }
 
     public static void main(String[] args) throws IOException {
-        require(args.length == SNAPSHOT_FILE_ARGUMENT_COUNT, "Usage: RhjSnapshot <reconciliation.json>");
+        require(args.length == SNAPSHOT_FILE_ARGUMENT_COUNT, RhjSnapshotMessages.USAGE);
         CliDiagnostics.run("snapshot read", () -> {
             RhjSnapshot snapshot = read(Path.of(args[0]));
             System.out.printf("RHJ discovery snapshot %s: %d tokens%n", snapshot.observedDate(), snapshot.tokens().size());

@@ -6231,3 +6231,14 @@ bash scripts/verify/no-java-streams.sh
 mvn -f backend/pom.xml -Dtest=MarketRpcQuantityTest,MarketRpcLatestBlockTest test
 git diff --check
 ```
+
+
+## F18.325 · 集中 RHJ 快照读取校验语义（2026-12-29）
+
+新增 `RhjSnapshotMessages`，将 RHJ 对账快照的 schema、链、分组、地址、字段、计数和 CLI 用法文案集中维护。`IncludedGroup` 仅开放到目录包内以保持消息方法的类型安全；快照解析、地址归一化和 CLI 输出行为不变。
+
+```sh
+bash scripts/verify/no-java-streams.sh
+mvn -f backend/pom.xml -Dtest=RhjSnapshotTest test
+git diff --check
+```
