@@ -4353,3 +4353,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest test
 ```
+
+## F18.153 · SEC SIC 行业分组枚举化（已完成，2026-12-29）
+
+将 `SecCompanySnapshot` 中直接写在条件分支里的 SIC 行业区间提取为 `SicSector` 枚举。区间边界和展示标签现在由一个领域类型维护，未映射或格式错误的 SIC 仍返回未知，不改变现有首页数据语义。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=SicSectorTest,SecCompanySyncTest test
+```
