@@ -5337,3 +5337,15 @@ mvn -q -f backend/pom.xml -Dtest=V3QuoterTest test
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.233 · JSON-RPC 协议字段与诊断常量收敛（已完成，2026-12-29）
+
+将 RPC 数量解析的默认字段名 `value` 放入 `MarketRpcFields`，并将 `execution_reverted`、`io_failure` 诊断 reason code 收敛为 `MarketRpc` 常量。解析结果和错误诊断保持兼容，协议字段与诊断契约不再直接散落在方法体中。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,MarketRpcLatestBlockTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

@@ -27,6 +27,7 @@ public final class MarketRpcFields {
     public static final String LATEST_BLOCK_TAG = "latest";
     public static final String REQUIRE_CANONICAL = "requireCanonical";
     public static final String TRANSACTION_TO = "to";
+    public static final String VALUE = "value";
 
     private MarketRpcFields() {
     }
