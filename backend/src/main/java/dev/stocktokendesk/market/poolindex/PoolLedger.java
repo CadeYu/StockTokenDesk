@@ -23,6 +23,7 @@ import org.apache.ibatis.session.defaults.DefaultSqlSession;
 import org.apache.ibatis.transaction.managed.ManagedTransaction;
 
 public final class PoolLedger {
+    private static final int EXPECTED_LOCK_UPDATE_COUNT = 1;
     private final SqlSessionFactory factory;
     private final IndexedPool pool;
 
@@ -70,7 +71,7 @@ public final class PoolLedger {
             connection.setAutoCommit(false);
             String lock = mapped(connection, mapper -> {
                 String name = mapper.lockName(pool);
-                if (!Integer.valueOf(1).equals(mapper.acquireLock(name))) {
+                if (!Integer.valueOf(EXPECTED_LOCK_UPDATE_COUNT).equals(mapper.acquireLock(name))) {
                     throw new SQLException("Cannot acquire the pool ledger writer lock");
                 }
                 return name;
@@ -221,7 +222,7 @@ public final class PoolLedger {
             try (connection) {
                 try {
                     connection.rollback();
-                    if (!Integer.valueOf(1).equals(mapped(connection, mapper -> mapper.releaseLock(lock)))) {
+                    if (!Integer.valueOf(EXPECTED_LOCK_UPDATE_COUNT).equals(mapped(connection, mapper -> mapper.releaseLock(lock)))) {
                         throw new SQLException("Pool ledger writer lock was lost");
                     }
                 } catch (SQLException failure) {

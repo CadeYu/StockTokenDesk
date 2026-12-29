@@ -2943,3 +2943,15 @@ mvn -q -f backend/pom.xml -Dtest=PoolRpcTest,SwapIndexControllerTest,MarketRpcQu
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.59 · Pool ledger 锁更新结果常量化（已完成，2026-12-29）
+
+将池账本获取和释放写锁时的影响行数 `1` 命名为 `EXPECTED_LOCK_UPDATE_COUNT`。锁语义不再依赖裸数字，获取和释放路径使用同一成功条件。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=PoolScannerIT,SwapIndexControllerIT test
+```
