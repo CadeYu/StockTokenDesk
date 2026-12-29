@@ -3655,3 +3655,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolSyncWorkerConcurrencyTest,PoolSyncCoordinatorTest,PoolSyncJobTest test
 ```
+
+## F18.111 · 活动索引状态语义化（已完成，2026-12-29）
+
+新增 `PoolActivityResult.hasIndexedActivity()`，将“是否已经有索引活动”从 `PoolActivityAdapter` 对 `Instant.EPOCH` 的内部哨兵比较中解耦。适配层现在消费领域语义，Epoch 仍只作为空结果的内部表示。活动状态判断和 API 输出没有变化。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolActivityResultTest,PoolActivityAdapterTest,PoolActivityServiceChainTimeTest test
+```

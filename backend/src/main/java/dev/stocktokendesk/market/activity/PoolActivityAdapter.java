@@ -59,7 +59,7 @@ final class PoolActivityAdapter {
                 completeCoverage = false;
             }
         }
-        PoolActivityStatus status = result.lastIndexedAt().equals(Instant.EPOCH)
+        PoolActivityStatus status = !result.hasIndexedActivity()
                 ? (hasCoverage ? PoolActivityStatus.EMPTY : PoolActivityStatus.SYNCING)
                 : result.recentWindowPending() ? PoolActivityStatus.SYNCING
                 : result.recentWindowStarted() && !result.recentWindowComplete() ? PoolActivityStatus.SYNCING
