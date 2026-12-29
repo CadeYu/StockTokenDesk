@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class AssetHomepageFundIdentityPresentationTest {
     @Test
     void exposesReviewRequiredFundEvidenceWithoutPromotingItToVerified() {
-        SecurityFundIdentityMapper.Row row = row("REVIEW_REQUIRED", "Exact mutual fund ticker match");
+        SecurityFundIdentityMapper.Row row = row(SecurityFundIdentity.QualityStatus.REVIEW_REQUIRED, "Exact mutual fund ticker match");
 
         AssetHomepageContext.FundIdentityPresentation result = AssetHomepageService.fundIdentityPresentation(row);
 
@@ -30,7 +30,7 @@ class AssetHomepageFundIdentityPresentationTest {
     @Test
     void withholdsFundFinancialMetricsUntilFundIdentityIsApproved() {
         AssetHomepageContext.FundIdentityPresentation identity =
-                AssetHomepageService.fundIdentityPresentation(row("REVIEW_REQUIRED", "Exact mutual fund ticker match"));
+                AssetHomepageService.fundIdentityPresentation(row(SecurityFundIdentity.QualityStatus.REVIEW_REQUIRED, "Exact mutual fund ticker match"));
         FinancialMetricObservation metric = new FinancialMetricObservation(4663,
                 "0x2222222222222222222222222222222222222222", FinancialMetricObservation.Metric.REVENUE,
                 "100", "USD", null, LocalDate.parse("2026-09-30"), "Q3", "SEC Company Facts",
@@ -48,7 +48,7 @@ class AssetHomepageFundIdentityPresentationTest {
     @Test
     void allowsFundFinancialMetricsAfterIdentityApproval() {
         AssetHomepageContext.FundIdentityPresentation identity =
-                AssetHomepageService.fundIdentityPresentation(row("VERIFIED", "Approved fund identity"));
+                AssetHomepageService.fundIdentityPresentation(row(SecurityFundIdentity.QualityStatus.VERIFIED, "Approved fund identity"));
 
         AssetHomepageContext.SectionStatus result = AssetHomepageService.financialMetricsStatus(List.of(), identity);
 
@@ -59,7 +59,7 @@ class AssetHomepageFundIdentityPresentationTest {
     @Test
     void hidesFundMetricsEvenWhenStaleObservationsExist() {
         AssetHomepageContext.FundIdentityPresentation identity =
-                AssetHomepageService.fundIdentityPresentation(row("VERIFIED", "Approved fund identity"));
+                AssetHomepageService.fundIdentityPresentation(row(SecurityFundIdentity.QualityStatus.VERIFIED, "Approved fund identity"));
         FinancialMetricObservation metric = new FinancialMetricObservation(4663,
                 "0x2222222222222222222222222222222222222222", FinancialMetricObservation.Metric.REVENUE,
                 "100", "USD", null, LocalDate.parse("2026-09-30"), "Q3", "SEC Company Facts",
@@ -78,7 +78,7 @@ class AssetHomepageFundIdentityPresentationTest {
         assertNull(AssetHomepageService.fundIdentityPresentation(null));
     }
 
-    private static SecurityFundIdentityMapper.Row row(String qualityStatus, String reason) {
+    private static SecurityFundIdentityMapper.Row row(SecurityFundIdentity.QualityStatus qualityStatus, String reason) {
         return new SecurityFundIdentityMapper.Row(4663,
                 "0x2222222222222222222222222222222222222222", "SOXX", "0001100663",
                 "S000004354", "C000012084", "SEC_COMPANY_TICKERS_MF",
