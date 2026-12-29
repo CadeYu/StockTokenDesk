@@ -28,7 +28,7 @@ public enum PoolProtocol {
 
     public static PoolProtocol from(UniswapProtocol protocol) {
         if (protocol == null) {
-            throw new IllegalArgumentException("Pool protocol must not be null");
+            throw new IllegalArgumentException(PoolLogValidationMessages.PROTOCOL_REQUIRED);
         }
         return switch (protocol) {
             case V3 -> V3;
@@ -38,12 +38,12 @@ public enum PoolProtocol {
 
     public static PoolProtocol parse(String value) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException("Pool protocol must not be blank");
+            throw new IllegalArgumentException(PoolLogValidationMessages.PROTOCOL_VALUE_REQUIRED);
         }
         try {
             return valueOf(value.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException invalid) {
-            throw new IllegalArgumentException("Unsupported pool protocol: " + value, invalid);
+            throw new IllegalArgumentException(PoolLogValidationMessages.UNSUPPORTED_PROTOCOL_PREFIX + value, invalid);
         }
     }
 }

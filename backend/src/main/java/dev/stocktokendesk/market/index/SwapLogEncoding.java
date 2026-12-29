@@ -12,12 +12,12 @@ final class SwapLogEncoding {
     static PoolSwapEvent decode(PoolProtocol expected, RawPoolLog log) throws IOException {
         PoolLogFormat format = expected.logFormat();
         if (log.protocol() != expected || !format.matchesEvent(log.topics())) {
-            throw new IOException("Unexpected Uniswap " + expected + " Swap log");
+            throw new IOException(PoolLogValidationMessages.UNEXPECTED_SWAP_LOG_PREFIX + expected + PoolLogValidationMessages.SWAP_LOG_SUFFIX);
         }
         String data = log.data();
         int length = AbiHexFormat.HEX_PREFIX_LENGTH + format.dataWords() * AbiHexFormat.WORD_HEX_LENGTH;
         if (!MarketRpcFormats.isHexValue(data, length)) {
-            throw new IOException("Invalid Swap data length");
+            throw new IOException(PoolLogValidationMessages.INVALID_SWAP_DATA);
         }
         // Both events begin with two sign-extended amounts. Validate the entire payload before reading them.
         byte[] payload = HexFormat.of().parseHex(data, AbiHexFormat.HEX_PREFIX_LENGTH, length);

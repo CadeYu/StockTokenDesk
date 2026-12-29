@@ -15,7 +15,7 @@ public record PoolLogQuery(
         if (!ChainIdFormat.isValid(chainId) || protocol == null || poolId == null || poolId.isBlank()
                 || tokenAddress == null || tokenAddress.isBlank() || !BlockNumberFormat.isValid(fromBlock)
                 || toBlock < fromBlock) {
-            throw new IllegalArgumentException("Invalid pool log query");
+            throw new IllegalArgumentException(PoolLogValidationMessages.INVALID_LOG_QUERY);
         }
     }
 }

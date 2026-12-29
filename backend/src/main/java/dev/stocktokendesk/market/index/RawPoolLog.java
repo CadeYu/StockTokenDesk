@@ -17,7 +17,7 @@ public record RawPoolLog(
     public RawPoolLog {
         if (!ChainIdFormat.isValid(chainId) || protocol == null || poolId == null || tokenAddress == null
                 || transactionHash == null || blockHash == null || data == null || topics == null) {
-            throw new IllegalArgumentException("Invalid raw pool log");
+            throw new IllegalArgumentException(PoolLogValidationMessages.INVALID_RAW_LOG);
         }
         topics = topics.clone();
     }

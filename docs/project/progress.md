@@ -6032,3 +6032,11 @@ mvn -f backend/pom.xml -Dtest=PoolSyncJobTest test
 ```sh
 mvn -f backend/pom.xml -Dtest=PoolActivityAdapterTest,PoolActivityResultTest,PoolActivitySnapshotTest,PoolActivityWindowTest test
 ```
+
+## F18.294 · 收敛池日志协议校验消息（2026-12-29）
+
+新增包内 `PoolLogValidationMessages`，集中维护池协议解析、原始日志、日志查询和 Swap payload 校验文案。协议枚举、日志格式和 ABI 位宽仍由各自类型负责，没有合并不同协议的解码实现，也没有改变异常类型或解析行为。
+
+```sh
+mvn -f backend/pom.xml -Dtest=PoolProtocolTest,PoolLogQueryTest,PoolSwapLogDecoderTest test
+```
