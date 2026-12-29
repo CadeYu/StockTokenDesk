@@ -168,7 +168,7 @@ class MainnetExecutionControllerTest {
                 "MAINNET_ELIGIBILITY_URL", "https://example.invalid", "MAINNET_QUOTE_MAX_BLOCK_LAG", "0", "MAINNET_QUOTE_TTL_SECONDS", "")));
         WebClient.Builder builder = WebClient.builder();
         MarketTradingConfiguration config = new MarketTradingConfiguration();
-        MainnetExecutionController disabled = new MainnetExecutionController(config.mainnetExecutionService(new dev.stocktokendesk.market.quote.QuoteServiceRegistry(null, null), env,
+        MainnetExecutionController disabled = new MainnetExecutionController(config.mainnetExecutionService(new dev.stocktokendesk.market.quote.QuoteServiceRegistry(java.util.Map.of()), env,
                 Optional.of(config.marketRpc(env, builder)), builder));
         status(503, () -> disabled.issue(request));
         env.getPropertySources().addFirst(new MapPropertySource("insecure", Map.of("MAINNET_ELIGIBILITY_URL", "http://example.invalid")));

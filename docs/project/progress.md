@@ -4805,3 +4805,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 mvn -q -Dtest=V3QuoterTest,V4QuoterTest,VerifiedRoutesTest,MainnetExecutionControllerTest -Dsurefire.failIfNoSpecifiedTests=false test
 ```
+
+## F18.184 · 报价服务注册表协议解耦（已完成，2026-12-29）
+
+为 `QuoteServiceRegistry` 增加基于 `Map<UniswapProtocol, ProtocolQuoteService>` 的通用注册入口，Spring 配置不再把 registry 实现绑定到具体 v3/v4 构造器。旧构造器保留并委托到通用入口，兼容现有调用方；无服务的测试场景改用空注册表表达，避免使用 null 伪造依赖。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest -Dsurefire.failIfNoSpecifiedTests=false test
+```

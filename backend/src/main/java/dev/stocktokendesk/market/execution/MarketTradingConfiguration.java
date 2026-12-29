@@ -7,6 +7,7 @@ import dev.stocktokendesk.market.quote.V3QuoteService;
 import dev.stocktokendesk.market.quote.V3Quoter;
 import dev.stocktokendesk.market.quote.V4QuoteService;
 import dev.stocktokendesk.market.quote.V4Quoter;
+import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.QuoteServiceRegistry;
 import dev.stocktokendesk.market.rpc.MarketRpc;
 import dev.stocktokendesk.market.rpc.MarketRpcEnvironment;
@@ -15,6 +16,7 @@ import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import java.net.URI;
 import java.time.Clock;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -46,7 +48,7 @@ public class MarketTradingConfiguration {
 
     @Bean
     QuoteServiceRegistry quoteServiceRegistry(V3QuoteService v3, V4QuoteService v4) {
-        return new QuoteServiceRegistry(v3, v4);
+        return new QuoteServiceRegistry(Map.of(UniswapProtocol.V3, v3, UniswapProtocol.V4, v4));
     }
 
     @Bean
