@@ -370,7 +370,7 @@ final class SecurityMasterReviewService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown security review status");
         }
         if (target == SecurityMasterReview.ReviewStatus.APPROVED) {
-            if (request.cik() == null || !request.cik().matches("[0-9]{10}") || request.legalName() == null
+            if (!SecIdentifierFormat.isCik(request.cik()) || request.legalName() == null
                     || request.legalName().isBlank() || request.sourceSet() == null || request.sourceSet().isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "Approved publication requires a ten-digit CIK, legal name, and source set");

@@ -2704,3 +2704,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=PoolSyncCoordinatorTest,RpcPoolLogProviderTest,PoolRpcTest,V3QuoteControllerTest,V4QuoteControllerTest test
 ```
+
+## F18.39 · SEC 标识格式校验集中化（已完成，2026-12-29）
+
+将 CIK、SIC 和 accession number 的格式规则收敛到 `SecIdentifierFormat`。SEC 公司同步、公司快照和 Security Master 审核不再各自维护正则，未知或格式错误的外部标识仍在边界拒绝。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=SecIdentifierFormatTest,SecCompanySyncTest,SecurityMasterReviewServiceTest test
+```
