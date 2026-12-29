@@ -5,4 +5,8 @@ final class PoolSyncPersistenceRules {
 
     private PoolSyncPersistenceRules() {
     }
+
+    static boolean isExpectedSingleRowUpdate(int affectedRows) {
+        return affectedRows == EXPECTED_SINGLE_ROW_UPDATE;
+    }
 }

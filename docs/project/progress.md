@@ -4574,3 +4574,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolSyncJobTest,PoolSyncWorkerConcurrencyTest,PoolRpcTest test
 ```
+
+## F18.167 · 索引持久化行数规则集中化（已完成，2026-12-29）
+
+将 claim 和 complete 的单行更新判断统一收敛到 `PoolSyncPersistenceRules.isExpectedSingleRowUpdate(...)`。Worker 与持久化服务不再分别比较数据库返回值，数据库并发控制的行数约束只有一个维护位置。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolSyncPersistenceRulesTest,PoolSyncJobTest,PoolSyncWorkerConcurrencyTest,PoolRpcTest test
+```

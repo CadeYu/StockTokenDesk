@@ -19,7 +19,7 @@ public class PoolSyncPersistenceService {
         if (job.jobType().persistsCheckpoint()) {
             repository.upsertCheckpoint(checkpoint, now);
         }
-        if (repository.complete(job.id(), owner, now, checkpoint.lastScannedAt()) != PoolSyncPersistenceRules.EXPECTED_SINGLE_ROW_UPDATE) {
+        if (!PoolSyncPersistenceRules.isExpectedSingleRowUpdate(repository.complete(job.id(), owner, now, checkpoint.lastScannedAt()))) {
             throw new IllegalStateException("Pool sync job lease was lost");
         }
     }
