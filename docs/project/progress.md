@@ -3706,3 +3706,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=ChainIdFormatTest,PoolLogQueryTest,PoolSwapLogDecoderTest,QuoteRoutesServiceTest,PoolActivityServiceChainTimeTest test
 ```
+
+## F18.114 · 小写 EVM 地址格式规则复用（已完成，2026-12-29）
+
+新增 `EvmAddressFormat.isLowercaseAddress(...)`，复用到 `PoolIdentity` 和 `VerifiedRoute` 的池 ID、资产地址及 v4 hooks 校验。删除两个模块中重复的小写地址正则，现有地址大小写接受范围和 v3/v4 身份校验行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolIdentityTest,VerifiedRouteTest,VerifiedRoutesTest,QuoteRoutesControllerTest test
+```

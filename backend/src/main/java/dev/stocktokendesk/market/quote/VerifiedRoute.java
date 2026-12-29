@@ -8,7 +8,6 @@ import dev.stocktokendesk.chain.AbiIntegerLimits;
 import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.market.PoolIdentity;
 import java.util.HexFormat;
-import java.util.regex.Pattern;
 import org.bouncycastle.jcajce.provider.digest.Keccak;
 
 public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId, QuoteTerms.Asset stock,
@@ -19,7 +18,6 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
     private static final int MIN_TICK_SPACING = 1;
     private static final int MAX_TICK_SPACING = Short.MAX_VALUE;
     private static final int MAX_TOKEN_DECIMALS = AbiIntegerLimits.UINT8_MAX_VALUE;
-    private static final Pattern ADDRESS = Pattern.compile("0x[0-9a-f]{" + EvmAddressFormat.ADDRESS_HEX_LENGTH + "}");
 
     public VerifiedRoute {
         if (chainId != MAINNET_ID || protocol == null) {
@@ -37,7 +35,7 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
             }
         } else {
             if (tickSpacing == null || tickSpacing < MIN_TICK_SPACING || tickSpacing > MAX_TICK_SPACING
-                    || hooks == null || !ADDRESS.matcher(hooks).matches()) {
+                    || hooks == null || !EvmAddressFormat.isLowercaseAddress(hooks)) {
                 throw new IllegalArgumentException("Invalid v4 spacing or hooks");
             }
             String key = encodeKey(stock.address(), settlement.address(), feePips, tickSpacing, hooks);
@@ -48,7 +46,7 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
     }
 
     private static boolean isAddress(String address) {
-        return address != null && ADDRESS.matcher(address).matches() && !address.equals(V4Quoter.HOOKS);
+        return EvmAddressFormat.isLowercaseAddress(address) && !address.equals(V4Quoter.HOOKS);
     }
 
     private static void validateAsset(QuoteTerms.Asset asset) {

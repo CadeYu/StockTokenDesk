@@ -2,21 +2,20 @@ package dev.stocktokendesk.market;
 
 import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.chain.EvmAddressFormat;
-import java.util.regex.Pattern;
 
 public final class PoolIdentity {
-    private static final Pattern V3_POOL = Pattern.compile("0x[0-9a-f]{" + EvmAddressFormat.ADDRESS_HEX_LENGTH + "}");
-    private static final Pattern V4_POOL = Pattern.compile(EvmAddressFormat.PREFIX + "[0-9a-f]{" + AbiHexFormat.WORD_HEX_LENGTH + "}");
+    private static final int V4_POOL_HEX_LENGTH = AbiHexFormat.WORD_HEX_LENGTH;
 
     private PoolIdentity() {
     }
 
     public static boolean isV3PoolId(String value) {
-        return value != null && V3_POOL.matcher(value).matches();
+        return EvmAddressFormat.isLowercaseAddress(value);
     }
 
     public static boolean isV4PoolId(String value) {
-        return value != null && V4_POOL.matcher(value).matches();
+        return value != null && value.startsWith(EvmAddressFormat.PREFIX)
+                && EvmAddressFormat.isLowercaseHex(value.substring(EvmAddressFormat.PREFIX.length()), V4_POOL_HEX_LENGTH);
     }
 
     public static boolean isPoolId(String value) {
