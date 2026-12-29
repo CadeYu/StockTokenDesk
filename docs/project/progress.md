@@ -2613,3 +2613,16 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.31 · Asset Homepage 展示状态解析集中化（已完成，2026-12-29）
+
+将财务展示策略从数据库读取的 `displayStatus` 改为复用 `AssetHomepageContext.DisplayStatus.fromDatabase`，避免首页 Service 直接调用 `valueOf`。未知持久化状态会明确失败，状态枚举继续作为唯一领域定义。
+
+本次使用精确暂存，只提交展示状态解析，未混入首页其他未提交改动。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
