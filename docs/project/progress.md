@@ -3028,3 +3028,14 @@ mvn -q -Dtest=PoolSyncCoordinatorTest,PoolActivityServiceRecentCoverageTest,Pool
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.66 · Provider HTTP 状态分类枚举化（已完成，2026-12-29）
+
+将 `ProviderHttp` 中的 401、403、429 和 5xx 判断改为 Spring `HttpStatus` 枚举与 `is5xxServerError()`。供应商访问拒绝、限流、服务端错误和普通状态错误的分类语义保持不变，后端不再依赖裸 HTTP 状态码。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```

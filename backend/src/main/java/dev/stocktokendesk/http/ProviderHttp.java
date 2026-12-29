@@ -54,12 +54,17 @@ public final class ProviderHttp {
     }
 
     private static Failure statusFailure(int status) {
-        Reason reason = switch (status) {
-            case 401, 403 -> Reason.HTTP_ACCESS_DENIED;
-            case 429 -> Reason.HTTP_RATE_LIMITED;
-            default -> status >= 500 ? Reason.HTTP_SERVER_ERROR : Reason.HTTP_STATUS;
-        };
+        HttpStatus httpStatus = HttpStatus.resolve(status);
+        Reason reason = httpStatus == null ? Reason.HTTP_STATUS : reason(httpStatus);
         return new Failure(reason, "Provider HTTP status " + status, status);
+    }
+
+    private static Reason reason(HttpStatus status) {
+        return switch (status) {
+            case UNAUTHORIZED, FORBIDDEN -> Reason.HTTP_ACCESS_DENIED;
+            case TOO_MANY_REQUESTS -> Reason.HTTP_RATE_LIMITED;
+            default -> status.is5xxServerError() ? Reason.HTTP_SERVER_ERROR : Reason.HTTP_STATUS;
+        };
     }
 
     public static byte[] await(Mono<byte[]> exchange, Duration deadline) throws IOException {
