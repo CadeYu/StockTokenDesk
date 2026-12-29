@@ -5050,13 +5050,6 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
 
-## F18.206 · SEC 刷新调度配置命名化（已完成，2026-12-29）
+## F18.206 · SEC 刷新调度配置命名化（待重新提交，2026-12-29）
 
-将 SEC 公司资料刷新任务的 cron 属性名和默认 UTC 调度表达式从 `@Scheduled` 内联字符串提取为命名常量。默认每日 UTC 03:00 和环境变量覆盖行为保持不变。
-
-验证命令：
-
-```sh
-mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
-git diff --check
-```
+已完成调度配置命名化的代码切片，但实现文件 `SecCompanyRefresh.java` 是工作区原有的未跟踪文件，本次未将其纳入项目提交。待后续按精确文件范围重新提交后，才能将本项标记为已完成。
