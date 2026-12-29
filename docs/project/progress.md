@@ -3880,3 +3880,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=RequestFieldsTest,QuoteTermsTest,V3QuoteControllerTest,V4QuoteControllerTest test
 ```
+
+## F18.124 · 池活动默认窗口集中化（已完成，2026-12-29）
+
+新增 `PoolActivityDefaults.DEFAULT_WINDOW_LABEL`，让 Controller 的 Spring 注解默认值和 `PoolActivityWindow.DAY` 共享同一编译期常量。删除重复的 `24h` 默认窗口文字，接口默认仍为 24 小时，支持窗口解析和响应结构不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolActivityWindowTest,PoolActivityAdapterTest,PoolActivityServiceChainTimeTest,PoolActivityServiceRecentCoverageTest test
+```

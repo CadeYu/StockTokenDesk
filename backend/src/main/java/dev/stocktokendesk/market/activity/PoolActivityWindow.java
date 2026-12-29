@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
  * Supported activity windows and their public labels.
  */
 public enum PoolActivityWindow {
-    DAY("24h", Duration.ofDays(1)),
+    DAY(PoolActivityDefaults.DEFAULT_WINDOW_LABEL, Duration.ofDays(1)),
     WEEK("7d", Duration.ofDays(7));
 
     private static final int HOUR_SECONDS = Math.toIntExact(Duration.ofHours(1).getSeconds());

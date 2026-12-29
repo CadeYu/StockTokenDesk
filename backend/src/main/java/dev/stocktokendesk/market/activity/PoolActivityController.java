@@ -15,7 +15,7 @@ final class PoolActivityController {
 
     @GetMapping("/api/chains/{chainId}/tokens/{address}/pool-activity")
     PoolActivitySnapshot.Window window(@PathVariable("chainId") int chainId, @PathVariable("address") String address,
-            @RequestParam(name = "window", defaultValue = "24h") String window) {
+            @RequestParam(name = "window", defaultValue = PoolActivityDefaults.DEFAULT_WINDOW_LABEL) String window) {
         return service.window(chainId, address, window);
     }
 }
