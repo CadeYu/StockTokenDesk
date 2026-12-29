@@ -6016,3 +6016,11 @@ mvn -f backend/pom.xml -Dtest=PoolActivityWindowTest,PoolActivityServiceRecentCo
 ```sh
 mvn -f backend/pom.xml -Dtest=PoolSyncJobTest,PoolActivityServiceRecentCoverageTest test
 ```
+
+## F18.292 · 收敛索引重试校验消息（2026-12-29）
+
+将 `PoolSyncJobStatus` 的重试次数校验消息迁移到已有的 `PoolSyncMessages`，与最大区块范围和 Worker 数量校验共用同一消息常量边界。仅调整消息维护位置，不改变异常类型或错误文本。
+
+```sh
+mvn -f backend/pom.xml -Dtest=PoolSyncJobTest test
+```

@@ -14,7 +14,7 @@ public enum PoolSyncJobStatus {
     static PoolSyncJobStatus afterFailure(int attempt, int maxRetries) {
         if (attempt < PoolIndexerDefaults.MIN_RETRY_COUNT
                 || maxRetries < PoolIndexerDefaults.MIN_RETRY_COUNT) {
-            throw new IllegalArgumentException("Retry counts must be positive");
+            throw new IllegalArgumentException(PoolSyncMessages.INVALID_RETRY_COUNTS);
         }
         return attempt >= maxRetries ? FAILED : RETRY_WAIT;
     }
