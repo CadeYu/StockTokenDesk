@@ -6152,3 +6152,13 @@ bash scripts/verify/no-java-streams.sh
 mvn -f backend/pom.xml -Dmaven.test.skip=true package
 git diff --check
 ```
+
+
+## F18.318 · 统一证券主数据审核状态解析语义（2026-12-29）
+
+`SecurityMasterReview.ReviewStatus` 的非法持久化状态解析改为复用 `SecurityMasterReviewMessages.UNKNOWN_REVIEW_STATUS`。审核状态转换、数据库映射和 API 行为保持不变，消息仍由证券主数据审核模块统一维护。
+
+```sh
+mvn -f backend/pom.xml -Dmaven.test.skip=true package
+git diff --check
+```

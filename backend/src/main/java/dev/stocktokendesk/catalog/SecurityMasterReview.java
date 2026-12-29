@@ -54,7 +54,7 @@ public record SecurityMasterReview(
             try {
                 return valueOf(value.toUpperCase(java.util.Locale.ROOT));
             } catch (IllegalArgumentException | NullPointerException failure) {
-                throw new IllegalStateException("Unknown security master review status", failure);
+                throw new IllegalStateException(SecurityMasterReviewMessages.UNKNOWN_REVIEW_STATUS, failure);
             }
         }
     }
