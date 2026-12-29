@@ -1,24 +1,26 @@
 package dev.stocktokendesk.market.activity;
 
-import dev.stocktokendesk.api.ApiErrorCode;
-import dev.stocktokendesk.chain.BlockNumberFormat;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
+import dev.stocktokendesk.api.ApiErrorCode;
 import dev.stocktokendesk.api.ApiFailure;
+import dev.stocktokendesk.chain.BlockNumberFormat;
 import dev.stocktokendesk.market.MarketIdentity;
 import dev.stocktokendesk.market.index.PoolActivityRepository;
 import dev.stocktokendesk.market.index.PoolProtocol;
 import dev.stocktokendesk.market.index.PoolSyncCoordinator;
 import dev.stocktokendesk.market.index.PoolSyncJobStatus;
-import dev.stocktokendesk.market.rpc.MarketRpc;
+import dev.stocktokendesk.market.quote.VerifiedRoute;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
+import dev.stocktokendesk.market.rpc.MarketRpc;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.List;
-import java.util.Optional;
-import java.util.Locale;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,8 +72,8 @@ final class PoolActivityService {
         }
         Instant now = currentChainTime();
         Instant start = now.minus(activityWindow.duration());
-        List<String> poolIds = new java.util.ArrayList<>();
-        for (dev.stocktokendesk.market.quote.VerifiedRoute route : VerifiedRoutes.REGISTRY.forStock(chainId, address)) {
+        List<String> poolIds = new ArrayList<>();
+        for (VerifiedRoute route : VerifiedRoutes.REGISTRY.forStock(chainId, address)) {
             poolIds.add(route.poolId().toLowerCase(Locale.ROOT));
         }
         PoolActivityQuery query = new PoolActivityQuery(chainId, address, poolIds, start, now,
@@ -121,7 +123,7 @@ final class PoolActivityService {
         boolean recentWindowStarted = !recentCoverage.isEmpty();
         boolean recentWindowComplete = true;
         for (String poolId : query.poolIds()) {
-            List<PoolActivityRepository.RecentCoverageObservation> poolCoverage = new java.util.ArrayList<>();
+            List<PoolActivityRepository.RecentCoverageObservation> poolCoverage = new ArrayList<>();
             for (PoolActivityRepository.RecentCoverageObservation observation : recentCoverage) {
                 if (observation.poolId().equalsIgnoreCase(poolId)) {
                     poolCoverage.add(observation);
@@ -148,7 +150,7 @@ final class PoolActivityService {
                 }
             }
         }
-        List<PoolActivityResult.Swap> swaps = new java.util.ArrayList<>();
+        List<PoolActivityResult.Swap> swaps = new ArrayList<>();
         for (PoolActivityRepository.PoolSwapObservation observation : observations) {
             swaps.add(new PoolActivityResult.Swap(observation.id(), observation.poolId(),
                     PoolProtocol.parse(observation.protocol()), observation.observedAt(), observation.blockNumber(),

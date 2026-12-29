@@ -5112,3 +5112,14 @@ git diff --check
 ## F18.212 · 后端重构验证边界记录（进行中，2026-12-29）
 
 本轮后端生产代码已通过主代码编译和 `git diff --check`。完整 `mvn -q -f backend/pom.xml test` 当前不能完成测试编译，工作区原有的 `AssetHomepageFundIdentityPresentationTest.java` 在第 86 行存在 `String` 与 `SecurityFundIdentity.QualityStatus` 类型不匹配。该测试属于未提交的资产首页改动，本轮不修改、不纳入重构提交；因此不能声称完整测试通过。
+
+## F18.213 · 活动服务依赖声明清理（已完成，2026-12-29）
+
+统一 `PoolActivityService` 的 import 和类型引用，移除同一模块内的全限定类名写法。该切片只改善依赖可读性和代码简洁性，不改变活动查询、索引触发或状态判断行为。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
