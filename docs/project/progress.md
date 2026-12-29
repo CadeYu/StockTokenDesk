@@ -3672,3 +3672,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolActivityResultTest,PoolActivityAdapterTest,PoolActivityServiceChainTimeTest test
 ```
+
+## F18.112 · RPC 默认值与协议边界分离（已完成，2026-12-29）
+
+新增 `MarketRpcDefaults` 管理连接超时、请求超时和最大响应体大小。revert 数据长度上限归入 `MarketRpcLimits`，十六进制偶数字节校验复用 `AbiHexFormat.BYTE_HEX_LENGTH`。`MarketRpc` 现在只编排 HTTP 调用和协议解析，默认配置与协议边界分别有明确归属。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=MarketRpcTest,MarketRpcQuantityTest,MarketRpcLatestBlockTest,RpcPoolLogProviderTest test
+```

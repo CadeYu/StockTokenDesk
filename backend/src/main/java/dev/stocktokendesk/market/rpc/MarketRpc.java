@@ -24,16 +24,11 @@ public final class MarketRpc {
     private static final String CHAIN_ID_METHOD = MarketRpcMethods.ETH_CHAIN_ID;
     private static final String CALL_METHOD = MarketRpcMethods.ETH_CALL;
     private static final String EXECUTION_REVERTED_MESSAGE = "execution reverted";
-    private static final int MAX_REVERT_DATA_HEX_LENGTH = 8_194;
     private static final Pattern RPC_QUANTITY = Pattern.compile(EvmAddressFormat.PREFIX + "(?:0|[1-9a-fA-F][0-9a-fA-F]*)");
-    private static final int EVEN_LENGTH_DIVISOR = 2;
     private static final String HTTP_SCHEME = "http";
     private static final String HTTPS_SCHEME = "https";
-    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(4);
-    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(10);
     public static final ObjectMapper JSON = new ObjectMapper()
             .enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY, DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
-    private static final int MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
     private final JsonRpcHttpClient client;
     private final AtomicLong ids = new AtomicLong();
     private final URI endpoint;
@@ -77,7 +72,8 @@ public final class MarketRpc {
     }
 
     public MarketRpc(WebClient.Builder builder, URI endpoint, int expectedChainId) {
-        this.client = ProviderHttp.create(JsonRpcHttpClient.class, builder, CONNECT_TIMEOUT, MAX_RESPONSE_BYTES);
+        this.client = ProviderHttp.create(JsonRpcHttpClient.class, builder, MarketRpcDefaults.CONNECT_TIMEOUT,
+                MarketRpcDefaults.MAX_RESPONSE_BYTES);
         this.endpoint = endpoint;
         this.expectedChainId = expectedChainId;
     }
@@ -120,7 +116,7 @@ public final class MarketRpc {
         ObjectNode body = JSON.createObjectNode().put(MarketRpcFields.JSON_RPC_VERSION, JSON_RPC_VERSION)
                 .put(MarketRpcFields.JSON_RPC_ID, id).put(MarketRpcFields.JSON_RPC_METHOD, method);
         body.set(MarketRpcFields.JSON_RPC_PARAMS, params);
-        byte[] response = ProviderHttp.await(client.exchange(endpoint, body.toString()), REQUEST_TIMEOUT);
+        byte[] response = ProviderHttp.await(client.exchange(endpoint, body.toString()), MarketRpcDefaults.REQUEST_TIMEOUT);
         JsonNode reply;
         try {
             reply = JSON.readTree(response);
@@ -181,8 +177,8 @@ public final class MarketRpc {
 
         private ExecutionReverted(String payload) {
             super("eth_call execution reverted");
-            data = payload != null && payload.length() <= MAX_REVERT_DATA_HEX_LENGTH
-                    && (payload.length() % EVEN_LENGTH_DIVISOR) == 0
+            data = payload != null && payload.length() <= MarketRpcLimits.MAX_REVERT_DATA_HEX_LENGTH
+                    && (payload.length() % AbiHexFormat.BYTE_HEX_LENGTH) == 0
                     && MarketRpcFormats.HEX_PAYLOAD.matcher(payload).matches() ? payload.toLowerCase(Locale.ROOT) : null;
         }
 
