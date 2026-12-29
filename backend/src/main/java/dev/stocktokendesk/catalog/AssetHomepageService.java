@@ -1,9 +1,14 @@
 package dev.stocktokendesk.catalog;
 
+import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
+
 import java.sql.SQLException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -93,11 +98,26 @@ final class AssetHomepageService {
 
     // RHJ identifies this contract as EchoStar (ISIN US2787681061); ticker SATS also appears on a Strive security.
     static boolean hasIssuerConflict(CatalogSearch.Candidate token, Optional<SecurityMaster> master) {
-        if (token.chainId() != 4663 || !"0x95052ddcd5dc25641657424a8cf04834997e1730".equalsIgnoreCase(token.contractAddress())) {
+        if (token.chainId() != MAINNET_ID || !ISSUER_CONFLICT_TOKEN_ADDRESS.equalsIgnoreCase(token.contractAddress())) {
             return false;
         }
-        return master.filter(identity -> (identity.cik() != null && identity.cik().matches("0*1920406"))
-                || "Strive, Inc.".equalsIgnoreCase(identity.legalName()) || "Strive".equalsIgnoreCase(identity.legalName())).isPresent();
+        return master.filter(AssetHomepageService::isIssuerConflictIdentity).isPresent();
+    }
+
+    private static boolean isIssuerConflictIdentity(SecurityMaster identity) {
+        return ISSUER_CONFLICT_CIK.equals(normalizeCik(identity.cik()))
+                || ISSUER_CONFLICT_LEGAL_NAMES.contains(normalizeLegalName(identity.legalName()));
+    }
+
+    private static String normalizeCik(String cik) {
+        if (cik == null || cik.isBlank()) {
+            return null;
+        }
+        return cik.replaceFirst("^0+(?!$)", "");
+    }
+
+    private static String normalizeLegalName(String legalName) {
+        return legalName == null ? null : legalName.trim().toUpperCase(Locale.ROOT);
     }
 
     static AssetHomepageContext.FundIdentityPresentation fundIdentityPresentation(
