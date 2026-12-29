@@ -42,7 +42,7 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
         }
         HttpStatus known = HttpStatus.resolve(status.value());
         String code = known == null ? ApiErrorCode.HTTP_ERROR.value() : known.name();
-        String detail = known == null ? "Request failed" : known.getReasonPhrase();
+        String detail = known == null ? ApiMessages.REQUEST_FAILED : known.getReasonPhrase();
         if (ex.getClass() == ResponseStatusException.class && ((ResponseStatusException) ex).getReason() != null) {
             detail = ((ResponseStatusException) ex).getReason();
         }
@@ -52,13 +52,13 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
     @ExceptionHandler({SQLException.class, DataAccessException.class, org.apache.ibatis.exceptions.PersistenceException.class})
     ResponseEntity<Object> database(Exception ex, HttpServletRequest request) {
         return problem(request, HttpStatus.SERVICE_UNAVAILABLE, HttpHeaders.EMPTY, ApiErrorCode.DATABASE_UNAVAILABLE.value(),
-                "Data source unavailable", location(ex));
+                ApiMessages.DATA_SOURCE_UNAVAILABLE, location(ex));
     }
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<Object> unexpected(Exception ex, HttpServletRequest request) {
         return problem(request, HttpStatus.INTERNAL_SERVER_ERROR, HttpHeaders.EMPTY, ApiErrorCode.INTERNAL_ERROR.value(),
-                "Unexpected server error", location(ex));
+                ApiMessages.UNEXPECTED_SERVER_ERROR, location(ex));
     }
 
     private static String location(Exception ex) {

@@ -6099,3 +6099,7 @@ mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ## F18.306 · 集中持久化基础设施错误语义（2026-12-29）
 
 `MapperSessions` 和 `ProjectDatabase` 的 Mapper 初始化失败、缺少数据库环境变量等错误统一收敛到 `StorageMessages`。数据库连接参数、MyBatis 配置和异常类型保持不变。
+
+## F18.307 · 集中 HTTP 错误响应文案（2026-12-29）
+
+`ApiErrors` 的通用请求失败、数据源不可用和未预期服务器错误文案统一收敛到 `ApiMessages`，Problem Details 的状态码、错误码、诊断信息和响应结构保持不变。
