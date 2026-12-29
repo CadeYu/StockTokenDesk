@@ -3386,3 +3386,22 @@ git diff --check
 ```sh
 mvn -q -Dtest=MarketRpcLatestBlockTest,PoolActivityServiceChainTimeTest,PoolActivityServiceRecentCoverageTest,PoolSyncCoordinatorTest,PoolActivityAdapterTest,PoolActivitySnapshotTest test
 ```
+
+## F18.96 · Range analysis price bounds 类型化（已完成，2026-12-29）
+
+将 `RangeAnalysisService` 中的价格上下界从位置相关的 `BigDecimal[]` 改为 `PriceBounds` 记录。调用方使用 `lower()` 和 `upper()`，不再依赖 `bounds[0]` 与 `bounds[1]` 的隐含顺序。
+
+价格文本的最大位数也收敛到命名常量。请求校验、区间比较和成交分类的结果保持不变，HTTP 参数和响应结构没有变化。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=RangeAnalysisTest,TimeRangeResolverTest test
+```

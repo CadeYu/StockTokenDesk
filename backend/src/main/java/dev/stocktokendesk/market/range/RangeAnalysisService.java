@@ -24,7 +24,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 class RangeAnalysisService {
-    private static final Pattern PRICE = Pattern.compile("[0-9]{1,78}(?:\\.[0-9]{1,78})?");
+    private static final int MAX_PRICE_DIGITS = 78;
+    private static final Pattern PRICE = Pattern.compile("[0-9]{1," + MAX_PRICE_DIGITS
+            + "}(?:\\.[0-9]{1," + MAX_PRICE_DIGITS + "})?");
     private final RangeAnalysisMapper mapper;
     private final TimeRangeResolver timeResolver;
 
@@ -42,12 +44,13 @@ class RangeAnalysisService {
                   Integer outsideCount, Integer unclassifiedCount, List<Swap> swaps) {}
     record TimeReport(String fromTime, String normalizedFromTime, String toTime, String normalizedToTime,
                       Long resolvedFromBlock, Long resolvedToBlock, Report analysis) {}
+    private record PriceBounds(BigDecimal lower, BigDecimal upper) {}
 
     Report analyze(int chainId, String pool, long from, long to, String lower, String upper) {
         VerifiedRoute route = route(chainId, pool);
         validateBlockRange(from, to);
-        BigDecimal[] bounds = prices(lower, upper);
-        return analyzeResolved(route, from, to, lower, upper, bounds[0], bounds[1]);
+        PriceBounds bounds = prices(lower, upper);
+        return analyzeResolved(route, from, to, lower, upper, bounds.lower(), bounds.upper());
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -56,7 +59,7 @@ class RangeAnalysisService {
         Instant from = parseTime(fromText, "fromTime");
         Instant to = parseTime(toText, "toTime");
         if (from.isAfter(to)) throw bad("Expected fromTime <= toTime");
-        BigDecimal[] bounds = prices(lower, upper);
+        PriceBounds bounds = prices(lower, upper);
         if (Duration.between(from, to).compareTo(RangeAnalysisLimits.MAX_TIME_WINDOW) > 0) throw bad("Maximum time window is seven days");
         TimeRangeResolver.Resolution resolution = timeResolver.resolve(new IndexedPool(chainId, route.poolId()), from, to);
         Report report;
@@ -66,7 +69,8 @@ class RangeAnalysisService {
             report = new Report(chainId, route.poolId(), route.stock(), route.settlement(), null, null, lower, upper,
                     coverage, List.of(), count, count, count, List.of());
         } else {
-            report = analyzeResolved(route, resolution.fromBlock(), resolution.toBlock(), lower, upper, bounds[0], bounds[1]);
+            report = analyzeResolved(route, resolution.fromBlock(), resolution.toBlock(), lower, upper,
+                    bounds.lower(), bounds.upper());
         }
         return new TimeReport(fromText, from.toString(), toText, to.toString(), resolution.fromBlock(), resolution.toBlock(), report);
     }
@@ -109,11 +113,11 @@ class RangeAnalysisService {
         }
     }
 
-    private static BigDecimal[] prices(String lower, String upper) {
+    private static PriceBounds prices(String lower, String upper) {
         BigDecimal low = price(lower);
         BigDecimal high = price(upper);
         if (low.signum() <= 0 || low.compareTo(high) >= 0) throw bad("Expected 0 < lower < upper");
-        return new BigDecimal[]{low, high};
+        return new PriceBounds(low, high);
     }
 
     private static Instant parseTime(String text, String parameter) {
