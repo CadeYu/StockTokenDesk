@@ -4506,3 +4506,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest test
 ```
+
+## F18.163 · 池日志过滤布局枚举化（已完成，2026-12-29）
+
+将 `RpcPoolLogProvider` 中 v3/v4 日志格式的两个布尔字段替换为 `AddressMode` 与 `PoolTopicMode` 枚举。现在池地址来源和 topics 布局都以明确的领域名称表达，避免 `true/false` 参数顺序成为协议配置的隐式约定；同时删除了仅转发 `MarketRpc.quantity` 的冗余方法。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离副本中排除已有资产首页测试，并使用不依赖外部 MySQL 的聚焦测试：
+
+```sh
+mvn -q -Dtest=PoolRpcTest,MainnetExecutionControllerTest,VerifiedRoutesTest test
+```

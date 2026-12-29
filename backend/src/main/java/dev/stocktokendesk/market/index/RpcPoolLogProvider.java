@@ -23,8 +23,8 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
     private static final boolean REMOVED_LOG_DEFAULT = true;
     private static final String V4_POOL_MANAGER = UniswapProtocol.V4.poolManagerAddress();
     private static final Map<PoolProtocol, ProtocolLogFormat> FORMATS = Map.of(
-            PoolProtocol.V3, new ProtocolLogFormat(UniswapV3SwapLogDecoder.SWAP_TOPIC, true, false),
-            PoolProtocol.V4, new ProtocolLogFormat(UniswapV4SwapLogDecoder.SWAP_TOPIC, false, true));
+            PoolProtocol.V3, new ProtocolLogFormat(UniswapV3SwapLogDecoder.SWAP_TOPIC, AddressMode.POOL, PoolTopicMode.NONE),
+            PoolProtocol.V4, new ProtocolLogFormat(UniswapV4SwapLogDecoder.SWAP_TOPIC, AddressMode.POOL_MANAGER, PoolTopicMode.POOL_ID));
 
     private final MarketRpc rpc;
 
@@ -35,8 +35,8 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
     @Override
     public List<RawPoolLog> logs(PoolLogQuery query) throws IOException {
         ObjectNode filter = MarketRpc.JSON.createObjectNode();
-        filter.put(MarketRpcFields.FROM_BLOCK, quantity(query.fromBlock()));
-        filter.put(MarketRpcFields.TO_BLOCK, quantity(query.toBlock()));
+        filter.put(MarketRpcFields.FROM_BLOCK, MarketRpc.quantity(query.fromBlock()));
+        filter.put(MarketRpcFields.TO_BLOCK, MarketRpc.quantity(query.toBlock()));
         ProtocolLogFormat format = format(query.protocol());
         filter.put(MarketRpcFields.ADDRESS, format.address(query));
         format.addTopics(filter, query);
@@ -71,15 +71,25 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
         return format;
     }
 
-    private record ProtocolLogFormat(String eventTopic, boolean poolAddress, boolean poolIdTopic) {
+    private enum AddressMode {
+        POOL,
+        POOL_MANAGER
+    }
+
+    private enum PoolTopicMode {
+        NONE,
+        POOL_ID
+    }
+
+    private record ProtocolLogFormat(String eventTopic, AddressMode addressMode, PoolTopicMode poolTopicMode) {
         private String address(PoolLogQuery query) {
-            return poolAddress ? query.poolId() : V4_POOL_MANAGER;
+            return addressMode == AddressMode.POOL ? query.poolId() : V4_POOL_MANAGER;
         }
 
         private void addTopics(ObjectNode filter, PoolLogQuery query) {
             ArrayNode topics = filter.putArray(MarketRpcFields.TOPICS);
             topics.add(eventTopic);
-            if (poolIdTopic) {
+            if (poolTopicMode == PoolTopicMode.POOL_ID) {
                 topics.add(query.poolId());
             }
         }
@@ -87,7 +97,7 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
         private void validateTopics(PoolLogQuery query, String[] topics) throws IOException {
             MarketRpc.require(topics.length == TOPIC_COUNT
                     && eventTopic.equalsIgnoreCase(topics[EVENT_TOPIC_POSITION]), "unexpected log topics");
-            if (poolIdTopic) {
+            if (poolTopicMode == PoolTopicMode.POOL_ID) {
                 MarketRpc.require(query.poolId().equalsIgnoreCase(topics[POOL_ID_TOPIC_POSITION]), "unexpected v4 pool id");
             }
         }
@@ -104,7 +114,4 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
         return result;
     }
 
-    private static String quantity(long value) {
-        return MarketRpc.quantity(value);
-    }
 }
