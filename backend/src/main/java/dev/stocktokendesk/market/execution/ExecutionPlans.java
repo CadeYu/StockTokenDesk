@@ -23,7 +23,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 final class ExecutionPlans {
     private static final String RPC_GET_BLOCK_METHOD = MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER;
-    private static final String ZERO_ADDRESS = EvmAddressFormat.PREFIX + "0".repeat(EvmAddressFormat.ADDRESS_HEX_LENGTH);
 
     private ExecutionPlans() {}
 
@@ -58,7 +57,7 @@ final class ExecutionPlans {
 
     private static void validate(Request r) {
         if (r.protocol == null || r.account == null || !EvmAddressFormat.isAddress(r.account)
-                || r.account.equalsIgnoreCase(ZERO_ADDRESS) ||
+                || EvmAddressFormat.isZeroAddress(r.account) ||
                 r.pool == null || r.direction == null || r.amountInRaw == null) throw invalid();
     }
 

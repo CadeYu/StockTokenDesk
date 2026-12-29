@@ -4438,3 +4438,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=V3QuoteControllerTest,V4QuoteControllerTest,QuoteRoutesControllerTest,V3QuoterTest,V4QuoterTest test
 ```
+
+## F18.159 · EVM 零地址规则集中化（已完成，2026-12-29）
+
+将执行计划中重复构造的零地址哨兵收敛到 `EvmAddressFormat.ZERO_ADDRESS`，并新增 `isZeroAddress(...)`。账户校验不再直接拼接地址字符串，EVM 地址格式模块成为零地址语义的唯一维护位置。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=EvmAddressFormatTest,MainnetExecutionControllerTest,VerifiedRoutesTest test
+```
