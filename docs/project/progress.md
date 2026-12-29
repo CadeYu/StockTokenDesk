@@ -5524,3 +5524,15 @@ mvn -q -f backend/pom.xml -Dtest=CatalogIdentityTest,MarketIdentityTest test
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.249 · 池活动失败语义工厂化（已完成，2026-12-29）
+
+新增 `PoolActivityFailures`，集中维护池活动服务的身份校验、窗口参数和索引仓储失败契约。`PoolActivityService` 保留原有 HTTP 状态、API error code、diagnostic 和异常 cause，仅将错误构造从流程代码中移出。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,PoolActivitySnapshotTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
