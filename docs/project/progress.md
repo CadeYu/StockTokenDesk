@@ -2955,3 +2955,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=PoolScannerIT,SwapIndexControllerIT test
 ```
+
+## F18.60 · Hex value 长度校验复用（已完成，2026-12-29）
+
+新增 `MarketRpcFormats.isHexValue`，统一处理十六进制值的非空、字符集和精确长度校验。V3 Quoter、V4 Quoter 和 Uniswap Swap decoder 不再重复组合相同的条件判断。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=PoolSwapLogDecoderTest,V3QuoteControllerTest,V4QuoteControllerTest test
+```

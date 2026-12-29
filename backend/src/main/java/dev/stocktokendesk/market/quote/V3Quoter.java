@@ -103,8 +103,7 @@ public final class V3Quoter {
     private String call(String to, String data, JsonNode block, int words) throws IOException {
         ObjectNode transaction = JSON.createObjectNode().put(MarketRpcFields.TRANSACTION_TO, to).put(MarketRpcFields.DATA, data);
         String result = rpc.call(MarketRpcMethods.ETH_CALL, JSON.createArrayNode().add(transaction).add(block)).asText();
-        require(result.length() == HEX_PREFIX_LENGTH + ABI_WORD_HEX_LENGTH * words
-                && MarketRpcFormats.HEX_VALUE.matcher(result).matches(), "invalid ABI response");
+        require(MarketRpcFormats.isHexValue(result, HEX_PREFIX_LENGTH + ABI_WORD_HEX_LENGTH * words), "invalid ABI response");
         return result.substring(HEX_PREFIX_LENGTH);
     }
 

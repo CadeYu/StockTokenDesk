@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.quote;
 
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
+import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
 import dev.stocktokendesk.api.ApiErrorCode;
@@ -86,7 +87,7 @@ public final class V4Quoter {
             }
             throw e;
         }
-        require(result != null && result.matches("0x[0-9a-fA-F]{" + ABI_WORD_HEX_LENGTH * QUOTE_RESPONSE_WORDS + "}"),
+        require(MarketRpcFormats.isHexValue(result, HEX_PREFIX_LENGTH + ABI_WORD_HEX_LENGTH * QUOTE_RESPONSE_WORDS),
                 "invalid v4 quote tuple");
         BigInteger amountOut = new BigInteger(abiWord(result, AMOUNT_OUT_WORD_INDEX), 16);
         require(amountOut.signum() > 0, "zero v4 quote output");
