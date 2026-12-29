@@ -54,6 +54,10 @@ public enum PoolActivityWindow {
         return duration;
     }
 
+    public boolean matches(Duration candidate) {
+        return duration.equals(candidate);
+    }
+
     public Instant recentIndexWindowEnd(Instant requestEnd) {
         return requestEnd.truncatedTo(ChronoUnit.HOURS);
     }

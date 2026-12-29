@@ -156,7 +156,7 @@ final class PoolActivityService {
                     PoolProtocol.parse(observation.protocol()), observation.observedAt(), observation.blockNumber(),
                     observation.settlementAmountRaw()));
         }
-        boolean recentWindowPending = query.durationHours() == PoolActivityWindow.DAY.hours()
+        boolean recentWindowPending = PoolActivityWindow.DAY.matches(query.duration())
                 && !recentWindowComplete;
         return new PoolActivityResult(INDEX_SOURCE, lastIndexedBlock, lastIndexedAt, lastSyncedAt, swaps,
                 PoolActivityFreshnessBasis.INDEXED_BLOCK, recentWindowComplete, recentWindowStarted,
@@ -164,7 +164,7 @@ final class PoolActivityService {
     }
 
     private List<PoolActivityRepository.RecentCoverageObservation> recentCoverage(PoolActivityQuery query) {
-        if (query.durationHours() != PoolActivityWindow.DAY.hours()) {
+        if (!PoolActivityWindow.DAY.matches(query.duration())) {
             return List.of();
         }
         PoolActivityWindow recentWindow = PoolActivityWindow.DAY;

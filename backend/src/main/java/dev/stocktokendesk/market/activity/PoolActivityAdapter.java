@@ -84,9 +84,9 @@ final class PoolActivityAdapter {
     }
 
     private static String windowName(PoolActivityQuery query) {
-        long hours = Duration.between(query.startTime(), query.endTime()).toHours();
+        Duration duration = query.duration();
         for (PoolActivityWindow candidate : PoolActivityWindow.values()) {
-            if (hours == candidate.hours()) {
+            if (candidate.matches(duration)) {
                 return candidate.label();
             }
         }

@@ -2,8 +2,8 @@ package dev.stocktokendesk.market.activity;
 
 import dev.stocktokendesk.chain.ChainIdFormat;
 
+import java.time.Duration;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
 
@@ -33,7 +33,11 @@ public record PoolActivityQuery(int chainId, String tokenAddress, List<String> p
         }
     }
 
+    public Duration duration() {
+        return Duration.between(startTime, endTime);
+    }
+
     public long durationHours() {
-        return startTime.until(endTime, ChronoUnit.HOURS);
+        return duration().toHours();
     }
 }

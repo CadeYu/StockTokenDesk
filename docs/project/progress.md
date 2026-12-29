@@ -5247,3 +5247,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.225 · 活动窗口按 Duration 语义匹配（已完成，2026-12-29）
+
+为 `PoolActivityQuery` 增加 `duration()`，并为 `PoolActivityWindow` 增加 `matches(Duration)`。活动服务和适配器不再通过小时数比较判断是否为 24 小时窗口，窗口匹配现在直接比较领域 `Duration`。保留 `durationHours()` 作为兼容性便捷方法，现由 `duration()` 派生。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
