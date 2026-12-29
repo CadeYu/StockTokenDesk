@@ -5608,3 +5608,15 @@ mvn -q -f backend/pom.xml -Dtest=CliDiagnosticsTest,ApiErrorsTest test
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.256 · API 请求参数名集中化（已完成，2026-12-29）
+
+新增 `ApiParameterNames`，统一日志参数过滤器、报价、区间分析、活动、Swap 索引和执行入口使用的请求参数名。HTTP 路由、查询参数和日志字段契约保持不变，参数重命名现在只需维护一个 API 常量来源。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=RequestFieldsTest,QuoteRoutesControllerTest,RangeAnalysisTest,SwapIndexControllerIT test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

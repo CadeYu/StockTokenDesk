@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.api.ApiParameterNames;
 import dev.stocktokendesk.market.quote.QuoteTerms.Direction;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -18,9 +19,9 @@ public final class V3QuoteController {
 
     @GetMapping("/api/chains/{chainId}/v3/pools/{pool}/quote")
     public ResponseEntity<V3QuoteService.Quote> quote(@PathVariable("chainId") int chainId, @PathVariable("pool") String pool,
-                                       @RequestParam("direction") Direction direction,
-                                       @RequestParam("amountInRaw") String amountInRaw,
-                                       @RequestParam("slippageBps") int slippageBps) {
+                                       @RequestParam(ApiParameterNames.DIRECTION) Direction direction,
+                                       @RequestParam(ApiParameterNames.AMOUNT_IN_RAW) String amountInRaw,
+                                       @RequestParam(ApiParameterNames.SLIPPAGE_BPS) int slippageBps) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(quotes.quote(chainId, pool, direction, amountInRaw, slippageBps));
     }
 }

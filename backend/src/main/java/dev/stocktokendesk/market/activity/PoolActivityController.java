@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.activity;
 
+import dev.stocktokendesk.api.ApiParameterNames;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -15,7 +16,7 @@ final class PoolActivityController {
 
     @GetMapping("/api/chains/{chainId}/tokens/{address}/pool-activity")
     PoolActivitySnapshot.Window window(@PathVariable("chainId") int chainId, @PathVariable("address") String address,
-            @RequestParam(name = "window", defaultValue = PoolActivityDefaults.DEFAULT_WINDOW_LABEL) String window) {
+            @RequestParam(name = ApiParameterNames.WINDOW, defaultValue = PoolActivityDefaults.DEFAULT_WINDOW_LABEL) String window) {
         return service.window(chainId, address, window);
     }
 }

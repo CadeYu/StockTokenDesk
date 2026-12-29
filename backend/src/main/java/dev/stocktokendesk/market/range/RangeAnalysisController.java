@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.range;
 
+import dev.stocktokendesk.api.ApiParameterNames;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,15 +18,15 @@ final class RangeAnalysisController {
 
     @GetMapping("/api/chains/{chainId}/v3/pools/{pool}/range-analysis")
     ResponseEntity<RangeAnalysisService.Report> analyze(@PathVariable("chainId") int chainId, @PathVariable("pool") String pool,
-            @RequestParam("fromBlock") long from, @RequestParam("toBlock") long to,
-            @RequestParam("lower") String lower, @RequestParam("upper") String upper) {
+            @RequestParam(ApiParameterNames.FROM_BLOCK) long from, @RequestParam(ApiParameterNames.TO_BLOCK) long to,
+            @RequestParam(ApiParameterNames.LOWER) String lower, @RequestParam(ApiParameterNames.UPPER) String upper) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.analyze(chainId, pool, from, to, lower, upper));
     }
 
     @GetMapping("/api/chains/{chainId}/v3/pools/{pool}/range-analysis/time")
     ResponseEntity<RangeAnalysisService.TimeReport> analyzeTime(@PathVariable("chainId") int chainId, @PathVariable("pool") String pool,
-            @RequestParam("fromTime") String fromTime, @RequestParam("toTime") String toTime,
-            @RequestParam("lower") String lower, @RequestParam("upper") String upper) {
+            @RequestParam(ApiParameterNames.FROM_TIME) String fromTime, @RequestParam(ApiParameterNames.TO_TIME) String toTime,
+            @RequestParam(ApiParameterNames.LOWER) String lower, @RequestParam(ApiParameterNames.UPPER) String upper) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(service.analyzeTime(chainId, pool, fromTime, toTime, lower, upper));
     }

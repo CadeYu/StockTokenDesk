@@ -1,5 +1,6 @@
 package dev.stocktokendesk.swapindex;
 
+import dev.stocktokendesk.api.ApiParameterNames;
 import dev.stocktokendesk.chain.BlockNumberFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 import org.springframework.http.CacheControl;
@@ -20,9 +21,9 @@ final class SwapIndexController {
 
     @GetMapping("/api/chains/{chainId}/{protocol}/pools/{pool}/swap-index")
     ResponseEntity<Evidence> evidence(@PathVariable("chainId") int chainId, @PathVariable("protocol") String protocol,
-                                      @PathVariable("pool") String pool, @RequestParam("height") long height,
-                                      @RequestParam("blockHash") String blockHash,
-                                      @RequestParam("transactionHash") String transactionHash) {
+                                      @PathVariable("pool") String pool, @RequestParam(ApiParameterNames.HEIGHT) long height,
+                                      @RequestParam(ApiParameterNames.BLOCK_HASH) String blockHash,
+                                      @RequestParam(ApiParameterNames.TRANSACTION_HASH) String transactionHash) {
         if (!BlockNumberFormat.isValid(height) || !MarketRpcFormats.HASH.matcher(blockHash).matches()
                 || !MarketRpcFormats.HASH.matcher(transactionHash).matches()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid receipt anchor");

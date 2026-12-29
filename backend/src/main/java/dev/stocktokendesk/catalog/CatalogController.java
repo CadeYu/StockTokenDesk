@@ -1,5 +1,6 @@
 package dev.stocktokendesk.catalog;
 
+import dev.stocktokendesk.api.ApiParameterNames;
 import dev.stocktokendesk.api.ApiMessages;
 import dev.stocktokendesk.chain.ChainIdFormat;
 
@@ -33,7 +34,7 @@ final class CatalogController {
     }
 
     @GetMapping
-    CatalogSearch.Result directory(@RequestParam(name = "q", defaultValue = "") String query) throws SQLException {
+    CatalogSearch.Result directory(@RequestParam(name = ApiParameterNames.QUERY, defaultValue = "") String query) throws SQLException {
         if (query.length() > MAX_QUERY_LENGTH) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search text too long");
         return service.directory(query);
     }
