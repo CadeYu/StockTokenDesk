@@ -12,6 +12,7 @@ final class ExecutionFailureMessages {
     private static final String INVALID_QUOTE_EXECUTION_POLICY = "Invalid quote execution policy";
     private static final String UNSUPPORTED_SWAP_PROTOCOL = "Unsupported swap protocol";
     private static final String MINIMUM_OUTPUT_EXCEEDS_UINT128 = "Minimum output exceeds uint128";
+    private static final String FORK_RPC_HTTP_LOCALHOST_SUFFIX = " must use HTTP on ";
 
     private ExecutionFailureMessages() {
     }
@@ -50,5 +51,9 @@ final class ExecutionFailureMessages {
 
     static String minimumOutputExceedsUint128() {
         return MINIMUM_OUTPUT_EXCEEDS_UINT128;
+    }
+
+    static String invalidForkRpcUrl(String property, String host) {
+        return property + FORK_RPC_HTTP_LOCALHOST_SUFFIX + host;
     }
 }

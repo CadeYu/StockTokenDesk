@@ -6115,3 +6115,7 @@ mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ## F18.310 · 集中协议配置与报价注册错误语义（2026-12-30）
 
 `UniswapProtocol` 和 `QuoteServiceRegistry` 的 Factory、PoolManager、hooks 配置缺失及 QuoteService 缺失错误统一复用 `QuoteMessages`，协议地址解析和服务注册行为保持不变。
+
+## F18.311 · 集中本地 Fork RPC 配置错误语义（2026-12-30）
+
+`MarketTradingConfiguration` 的 Fork RPC 地址校验错误统一复用 `ExecutionFailureMessages`，仍要求 HTTP 与 localhost，未改变 profile、端点解析或交易服务装配行为。

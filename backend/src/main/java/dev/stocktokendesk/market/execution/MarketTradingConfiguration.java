@@ -97,7 +97,7 @@ public class MarketTradingConfiguration {
     private static MarketRpc forkRpc(Environment env, WebClient.Builder builder) {
         URI endpoint = URI.create(env.getRequiredProperty(FORK_RPC_URL));
         if (!HttpScheme.HTTP.matches(endpoint) || !LOCALHOST.equals(endpoint.getHost())) {
-            throw new IllegalArgumentException(FORK_RPC_URL + " must use HTTP on " + LOCALHOST);
+            throw new IllegalArgumentException(ExecutionFailureMessages.invalidForkRpcUrl(FORK_RPC_URL, LOCALHOST));
         }
         return new MarketRpc(builder, endpoint, AnvilChain.LOCAL_ID);
     }
