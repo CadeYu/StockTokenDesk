@@ -3,6 +3,7 @@ package dev.stocktokendesk.market.poolindex;
 import dev.stocktokendesk.cli.CliDiagnostics;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.stocktokendesk.storage.ProjectDatabase;
+import dev.stocktokendesk.market.rpc.MarketRpcEnvironment;
 import java.net.URI;
 
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
@@ -51,8 +52,8 @@ public final class PoolIndexCli {
                 .orElseThrow(() -> new IllegalArgumentException("Unknown verified v3 pool"));
         PoolLedger ledger = new PoolLedger(ProjectDatabase.fromEnvironment(), pool);
         if (command == Command.SCAN) {
-            String endpoint = System.getenv("ROBINHOOD_RPC_URL");
-            if (endpoint == null) throw new IllegalArgumentException("Missing ROBINHOOD_RPC_URL");
+            String endpoint = System.getenv(MarketRpcEnvironment.ROBINHOOD_RPC_URL);
+            if (endpoint == null) throw new IllegalArgumentException("Missing " + MarketRpcEnvironment.ROBINHOOD_RPC_URL);
             new PoolScanner(new UniswapV3PoolRpc(URI.create(endpoint), pool), ledger).scan(from, to);
         }
         try (PoolLedger.Session session = ledger.open()) {

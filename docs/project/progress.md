@@ -3844,3 +3844,22 @@ git diff --check
 ```sh
 mvn -q -Dtest=RequestFieldsTest,QuoteRoutesControllerTest,VerifiedRouteTest,VerifiedRoutesTest test
 ```
+
+## F18.122 · 共享 RPC 环境键集中化（已完成，2026-12-29）
+
+新增 `MarketRpcEnvironment.ROBINHOOD_RPC_URL`，供 Spring 交易配置和池索引 CLI 共同使用。删除两个调用方中重复的环境变量字符串；缺少配置时的错误信息也从同一键名生成，避免服务启动和 CLI 扫描对同一 RPC 配置发生漂移。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=QuoteRoutesControllerTest,MainnetExecutionControllerTest test
+```
+
+`PoolScannerIT` 需要 `CATALOG_TEST_SERVER_URL` 指向隔离 MySQL；本轮数据库集成测试因缺少该环境变量未执行成功。

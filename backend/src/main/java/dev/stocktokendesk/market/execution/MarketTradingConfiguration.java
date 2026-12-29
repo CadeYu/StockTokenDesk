@@ -8,6 +8,7 @@ import dev.stocktokendesk.market.quote.V3Quoter;
 import dev.stocktokendesk.market.quote.V4QuoteService;
 import dev.stocktokendesk.market.quote.V4Quoter;
 import dev.stocktokendesk.market.rpc.MarketRpc;
+import dev.stocktokendesk.market.rpc.MarketRpcEnvironment;
 
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
@@ -29,7 +30,6 @@ public class MarketTradingConfiguration {
     private static final String MAINNET_QUOTE_TTL_SECONDS = "MAINNET_QUOTE_TTL_SECONDS";
     private static final String MAINNET_QUOTE_MAX_BLOCK_LAG = "MAINNET_QUOTE_MAX_BLOCK_LAG";
     private static final String FORK_RPC_URL = "FORK_RPC_URL";
-    private static final String ROBINHOOD_RPC_URL = "ROBINHOOD_RPC_URL";
     private static final String EMPTY_VALUE = "";
     private static final String LOCALHOST = "127.0.0.1";
 
@@ -77,7 +77,7 @@ public class MarketTradingConfiguration {
     }
 
     private static MarketRpc mainnetRpc(Environment env, WebClient.Builder builder) {
-        URI uri = MarketRpc.configuredEndpoint(env.getProperty(ROBINHOOD_RPC_URL, EMPTY_VALUE));
+        URI uri = MarketRpc.configuredEndpoint(env.getProperty(MarketRpcEnvironment.ROBINHOOD_RPC_URL, EMPTY_VALUE));
         return uri == null ? null : new MarketRpc(builder, uri, MAINNET_ID);
     }
 
