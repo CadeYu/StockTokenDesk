@@ -57,7 +57,7 @@ final class PoolSyncWorker {
         this.persistence = persistence;
         this.executor = executor;
         if (workerCount < PoolIndexerDefaults.MIN_WORKER_COUNT) {
-            throw new IllegalArgumentException("workerCount must be positive");
+            throw new IllegalArgumentException(PoolSyncMessages.INVALID_WORKER_COUNT);
         }
         this.workerCount = workerCount;
         this.clock = clock;
@@ -138,7 +138,7 @@ final class PoolSyncWorker {
         JsonNode block = rpc.call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
                 MarketRpc.blockByNumberParams(MarketRpc.quantity(blockNumber)));
         MarketRpc.require(MarketRpc.quantity(block, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS) == blockNumber,
-                "unexpected checkpoint block");
+                PoolSyncMessages.UNEXPECTED_CHECKPOINT_BLOCK);
         return new BlockObservation(MarketRpc.hash(block, MarketRpcFields.BLOCK_HEADER_HASH),
                 Instant.ofEpochSecond(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS)));
     }
@@ -148,7 +148,7 @@ final class PoolSyncWorker {
 
     private static String safeMessage(Throwable failure) {
         String message = failure.getMessage();
-        return message == null || message.isBlank() ? "unknown failure"
+        return message == null || message.isBlank() ? PoolSyncMessages.UNKNOWN_FAILURE
                 : message.substring(0, Math.min(message.length(), ERROR_MESSAGE_MAX_LENGTH));
     }
 }

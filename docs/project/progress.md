@@ -5560,3 +5560,15 @@ mvn -q -f backend/pom.xml -Dtest=PoolLedgerTest,PoolScannerIT test
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.252 · PoolSync 生命周期消息集中化（已完成，2026-12-29）
+
+新增 `PoolSyncMessages`，集中维护池同步任务的配置校验、checkpoint 校验、租约丢失和失败消息兜底文案。Coordinator、Worker 和 PersistenceService 继续保持原有异常类型和任务状态转换，仅移除跨类散落的同步生命周期文案。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=PoolSyncJobTest,PoolSyncWorkerConcurrencyTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

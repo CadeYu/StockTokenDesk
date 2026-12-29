@@ -59,7 +59,7 @@ public final class PoolSyncCoordinator {
     PoolSyncCoordinator(PoolSyncJobRepository jobs, PoolActivityRepository activity, MarketRpc rpc, Executor executor,
             long maxBlockRange, Clock clock) {
         if (maxBlockRange < PoolIndexerDefaults.MIN_BLOCK_RANGE) {
-            throw new IllegalArgumentException("maxBlockRange must be positive");
+            throw new IllegalArgumentException(PoolSyncMessages.INVALID_MAX_BLOCK_RANGE);
         }
         this.jobs = jobs;
         this.activity = activity;
