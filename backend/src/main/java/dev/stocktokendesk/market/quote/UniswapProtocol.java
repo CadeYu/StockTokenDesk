@@ -5,19 +5,24 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import dev.stocktokendesk.market.PoolIdentity;
 
 public enum UniswapProtocol {
-    V3("v3", "0x33e885ed0ec9bf04ecfb19341582aadcb4c8a9e7", null, null),
+    V3("v3", "0x33e885ed0ec9bf04ecfb19341582aadcb4c8a9e7",
+            "0xcaf681a66d020601342297493863e78c959e5cb2", null, null),
     V4("v4", "0x8dc178efb8111bb0973dd9d722ebeff267c98f94",
+            "0x204faca1764b154221e35c0d20abb3c525710498",
             "0x8366a39cc670b4001a1121b8f6a443a643e40951",
             "0x0000000000000000000000000000000000000000");
 
     private final String wireName;
     private final String quoterAddress;
+    private final String routerAddress;
     private final String poolManagerAddress;
     private final String defaultHooks;
 
-    UniswapProtocol(String wireName, String quoterAddress, String poolManagerAddress, String defaultHooks) {
+    UniswapProtocol(String wireName, String quoterAddress, String routerAddress, String poolManagerAddress,
+            String defaultHooks) {
         this.wireName = wireName;
         this.quoterAddress = quoterAddress;
+        this.routerAddress = routerAddress;
         this.poolManagerAddress = poolManagerAddress;
         this.defaultHooks = defaultHooks;
     }
@@ -29,6 +34,10 @@ public enum UniswapProtocol {
 
     public String quoterAddress() {
         return quoterAddress;
+    }
+
+    public String routerAddress() {
+        return routerAddress;
     }
 
     public String poolManagerAddress() {

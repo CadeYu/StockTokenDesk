@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 import java.math.BigInteger;
 
@@ -11,7 +12,7 @@ final class V3SwapCallEncoder implements ProtocolSwapCallEncoder {
 
     @Override
     public String router() {
-        return "0xcaf681a66d020601342297493863e78c959e5cb2";
+        return UniswapProtocol.V3.routerAddress();
     }
 
     @Override

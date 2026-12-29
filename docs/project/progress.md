@@ -4302,3 +4302,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest test
 ```
+
+## F18.150 · Router 部署元数据集中化（已完成，2026-12-29）
+
+将 Uniswap v3/v4 Router 地址收敛到 `UniswapProtocol`，交易 calldata 编码器不再各自保存协议部署地址。`V3SwapCallEncoder` 和 `V4SwapCallEncoder` 统一从协议枚举读取 Router，部署元数据只有一个来源，后续切换网络或校正部署配置时不需要同步修改多个执行类。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest test
+```

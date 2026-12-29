@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.execution;
 
 import dev.stocktokendesk.chain.AbiIntegerLimits;
+import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 import java.math.BigInteger;
 
@@ -17,11 +18,10 @@ final class V4SwapCallEncoder implements ProtocolSwapCallEncoder {
     private static final String EXECUTE_WITH_DEADLINE_SELECTOR = "3593564c";
     private static final String SWAP_SETTLE_ALL_TAKE_ALL_ACTIONS = "060c0f";
     private static final String SWAP_COMMAND = "10";
-    private static final String ROUTER = "0x204faca1764b154221e35c0d20abb3c525710498";
 
     @Override
     public String router() {
-        return ROUTER;
+        return UniswapProtocol.V4.routerAddress();
     }
 
     @Override
