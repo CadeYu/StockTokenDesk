@@ -3262,3 +3262,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 mvn -q -Dtest=PoolActivityServiceRecentCoverageTest,PoolSyncCoordinatorTest,PoolActivityAdapterTest,PoolActivitySnapshotTest test
 git diff --check
 ```
+
+## F18.87 · JSON-RPC 错误码枚举化（已完成，2026-12-29）
+
+将 `eth_call` 相关的 JSON-RPC 错误码收敛到 `MarketRpc.RpcErrorCode` 枚举，并提取统一的 execution-reverted 判定。RPC 错误码的协议语义不再通过散落的整数比较表达，Provider 的不同错误码与错误消息组合仍保持原有兼容行为。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+mvn -q -Dtest=MarketRpcQuantityTest,PoolRpcTest,RpcPoolLogProviderTest,V3QuoterTest,V4QuoterTest test
+git diff --check
+```

@@ -20,11 +20,11 @@ class MarketRpcQuantityTest {
 
     @Test
     void parsesJsonRpcQuantitiesWithTheSharedProtocolRules() throws IOException {
-        assertEquals(42L, MarketRpc.quantity("0x2a", Long.SIZE - 1));
+        assertEquals(42L, MarketRpc.quantity("0x2a", MarketRpcLimits.BLOCK_NUMBER_MAX_BITS));
     }
 
     @Test
     void rejectsMalformedJsonRpcQuantityText() {
-        assertThrows(IOException.class, () -> MarketRpc.quantity("0x01", Long.SIZE - 1));
+        assertThrows(IOException.class, () -> MarketRpc.quantity("0x01", MarketRpcLimits.BLOCK_NUMBER_MAX_BITS));
     }
 }

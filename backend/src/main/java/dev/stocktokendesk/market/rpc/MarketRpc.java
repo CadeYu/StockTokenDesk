@@ -23,9 +23,6 @@ public final class MarketRpc {
     private static final String CHAIN_ID_METHOD = MarketRpcMethods.ETH_CHAIN_ID;
     private static final String CALL_METHOD = MarketRpcMethods.ETH_CALL;
     private static final String EXECUTION_REVERTED_MESSAGE = "execution reverted";
-    private static final int EXECUTION_REVERTED_ERROR_CODE = 3;
-    private static final int INTERNAL_ERROR_CODE = -32_000;
-    private static final int EXECUTION_ERROR_CODE = -32_015;
     private static final int MAX_REVERT_DATA_HEX_LENGTH = 8_194;
     private static final int QUANTITY_MAX_HEX_LENGTH = 18;
     private static final Pattern RPC_QUANTITY = Pattern.compile(EvmAddressFormat.PREFIX + "(?:0|[1-9a-fA-F][0-9a-fA-F]*)");
@@ -41,6 +38,22 @@ public final class MarketRpc {
     private final AtomicLong ids = new AtomicLong();
     private final URI endpoint;
     private final int expectedChainId;
+
+    private enum RpcErrorCode {
+        EXECUTION_REVERTED(3),
+        INTERNAL_ERROR(-32_000),
+        EXECUTION_ERROR(-32_015);
+
+        private final int value;
+
+        RpcErrorCode(int value) {
+            this.value = value;
+        }
+
+        private boolean matches(int code) {
+            return value == code;
+        }
+    }
 
     private enum FailureReason {
         WRONG_CHAIN("wrong_chain"),
@@ -118,16 +131,22 @@ public final class MarketRpc {
                     FailureReason.MALFORMED_RPC_ERROR);
             int code = error.get(MarketRpcFields.ERROR_CODE).intValue();
             String message = error.get(MarketRpcFields.ERROR_MESSAGE).textValue();
-            if (method.equals(CALL_METHOD) && (code == EXECUTION_REVERTED_ERROR_CODE
-                    || (code == INTERNAL_ERROR_CODE || code == EXECUTION_ERROR_CODE)
-                    && (message.equals(EXECUTION_REVERTED_MESSAGE)
-                    || message.startsWith(EXECUTION_REVERTED_MESSAGE + ":")))) {
+            if (method.equals(CALL_METHOD) && isExecutionReverted(code, message)) {
                 throw new ExecutionReverted(error.path(MarketRpcFields.DATA).textValue());
             }
             throw new Failure(FailureReason.RPC_ERROR);
         }
         requireRpc(reply.hasNonNull(MarketRpcFields.JSON_RPC_RESULT), FailureReason.MISSING_RESULT);
         return reply.get(MarketRpcFields.JSON_RPC_RESULT);
+    }
+
+    private static boolean isExecutionReverted(int code, String message) {
+        boolean knownRevertCode = RpcErrorCode.EXECUTION_REVERTED.matches(code);
+        boolean providerRevertMessage = (RpcErrorCode.INTERNAL_ERROR.matches(code)
+                || RpcErrorCode.EXECUTION_ERROR.matches(code))
+                && (message.equals(EXECUTION_REVERTED_MESSAGE)
+                || message.startsWith(EXECUTION_REVERTED_MESSAGE + ":"));
+        return knownRevertCode || providerRevertMessage;
     }
 
     public static final class Failure extends IOException {
