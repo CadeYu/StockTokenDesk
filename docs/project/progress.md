@@ -2848,3 +2848,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=V3QuoteControllerTest,V4QuoteControllerTest test
 ```
+
+## F18.51 · 主网执行不可用诊断类型化（已完成，2026-12-29）
+
+将主网执行中的 `eligibility.request.*`、`execution.chain.*`、`execution.anchor.*`、`execution.head.*` 和 `execution.policy.not_configured` 收敛到 `UnavailableReason`。诊断文本和 HTTP 响应保持不变，动态依赖原因仍由 `MarketRpc.reason` 提供。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=MainnetExecutionControllerTest test
+```

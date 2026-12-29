@@ -52,6 +52,20 @@ final class MainnetExecutionService {
         }
     }
 
+    private enum UnavailableReason {
+        ELIGIBILITY_REQUEST("eligibility.request."),
+        EXECUTION_CHAIN("execution.chain."),
+        EXECUTION_ANCHOR("execution.anchor."),
+        EXECUTION_HEAD("execution.head."),
+        POLICY_NOT_CONFIGURED("execution.policy.not_configured");
+
+        private final String code;
+
+        UnavailableReason(String code) {
+            this.code = code;
+        }
+    }
+
     private final V3QuoteService v3;
     private final V4QuoteService v4;
     private final Policy policy;
@@ -98,13 +112,12 @@ final class MainnetExecutionService {
         try {
             eligibility.require(anchor.account(), anchor.deadline());
         } catch (IOException failure) {
-            throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.ELIGIBILITY_UNAVAILABLE.value(), "Mainnet execution checks unavailable",
-                    "eligibility.request." + MarketRpc.reason(failure), failure);
+            throw unavailable(UnavailableReason.ELIGIBILITY_REQUEST, MarketRpc.reason(failure), failure);
         }
         try {
             rpc.verifyChain();
         } catch (IOException failure) {
-            throw unavailable("execution.chain." + MarketRpc.reason(failure), failure);
+            throw unavailable(UnavailableReason.EXECUTION_CHAIN, MarketRpc.reason(failure), failure);
         }
         try {
             JsonNode block = block(HEX_PREFIX + Long.toHexString(anchor.height()));
@@ -113,7 +126,7 @@ final class MainnetExecutionService {
                 throw conflict(ConflictReason.ANCHOR_CHANGED);
             }
         } catch (IOException failure) {
-            throw unavailable("execution.anchor." + MarketRpc.reason(failure), failure);
+            throw unavailable(UnavailableReason.EXECUTION_ANCHOR, MarketRpc.reason(failure), failure);
         }
         try {
             JsonNode head = block(MarketRpcFields.LATEST_BLOCK_TAG);
@@ -126,7 +139,7 @@ final class MainnetExecutionService {
             if (timestamp < quoteTime || timestamp > now || now - timestamp >= policy.ttlSeconds()) throw conflict(ConflictReason.HEAD_TIME);
             if (now >= anchor.deadline()) throw conflict(ConflictReason.EXPIRED);
         } catch (IOException failure) {
-            throw unavailable("execution.head." + MarketRpc.reason(failure), failure);
+            throw unavailable(UnavailableReason.EXECUTION_HEAD, MarketRpc.reason(failure), failure);
         }
     }
 
@@ -139,12 +152,13 @@ final class MainnetExecutionService {
     }
 
     private void configured() {
-        if (!available()) throw unavailable("execution.policy.not_configured", null);
+        if (!available()) throw unavailable(UnavailableReason.POLICY_NOT_CONFIGURED, null, null);
     }
     private static ApiFailure conflict(ConflictReason reason) {
         return new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.MAINNET_PLAN_CONFLICT.value(), "Request a new mainnet plan", "execution.recheck." + reason.code, null);
     }
-    private static ApiFailure unavailable(String diagnostic, IOException cause) {
+    private static ApiFailure unavailable(UnavailableReason reason, String detail, IOException cause) {
+        String diagnostic = reason.code + (detail == null ? "" : detail);
         return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.EXECUTION_UNAVAILABLE.value(), "Mainnet execution checks unavailable", diagnostic, cause);
     }
 }
