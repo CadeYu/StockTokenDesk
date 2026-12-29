@@ -4946,3 +4946,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.196 · Catalog CLI 审计身份常量化（已完成，2026-12-29）
+
+将 `CatalogCli` 中重复使用的 CLI 审计身份和审核原因提取为 `CLI_ACTOR`、`CLI_REVIEW_REASON`。资产审核、证券审核和财务覆盖记录继续使用相同的审计值，但不再在多个命令装配点重复维护字符串。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

@@ -20,6 +20,8 @@ import java.util.Optional;
 import org.flywaydb.core.Flyway;
 
 public final class CatalogCli {
+    private static final String CLI_ACTOR = "CLI";
+    private static final String CLI_REVIEW_REASON = "CLI review command";
     private static final String COMMAND_COMPANY_PROFILE_SEC_SYNC = "company-profile-sec-sync";
     private static final String COMMAND_SECURITY_FUND_IDENTITY_SYNC = "security-fund-identity-sync";
     private static final String COMMAND_SECURITY_MASTER_REVIEW_BATCH = "security-master-review-batch";
@@ -108,7 +110,7 @@ public final class CatalogCli {
                 int chainId = Integer.parseInt(args[1]);
                 AssetPresentation.ReviewStatus status = AssetPresentation.ReviewStatus.fromInput(args[3]);
                 AssetPresentationReviewService reviewService = presentationReviewService();
-                reviewService.review(chainId, args[2], status, args[4], "CLI review command");
+                reviewService.review(chainId, args[2], status, args[4], CLI_REVIEW_REASON);
                 System.out.printf("Asset presentation %s: %d/%s%n", status, chainId, args[2]);
             });
         } else {
@@ -119,7 +121,7 @@ public final class CatalogCli {
     private static AssetPresentationReviewService presentationReviewService() {
         CliPersistence persistence = CliPersistence.open();
         AssetPresentationReviewMapper mapper = persistence.sessions().getMapper(AssetPresentationReviewMapper.class);
-        return new AssetPresentationReviewService(mapper, persistence.transactions(), Clock.systemUTC(), "CLI");
+        return new AssetPresentationReviewService(mapper, persistence.transactions(), Clock.systemUTC(), CLI_ACTOR);
     }
 
     private static SecurityFundIdentitySyncService securityFundIdentitySyncService() {
@@ -147,7 +149,7 @@ public final class CatalogCli {
                 sessions.getMapper(CompanyProfileMapper.class),
                 sessions.getMapper(SecurityFundIdentityMapper.class),
                 persistence.transactions(),
-                Clock.systemUTC(), objectMapper, "CLI");
+                Clock.systemUTC(), objectMapper, CLI_ACTOR);
     }
 
     private static CompanyProfileCandidateSyncService companyProfileCandidateSyncService() {
@@ -164,7 +166,7 @@ public final class CatalogCli {
 
     private static FinancialCoverageService financialCoverageService() {
         SqlSessionTemplate sessions = CliPersistence.open().sessions();
-        return new FinancialCoverageService(sessions.getMapper(FinancialCoverageMapper.class), "CLI");
+        return new FinancialCoverageService(sessions.getMapper(FinancialCoverageMapper.class), CLI_ACTOR);
     }
 
     private static FinancialMetricSyncService financialSyncService() {
