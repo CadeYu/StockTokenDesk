@@ -4867,3 +4867,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.189 · 索引重试序列常量化（已完成，2026-12-29）
+
+将 `PoolSyncJob.nextAttemptCount()` 中的重试次数递进值提取为 `ATTEMPT_INCREMENT`，与 `INITIAL_ATTEMPT_COUNT` 一起维护索引任务的重试序列规则。普通循环下标没有被强行抽象，避免把正常的集合遍历写成难读的常量组合。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

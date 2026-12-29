@@ -22,6 +22,7 @@ public record PoolSyncJob(
         String lastError) {
     private static final long UNASSIGNED_ID = 0L;
     private static final int INITIAL_ATTEMPT_COUNT = 0;
+    private static final int ATTEMPT_INCREMENT = 1;
 
     static PoolSyncJob pending(int chainId, PoolProtocol protocol, String poolId, String tokenAddress,
             boolean settlementTokenIsToken0, PoolSyncJobType jobType, Instant windowStart, Instant windowEnd,
@@ -32,6 +33,6 @@ public record PoolSyncJob(
     }
 
     int nextAttemptCount() {
-        return attemptCount + 1;
+        return attemptCount + ATTEMPT_INCREMENT;
     }
 }
