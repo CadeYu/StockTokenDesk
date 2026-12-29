@@ -12,6 +12,7 @@ import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import dev.stocktokendesk.market.rpc.MarketRpc;
+import dev.stocktokendesk.market.rpc.MarketRpcValidationMessages;
 import dev.stocktokendesk.market.rpc.MarketRpcLimits;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -54,7 +55,7 @@ public final class UniswapV3PoolRpc implements PoolChain {
         require(BlockNumberFormat.isValid(height), "negative block height");
         rpc.verifyChain();
         JsonNode result = rpc.call(RPC_GET_BLOCK_METHOD, MarketRpc.blockByNumberParams(MarketRpc.quantity(height)));
-        require(quantity(result, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS) == height, "unexpected block number");
+        require(quantity(result, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS) == height, MarketRpcValidationMessages.UNEXPECTED_BLOCK_NUMBER);
         return new Header(height, hash(result, MarketRpcFields.BLOCK_HEADER_HASH), hash(result, MarketRpcFields.BLOCK_PARENT_HASH), quantity(result, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS));
     }
 
@@ -64,7 +65,7 @@ public final class UniswapV3PoolRpc implements PoolChain {
         ObjectNode filter = JSON.createObjectNode().put(MarketRpcFields.BLOCK_HASH, block.hash()).put(MarketRpcFields.ADDRESS, pool.address());
         filter.putArray(MarketRpcFields.TOPICS).add(UniswapV3SwapLogDecoder.SWAP_TOPIC);
         JsonNode logs = rpc.call(RPC_GET_LOGS_METHOD, JSON.createArrayNode().add(filter));
-        require(logs.isArray(), "expected log array");
+        require(logs.isArray(), MarketRpcValidationMessages.EXPECTED_LOG_ARRAY);
         ArrayList<PoolChain.Swap> swaps = new ArrayList<Swap>();
         HashSet<Integer> indices = new HashSet<Integer>();
         for (JsonNode log : logs) {

@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.stocktokendesk.market.rpc.MarketRpc;
+import dev.stocktokendesk.market.rpc.MarketRpcValidationMessages;
 import dev.stocktokendesk.market.rpc.MarketRpcLimits;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -36,7 +37,7 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
         filter.put(MarketRpcFields.ADDRESS, format.address(query));
         format.addTopics(filter, query);
         JsonNode response = rpc.call(MarketRpcMethods.ETH_GET_LOGS, MarketRpc.JSON.createArrayNode().add(filter));
-        MarketRpc.require(response.isArray(), "expected log array");
+        MarketRpc.require(response.isArray(), MarketRpcValidationMessages.EXPECTED_LOG_ARRAY);
         List<RawPoolLog> result = new ArrayList<>();
         for (JsonNode log : response) {
             result.add(parse(query, log));

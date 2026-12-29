@@ -5536,3 +5536,15 @@ mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,PoolActivitySnapshotTes
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.250 · RPC 索引校验文案集中化（已完成，2026-12-29）
+
+新增 `MarketRpcValidationMessages`，统一池日志和区块读取适配器重复使用的 `expected log array` 与 `unexpected block number` 校验文案。更具体的 checkpoint、topic 和 ABI 校验仍保持各自语义，不改变异常边界。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=RpcPoolLogProviderTest,PoolSyncWorkerConcurrencyTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

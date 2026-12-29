@@ -5,6 +5,7 @@ import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import dev.stocktokendesk.market.rpc.MarketRpc;
+import dev.stocktokendesk.market.rpc.MarketRpcValidationMessages;
 import dev.stocktokendesk.market.rpc.MarketRpcLimits;
 import java.io.IOException;
 import java.time.Clock;
@@ -126,7 +127,7 @@ final class PoolSyncWorker {
         JsonNode block = rpc.call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
                 MarketRpc.blockByNumberParams(MarketRpc.quantity(event.blockNumber())));
         MarketRpc.require(MarketRpc.quantity(block, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS) == event.blockNumber(),
-                "unexpected block number");
+                MarketRpcValidationMessages.UNEXPECTED_BLOCK_NUMBER);
         return new PoolSwapEvent(event.chainId(), event.protocol(), event.poolId(), event.tokenAddress(),
                 event.transactionHash(), event.logIndex(), event.blockNumber(), event.blockHash(),
                 Instant.ofEpochSecond(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS)), event.settlementAmountRaw(),
