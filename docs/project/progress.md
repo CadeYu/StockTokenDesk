@@ -2979,3 +2979,14 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,PoolActivitySnapshotTest,PoolActivityServiceRecentCoverageTest test
 ```
+
+## F18.62 · CLI SQLState 格式正则预编译（已完成，2026-12-29）
+
+将 `CliDiagnostics` 的 SQLState 五位格式校验提取为预编译 `Pattern`。CLI 错误诊断的输出语义不变，异常处理路径不再重复编译正则。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
