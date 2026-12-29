@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.range;
 
 import dev.stocktokendesk.market.poolindex.IndexedPool;
+import dev.stocktokendesk.chain.BlockNumberFormat;
 import dev.stocktokendesk.market.poolindex.PoolLedger.Gap;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -109,7 +110,7 @@ class RangeAnalysisService {
     }
 
     private static void validateBlockRange(long from, long to) {
-        if (from < 0 || to < from || to - from >= RangeAnalysisLimits.MAX_BLOCKS) {
+        if (!BlockNumberFormat.isValid(from) || to < from || to - from >= RangeAnalysisLimits.MAX_BLOCKS) {
             throw bad("Expected 1 to " + RangeAnalysisLimits.MAX_BLOCKS + " consecutive blocks");
         }
     }

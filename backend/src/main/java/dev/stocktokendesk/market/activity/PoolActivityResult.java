@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.activity;
 
 import dev.stocktokendesk.market.index.PoolProtocol;
+import dev.stocktokendesk.chain.BlockNumberFormat;
 import java.time.Instant;
 import java.util.List;
 
@@ -29,7 +30,7 @@ public record PoolActivityResult(String source, long lastIndexedBlock, Instant l
         if (source == null || source.isBlank()) {
             throw new IllegalArgumentException("source must not be blank");
         }
-        if (lastIndexedBlock < 0) {
+        if (!BlockNumberFormat.isValid(lastIndexedBlock)) {
             throw new IllegalArgumentException("lastIndexedBlock must not be negative");
         }
         if (lastIndexedAt == null) {
@@ -62,7 +63,7 @@ public record PoolActivityResult(String source, long lastIndexedBlock, Instant l
             if (observedAt == null) {
                 throw new IllegalArgumentException("observedAt must not be null");
             }
-            if (blockNumber < 0) {
+            if (!BlockNumberFormat.isValid(blockNumber)) {
                 throw new IllegalArgumentException("blockNumber must not be negative");
             }
             if (settlementAmountRaw == null || settlementAmountRaw.isBlank()) {

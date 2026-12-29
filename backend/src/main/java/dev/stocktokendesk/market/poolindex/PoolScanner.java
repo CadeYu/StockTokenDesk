@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.poolindex;
 
+import dev.stocktokendesk.chain.BlockNumberFormat;
 import java.util.List;
 
 import java.io.IOException;
@@ -61,6 +62,8 @@ public final class PoolScanner {
     }
 
     static void requireWindow(long from, long to) {
-        if (from < 0 || from > to || to == Long.MAX_VALUE) throw new IllegalArgumentException("Invalid block range");
+        if (!BlockNumberFormat.isValid(from) || from > to || to == Long.MAX_VALUE) {
+            throw new IllegalArgumentException("Invalid block range");
+        }
     }
 }

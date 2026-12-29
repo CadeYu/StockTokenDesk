@@ -3,6 +3,7 @@ package dev.stocktokendesk.market.poolindex;
 import dev.stocktokendesk.chain.AbiIntegerLimits;
 import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.chain.AbiHexFormat;
+import dev.stocktokendesk.chain.BlockNumberFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 import dev.stocktokendesk.market.index.UniswapV3SwapLogDecoder;
@@ -50,7 +51,7 @@ public final class UniswapV3PoolRpc implements PoolChain {
 
     @Override
     public Header header(long height) throws IOException {
-        require(height >= 0, "negative block height");
+        require(BlockNumberFormat.isValid(height), "negative block height");
         rpc.verifyChain();
         JsonNode result = rpc.call(RPC_GET_BLOCK_METHOD, JSON.createArrayNode().add(quantityHex(height)).add(false));
         require(quantity(result, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS) == height, "unexpected block number");

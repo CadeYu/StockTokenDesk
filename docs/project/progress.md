@@ -3953,3 +3953,22 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolActivityAdapterTest,PoolActivitySnapshotTest,PoolActivityResultTest test
 ```
+
+## F18.129 · 区块高度格式规则集中化（已完成，2026-12-29）
+
+新增 `BlockNumberFormat`，统一非负区块高度规则，并复用到活动结果、v3 RPC 适配器、池账本、池扫描器、范围分析和 swap index Controller。区块区间大小限制、`Long.MAX_VALUE` 防护和连续区块算法仍由原模块负责，没有把不同业务规则混成一个限制类。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下单元测试通过：
+
+```sh
+mvn -q -Dtest=BlockNumberFormatTest,PoolActivityResultTest,RangeAnalysisTest test
+```
+
+`PoolScannerIT` 与 `SwapIndexControllerIT` 仍需要隔离 MySQL 环境变量，本轮未将其数据库前置失败计入代码测试通过。

@@ -6,6 +6,7 @@ import org.apache.ibatis.session.Configuration;
 
 import dev.stocktokendesk.market.poolindex.PoolChain.Header;
 import dev.stocktokendesk.market.poolindex.PoolChain.Swap;
+import dev.stocktokendesk.chain.BlockNumberFormat;
 import dev.stocktokendesk.storage.MapperSessions;
 import java.io.IOException;
 import java.math.BigInteger;
@@ -176,7 +177,7 @@ public final class PoolLedger {
         }
 
         public Report report(long from, long to) throws SQLException {
-            if (from < 0 || from > to) throw new IllegalArgumentException("Invalid block range");
+            if (!BlockNumberFormat.isValid(from) || from > to) throw new IllegalArgumentException("Invalid block range");
             if (reorgPending()) {
                 return new Report(pool.chainId(), pool.address(), from, to, Status.PARTIAL,
                         List.of(new Gap(from, to)), List.of(), null, null, null);
