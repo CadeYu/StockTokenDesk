@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.poolindex;
 
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
+import dev.stocktokendesk.market.index.UniswapV3SwapLogDecoder;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -37,7 +38,6 @@ public final class UniswapV3PoolRpc implements PoolChain {
     private static final int LIQUIDITY_BITS = 128;
     private static final int SIGNED_TICK_BITS = 24;
     private static final int SWAP_DATA_WORDS = 5;
-    private static final String SWAP_TOPIC = "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67";
     private final MarketRpc rpc;
     private final IndexedPool pool;
 
@@ -63,7 +63,7 @@ public final class UniswapV3PoolRpc implements PoolChain {
     public List<Swap> swaps(Header block) throws IOException {
         rpc.verifyChain();
         ObjectNode filter = JSON.createObjectNode().put(MarketRpcFields.BLOCK_HASH, block.hash()).put(MarketRpcFields.ADDRESS, pool.address());
-        filter.putArray(MarketRpcFields.TOPICS).add(SWAP_TOPIC);
+        filter.putArray(MarketRpcFields.TOPICS).add(UniswapV3SwapLogDecoder.SWAP_TOPIC);
         JsonNode logs = rpc.call(RPC_GET_LOGS_METHOD, JSON.createArrayNode().add(filter));
         require(logs.isArray(), "expected log array");
         ArrayList<PoolChain.Swap> swaps = new ArrayList<Swap>();
@@ -78,7 +78,7 @@ public final class UniswapV3PoolRpc implements PoolChain {
             require(indices.add(index), "duplicate block log index");
             JsonNode topics = log.path(MarketRpcFields.TOPICS);
             require(topics.isArray() && topics.size() == SWAP_TOPIC_COUNT
-                    && SWAP_TOPIC.equalsIgnoreCase(topics.get(SWAP_TOPIC_POSITION).textValue()), "unexpected Swap topics");
+                    && UniswapV3SwapLogDecoder.SWAP_TOPIC.equalsIgnoreCase(topics.get(SWAP_TOPIC_POSITION).textValue()), "unexpected Swap topics");
             for (int i = FIRST_INDEXED_TOPIC_POSITION; i < topics.size(); i++) {
                 require(topics.get(i).asText().matches("0x0{" + ABI_ADDRESS_PADDING_HEX_LENGTH + "}[a-fA-F0-9]{"
                         + ABI_ADDRESS_HEX_LENGTH + "}"), "invalid indexed address");

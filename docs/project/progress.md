@@ -2788,3 +2788,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=PoolSyncCoordinatorTest,RpcPoolLogProviderTest,PoolRpcTest,V3QuoteControllerTest,V4QuoteControllerTest,MainnetExecutionControllerTest test
 ```
+
+## F18.46 · Uniswap v3 Swap 事件 topic 复用（已完成，2026-12-29）
+
+池扫描器直接复用 `UniswapV3SwapLogDecoder.SWAP_TOPIC`。扫描过滤和日志解码不再分别维护同一个事件签名常量。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=RpcPoolLogProviderTest,PoolRpcTest test
+```
