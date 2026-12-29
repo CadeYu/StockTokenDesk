@@ -5584,3 +5584,15 @@ mvn -q -f backend/pom.xml -Dtest=CatalogPersistenceTest,AssetPresentationFallbac
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.254 · Provider HTTP 失败文案集中化（已完成，2026-12-29）
+
+新增 `ProviderHttpMessages`，集中维护供应商 HTTP 状态、空响应、中断、超时、响应过大和传输失败文案。`ProviderHttp.Reason`、状态码映射、异常类型和重试边界保持不变，HTTP 适配器不再在多个分支直接散落错误字符串。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=ProviderHttpTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

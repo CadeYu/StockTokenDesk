@@ -56,7 +56,7 @@ public final class ProviderHttp {
     private static Failure statusFailure(int status) {
         HttpStatus httpStatus = HttpStatus.resolve(status);
         Reason reason = httpStatus == null ? Reason.HTTP_STATUS : reason(httpStatus);
-        return new Failure(reason, "Provider HTTP status " + status, status);
+        return new Failure(reason, ProviderHttpMessages.httpStatus(status), status);
     }
 
     private static Reason reason(HttpStatus status) {
@@ -69,23 +69,23 @@ public final class ProviderHttp {
 
     public static byte[] await(Mono<byte[]> exchange, Duration deadline) throws IOException {
         CompletableFuture<byte[]> response = exchange
-                .switchIfEmpty(Mono.error(new Failure(Reason.EMPTY_RESPONSE, "Empty provider response")))
+                .switchIfEmpty(Mono.error(new Failure(Reason.EMPTY_RESPONSE, ProviderHttpMessages.EMPTY_RESPONSE)))
                 .toFuture();
         try {
             return response.get(deadline.toNanos(), TimeUnit.NANOSECONDS);
         } catch (InterruptedException interrupted) {
             response.cancel(true);
             Thread.currentThread().interrupt();
-            throw new Failure(Reason.INTERRUPTED, "Provider request interrupted");
+            throw new Failure(Reason.INTERRUPTED, ProviderHttpMessages.INTERRUPTED);
         } catch (TimeoutException timeout) {
             response.cancel(true);
-            throw new Failure(Reason.TIMEOUT, "Provider request timed out");
+            throw new Failure(Reason.TIMEOUT, ProviderHttpMessages.TIMEOUT);
         } catch (ExecutionException failed) {
             Throwable cause = failed.getCause();
             if (cause instanceof Failure providerFailure) throw providerFailure;
-            if (cause instanceof DataBufferLimitException || cause.getCause() instanceof DataBufferLimitException) throw new Failure(Reason.RESPONSE_TOO_LARGE, "Provider response exceeds size limit");
+            if (cause instanceof DataBufferLimitException || cause.getCause() instanceof DataBufferLimitException) throw new Failure(Reason.RESPONSE_TOO_LARGE, ProviderHttpMessages.RESPONSE_TOO_LARGE);
             // Transport exceptions can contain credential-bearing provider URLs.
-            throw new Failure(Reason.TRANSPORT, "Provider transport failure");
+            throw new Failure(Reason.TRANSPORT, ProviderHttpMessages.TRANSPORT);
         }
     }
 
