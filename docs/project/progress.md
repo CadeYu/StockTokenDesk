@@ -4719,3 +4719,16 @@ git diff --check
 ```
 
 额外使用 MyBatis `XMLMapperBuilder` 解析 `CatalogMapper.xml`，确认 6 个 mapper statement 正常加载。
+
+## F18.177 · 财务覆盖状态枚举化（已完成，2026-12-29）
+
+将 `FinancialCoverageMapper.xml` 中证券、基金和财报指标的 `UNAVAILABLE`、`VERIFIED` 字符串改为 MyBatis `<bind>` 引用领域枚举。财务覆盖报告的缺省状态和已验证指标统计不再与 Java 状态模型重复维护。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+额外使用 MyBatis `XMLMapperBuilder` 解析 `FinancialCoverageMapper.xml`，确认 1 个 mapper statement 正常加载。

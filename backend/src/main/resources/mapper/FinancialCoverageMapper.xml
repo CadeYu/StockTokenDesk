@@ -2,15 +2,18 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="dev.stocktokendesk.catalog.FinancialCoverageMapper">
     <select id="findLatest" resultType="dev.stocktokendesk.catalog.FinancialCoverageMapper$Row">
+        <bind name="securityUnavailableStatus" value="@dev.stocktokendesk.catalog.SecurityMaster$QualityStatus@UNAVAILABLE.name()"/>
+        <bind name="fundUnavailableStatus" value="@dev.stocktokendesk.catalog.SecurityFundIdentity$QualityStatus@UNAVAILABLE.name()"/>
+        <bind name="verifiedStatus" value="@dev.stocktokendesk.catalog.SecurityMaster$QualityStatus@VERIFIED.name()"/>
         SELECT
             e.chain_id AS chainId,
             e.contract_address AS contractAddress,
             e.ticker,
             e.token_name AS tokenName,
-            COALESCE(s.quality_status, 'UNAVAILABLE') AS securityStatus,
-            COALESCE(f.quality_status, 'UNAVAILABLE') AS fundQualityStatus,
+            COALESCE(s.quality_status, #{securityUnavailableStatus}) AS securityStatus,
+            COALESCE(f.quality_status, #{fundUnavailableStatus}) AS fundQualityStatus,
             r.security_type AS securityType,
-            COUNT(CASE WHEN m.quality_status = 'VERIFIED' THEN 1 END) AS verifiedMetricCount,
+            COUNT(CASE WHEN m.quality_status = #{verifiedStatus} THEN 1 END) AS verifiedMetricCount,
             MAX(m.period_end) AS latestPeriodEnd
         FROM catalog_snapshot_entry e
         INNER JOIN (
