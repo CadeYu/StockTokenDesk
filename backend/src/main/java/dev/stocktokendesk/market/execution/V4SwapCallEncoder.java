@@ -12,9 +12,6 @@ final class V4SwapCallEncoder implements ProtocolSwapCallEncoder {
     private static final int ACTIONS_ARRAY_OFFSET_BYTES = 128;
     private static final int COMMANDS_OFFSET_BYTES = 96;
     private static final int INPUTS_OFFSET_BYTES = 160;
-    private static final int ZERO_VALUE = 0;
-    private static final int ZERO_FOR_ONE_FALSE = 0;
-    private static final int ZERO_FOR_ONE_TRUE = 1;
     private static final String EXECUTE_WITH_DEADLINE_SELECTOR = "3593564c";
     private static final String SWAP_SETTLE_ALL_TAKE_ALL_ACTIONS = "060c0f";
     private static final String SWAP_COMMAND = "10";
@@ -38,9 +35,9 @@ final class V4SwapCallEncoder implements ProtocolSwapCallEncoder {
         String input = route.input(buy).address();
         String output = route.output(buy).address();
         String swap = RouterAbi.word(POOL_KEY_OFFSET_BYTES) + route.encodedKey()
-                + RouterAbi.word(route.zeroForOne(buy) ? ZERO_FOR_ONE_TRUE : ZERO_FOR_ONE_FALSE)
-                + RouterAbi.word(amount) + RouterAbi.word(minimum) + RouterAbi.word(ZERO_VALUE)
-                + RouterAbi.word(HOOK_DATA_OFFSET_BYTES) + RouterAbi.word(ZERO_VALUE);
+                + RouterAbi.booleanWord(route.zeroForOne(buy))
+                + RouterAbi.word(amount) + RouterAbi.word(minimum) + RouterAbi.zeroWord()
+                + RouterAbi.word(HOOK_DATA_OFFSET_BYTES) + RouterAbi.zeroWord();
         String actions = RouterAbi.word(ACTION_INPUTS_OFFSET_BYTES) + RouterAbi.word(ACTIONS_ARRAY_OFFSET_BYTES)
                 + RouterAbi.bytes(SWAP_SETTLE_ALL_TAKE_ALL_ACTIONS)
                 + RouterAbi.byteArray(swap, RouterAbi.address(input) + RouterAbi.word(amount),

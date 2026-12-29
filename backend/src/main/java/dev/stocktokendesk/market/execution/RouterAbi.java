@@ -29,6 +29,14 @@ final class RouterAbi {
         return word(new BigInteger(hex.substring(AbiHexFormat.HEX_PREFIX_LENGTH), AbiHexFormat.HEX_RADIX));
     }
 
+    static String zeroWord() {
+        return AbiHexFormat.word(BigInteger.ZERO);
+    }
+
+    static String booleanWord(boolean value) {
+        return word(value ? 1 : 0);
+    }
+
     static String word(long value) {
         return word(BigInteger.valueOf(value));
     }

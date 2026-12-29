@@ -4489,3 +4489,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=EvmQuantityFormatTest,PoolRpcTest,MainnetExecutionControllerTest,VerifiedRoutesTest test
 ```
+
+## F18.162 · Router ABI 零值与布尔编码集中化（已完成，2026-12-29）
+
+在 `RouterAbi` 中新增 `zeroWord()` 和 `booleanWord(...)`，v3/v4 calldata 编码器不再分别定义零值与 `0/1` 布尔编码常量。ABI word 的基础编码规则集中在同一适配层，协议策略只保留真正协议特有的 selector、offset 和 command 定义。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest test
+```
