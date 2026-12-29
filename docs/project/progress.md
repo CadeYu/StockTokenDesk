@@ -2920,3 +2920,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=CatalogIdentityTest,MarketIdentityTest,PoolIdentityTest test
 ```
+
+## F18.57 · 32-byte hash 格式共享（已完成，2026-12-29）
+
+将 block hash 和 transaction hash 的 32-byte hex 格式收敛到 `MarketRpcFormats.HASH`。RPC 解析和 Swap Index controller 不再分别维护同一正则，`TOPIC` 和 `HASH` 保持语义区分。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=PoolRpcTest,SwapIndexControllerTest,MarketRpcQuantityTest test
+```

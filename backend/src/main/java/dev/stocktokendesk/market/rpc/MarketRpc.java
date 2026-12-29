@@ -26,9 +26,7 @@ public final class MarketRpc {
     private static final int EXECUTION_ERROR_CODE = -32_015;
     private static final int MAX_REVERT_DATA_HEX_LENGTH = 8_194;
     private static final int QUANTITY_MAX_HEX_LENGTH = 18;
-    private static final int HASH_HEX_LENGTH = 64;
     private static final Pattern RPC_QUANTITY = Pattern.compile("0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)");
-    private static final Pattern RPC_HASH = Pattern.compile("0x[0-9a-fA-F]{" + HASH_HEX_LENGTH + "}");
     private static final int HEX_PREFIX_LENGTH = 2;
     private static final int HEX_RADIX = 16;
     private static final int EVEN_LENGTH_DIVISOR = 2;
@@ -183,7 +181,7 @@ public final class MarketRpc {
 
     public static String hash(JsonNode value, String key) throws IOException {
         String text = value.path(key).asText();
-        require(RPC_HASH.matcher(text).matches(), "invalid hash: " + key);
+        require(MarketRpcFormats.HASH.matcher(text).matches(), "invalid hash: " + key);
         return text.toLowerCase(Locale.ROOT);
     }
 
