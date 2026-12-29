@@ -112,7 +112,7 @@ final class PoolActivityAdapter {
             swapCount = new ArrayList<>();
             for (int index = 0; index < bucketCount; index++) {
                 volumeRaw.add(BigInteger.ZERO);
-                swapCount.add(0);
+                swapCount.add(PoolActivityFormats.ZERO_SWAP_COUNT);
             }
         }
 

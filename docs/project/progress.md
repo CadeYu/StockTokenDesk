@@ -3919,3 +3919,20 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.127 · 空活动 bucket 计数命名化（已完成，2026-12-29）
+
+将 `PoolActivityAdapter` 初始化空 bucket 时直接写入的 `0` 收敛为 `PoolActivityFormats.ZERO_SWAP_COUNT`，与同模块的 `ZERO_RAW_AMOUNT` 保持同一领域归属。空活动结果、覆盖判断和序列化输出保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolActivityAdapterTest,PoolActivitySnapshotTest,PoolActivityResultTest test
+```
