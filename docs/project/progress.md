@@ -4166,3 +4166,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolSyncCoordinatorTest test
 ```
+
+## F18.142 · v3/v4 Swap ABI 解码共享边界（已完成，2026-12-29）
+
+新增包内 `SwapLogEncoding`，承载 v3 和 v4 共同使用的 Swap payload 解码、ABI word 读取和绝对数量转换。`UniswapV4SwapLogDecoder` 不再依赖 `UniswapV3SwapLogDecoder` 的静态工具；两个协议解码器只保留各自的事件校验和字段解释。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolSwapLogDecoderTest,RpcPoolLogProviderTest test
+```

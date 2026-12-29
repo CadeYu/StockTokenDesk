@@ -15,11 +15,11 @@ public final class UniswapV4SwapLogDecoder implements PoolSwapLogDecoder {
                 || !SWAP_TOPIC.equalsIgnoreCase(log.topics()[EVENT_TOPIC_POSITION])) {
             throw new IOException("Unexpected Uniswap V4 Swap log");
         }
-        byte[] payload = UniswapV3SwapLogDecoder.decodePayload(log.data(), DATA_WORDS);
+        byte[] payload = SwapLogEncoding.decodePayload(log.data(), DATA_WORDS);
         ByteBuffer buffer = ByteBuffer.wrap(payload);
-        BigInteger amount0 = new BigInteger(UniswapV3SwapLogDecoder.nextWord(buffer));
-        BigInteger amount1 = new BigInteger(UniswapV3SwapLogDecoder.nextWord(buffer));
-        String settlement = UniswapV3SwapLogDecoder.absolute(log.settlementTokenIsToken0() ? amount0 : amount1);
+        BigInteger amount0 = new BigInteger(SwapLogEncoding.nextWord(buffer));
+        BigInteger amount1 = new BigInteger(SwapLogEncoding.nextWord(buffer));
+        String settlement = SwapLogEncoding.absolute(log.settlementTokenIsToken0() ? amount0 : amount1);
         return new PoolSwapEvent(log.chainId(), log.protocol(), log.poolId(), log.tokenAddress(),
                 log.transactionHash(), log.logIndex(), log.blockNumber(), log.blockHash(), null, settlement,
                 amount0.toString(), amount1.toString());
