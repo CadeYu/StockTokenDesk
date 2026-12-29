@@ -6172,3 +6172,16 @@ git diff --check
 mvn -f backend/pom.xml -Dmaven.test.skip=true package
 git diff --check
 ```
+
+
+## F18.320 · 集中基金身份质量状态错误语义（2026-12-29）
+
+新增 `SecurityFundIdentityMessages`，将基金身份质量状态从数据库读取时的非法状态文案移出枚举实现，保持 `QualityStatus` 的强类型约束和原有异常行为。
+
+```sh
+bash scripts/verify/no-java-streams.sh
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' \
+CATALOG_TEST_USER='root' \
+CATALOG_TEST_PASSWORD="$(cat ~/.mysql-root-3306.password)" \
+mvn -f backend/pom.xml -Dtest=SecurityFundIdentityQualityStatusTest test
+```

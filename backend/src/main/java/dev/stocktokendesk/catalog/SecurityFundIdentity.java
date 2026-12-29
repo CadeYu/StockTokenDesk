@@ -24,7 +24,7 @@ public record SecurityFundIdentity(
             try {
                 return valueOf(value);
             } catch (IllegalArgumentException | NullPointerException failure) {
-                throw new IllegalStateException("Unknown security fund identity quality status", failure);
+                throw new IllegalStateException(SecurityFundIdentityMessages.UNKNOWN_QUALITY_STATUS, failure);
             }
         }
     }
