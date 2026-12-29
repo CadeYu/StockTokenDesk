@@ -18,6 +18,7 @@ final class SecurityMasterReviewService {
     private static final String REVIEW_SOURCE = "SECURITY_MASTER_REVIEW";
     private static final String REVIEW_SOURCE_URL = "internal://security-master-review";
     private static final String ETF_SOURCE = SecDataSource.COMPANY_TICKERS_MF.key();
+    private static final int NO_ROWS_UPDATED = 0;
     private final SecurityMasterReviewMapper reviewMapper;
     private final SecurityMasterMapper securityMasterMapper;
     private final CompanyProfileMapper companyProfileMapper;
@@ -329,7 +330,7 @@ final class SecurityMasterReviewService {
         }
         int updated = fundIdentityMapper.setQualityStatus(current.chainId(), current.contractAddress(),
                 qualityStatus.name());
-        if (updated == 0) {
+        if (updated == NO_ROWS_UPDATED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "ETF fund identity could not be updated");
         }

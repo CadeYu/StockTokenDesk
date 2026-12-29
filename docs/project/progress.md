@@ -5291,3 +5291,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.229 · 审核更新空结果边界命名化（已完成，2026-12-29）
+
+将证券主数据审核中“更新影响行数为零”的冲突判断提取为 `NO_ROWS_UPDATED`。审核服务现在直接表达持久化更新未命中目标记录的业务状态，避免裸 `0` 隐藏更新失败原因。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
