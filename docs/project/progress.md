@@ -4200,3 +4200,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=AbiHexFormatTest,V3QuoterTest,V4QuoterTest test
 ```
+
+## F18.144 · 报价诊断协议前缀完全派生化（已完成，2026-12-29）
+
+v3/v4 报价服务的 `minimum_output.rounded_zero` 诊断不再硬编码协议前缀，统一从 `UniswapProtocol.wireName()` 派生。诊断文本保持现有输出不变，后续协议命名调整只需修改枚举来源。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=V3QuoterTest,V4QuoterTest,V3QuoteControllerTest,V4QuoteControllerTest test
+```

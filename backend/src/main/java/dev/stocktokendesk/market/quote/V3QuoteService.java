@@ -42,7 +42,7 @@ public final class V3QuoteService {
         try {
             V3Quoter.Observation observation = quoter.quote(route, buy, amount);
             BigInteger minimum = minimumOutput(observation.amountOut(), slippageBps);
-            if (minimum.signum() == 0) throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.MINIMUM_OUTPUT_ROUNDS_TO_ZERO.value(), "Minimum output rounds to zero", "v3.minimum_output.rounded_zero", null);
+            if (minimum.signum() == 0) throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.MINIMUM_OUTPUT_ROUNDS_TO_ZERO.value(), "Minimum output rounds to zero", protocol + ".minimum_output.rounded_zero", null);
             return new Quote(PreviewKind.V3_EXACT_INPUT_PREVIEW, route.chainId(), route.poolId(), route.feePips(), route.quoter(),
                     direction, route.input(buy), route.output(buy), amountInRaw, observation.amountOut().toString(),
                     slippageBps, minimum.toString(), observation.blockNumber(), observation.blockHash(), clock.instant(), false);
