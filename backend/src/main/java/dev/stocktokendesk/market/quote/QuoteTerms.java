@@ -16,12 +16,12 @@ public final class QuoteTerms {
     public record Asset(String address, String symbol, @com.fasterxml.jackson.annotation.JsonProperty(required = true) int decimals) {}
 
     static BigInteger input(String raw, int maxBits, int slippageBps) {
-        if (slippageBps < 0 || slippageBps >= BASIS_POINTS_PER_UNIT) throw invalid(ApiErrorCode.INVALID_SLIPPAGE.value(), QuoteMessages.INVALID_SLIPPAGE, "quote.slippage.invalid");
+        if (slippageBps < 0 || slippageBps >= BASIS_POINTS_PER_UNIT) throw invalid(ApiErrorCode.INVALID_SLIPPAGE.value(), QuoteMessages.INVALID_SLIPPAGE, QuoteDiagnostics.INVALID_SLIPPAGE);
         if (raw.length() > BigInteger.ONE.shiftLeft(maxBits).toString().length() || !POSITIVE_DECIMAL.matcher(raw).matches()) {
-            throw invalid(ApiErrorCode.INVALID_AMOUNT.value(), QuoteMessages.INVALID_AMOUNT, "quote.amount.invalid");
+            throw invalid(ApiErrorCode.INVALID_AMOUNT.value(), QuoteMessages.INVALID_AMOUNT, QuoteDiagnostics.INVALID_AMOUNT);
         }
         BigInteger amount = new BigInteger(raw);
-        if (amount.bitLength() > maxBits) throw invalid(ApiErrorCode.INVALID_AMOUNT.value(), QuoteMessages.AMOUNT_OUT_OF_RANGE, "quote.amount.out_of_range");
+        if (amount.bitLength() > maxBits) throw invalid(ApiErrorCode.INVALID_AMOUNT.value(), QuoteMessages.AMOUNT_OUT_OF_RANGE, QuoteDiagnostics.AMOUNT_OUT_OF_RANGE);
         return amount;
     }
 

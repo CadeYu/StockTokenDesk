@@ -92,18 +92,18 @@ public final class VerifiedRoutes {
         try {
             version = UniswapProtocol.parse(protocol);
         } catch (IllegalArgumentException invalid) {
-            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.UNSUPPORTED_PROTOCOL.value(), QuoteMessages.UNSUPPORTED_PROTOCOL, "route.protocol.unsupported", null);
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.UNSUPPORTED_PROTOCOL.value(), QuoteMessages.UNSUPPORTED_PROTOCOL, QuoteDiagnostics.UNSUPPORTED_PROTOCOL, null);
         }
         return forPool(chainId, version, pool);
     }
 
     public VerifiedRoute forPool(int chainId, UniswapProtocol protocol, String pool) {
         if (!protocol.accepts(pool)) {
-            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_POOL.value(), QuoteMessages.INVALID_POOL_IDENTITY, "route.pool.invalid", null);
+            throw new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_POOL.value(), QuoteMessages.INVALID_POOL_IDENTITY, QuoteDiagnostics.INVALID_POOL, null);
         }
         VerifiedRoute route = pools.get(pool.toLowerCase(Locale.ROOT));
         if (route == null || route.chainId() != chainId || route.protocol() != protocol) {
-            throw new ApiFailure(HttpStatus.NOT_FOUND, ApiErrorCode.UNSUPPORTED_POOL.value(), QuoteMessages.UNSUPPORTED_POOL, "route.pool.unsupported", null);
+            throw new ApiFailure(HttpStatus.NOT_FOUND, ApiErrorCode.UNSUPPORTED_POOL.value(), QuoteMessages.UNSUPPORTED_POOL, QuoteDiagnostics.UNSUPPORTED_POOL, null);
         }
         return route;
     }

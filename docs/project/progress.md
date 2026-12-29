@@ -5799,3 +5799,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 mvn -q -f backend/pom.xml -Dtest=PoolActivitySnapshotTest,PoolActivityWindowTest,PoolActivityServiceChainTimeTest,PoolActivityServiceRecentCoverageTest test
 git diff --check
 ```
+
+## F18.272 · 报价诊断码集中化（已完成，2026-12-29）
+
+新增 `QuoteDiagnostics`，集中维护报价参数和已核验路由的稳定诊断码。`QuoteTerms`、`QuoteRoutesService` 与 `VerifiedRoutes` 不再重复硬编码 `quote.*` 和 `route.*` 诊断字符串，HTTP 错误码、状态码和响应内容保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+mvn -q -f backend/pom.xml -Dtest=QuoteTermsTest,QuoteRoutesControllerTest,VerifiedRoutesTest,V3QuoteControllerTest,V4QuoteControllerTest test
+git diff --check
+```
