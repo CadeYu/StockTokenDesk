@@ -4706,3 +4706,16 @@ git diff --check
 ```
 
 额外使用 MyBatis `XMLMapperBuilder` 解析 `AssetPresentationReviewMapper.xml`，确认 5 个 mapper statement 正常加载。
+
+## F18.176 · 目录映射缺省状态枚举化（已完成，2026-12-29）
+
+将 `CatalogMapper.xml` 中 security master 缺失时的 `COALESCE(..., 'REVIEW_REQUIRED')` 改为 MyBatis `<bind>` 引用 `SecurityMaster.QualityStatus.REVIEW_REQUIRED`。目录查询返回的缺省映射状态与 Java 领域枚举保持单一来源。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+额外使用 MyBatis `XMLMapperBuilder` 解析 `CatalogMapper.xml`，确认 6 个 mapper statement 正常加载。

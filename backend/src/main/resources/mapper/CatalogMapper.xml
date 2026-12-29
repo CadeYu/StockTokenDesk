@@ -17,12 +17,13 @@
 
     <!-- Filters belong in the join so an unmatched lookup retains its snapshot date. -->
     <sql id="currentEntries">
+        <bind name="reviewRequiredStatus" value="@dev.stocktokendesk.catalog.SecurityMaster$QualityStatus@REVIEW_REQUIRED.name()"/>
         SELECT s.observed_date, e.chain_id, e.contract_address, e.rhj_uid, e.ticker, e.token_name,
                e.mappingStatus
         FROM (SELECT id, observed_date FROM catalog_snapshot ORDER BY id DESC LIMIT 1) s
         LEFT JOIN (
             SELECT e.snapshot_id, e.entry_index, e.chain_id, e.contract_address, e.rhj_uid, e.ticker, e.token_name,
-                   COALESCE(sm.quality_status, 'REVIEW_REQUIRED') AS mappingStatus
+                   COALESCE(sm.quality_status, #{reviewRequiredStatus}) AS mappingStatus
             FROM catalog_snapshot_entry e
             LEFT JOIN security_master sm
                 ON sm.chain_id = e.chain_id AND sm.contract_address = e.contract_address
