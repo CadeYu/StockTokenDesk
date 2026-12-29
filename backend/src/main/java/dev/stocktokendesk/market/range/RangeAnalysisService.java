@@ -60,10 +60,10 @@ class RangeAnalysisService {
         VerifiedRoute route = route(chainId, pool);
         Instant from = parseTime(fromText, ApiParameterNames.FROM_TIME);
         Instant to = parseTime(toText, ApiParameterNames.TO_TIME);
-        if (from.isAfter(to)) throw bad("Expected fromTime <= toTime");
+        if (from.isAfter(to)) throw bad(RangeAnalysisMessages.fromTimeOrder());
         PriceBounds bounds = prices(lower, upper);
         if (Duration.between(from, to).compareTo(RangeAnalysisLimits.MAX_TIME_WINDOW) > 0) {
-            throw bad("Maximum time window is " + RangeAnalysisLimits.MAX_TIME_WINDOW.toDays() + " days");
+            throw bad(RangeAnalysisMessages.maximumTimeWindow(RangeAnalysisLimits.MAX_TIME_WINDOW));
         }
         TimeRangeResolver.Resolution resolution = timeResolver.resolve(new IndexedPool(chainId, route.poolId()), from, to);
         Report report;
@@ -85,7 +85,7 @@ class RangeAnalysisService {
         List<RangeAnalysisMapper.Row> rows = mapper.snapshot(new IndexedPool(route.chainId(), route.poolId()), from, to,
                 RangeAnalysisLimits.MAX_ROWS_PROBE);
         if (rows.size() > RangeAnalysisLimits.MAX_ROWS) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Window has too many rows; narrow the block range");
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, RangeAnalysisMessages.tooManyRows());
         }
         ArrayList<Gap> gaps = new ArrayList<Gap>();
         ArrayList<Swap> swaps = new ArrayList<Swap>();
@@ -117,25 +117,25 @@ class RangeAnalysisService {
 
     private static void validateBlockRange(long from, long to) {
         if (!BlockNumberFormat.isValid(from) || to < from || to - from >= RangeAnalysisLimits.MAX_BLOCKS) {
-            throw bad("Expected 1 to " + RangeAnalysisLimits.MAX_BLOCKS + " consecutive blocks");
+            throw bad(RangeAnalysisMessages.blockRange(RangeAnalysisLimits.MAX_BLOCKS));
         }
     }
 
     private static PriceBounds prices(String lower, String upper) {
         BigDecimal low = price(lower);
         BigDecimal high = price(upper);
-        if (low.signum() <= 0 || low.compareTo(high) >= 0) throw bad("Expected 0 < lower < upper");
+        if (low.signum() <= 0 || low.compareTo(high) >= 0) throw bad(RangeAnalysisMessages.priceOrder());
         return new PriceBounds(low, high);
     }
 
     private static Instant parseTime(String text, String parameter) {
-        if (text == null) throw bad("Missing " + parameter);
+        if (text == null) throw bad(RangeAnalysisMessages.missingParameter(parameter));
         try {
             Instant instant = OffsetDateTime.parse(text).toInstant();
-            if (instant.getNano() != 0) throw bad("Expected whole-second " + parameter);
+            if (instant.getNano() != 0) throw bad(RangeAnalysisMessages.wholeSecondParameter(parameter));
             return instant;
         } catch (DateTimeParseException failure) {
-            throw bad("Expected ISO-8601 " + parameter + " with offset");
+            throw bad(RangeAnalysisMessages.isoTimeParameter(parameter));
         }
     }
 
@@ -144,7 +144,7 @@ class RangeAnalysisService {
     }
 
     private static BigDecimal price(String text) {
-        if (text == null || !PRICE.matcher(text).matches()) throw bad("Expected a bounded unsigned decimal price");
+        if (text == null || !PRICE.matcher(text).matches()) throw bad(RangeAnalysisMessages.priceFormat());
         return new BigDecimal(text);
     }
 

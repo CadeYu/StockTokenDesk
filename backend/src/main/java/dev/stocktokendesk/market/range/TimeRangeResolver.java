@@ -29,7 +29,7 @@ final class TimeRangeResolver {
             return new Resolution(Coverage.COMPLETE, null, null);
         }
         if (count > RangeAnalysisLimits.MAX_BLOCKS) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Time window spans more than " + RangeAnalysisLimits.MAX_BLOCKS + " blocks");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, RangeAnalysisMessages.blockWindow(RangeAnalysisLimits.MAX_BLOCKS));
         }
         long first = BlockNumberFormat.after(guards.beforeHeight()),
                 last = BlockNumberFormat.before(guards.afterHeight());
