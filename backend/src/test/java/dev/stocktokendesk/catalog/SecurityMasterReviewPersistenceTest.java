@@ -57,7 +57,7 @@ class SecurityMasterReviewPersistenceTest {
                 CompanyProfileMapper.Row profile = companyProfileMapper.find(4663, address());
                 assertNotNull(profile);
                 assertEquals("Apple", profile.displayName());
-                assertEquals("VERIFIED", profile.qualityStatus());
+                assertEquals(CompanyProfileObservation.QualityStatus.VERIFIED, profile.qualityStatus());
                 assertEquals(List.of("SEC", "IBKR"), approved.sourceSet());
             } finally {
                 ddl.execute("DROP DATABASE " + schema);
@@ -131,7 +131,7 @@ class SecurityMasterReviewPersistenceTest {
                                         "Missing SEC mutual fund evidence.", "SOXX")));
 
                 assertNull(securityMasterMapper(target).find(4663, etfAddress()));
-                assertEquals("REVIEW_REQUIRED", mapper(target, SecurityFundIdentityMapper.class)
+                assertEquals(SecurityFundIdentity.QualityStatus.REVIEW_REQUIRED, mapper(target, SecurityFundIdentityMapper.class)
                         .findIdentity(4663, etfAddress()).qualityStatus());
             } finally {
                 ddl.execute("DROP DATABASE " + schema);

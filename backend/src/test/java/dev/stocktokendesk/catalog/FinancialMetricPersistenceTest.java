@@ -66,7 +66,7 @@ class FinancialMetricPersistenceTest {
 
                 assertEquals(1, mapper.count(4663, observation.contractAddress()));
                 FinancialMetricMapper.Row row = mapper.findAll(4663, observation.contractAddress()).getFirst();
-                assertEquals("DERIVED", row.sourceType());
+                assertEquals(FinancialMetricObservation.SourceType.DERIVED, row.sourceType());
                 assertEquals("0000320193-26-000026", row.accessionNumber());
             } finally {
                 ddl.execute("DROP DATABASE " + schema);

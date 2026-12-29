@@ -5349,3 +5349,13 @@ mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,MarketRpcLatestBlockTest 
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.234 · Flyway 活动索引迁移版本冲突修复（已完成，2026-12-29）
+
+将重复使用版本 `V51` 的 `pool_activity_recent_scan_time` 迁移顺延为 `V52`。两个迁移的 SQL 内容和执行顺序保持不变：先创建 checkpoint 的扫描时间，再创建同步任务的实际扫描时间；Flyway 不再因重复版本拒绝启动和测试迁移。
+
+验证命令：
+
+```sh
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD="$(cat ~/.mysql-root-3306.password)" mvn -q -f backend/pom.xml test
+```

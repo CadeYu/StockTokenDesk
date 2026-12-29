@@ -62,11 +62,11 @@ class CompanyProfileCandidateSyncPersistenceTest {
                     if (row.ticker().equals("SPY")) etfRow = row;
                 }
                 if (aaplRow == null || etfRow == null) throw new AssertionError("Expected AAPL and SPY rows");
-                assertEquals("VERIFIED", aaplRow.candidateStatus());
+                assertEquals(CompanyProfileCandidate.CandidateStatus.VERIFIED, aaplRow.candidateStatus());
                 assertEquals("0000320193", aaplRow.cik());
                 assertEquals("Apple Inc.", aaplRow.legalName());
                 assertTrue(aaplRow.reason().contains("still need enrichment"));
-                assertEquals("REVIEW_REQUIRED", etfRow.candidateStatus());
+                assertEquals(CompanyProfileCandidate.CandidateStatus.REVIEW_REQUIRED, etfRow.candidateStatus());
                 assertTrue(etfRow.reason().contains("absent from SEC company_tickers.json"));
                 assertTrue(etfRow.reason().contains("ETF-like"));
             } finally {
