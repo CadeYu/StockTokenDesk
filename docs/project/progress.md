@@ -5680,3 +5680,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD='...' mvn -q -f backend/pom.xml -Dtest=ApiErrorsTest,SwapIndexControllerIT test
 git diff --check
 ```
+
+## F18.262 · SQLState 未知值集中化（已完成，2026-12-29）
+
+在 `SqlStateFormat` 中定义共享的 `UNKNOWN` 哨兵值，API 异常诊断和 CLI 诊断统一复用。SQLState 格式判断和输出文本保持不变，避免两个错误处理入口各自维护同一未知状态字面量。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+mvn -q -f backend/pom.xml -Dtest=ApiErrorsTest,CliDiagnosticsTest test
+git diff --check
+```

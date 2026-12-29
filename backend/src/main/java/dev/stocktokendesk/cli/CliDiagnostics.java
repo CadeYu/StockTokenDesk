@@ -21,7 +21,7 @@ public final class CliDiagnostics {
             String diagnostic = failure.getClass().getSimpleName();
             if (failure instanceof SQLException sql) {
                 String state = sql.getSQLState();
-                diagnostic += ", SQLState=" + (SqlStateFormat.isValid(state) ? state : "unknown")
+                diagnostic += ", SQLState=" + (SqlStateFormat.isValid(state) ? state : SqlStateFormat.UNKNOWN)
                         + ", vendorCode=" + sql.getErrorCode();
             }
             String location = "";

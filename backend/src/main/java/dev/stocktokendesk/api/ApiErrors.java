@@ -69,7 +69,7 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
         for (int depth = 0; cause != null && depth < MAX_CAUSE_DEPTH; depth++, cause = cause.getCause()) {
             if (cause instanceof SQLException sql) {
                 String state = sql.getSQLState();
-                diagnostic.append(".sqlState=").append(SqlStateFormat.isValid(state) ? state : "unknown")
+                diagnostic.append(".sqlState=").append(SqlStateFormat.isValid(state) ? state : SqlStateFormat.UNKNOWN)
                         .append(".vendorCode=").append(sql.getErrorCode());
                 break;
             }
