@@ -47,6 +47,23 @@ public final class MarketRpc {
     private final URI endpoint;
     private final int expectedChainId;
 
+    private enum FailureReason {
+        WRONG_CHAIN("wrong_chain"),
+        INVALID_JSON("invalid_json"),
+        INVALID_ENVELOPE("invalid_envelope"),
+        RESPONSE_ID_MISMATCH("response_id_mismatch"),
+        MALFORMED_RPC_ERROR("malformed_rpc_error"),
+        RPC_ERROR("rpc_error"),
+        MISSING_RESULT("missing_result"),
+        INVALID_RESULT("invalid_result");
+
+        private final String code;
+
+        FailureReason(String code) {
+            this.code = code;
+        }
+    }
+
     public MarketRpc(URI endpoint) {
         this(WebClient.builder(), endpoint, dev.stocktokendesk.RobinhoodChain.MAINNET_ID);
     }
@@ -72,7 +89,7 @@ public final class MarketRpc {
     public void verifyChain() throws IOException {
         if (!quantity(expectedChainId).equalsIgnoreCase(
                 call(CHAIN_ID_METHOD, JSON.createArrayNode()).textValue())) {
-            throw new Failure("wrong_chain");
+            throw new Failure(FailureReason.WRONG_CHAIN);
         }
     }
 
@@ -93,16 +110,17 @@ public final class MarketRpc {
         try {
             reply = JSON.readTree(response);
         } catch (JsonProcessingException malformed) {
-            throw new Failure("invalid_json");
+            throw new Failure(FailureReason.INVALID_JSON);
         }
         requireRpc(reply != null && JSON_RPC_VERSION.equals(reply.path(JSON_RPC_VERSION_FIELD).textValue())
                 && reply.path(JSON_RPC_ID_FIELD).isIntegralNumber()
-                && reply.get(JSON_RPC_ID_FIELD).canConvertToLong(), "invalid_envelope");
-        requireRpc(reply.get(JSON_RPC_ID_FIELD).longValue() == id, "response_id_mismatch");
+                && reply.get(JSON_RPC_ID_FIELD).canConvertToLong(), FailureReason.INVALID_ENVELOPE);
+        requireRpc(reply.get(JSON_RPC_ID_FIELD).longValue() == id, FailureReason.RESPONSE_ID_MISMATCH);
         if (reply.has(JSON_RPC_ERROR_FIELD)) {
             JsonNode error = reply.path(JSON_RPC_ERROR_FIELD);
             requireRpc(!reply.has(JSON_RPC_RESULT_FIELD) && error.path("code").isIntegralNumber()
-                    && error.path("code").canConvertToInt() && error.path("message").isTextual(), "malformed_rpc_error");
+                    && error.path("code").canConvertToInt() && error.path("message").isTextual(),
+                    FailureReason.MALFORMED_RPC_ERROR);
             int code = error.get("code").intValue();
             String message = error.get("message").textValue();
             if (method.equals(CALL_METHOD) && (code == EXECUTION_REVERTED_ERROR_CODE
@@ -111,20 +129,20 @@ public final class MarketRpc {
                     || message.startsWith(EXECUTION_REVERTED_MESSAGE + ":")))) {
                 throw new ExecutionReverted(error.path("data").textValue());
             }
-            throw new Failure("rpc_error");
+            throw new Failure(FailureReason.RPC_ERROR);
         }
-        requireRpc(reply.hasNonNull(JSON_RPC_RESULT_FIELD), "missing_result");
+        requireRpc(reply.hasNonNull(JSON_RPC_RESULT_FIELD), FailureReason.MISSING_RESULT);
         return reply.get(JSON_RPC_RESULT_FIELD);
     }
 
     public static final class Failure extends IOException {
-        private final String reason;
+        private final FailureReason reason;
 
-        private Failure(String reason) {
-            this(reason, reason);
+        private Failure(FailureReason reason) {
+            this(reason, reason.code);
         }
 
-        private Failure(String reason, String message) {
+        private Failure(FailureReason reason, String message) {
             super(message);
             this.reason = reason;
         }
@@ -133,7 +151,7 @@ public final class MarketRpc {
     public static String reason(IOException failure) {
         if (failure instanceof ProviderHttp.Failure provider) return provider.reason();
         if (failure instanceof ExecutionReverted) return "execution_reverted";
-        if (failure instanceof Failure rpcFailure) return rpcFailure.reason;
+        if (failure instanceof Failure rpcFailure) return rpcFailure.reason.code;
         return "io_failure";
     }
 
@@ -165,11 +183,11 @@ public final class MarketRpc {
         return text.toLowerCase(Locale.ROOT);
     }
 
-    private static void requireRpc(boolean valid, String reason) throws Failure {
+    private static void requireRpc(boolean valid, FailureReason reason) throws Failure {
         if (!valid) throw new Failure(reason);
     }
 
     public static void require(boolean valid, String message) throws IOException {
-        if (!valid) throw new Failure("invalid_result", message);
+        if (!valid) throw new Failure(FailureReason.INVALID_RESULT, message);
     }
 }

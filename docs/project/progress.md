@@ -2728,3 +2728,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=ProviderHttpTest,SecCompanySyncTest test
 ```
+
+## F18.41 · Market RPC 内部失败状态类型化（已完成，2026-12-29）
+
+将 `MarketRpc` 内部的 `wrong_chain`、`invalid_json`、`rpc_error`、`missing_result` 等闭集状态收敛到私有 `FailureReason` 枚举。对外的 `MarketRpc.reason(IOException)` 字符串契约保持不变，执行模块不需要迁移错误码。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=PoolSyncCoordinatorTest,RpcPoolLogProviderTest,ProviderHttpTest test
+```
