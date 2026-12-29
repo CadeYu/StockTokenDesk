@@ -6198,3 +6198,14 @@ CATALOG_TEST_USER='root' \
 CATALOG_TEST_PASSWORD="$(cat ~/.mysql-root-3306.password)" \
 mvn -f backend/pom.xml -Dtest=SecCompanyFactsClientTest,SecCompanyTickerReferenceApiClientTest,SecMutualFundReferenceApiClientTest,SecCompanySyncTest test
 ```
+
+
+## F18.322 · 集中资产展示 fallback 文案（2026-12-29）
+
+新增 `AssetPresentationMessages`，将资产展示缺少公司资料时的公司名、交易所、状态和摘要文案集中维护。fallback 主题选择、质量状态和页面数据结构保持不变。
+
+```sh
+bash scripts/verify/no-java-streams.sh
+mvn -f backend/pom.xml -Dtest=AssetPresentationFallbackTest test
+git diff --check
+```

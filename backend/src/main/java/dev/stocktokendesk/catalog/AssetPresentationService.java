@@ -63,8 +63,8 @@ final class AssetPresentationService {
     static AssetPresentation fallback(CatalogSearch.Candidate token) {
         AssetPresentation.AssetTheme theme = fallbackTheme(token);
         return new AssetPresentation(token.chainId(), token.contractAddress(), token.ticker(),
-                "Underlying company context unavailable", "Exchange unavailable", "Asset context pending",
-                "This market page is showing verified token identity while company context is being reviewed.",
+                AssetPresentationMessages.FALLBACK_COMPANY_NAME, AssetPresentationMessages.FALLBACK_EXCHANGE,
+                AssetPresentationMessages.FALLBACK_SECTOR, AssetPresentationMessages.FALLBACK_SUMMARY,
                 FALLBACK_MOTIF, null, theme, FALLBACK_FILING_LABEL, null,
                 AssetPresentation.QualityStatus.FALLBACK, FALLBACK_SOURCE, null,
                 AssetPresentation.ReviewStatus.RETIRED, null, null);
