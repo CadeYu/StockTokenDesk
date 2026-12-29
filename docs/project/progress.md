@@ -5500,3 +5500,15 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.247 · RPC 诊断码跨模块复用（已完成，2026-12-29）
+
+新增 `MarketRpcReasons`，统一 RPC 适配器和 v3 Quoter 使用的 `execution_reverted`、`io_failure` 诊断码。原有失败分类、QuoteUnavailable reason 和 RPC reason 返回值保持不变，诊断契约不再在不同模块重复书写。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,V3QuoterTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

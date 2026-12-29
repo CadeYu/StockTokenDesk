@@ -27,8 +27,6 @@ public final class MarketRpc {
     private static final String CHAIN_ID_METHOD = MarketRpcMethods.ETH_CHAIN_ID;
     private static final String CALL_METHOD = MarketRpcMethods.ETH_CALL;
     private static final String EXECUTION_REVERTED_MESSAGE = "execution reverted";
-    private static final String EXECUTION_REVERTED_REASON = "execution_reverted";
-    private static final String IO_FAILURE_REASON = "io_failure";
     private static final Pattern RPC_QUANTITY = Pattern.compile(EvmAddressFormat.PREFIX + "(?:0|[1-9a-fA-F][0-9a-fA-F]*)");
     public static final ObjectMapper JSON = new ObjectMapper()
             .enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY, DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
@@ -174,9 +172,9 @@ public final class MarketRpc {
 
     public static String reason(IOException failure) {
         if (failure instanceof ProviderHttp.Failure provider) return provider.reason();
-        if (failure instanceof ExecutionReverted) return EXECUTION_REVERTED_REASON;
+        if (failure instanceof ExecutionReverted) return MarketRpcReasons.EXECUTION_REVERTED;
         if (failure instanceof Failure rpcFailure) return rpcFailure.reason.code;
-        return IO_FAILURE_REASON;
+        return MarketRpcReasons.IO_FAILURE;
     }
 
     public static final class ExecutionReverted extends IOException {

@@ -9,6 +9,7 @@ import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import dev.stocktokendesk.market.rpc.MarketRpc;
+import dev.stocktokendesk.market.rpc.MarketRpcReasons;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
@@ -38,7 +39,7 @@ public final class V3Quoter {
 
     private enum UnavailableReason {
         DEFAULT("unavailable"),
-        EXECUTION_REVERTED("execution_reverted"),
+        EXECUTION_REVERTED(MarketRpcReasons.EXECUTION_REVERTED),
         PARTIAL_INPUT("partial_input"),
         ZERO_OUTPUT("zero_output");
 
