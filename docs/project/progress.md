@@ -5929,3 +5929,9 @@ git diff --check
 ```sh
 mvn -f backend/pom.xml -Dtest='*Review*Test' test
 ```
+
+## F18.284 · 发行人冲突常量与 SEC 交易所目录解耦（2026-12-29）
+
+补齐已提交的发行人冲突校验缺少的地址、CIK 和法定名称常量。`SecSubmissionClient` 的列声明同时用于表头校验与行读取，结果按 `(CIK, ticker)` 标识，不再引用 MyBatis 的 `SecCompanyMapper.Target`。同步调用方负责将持久化身份转换为目录查询键。`SecSubmissionClientTest` 覆盖同 ticker 不同发行人、重复与冲突交易所、缺失列和调换表头。
+
+工作区与仅含 Git 跟踪文件的构建须分别验证。后者的 `CatalogCli` 仍需本地 SEC 同步实现，单独复制 `SecCompanyMapper`、`SecCompanySync`、`SecCompanySnapshot`、`SicSector` 四个 Java 文件可补齐编译依赖；实际运行同步还需要对应 Mapper XML 和 V49 表。未将本地 SEC 功能或数据库迁移混入客户端重构。

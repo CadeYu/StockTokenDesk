@@ -5,20 +5,43 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.stocktokendesk.http.ProviderHttp;
 import java.io.IOException;
 import java.net.URI;
-import java.time.Duration;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import org.springframework.http.HttpHeaders;
-import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.http.MediaType;
+import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.service.annotation.GetExchange;
 import reactor.core.publisher.Mono;
 
 final class SecSubmissionClient {
-    private static final int CIK_COLUMN = 0;
-    private static final int TICKER_COLUMN = 2;
-    private static final int EXCHANGE_COLUMN = 3;
-    private static final java.util.List<String> EXCHANGE_FIELDS = java.util.List.of("cik", "name", "ticker", "exchange");
+    private static final String FIELDS = "fields";
+    private static final String DATA = "data";
+
+    private enum Column {
+        CIK("cik"), NAME("name"), TICKER("ticker"), EXCHANGE("exchange");
+
+        private final String field;
+
+        Column(String field) {
+            this.field = field;
+        }
+
+        JsonNode read(JsonNode row) {
+            return row.path(ordinal());
+        }
+
+        static boolean matches(JsonNode fields) {
+            Column[] columns = values();
+            if (!fields.isArray() || fields.size() != columns.length) return false;
+            for (Column column : columns) {
+                if (!column.field.equals(column.read(fields).textValue())) return false;
+            }
+            return true;
+        }
+    }
+
+    record Listing(String cik, String ticker) {}
 
     interface Http {
         @GetExchange(accept = MediaType.APPLICATION_JSON_VALUE)
@@ -37,19 +60,25 @@ final class SecSubmissionClient {
         return json.readTree(ProviderHttp.await(http.get(URI.create(url)), SecHttpDefaults.STANDARD_REQUEST_TIMEOUT));
     }
 
-    Map<SecCompanyMapper.Target, String> exchanges() throws IOException {
+    Map<Listing, String> exchanges() throws IOException {
         String file = System.getenv(CatalogPropertyKeys.SEC_EXCHANGE_FILE);
         JsonNode root = file == null ? get(SecHttpDefaults.EXCHANGE_DIRECTORY_URL)
-                : json.readTree(java.nio.file.Path.of(file).toFile());
-        if (!root.path("fields").equals(json.valueToTree(EXCHANGE_FIELDS))
-                || !root.path("data").isArray()) throw new IOException("Invalid SEC exchange directory");
-        Map<SecCompanyMapper.Target, String> result = new HashMap<>();
-        for (JsonNode row : root.path("data")) {
-            if (!row.path(TICKER_COLUMN).isTextual() || !row.path(EXCHANGE_COLUMN).isTextual()) continue;
-            String cik = SecIdentifierFormat.normalizeCik(row.path(CIK_COLUMN));
-            if (cik == null) continue;
-            result.merge(new SecCompanyMapper.Target(cik, row.get(TICKER_COLUMN).textValue()),
-                    row.get(EXCHANGE_COLUMN).textValue(),
+                : json.readTree(Path.of(file).toFile());
+        return parseExchanges(root);
+    }
+
+    static Map<Listing, String> parseExchanges(JsonNode root) throws IOException {
+        JsonNode rows = root.path(DATA);
+        if (!Column.matches(root.path(FIELDS)) || !rows.isArray()) {
+            throw new IOException("Invalid SEC exchange directory");
+        }
+        Map<Listing, String> result = new HashMap<>();
+        for (JsonNode row : rows) {
+            String ticker = Column.TICKER.read(row).textValue();
+            String exchange = Column.EXCHANGE.read(row).textValue();
+            String cik = SecIdentifierFormat.normalizeCik(Column.CIK.read(row));
+            if (ticker == null || exchange == null || cik == null) continue;
+            result.merge(new Listing(cik, ticker), exchange,
                     (first, next) -> first.equals(next) ? first : "");
         }
         return result;
