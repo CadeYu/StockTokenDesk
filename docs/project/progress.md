@@ -2776,3 +2776,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=MainnetExecutionControllerTest test
 ```
+
+## F18.45 · JSON-RPC 区块与日志字段集中化（已完成，2026-12-29）
+
+新增 `MarketRpcFields` 作为 JSON-RPC 区块和日志字段的唯一协议定义。执行、报价、池索引和日志适配器不再重复维护 `number`、`timestamp`、`hash`、`blockHash`、`logIndex` 等字段名。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=PoolSyncCoordinatorTest,RpcPoolLogProviderTest,PoolRpcTest,V3QuoteControllerTest,V4QuoteControllerTest,MainnetExecutionControllerTest test
+```

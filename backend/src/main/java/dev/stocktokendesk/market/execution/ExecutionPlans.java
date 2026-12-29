@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
 import dev.stocktokendesk.api.ApiErrorCode;
@@ -22,8 +23,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 final class ExecutionPlans {
     private static final String RPC_GET_BLOCK_METHOD = MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER;
-    private static final String BLOCK_HASH_FIELD = "hash";
-    private static final String BLOCK_TIMESTAMP_FIELD = "timestamp";
     private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;
     private static final int ADDRESS_HEX_LENGTH = 40;
     private static final String ZERO_ADDRESS = "0x" + "0".repeat(ADDRESS_HEX_LENGTH);
@@ -47,11 +46,11 @@ final class ExecutionPlans {
         try {
             JsonNode block = rpc.call(RPC_GET_BLOCK_METHOD,
                     MarketRpc.JSON.createArrayNode().add(quantityHex(quote.blockNumber())).add(false));
-            if (!quote.blockHash().equalsIgnoreCase(MarketRpc.hash(block, BLOCK_HASH_FIELD))) {
+            if (!quote.blockHash().equalsIgnoreCase(MarketRpc.hash(block, MarketRpcFields.BLOCK_HEADER_HASH))) {
                 throw new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.QUOTE_BLOCK_CHANGED.value(), "Quote block changed",
                         "execution.anchor.hash_mismatch", null);
             }
-            deadline = Math.addExact(MarketRpc.quantity(block, BLOCK_TIMESTAMP_FIELD, BLOCK_NUMBER_MAX_BITS), ttlSeconds);
+            deadline = Math.addExact(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, BLOCK_NUMBER_MAX_BITS), ttlSeconds);
         } catch (IOException failure) {
             throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.EXECUTION_UNAVAILABLE.value(),
                     signingChain == dev.stocktokendesk.RobinhoodChain.MAINNET_ID ? "Mainnet execution checks unavailable" : "Fork execution checks unavailable",

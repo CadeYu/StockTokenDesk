@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.index;
 
+import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -26,9 +27,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 @ConditionalOnProperty(name = PoolIndexerDefaults.ENABLED_PROPERTY, havingValue = "true", matchIfMissing = true)
 @ConditionalOnBean(MarketRpc.class)
 final class PoolSyncWorker {
-    private static final String BLOCK_NUMBER_FIELD = "number";
-    private static final String BLOCK_TIMESTAMP_FIELD = "timestamp";
-    private static final String BLOCK_HASH_FIELD = "hash";
     private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;
     private static final int ERROR_MESSAGE_MAX_LENGTH = 500;
 
@@ -127,21 +125,21 @@ final class PoolSyncWorker {
     private PoolSwapEvent withTimestamp(PoolSwapEvent event) throws IOException {
         JsonNode block = rpc.call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
                 MarketRpc.JSON.createArrayNode().add(MarketRpc.quantity(event.blockNumber())).add(false));
-        MarketRpc.require(MarketRpc.quantity(block, BLOCK_NUMBER_FIELD, BLOCK_NUMBER_MAX_BITS) == event.blockNumber(),
+        MarketRpc.require(MarketRpc.quantity(block, MarketRpcFields.BLOCK_HEADER_NUMBER, BLOCK_NUMBER_MAX_BITS) == event.blockNumber(),
                 "unexpected block number");
         return new PoolSwapEvent(event.chainId(), event.protocol(), event.poolId(), event.tokenAddress(),
                 event.transactionHash(), event.logIndex(), event.blockNumber(), event.blockHash(),
-                Instant.ofEpochSecond(MarketRpc.quantity(block, BLOCK_TIMESTAMP_FIELD, BLOCK_NUMBER_MAX_BITS)), event.settlementAmountRaw(),
+                Instant.ofEpochSecond(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, BLOCK_NUMBER_MAX_BITS)), event.settlementAmountRaw(),
                 event.token0AmountRaw(), event.token1AmountRaw());
     }
 
     private BlockObservation blockObservation(long blockNumber) throws IOException {
         JsonNode block = rpc.call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
                 MarketRpc.JSON.createArrayNode().add(MarketRpc.quantity(blockNumber)).add(false));
-        MarketRpc.require(MarketRpc.quantity(block, BLOCK_NUMBER_FIELD, BLOCK_NUMBER_MAX_BITS) == blockNumber,
+        MarketRpc.require(MarketRpc.quantity(block, MarketRpcFields.BLOCK_HEADER_NUMBER, BLOCK_NUMBER_MAX_BITS) == blockNumber,
                 "unexpected checkpoint block");
-        return new BlockObservation(MarketRpc.hash(block, BLOCK_HASH_FIELD),
-                Instant.ofEpochSecond(MarketRpc.quantity(block, BLOCK_TIMESTAMP_FIELD, BLOCK_NUMBER_MAX_BITS)));
+        return new BlockObservation(MarketRpc.hash(block, MarketRpcFields.BLOCK_HEADER_HASH),
+                Instant.ofEpochSecond(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, BLOCK_NUMBER_MAX_BITS)));
     }
 
     private record BlockObservation(String hash, Instant timestamp) {

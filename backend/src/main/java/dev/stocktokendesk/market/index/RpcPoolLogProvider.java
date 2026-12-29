@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.index;
 
+import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -12,15 +13,6 @@ import java.util.List;
 import java.util.Locale;
 
 public final class RpcPoolLogProvider implements PoolLogProvider {
-    private static final String FROM_BLOCK_FIELD = "fromBlock";
-    private static final String TO_BLOCK_FIELD = "toBlock";
-    private static final String ADDRESS_FIELD = "address";
-    private static final String TOPICS_FIELD = "topics";
-    private static final String ADDRESS_LOG_FIELD = "address";
-    private static final String REMOVED_LOG_FIELD = "removed";
-    private static final String TRANSACTION_HASH_LOG_FIELD = "transactionHash";
-    private static final String BLOCK_HASH_LOG_FIELD = "blockHash";
-    private static final String DATA_LOG_FIELD = "data";
     private static final int TOPIC_COUNT = 3;
     private static final int EVENT_TOPIC_POSITION = 0;
     private static final int POOL_ID_TOPIC_POSITION = 1;
@@ -39,14 +31,14 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
     @Override
     public List<RawPoolLog> logs(PoolLogQuery query) throws IOException {
         ObjectNode filter = MarketRpc.JSON.createObjectNode();
-        filter.put(FROM_BLOCK_FIELD, quantity(query.fromBlock()));
-        filter.put(TO_BLOCK_FIELD, quantity(query.toBlock()));
+        filter.put(MarketRpcFields.FROM_BLOCK, quantity(query.fromBlock()));
+        filter.put(MarketRpcFields.TO_BLOCK, quantity(query.toBlock()));
         if (query.protocol() == PoolProtocol.V3) {
-            filter.put(ADDRESS_FIELD, query.poolId());
-            filter.putArray(TOPICS_FIELD).add(UniswapV3SwapLogDecoder.SWAP_TOPIC);
+            filter.put(MarketRpcFields.ADDRESS, query.poolId());
+            filter.putArray(MarketRpcFields.TOPICS).add(UniswapV3SwapLogDecoder.SWAP_TOPIC);
         } else {
-            filter.put(ADDRESS_FIELD, V4_POOL_MANAGER);
-            filter.putArray(TOPICS_FIELD).add(UniswapV4SwapLogDecoder.SWAP_TOPIC).add(query.poolId());
+            filter.put(MarketRpcFields.ADDRESS, V4_POOL_MANAGER);
+            filter.putArray(MarketRpcFields.TOPICS).add(UniswapV4SwapLogDecoder.SWAP_TOPIC).add(query.poolId());
         }
         JsonNode response = rpc.call(MarketRpcMethods.ETH_GET_LOGS, MarketRpc.JSON.createArrayNode().add(filter));
         MarketRpc.require(response.isArray(), "expected log array");
@@ -59,9 +51,9 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
 
     private static RawPoolLog parse(PoolLogQuery query, JsonNode log) throws IOException {
         String expectedAddress = query.protocol() == PoolProtocol.V3 ? query.poolId() : V4_POOL_MANAGER;
-        MarketRpc.require(expectedAddress.equalsIgnoreCase(log.path(ADDRESS_LOG_FIELD).asText()), "unexpected log address");
-        MarketRpc.require(!log.path(REMOVED_LOG_FIELD).asBoolean(REMOVED_LOG_DEFAULT), "removed log");
-        String[] topics = topics(log.path(TOPICS_FIELD));
+        MarketRpc.require(expectedAddress.equalsIgnoreCase(log.path(MarketRpcFields.ADDRESS).asText()), "unexpected log address");
+        MarketRpc.require(!log.path(MarketRpcFields.REMOVED).asBoolean(REMOVED_LOG_DEFAULT), "removed log");
+        String[] topics = topics(log.path(MarketRpcFields.TOPICS));
         String expectedTopic = query.protocol() == PoolProtocol.V3
                 ? UniswapV3SwapLogDecoder.SWAP_TOPIC : UniswapV4SwapLogDecoder.SWAP_TOPIC;
         MarketRpc.require(topics.length == TOPIC_COUNT
@@ -71,10 +63,10 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
         }
         return new RawPoolLog(query.chainId(), query.protocol(), query.poolId().toLowerCase(Locale.ROOT),
                 query.tokenAddress().toLowerCase(Locale.ROOT), query.settlementTokenIsToken0(),
-                MarketRpc.hash(log, TRANSACTION_HASH_LOG_FIELD),
-                (int) MarketRpc.quantity(log, "logIndex", LOG_INDEX_MAX_BITS),
-                MarketRpc.quantity(log, "blockNumber", BLOCK_NUMBER_MAX_BITS),
-                MarketRpc.hash(log, BLOCK_HASH_LOG_FIELD), log.path(DATA_LOG_FIELD).asText(), topics);
+                MarketRpc.hash(log, MarketRpcFields.TRANSACTION_HASH),
+                (int) MarketRpc.quantity(log, MarketRpcFields.LOG_INDEX, LOG_INDEX_MAX_BITS),
+                MarketRpc.quantity(log, MarketRpcFields.BLOCK_NUMBER, BLOCK_NUMBER_MAX_BITS),
+                MarketRpc.hash(log, MarketRpcFields.BLOCK_HASH), log.path(MarketRpcFields.DATA).asText(), topics);
     }
 
     private static String[] topics(JsonNode node) throws IOException {

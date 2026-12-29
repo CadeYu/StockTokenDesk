@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
 import dev.stocktokendesk.api.ApiErrorCode;
@@ -22,9 +23,6 @@ import dev.stocktokendesk.api.ApiFailure;
 final class MainnetExecutionService {
     private static final String RPC_GET_BLOCK_METHOD = MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER;
     private static final String LATEST_BLOCK_TAG = "latest";
-    private static final String BLOCK_HASH_FIELD = "hash";
-    private static final String BLOCK_NUMBER_FIELD = "number";
-    private static final String BLOCK_TIMESTAMP_FIELD = "timestamp";
     private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;
     private static final String HEX_PREFIX = "0x";
     private static final int MAX_ACTIVE_PLANS = 8192;
@@ -111,8 +109,8 @@ final class MainnetExecutionService {
         }
         try {
             JsonNode block = block(HEX_PREFIX + Long.toHexString(anchor.height()));
-            if (!anchor.hash().equalsIgnoreCase(MarketRpc.hash(block, BLOCK_HASH_FIELD))
-                    || anchor.height() != MarketRpc.quantity(block, BLOCK_NUMBER_FIELD, BLOCK_NUMBER_MAX_BITS)) {
+            if (!anchor.hash().equalsIgnoreCase(MarketRpc.hash(block, MarketRpcFields.BLOCK_HEADER_HASH))
+                    || anchor.height() != MarketRpc.quantity(block, MarketRpcFields.BLOCK_HEADER_NUMBER, BLOCK_NUMBER_MAX_BITS)) {
                 throw conflict(ConflictReason.ANCHOR_CHANGED);
             }
         } catch (IOException failure) {
@@ -120,12 +118,12 @@ final class MainnetExecutionService {
         }
         try {
             JsonNode head = block(LATEST_BLOCK_TAG);
-            long height = MarketRpc.quantity(head, BLOCK_NUMBER_FIELD, BLOCK_NUMBER_MAX_BITS);
-            long timestamp = MarketRpc.quantity(head, BLOCK_TIMESTAMP_FIELD, BLOCK_NUMBER_MAX_BITS);
+            long height = MarketRpc.quantity(head, MarketRpcFields.BLOCK_HEADER_NUMBER, BLOCK_NUMBER_MAX_BITS);
+            long timestamp = MarketRpc.quantity(head, MarketRpcFields.BLOCK_TIMESTAMP, BLOCK_NUMBER_MAX_BITS);
             long now = clock.instant().getEpochSecond();
             long quoteTime = anchor.deadline() - policy.ttlSeconds();
             if (height < anchor.height() || height - anchor.height() > policy.maxBlockLag()) throw conflict(ConflictReason.BLOCK_LAG);
-            if (height == anchor.height() && !anchor.hash().equalsIgnoreCase(MarketRpc.hash(head, BLOCK_HASH_FIELD))) throw conflict(ConflictReason.HEAD_CHANGED);
+            if (height == anchor.height() && !anchor.hash().equalsIgnoreCase(MarketRpc.hash(head, MarketRpcFields.BLOCK_HEADER_HASH))) throw conflict(ConflictReason.HEAD_CHANGED);
             if (timestamp < quoteTime || timestamp > now || now - timestamp >= policy.ttlSeconds()) throw conflict(ConflictReason.HEAD_TIME);
             if (now >= anchor.deadline()) throw conflict(ConflictReason.EXPIRED);
         } catch (IOException failure) {
