@@ -25,8 +25,8 @@ final class TimeRangeResolver {
         }
         long count = guards.afterHeight() - guards.beforeHeight() - 1;
         if (count == 0) return new Resolution(Coverage.COMPLETE, null, null);
-        if (count > RangeAnalysisService.MAX_BLOCKS) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Time window spans more than 10000 blocks");
+        if (count > RangeAnalysisLimits.MAX_BLOCKS) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Time window spans more than " + RangeAnalysisLimits.MAX_BLOCKS + " blocks");
         }
         long first = guards.beforeHeight() + 1, last = guards.afterHeight() - 1;
         if (mapper.matchingBlocks(pool, first, last, start, end) != count) {

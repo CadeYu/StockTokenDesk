@@ -3039,3 +3039,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.67 · 范围分析限制单一来源（已完成，2026-12-29）
+
+新增 `RangeAnalysisLimits`，集中维护最大区块数、最大结果行数和最大时间窗口。`RangeAnalysisService` 与 `TimeRangeResolver` 复用同一组限制和动态错误文案，不再分别写死 `10000`、`20000` 和七天时长。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```

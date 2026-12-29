@@ -24,8 +24,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 class RangeAnalysisService {
-    static final int MAX_BLOCKS = 10_000;
-    private static final int MAX_ROWS = 20_000;
     private static final Pattern PRICE = Pattern.compile("[0-9]{1,78}(?:\\.[0-9]{1,78})?");
     private final RangeAnalysisMapper mapper;
     private final TimeRangeResolver timeResolver;
@@ -59,7 +57,7 @@ class RangeAnalysisService {
         Instant to = parseTime(toText, "toTime");
         if (from.isAfter(to)) throw bad("Expected fromTime <= toTime");
         BigDecimal[] bounds = prices(lower, upper);
-        if (Duration.between(from, to).compareTo(Duration.ofDays(7)) > 0) throw bad("Maximum time window is seven days");
+        if (Duration.between(from, to).compareTo(RangeAnalysisLimits.MAX_TIME_WINDOW) > 0) throw bad("Maximum time window is seven days");
         TimeRangeResolver.Resolution resolution = timeResolver.resolve(new IndexedPool(chainId, route.poolId()), from, to);
         Report report;
         if (resolution.fromBlock() == null) {
@@ -75,8 +73,8 @@ class RangeAnalysisService {
 
     private Report analyzeResolved(VerifiedRoute route, long from, long to, String lower, String upper,
                                    BigDecimal low, BigDecimal high) {
-        List<RangeAnalysisMapper.Row> rows = mapper.snapshot(new IndexedPool(route.chainId(), route.poolId()), from, to, MAX_ROWS + 1);
-        if (rows.size() > MAX_ROWS) {
+        List<RangeAnalysisMapper.Row> rows = mapper.snapshot(new IndexedPool(route.chainId(), route.poolId()), from, to, RangeAnalysisLimits.MAX_ROWS + 1);
+        if (rows.size() > RangeAnalysisLimits.MAX_ROWS) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Window has too many rows; narrow the block range");
         }
         ArrayList<Gap> gaps = new ArrayList<Gap>();
@@ -106,8 +104,8 @@ class RangeAnalysisService {
     }
 
     private static void validateBlockRange(long from, long to) {
-        if (from < 0 || to < from || to - from >= MAX_BLOCKS) {
-            throw bad("Expected 1 to 10000 consecutive blocks");
+        if (from < 0 || to < from || to - from >= RangeAnalysisLimits.MAX_BLOCKS) {
+            throw bad("Expected 1 to " + RangeAnalysisLimits.MAX_BLOCKS + " consecutive blocks");
         }
     }
 
