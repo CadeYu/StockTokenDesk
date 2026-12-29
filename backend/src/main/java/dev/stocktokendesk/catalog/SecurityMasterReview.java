@@ -42,6 +42,14 @@ public record SecurityMasterReview(
         REJECTED,
         RETIRED;
 
+        boolean canTransitionTo(ReviewStatus next) {
+            return switch (this) {
+                case PENDING -> next == APPROVED || next == REJECTED;
+                case REJECTED, RETIRED -> next == PENDING;
+                case APPROVED -> next == RETIRED;
+            };
+        }
+
         static ReviewStatus parse(String value) {
             try {
                 return valueOf(value.toUpperCase(java.util.Locale.ROOT));

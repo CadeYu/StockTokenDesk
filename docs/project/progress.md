@@ -5908,3 +5908,14 @@ git diff --check
 mvn -f backend/pom.xml -Dtest=SecFilingFormTest,SecCompanyFactsNormalizerTest test
 git diff --check
 ```
+
+## F18.282 · 证券审核读写分离与队列批量查询（已完成，2026-12-29）
+
+`SecurityMasterReviewReader` 负责队列、详情和事件组装。非空队列从每个候选单查历史改为一次读取候选、一次批量读取关联事件，按链和合约地址分组，组内按事件时间和 ID 倒序。空队列只查候选。列表与详情共享 MyBatis 投影；仍返回完整历史，没有引入分页或缓存。
+
+`ReviewStatus` 维护允许的状态转换。人工与批量审核共用事务内的校验、审计和发布逻辑；批量筛选不加载事件，成功写入后不再回读详情。批量仍逐条提交，ETF 批准或撤销只读取一次基金身份。`SecurityMasterReviewPersistenceTest` 以股票和 ETF 两个候选核对列表与详情、空历史和事件顺序、重复批审及查询次数。
+
+```sh
+mvn -f backend/pom.xml -Dtest=SecurityMasterReviewPersistenceTest test
+git diff --check
+```

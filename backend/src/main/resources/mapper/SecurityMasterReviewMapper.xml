@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="dev.stocktokendesk.catalog.SecurityMasterReviewMapper">
-    <select id="queue" resultType="dev.stocktokendesk.catalog.SecurityMasterReviewMapper$QueueRow">
-        <bind name="pendingStatus" value="@dev.stocktokendesk.catalog.SecurityMasterReview$ReviewStatus@PENDING.name()"/>
-        <bind name="rejectedStatus" value="@dev.stocktokendesk.catalog.SecurityMasterReview$ReviewStatus@REJECTED.name()"/>
-        <bind name="approvedStatus" value="@dev.stocktokendesk.catalog.SecurityMasterReview$ReviewStatus@APPROVED.name()"/>
-        <bind name="retiredStatus" value="@dev.stocktokendesk.catalog.SecurityMasterReview$ReviewStatus@RETIRED.name()"/>
+    <sql id="reviewCandidates">
         SELECT c.chain_id AS chainId,
                c.contract_address AS contractAddress,
                c.ticker,
@@ -40,6 +36,14 @@
           ON r.chain_id = c.chain_id AND r.contract_address = c.contract_address
         LEFT JOIN security_fund_identity f
           ON f.chain_id = c.chain_id AND f.contract_address = c.contract_address
+    </sql>
+
+    <select id="queue" resultType="dev.stocktokendesk.catalog.SecurityMasterReviewMapper$QueueRow">
+        <bind name="pendingStatus" value="@dev.stocktokendesk.catalog.SecurityMasterReview$ReviewStatus@PENDING.name()"/>
+        <bind name="rejectedStatus" value="@dev.stocktokendesk.catalog.SecurityMasterReview$ReviewStatus@REJECTED.name()"/>
+        <bind name="approvedStatus" value="@dev.stocktokendesk.catalog.SecurityMasterReview$ReviewStatus@APPROVED.name()"/>
+        <bind name="retiredStatus" value="@dev.stocktokendesk.catalog.SecurityMasterReview$ReviewStatus@RETIRED.name()"/>
+        <include refid="reviewCandidates"/>
         ORDER BY FIELD(COALESCE(r.review_status, #{pendingStatus}),
                       #{pendingStatus}, #{rejectedStatus}, #{approvedStatus}, #{retiredStatus}),
                  COALESCE(r.updated_at, c.updated_at) DESC,
@@ -49,40 +53,7 @@
 
     <select id="find" resultType="dev.stocktokendesk.catalog.SecurityMasterReviewMapper$QueueRow">
         <bind name="pendingStatus" value="@dev.stocktokendesk.catalog.SecurityMasterReview$ReviewStatus@PENDING.name()"/>
-        SELECT c.chain_id AS chainId,
-               c.contract_address AS contractAddress,
-               c.ticker,
-               c.token_name AS tokenName,
-               c.candidate_status AS candidateStatus,
-               COALESCE(c.cik, f.registrant_cik) AS candidateCik,
-               c.legal_name AS candidateLegalName,
-               f.registrant_cik AS fundRegistrantCik,
-               f.series_id AS fundSeriesId,
-               f.class_id AS fundClassId,
-               f.quality_status AS fundQualityStatus,
-               r.security_type AS securityType,
-               r.cik,
-               r.legal_name AS legalName,
-               r.display_name AS displayName,
-               r.exchange_name AS exchange,
-               r.sector,
-               r.industry,
-               r.website_url AS website,
-               CASE
-                   WHEN r.source_set_json IS NOT NULL THEN r.source_set_json
-                   WHEN f.source_name IS NOT NULL THEN JSON_ARRAY(c.source_name, f.source_name)
-                   ELSE JSON_ARRAY(c.source_name)
-               END AS sourceSetJson,
-               COALESCE(r.review_status, #{pendingStatus}) AS reviewStatus,
-               r.reviewer,
-               r.reason,
-               r.reviewed_at AS reviewedAt,
-               COALESCE(r.updated_at, c.updated_at) AS updatedAt
-        FROM company_profile_candidate c
-        LEFT JOIN security_master_review r
-          ON r.chain_id = c.chain_id AND r.contract_address = c.contract_address
-        LEFT JOIN security_fund_identity f
-          ON f.chain_id = c.chain_id AND f.contract_address = c.contract_address
+        <include refid="reviewCandidates"/>
         WHERE c.chain_id = #{chainId} AND c.contract_address = #{contractAddress}
     </select>
 
@@ -125,12 +96,22 @@
         VALUES (#{chainId}, #{contractAddress}, #{previousStatus}, #{nextStatus}, #{reviewer}, #{reason}, #{occurredAt})
     </insert>
 
+    <sql id="reviewEvents">
+        SELECT e.id AS eventId, e.chain_id AS chainId, e.contract_address AS contractAddress,
+               e.previous_status AS previousStatus, e.next_status AS nextStatus,
+               e.reviewer, e.reason, e.occurred_at AS occurredAt
+        FROM security_master_review_event e
+    </sql>
+
     <select id="events" resultType="dev.stocktokendesk.catalog.SecurityMasterReviewMapper$EventRow">
-        SELECT id AS eventId, chain_id AS chainId, contract_address AS contractAddress,
-               previous_status AS previousStatus, next_status AS nextStatus,
-               reviewer, reason, occurred_at AS occurredAt
-        FROM security_master_review_event
-        WHERE chain_id = #{chainId} AND contract_address = #{contractAddress}
-        ORDER BY occurred_at DESC, id DESC
+        <include refid="reviewEvents"/>
+        WHERE e.chain_id = #{chainId} AND e.contract_address = #{contractAddress}
+        ORDER BY e.occurred_at DESC, e.id DESC
+    </select>
+
+    <select id="queueEvents" resultType="dev.stocktokendesk.catalog.SecurityMasterReviewMapper$EventRow">
+        <include refid="reviewEvents"/>
+        JOIN company_profile_candidate c ON c.chain_id = e.chain_id AND c.contract_address = e.contract_address
+        ORDER BY e.chain_id, e.contract_address, e.occurred_at DESC, e.id DESC
     </select>
 </mapper>

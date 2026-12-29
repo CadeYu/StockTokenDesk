@@ -2,13 +2,17 @@ package dev.stocktokendesk.catalog;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.stocktokendesk.catalog.SecurityMasterReview.ReviewStatus;
+import dev.stocktokendesk.catalog.SecurityMasterReviewMapper.QueueRow;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -18,8 +22,13 @@ final class SecurityMasterReviewService {
     private static final String REVIEW_SOURCE = "SECURITY_MASTER_REVIEW";
     private static final String REVIEW_SOURCE_URL = "internal://security-master-review";
     private static final String ETF_SOURCE = SecDataSource.COMPANY_TICKERS_MF.key();
+    private static final String FUND_AUDITOR = "codex:sec-fund-audit";
+    private static final String EXACT_MATCH_REVIEWER = "system:sec-exact-match";
+    private static final String EXACT_MATCH_REASON = "Approved from a unique exact ticker match in SEC company_tickers.json; "
+            + "no exchange, sector, industry, or website inferred.";
     private static final int NO_ROWS_UPDATED = 0;
     private final SecurityMasterReviewMapper reviewMapper;
+    private final SecurityMasterReviewReader reader;
     private final SecurityMasterMapper securityMasterMapper;
     private final CompanyProfileMapper companyProfileMapper;
     private final SecurityFundIdentityMapper fundIdentityMapper;
@@ -33,6 +42,7 @@ final class SecurityMasterReviewService {
                                 TransactionTemplate transactions, Clock clock, ObjectMapper objectMapper,
                                 String adminToken) {
         this.reviewMapper = reviewMapper;
+        this.reader = new SecurityMasterReviewReader(reviewMapper, objectMapper);
         this.securityMasterMapper = securityMasterMapper;
         this.companyProfileMapper = companyProfileMapper;
         this.fundIdentityMapper = fundIdentityMapper;
@@ -47,70 +57,41 @@ final class SecurityMasterReviewService {
     }
 
     List<SecurityMasterReview> queue() throws SQLException {
-        try {
-            List<SecurityMasterReview> reviews = new java.util.ArrayList<>();
-            for (SecurityMasterReviewMapper.QueueRow row : reviewMapper.queue()) {
-                reviews.add(toReview(row));
-            }
-            return reviews;
-        } catch (DataAccessException failure) {
-            throw new SQLException(SecurityMasterReviewMessages.QUEUE_FAILURE, failure);
-        }
+        return reader.queue();
     }
 
     SecurityMasterReview find(int chainId, String address) throws SQLException {
-        String normalizedAddress = normalizeAddress(address);
-        try {
-            SecurityMasterReviewMapper.QueueRow row = reviewMapper.find(chainId, normalizedAddress);
-            if (row == null) {
-                throw CatalogReviewFailures.securityMasterCandidateNotFound();
-            }
-            return toReview(row);
-        } catch (DataAccessException failure) {
-            throw new SQLException(SecurityMasterReviewMessages.LOOKUP_FAILURE, failure);
-        }
+        return reader.find(chainId, normalizeAddress(address));
     }
 
     SecurityMasterReviewBatchReport approveEtfFundIdentities(List<SecurityFundReviewEvidence> evidence)
             throws SQLException {
-        int eligible = 0;
+        Map<String, QueueRow> byTicker = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (QueueRow candidate : reader.candidates()) byTicker.putIfAbsent(candidate.ticker(), candidate);
         int approved = 0;
-        int skipped = 0;
-        List<SecurityMasterReview> queue = queue();
         for (SecurityFundReviewEvidence item : evidence) {
-            SecurityMasterReview candidate = null;
-            for (SecurityMasterReview value : queue) {
-                if (value.ticker().equalsIgnoreCase(item.ticker())) {
-                    candidate = value;
-                    break;
-                }
-            }
-            if (!isEligibleEtfCandidate(candidate, item)) {
-                skipped++;
-                continue;
-            }
-            eligible++;
+            QueueRow candidate = item.ticker() == null ? null : byTicker.get(item.ticker());
+            if (!isEligibleEtfCandidate(candidate, item)) continue;
             String reason = "Approved after SEC mutual fund identity audit. Registrant " + item.registrantName()
                     + " (CIK " + item.registrantCik() + ") matches the persisted registrant, series ID "
                     + candidate.fundSeriesId() + ", class ID " + candidate.fundClassId()
                     + ". No exchange, holdings, index composition, or performance was inferred. Evidence: "
                     + String.join(", ", item.sourceUrls());
-            ReviewRequest request = new ReviewRequest(SecurityMasterReview.ReviewStatus.APPROVED.name(),
+            ReviewRequest request = new ReviewRequest(ReviewStatus.APPROVED.name(),
                     SecurityType.ETF.name(), item.registrantCik(),
                     item.seriesName(), item.seriesName(), null, null, null, null,
-                    List.of(SecDataSource.COMPANY_TICKERS_MF.key(), SecDataSource.SUBMISSIONS.key()),
-                    "codex:sec-fund-audit", reason, candidate.ticker());
-            review(candidate.chainId(), candidate.contractAddress(), request);
+                    List.of(ETF_SOURCE, SecDataSource.SUBMISSIONS.key()),
+                    FUND_AUDITOR, reason, candidate.ticker());
+            approve(candidate, request);
             approved++;
         }
-        return new SecurityMasterReviewBatchReport(eligible, approved, skipped);
+        return new SecurityMasterReviewBatchReport(approved, approved, evidence.size() - approved);
     }
 
-    private static boolean isEligibleEtfCandidate(SecurityMasterReview candidate, SecurityFundReviewEvidence evidence) {
+    private static boolean isEligibleEtfCandidate(QueueRow candidate, SecurityFundReviewEvidence evidence) {
         return candidate != null
-                && candidate.reviewStatus() == SecurityMasterReview.ReviewStatus.PENDING
-                && (candidate.securityType() == null || SecurityType.parse(candidate.securityType()) == SecurityType.ETF)
-                && evidence.ticker().equalsIgnoreCase(candidate.ticker())
+                && candidate.reviewStatus() == ReviewStatus.PENDING
+                && (candidate.securityType() == null || candidate.securityType() == SecurityType.ETF)
                 && evidence.registrantCik().equals(candidate.fundRegistrantCik())
                 && evidence.seriesName() != null && !evidence.seriesName().isBlank()
                 && evidence.registrantName() != null && !evidence.registrantName().isBlank()
@@ -118,83 +99,82 @@ final class SecurityMasterReviewService {
     }
 
     SecurityMasterReviewBatchReport approveSecExactMatches() throws SQLException {
-        int eligible = 0;
+        List<QueueRow> candidates = reader.candidates();
         int approved = 0;
-        int skipped = 0;
-        for (SecurityMasterReview candidate : queue()) {
+        for (QueueRow candidate : candidates) {
             if (candidate.candidateStatus() != CompanyProfileCandidate.CandidateStatus.VERIFIED
                     || candidate.cik() != null || candidate.candidateCik() == null
-                    || candidate.candidateLegalName() == null || !SecDataSource.COMPANY_TICKERS.key().equals(candidate.sourceSet().getFirst())) {
-                skipped++;
-                continue;
-            }
-            eligible++;
-            ReviewRequest request = new ReviewRequest(SecurityMasterReview.ReviewStatus.APPROVED.name(), null,
-                    candidate.candidateCik(),
+                    || candidate.candidateLegalName() == null) continue;
+            List<String> sources = reader.parseSourceSet(candidate.sourceSetJson());
+            if (sources.isEmpty() || !SecDataSource.COMPANY_TICKERS.key().equals(sources.getFirst())) continue;
+            ReviewRequest request = new ReviewRequest(ReviewStatus.APPROVED.name(), null, candidate.candidateCik(),
                     candidate.candidateLegalName(), candidate.candidateLegalName(), null, null, null, null,
-                    List.of(SecDataSource.COMPANY_TICKERS.key()), "system:sec-exact-match",
-                    "Approved from a unique exact ticker match in SEC company_tickers.json; no exchange, sector, industry, or website inferred.",
-                    candidate.ticker());
-            review(candidate.chainId(), candidate.contractAddress(), request);
+                    List.of(SecDataSource.COMPANY_TICKERS.key()), EXACT_MATCH_REVIEWER, EXACT_MATCH_REASON, candidate.ticker());
+            approve(candidate, request);
             approved++;
         }
-        return new SecurityMasterReviewBatchReport(eligible, approved, skipped);
+        return new SecurityMasterReviewBatchReport(approved, approved, candidates.size() - approved);
     }
 
-    SecurityMasterReview review(int chainId, String address, ReviewRequest request) throws SQLException {
-        String normalizedAddress = normalizeAddress(address);
-        validate(request);
+    private void approve(QueueRow candidate, ReviewRequest request) throws SQLException {
+        String address = normalizeAddress(candidate.contractAddress());
+        ReviewStatus next = validate(request);
         try {
-            SecurityMasterReview result = transactions.execute(status -> {
-                SecurityMasterReviewMapper.QueueRow current = reviewMapper.find(chainId, normalizedAddress);
-                if (current == null) {
-                    throw CatalogReviewFailures.securityMasterCandidateNotFound();
-                }
-                SecurityFundIdentityMapper.Row fundIdentity = fundIdentityMapper.findIdentity(chainId, normalizedAddress);
-                SecurityMasterReview.ReviewStatus previous = current.reviewStatus();
-                SecurityMasterReview.ReviewStatus next = parseStatus(request.targetStatus());
-                if (!canTransition(previous, next)) {
-                    throw new ResponseStatusException(HttpStatus.CONFLICT,
-                            SecurityMasterReviewMessages.invalidTransition(previous, next));
-                }
-                if (next == SecurityMasterReview.ReviewStatus.APPROVED) {
-                    validateApprovedPublication(current, request, fundIdentity);
-                }
-                Instant now = clock.instant();
-                String sourceSetJson = sourceSetJson(request.sourceSet());
-                SecurityMasterReviewMapper.ReviewWrite write = new SecurityMasterReviewMapper.ReviewWrite(
-                        current.chainId(), current.contractAddress(), current.ticker(), current.tokenName(),
-                        current.candidateStatus().name(), current.candidateCik(), current.candidateLegalName(),
-                        request.securityType(), request.cik(), request.legalName(), request.displayName(),
-                        request.exchange(), request.sector(), request.industry(), request.website(), sourceSetJson,
-                        next.name(), request.reviewer().trim(), request.reason().trim(), Timestamp.from(now));
-                reviewMapper.upsertCurrent(write);
-                reviewMapper.insertEvent(current.chainId(), current.contractAddress(),
-                        previous.name(), next.name(), request.reviewer().trim(), request.reason().trim(), Timestamp.from(now));
-                if (next == SecurityMasterReview.ReviewStatus.APPROVED) {
-                    publishApproved(current, request, fundIdentity, now);
-                } else if (next == SecurityMasterReview.ReviewStatus.RETIRED) {
-                    retirePublished(current, request, now);
-                }
-                return toReview(Objects.requireNonNull(reviewMapper.find(chainId, normalizedAddress)));
-            });
-            return Objects.requireNonNull(result);
+            transactions.executeWithoutResult(status -> applyReview(candidate.chainId(), address, request, next));
         } catch (DataAccessException failure) {
             throw new SQLException(SecurityMasterReviewMessages.REVIEW_FAILURE, failure);
         }
     }
 
-    static boolean canTransition(SecurityMasterReview.ReviewStatus previous, SecurityMasterReview.ReviewStatus next) {
-        return switch (previous) {
-            case PENDING -> next == SecurityMasterReview.ReviewStatus.APPROVED
-                    || next == SecurityMasterReview.ReviewStatus.REJECTED;
-            case REJECTED, RETIRED -> next == SecurityMasterReview.ReviewStatus.PENDING;
-            case APPROVED -> next == SecurityMasterReview.ReviewStatus.RETIRED;
-        };
+    SecurityMasterReview review(int chainId, String address, ReviewRequest request) throws SQLException {
+        String normalizedAddress = normalizeAddress(address);
+        ReviewStatus next = validate(request);
+        try {
+            return transactions.execute(status -> {
+                applyReview(chainId, normalizedAddress, request, next);
+                return reader.toReview(Objects.requireNonNull(reviewMapper.find(chainId, normalizedAddress)));
+            });
+        } catch (DataAccessException failure) {
+            throw new SQLException(SecurityMasterReviewMessages.REVIEW_FAILURE, failure);
+        }
     }
 
-    private void publishApproved(SecurityMasterReviewMapper.QueueRow current, ReviewRequest request,
-                                 SecurityFundIdentityMapper.Row fundIdentity, Instant now) {
+    private void applyReview(int chainId, String normalizedAddress, ReviewRequest request, ReviewStatus next) {
+        QueueRow current = reviewMapper.find(chainId, normalizedAddress);
+        if (current == null) {
+            throw CatalogReviewFailures.securityMasterCandidateNotFound();
+        }
+        ReviewStatus previous = current.reviewStatus();
+        if (!previous.canTransitionTo(next)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    SecurityMasterReviewMessages.invalidTransition(previous, next));
+        }
+        boolean approveEtf = next == ReviewStatus.APPROVED && SecurityType.parse(request.securityType()) == SecurityType.ETF;
+        boolean retireEtf = next == ReviewStatus.RETIRED && current.securityType() == SecurityType.ETF;
+        SecurityFundIdentityMapper.Row fundIdentity = approveEtf || retireEtf
+                ? fundIdentityMapper.findIdentity(chainId, normalizedAddress) : null;
+        if (approveEtf) validateFundPublication(request, fundIdentity);
+        Instant now = clock.instant();
+        String sourceSetJson = sourceSetJson(request.sourceSet());
+        SecurityMasterReviewMapper.ReviewWrite write = new SecurityMasterReviewMapper.ReviewWrite(
+                current.chainId(), current.contractAddress(), current.ticker(), current.tokenName(),
+                current.candidateStatus().name(), current.candidateCik(), current.candidateLegalName(),
+                request.securityType(), request.cik(), request.legalName(), request.displayName(),
+                request.exchange(), request.sector(), request.industry(), request.website(), sourceSetJson,
+                next.name(), request.reviewer().trim(), request.reason().trim(), Timestamp.from(now));
+        reviewMapper.upsertCurrent(write);
+        reviewMapper.insertEvent(current.chainId(), current.contractAddress(),
+                previous.name(), write.reviewStatus(), write.reviewer(), write.reason(), write.reviewedAt());
+        if (next == ReviewStatus.APPROVED) {
+            publishApproved(current, request, now);
+            if (approveEtf) updateFundQualityStatus(current, fundIdentity, SecurityFundIdentity.QualityStatus.VERIFIED);
+        } else if (next == ReviewStatus.RETIRED) {
+            retirePublished(securityMasterMapper.find(chainId, normalizedAddress), now);
+            if (retireEtf) updateFundQualityStatus(current, fundIdentity, SecurityFundIdentity.QualityStatus.REVIEW_REQUIRED);
+        }
+    }
+
+    private void publishApproved(QueueRow current, ReviewRequest request, Instant now) {
         SecurityMaster security = new SecurityMaster(current.chainId(), current.contractAddress(), request.cik(),
                 request.legalName(), REVIEW_SOURCE, REVIEW_SOURCE_URL, now, SecurityMaster.QualityStatus.VERIFIED);
         securityMasterMapper.upsert(security);
@@ -203,12 +183,9 @@ final class SecurityMasterReviewService {
                 request.industry(), request.website(), REVIEW_SOURCE, REVIEW_SOURCE_URL, now,
                 CompanyProfileObservation.QualityStatus.VERIFIED);
         companyProfileMapper.upsert(profile);
-        if (isEtf(SecurityType.parse(request.securityType()))) {
-            updateFundQualityStatus(current, fundIdentity, SecurityFundIdentity.QualityStatus.VERIFIED);
-        }
     }
 
-    private void retirePublished(SecurityMasterMapper.Row currentSecurity, ReviewRequest request, Instant now) {
+    private void retirePublished(SecurityMasterMapper.Row currentSecurity, Instant now) {
         if (currentSecurity == null) {
             return;
         }
@@ -222,68 +199,14 @@ final class SecurityMasterReviewService {
         companyProfileMapper.upsert(profile);
     }
 
-    private void retirePublished(SecurityMasterReviewMapper.QueueRow current, ReviewRequest request, Instant now) {
-        retirePublished(securityMasterMapper.find(current.chainId(), current.contractAddress()), request, now);
-        if (isEtf(current.securityType())) {
-            SecurityFundIdentityMapper.Row fundIdentity = fundIdentityMapper.findIdentity(current.chainId(), current.contractAddress());
-            updateFundQualityStatus(current, fundIdentity, SecurityFundIdentity.QualityStatus.REVIEW_REQUIRED);
-        }
-    }
-
-    private SecurityMasterReview toReview(SecurityMasterReviewMapper.QueueRow row) {
-        List<SecurityMasterReview.Event> events = new java.util.ArrayList<>();
-        for (SecurityMasterReviewMapper.EventRow event : reviewMapper.events(row.chainId(), row.contractAddress())) {
-            events.add(toEvent(event));
-        }
-        return new SecurityMasterReview(row.chainId(), row.contractAddress(), row.ticker(), row.tokenName(),
-                row.candidateStatus(), row.candidateCik(),
-                row.candidateLegalName(), row.fundRegistrantCik(), row.fundSeriesId(), row.fundClassId(),
-                name(row.fundQualityStatus()), name(row.securityType()), row.cik(), row.legalName(), row.displayName(),
-                row.exchange(), row.sector(), row.industry(), row.website(), parseSourceSet(row.sourceSetJson()),
-                row.reviewStatus(), row.reviewer(), row.reason(), instant(row.reviewedAt()), instant(row.updatedAt()),
-                events);
-    }
-
-    private SecurityMasterReview.Event toEvent(SecurityMasterReviewMapper.EventRow row) {
-        return new SecurityMasterReview.Event(row.eventId(), row.previousStatus().name(), row.nextStatus(),
-                row.reviewer(), row.reason(), instant(row.occurredAt()));
-    }
-
-    private List<String> parseSourceSet(String value) {
-        try {
-            return objectMapper.readValue(value, objectMapper.getTypeFactory().constructCollectionType(List.class, String.class));
-        } catch (JsonProcessingException failure) {
-            throw new IllegalStateException(SecurityMasterReviewMessages.INVALID_SOURCE_SET, failure);
-        }
-    }
-
     private String sourceSetJson(List<String> sourceSet) {
         try {
-            List<String> values = new java.util.ArrayList<>();
-            if (sourceSet != null) {
-                java.util.Set<String> seen = new java.util.HashSet<>();
-                for (String source : sourceSet) {
-                    if (source == null) {
-                        continue;
-                    }
-                    String value = source.trim();
-                    if (!value.isEmpty() && seen.add(value)) {
-                        values.add(value);
-                    }
-                }
-            }
+            List<String> values = sourceSet == null ? List.of() : sourceSet.stream()
+                    .filter(Objects::nonNull).map(String::trim).filter(value -> !value.isEmpty()).distinct().toList();
             return objectMapper.writeValueAsString(values);
         } catch (JsonProcessingException failure) {
             throw new IllegalArgumentException(SecurityMasterReviewMessages.SOURCE_SET_SERIALIZATION_FAILED, failure);
         }
-    }
-
-    private static SecurityMasterReview.ReviewStatus parseStatus(String value) {
-        return SecurityMasterReview.ReviewStatus.parse(value);
-    }
-
-    private static Instant instant(Timestamp value) {
-        return value == null ? null : value.toInstant();
     }
 
     private static String normalizeAddress(String address) {
@@ -293,12 +216,7 @@ final class SecurityMasterReviewService {
         return address.toLowerCase(Locale.ROOT);
     }
 
-    private static void validateApprovedPublication(SecurityMasterReviewMapper.QueueRow current,
-                                                    ReviewRequest request,
-                                                    SecurityFundIdentityMapper.Row fundIdentity) {
-        if (!isEtf(SecurityType.parse(request.securityType()))) {
-            return;
-        }
+    private static void validateFundPublication(ReviewRequest request, SecurityFundIdentityMapper.Row fundIdentity) {
         if (fundIdentity == null || !ETF_SOURCE.equals(fundIdentity.sourceName())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     SecurityMasterReviewMessages.ETF_IDENTITY_REQUIRED);
@@ -321,7 +239,7 @@ final class SecurityMasterReviewService {
         }
     }
 
-    private void updateFundQualityStatus(SecurityMasterReviewMapper.QueueRow current,
+    private void updateFundQualityStatus(QueueRow current,
                                          SecurityFundIdentityMapper.Row fundIdentity,
                                          SecurityFundIdentity.QualityStatus qualityStatus) {
         if (fundIdentity == null) {
@@ -336,14 +254,6 @@ final class SecurityMasterReviewService {
         }
     }
 
-    private static boolean isEtf(SecurityType securityType) {
-        return securityType == SecurityType.ETF;
-    }
-
-    private static String name(Enum<?> value) {
-        return value == null ? null : value.name();
-    }
-
     private static boolean containsSource(List<String> sourceSet, String source) {
         if (sourceSet == null) {
             return false;
@@ -356,7 +266,7 @@ final class SecurityMasterReviewService {
         return false;
     }
 
-    private static void validate(ReviewRequest request) {
+    private static ReviewStatus validate(ReviewRequest request) {
         if (request == null || request.targetStatus() == null || request.reviewer() == null || request.reviewer().isBlank()
                 || request.reason() == null || request.reason().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, SecurityMasterReviewMessages.REVIEW_REQUEST_REQUIRED);
@@ -364,19 +274,20 @@ final class SecurityMasterReviewService {
         if (request.securityType() != null && !SecurityType.isSupported(request.securityType())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, SecurityMasterReviewMessages.UNKNOWN_SECURITY_TYPE);
         }
-        SecurityMasterReview.ReviewStatus target;
+        ReviewStatus target;
         try {
-            target = parseStatus(request.targetStatus());
+            target = ReviewStatus.parse(request.targetStatus());
         } catch (IllegalStateException failure) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, SecurityMasterReviewMessages.UNKNOWN_REVIEW_STATUS);
         }
-        if (target == SecurityMasterReview.ReviewStatus.APPROVED) {
+        if (target == ReviewStatus.APPROVED) {
             if (!SecIdentifierFormat.isCik(request.cik()) || request.legalName() == null
                     || request.legalName().isBlank() || request.sourceSet() == null || request.sourceSet().isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         SecurityMasterReviewMessages.APPROVED_PUBLICATION_REQUIREMENTS);
             }
         }
+        return target;
     }
 
     record ReviewRequest(String targetStatus, String securityType, String cik, String legalName, String displayName,

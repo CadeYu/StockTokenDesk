@@ -55,6 +55,8 @@ interface SecurityMasterReviewMapper {
                     @Param("reviewer") String reviewer, @Param("reason") String reason,
                     @Param("occurredAt") Timestamp occurredAt);
 
+    List<EventRow> queueEvents();
+
     List<EventRow> events(@Param("chainId") int chainId, @Param("contractAddress") String contractAddress);
 
     record ReviewWrite(
