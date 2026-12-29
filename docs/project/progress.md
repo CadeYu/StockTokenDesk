@@ -2567,3 +2567,14 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=CatalogIdentityTest test
 ```
+
+## F18.27 · Security Master 审核状态解析集中化（已完成，2026-12-29）
+
+将 `SecurityMasterReview.ReviewStatus` 的输入解析规则集中到枚举本身，审核服务只负责调用统一解析入口。未知状态仍明确失败，避免多个审核入口各自维护 `valueOf` 和大小写处理逻辑。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
