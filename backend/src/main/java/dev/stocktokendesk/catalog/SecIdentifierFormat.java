@@ -6,11 +6,15 @@ import java.util.regex.Pattern;
 
 public final class SecIdentifierFormat {
     private static final int CIK_WIDTH = 10;
+    private static final int SIC_WIDTH = 4;
+    private static final int ACCESSION_YEAR_WIDTH = 2;
+    private static final int ACCESSION_SEQUENCE_WIDTH = 6;
     private static final long MAX_CIK = 9_999_999_999L;
-    private static final Pattern CIK = Pattern.compile("[0-9]{10}");
-    private static final Pattern CIK_REFERENCE = Pattern.compile("[1-9][0-9]{0,9}");
-    private static final Pattern SIC = Pattern.compile("[0-9]{4}");
-    private static final Pattern ACCESSION_NUMBER = Pattern.compile("[0-9]{10}-[0-9]{2}-[0-9]{6}");
+    private static final Pattern CIK = Pattern.compile("[0-9]{" + CIK_WIDTH + "}");
+    private static final Pattern CIK_REFERENCE = Pattern.compile("[1-9][0-9]{0," + (CIK_WIDTH - 1) + "}");
+    private static final Pattern SIC = Pattern.compile("[0-9]{" + SIC_WIDTH + "}");
+    private static final Pattern ACCESSION_NUMBER = Pattern.compile("[0-9]{" + CIK_WIDTH + "}-[0-9]{"
+            + ACCESSION_YEAR_WIDTH + "}-[0-9]{" + ACCESSION_SEQUENCE_WIDTH + "}");
 
     private SecIdentifierFormat() {
     }

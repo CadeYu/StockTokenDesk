@@ -3479,3 +3479,22 @@ git diff --check
 ```sh
 mvn -q -Dtest=MarketRpcQuantityTest,MarketRpcLatestBlockTest,RpcPoolLogProviderTest,PoolSyncCoordinatorTest test
 ```
+
+## F18.101 · SEC 标识格式长度命名化（已完成，2026-12-29）
+
+将 CIK、SIC 和 accession number 的格式长度从正则字面量中提取为命名常量。CIK reference 的最大长度由 CIK 宽度派生，避免同一身份规则出现重复数字。
+
+SEC 标识识别结果和同步输入输出没有变化。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=SecIdentifierFormatTest,SecCompanyFactsClientTest,SecCompanyFactsNormalizerTest test
+```
