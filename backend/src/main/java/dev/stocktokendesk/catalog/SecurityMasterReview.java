@@ -40,7 +40,15 @@ public record SecurityMasterReview(
         PENDING,
         APPROVED,
         REJECTED,
-        RETIRED
+        RETIRED;
+
+        static ReviewStatus parse(String value) {
+            try {
+                return valueOf(value.toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException | NullPointerException failure) {
+                throw new IllegalStateException("Unknown security master review status", failure);
+            }
+        }
     }
 
     public record Event(

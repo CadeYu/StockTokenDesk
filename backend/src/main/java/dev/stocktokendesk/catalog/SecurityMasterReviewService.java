@@ -278,11 +278,7 @@ final class SecurityMasterReviewService {
     }
 
     private static SecurityMasterReview.ReviewStatus parseStatus(String value) {
-        try {
-            return SecurityMasterReview.ReviewStatus.valueOf(value.toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException | NullPointerException failure) {
-            throw new IllegalStateException("Unknown security master review status", failure);
-        }
+        return SecurityMasterReview.ReviewStatus.parse(value);
     }
 
     private static Instant instant(Timestamp value) {
