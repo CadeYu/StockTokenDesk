@@ -12,13 +12,13 @@ public final class SecUrls {
     }
 
     static String companyDocument(String base, String cik) {
-        if (!SecIdentifierFormat.isCik(cik)) throw new IllegalArgumentException("Invalid SEC company identifier");
+        if (!SecIdentifierFormat.isCik(cik)) throw new IllegalArgumentException(SecMessages.INVALID_COMPANY_IDENTIFIER);
         return CIK_DOCUMENT.formatted(base.replaceFirst("/$", ""), cik);
     }
 
     public static String filingIndex(String cikReference, String accession) {
         if (!SecIdentifierFormat.isCikReference(cikReference) || !SecIdentifierFormat.isAccessionNumber(accession)) {
-            throw new IllegalArgumentException("Invalid SEC filing identifier");
+            throw new IllegalArgumentException(SecMessages.INVALID_FILING_IDENTIFIER);
         }
         return FILING_INDEX.formatted(cikReference, accession.replace("-", ""), accession);
     }

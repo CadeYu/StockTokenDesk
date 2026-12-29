@@ -99,7 +99,7 @@ final class SecCompanySync {
         int count = recent.path(FORM_FIELD).size();
         for (String key : RECENT_FILING_FIELDS) {
             if (!recent.path(key).isArray() || recent.path(key).size() != count || count == 0) {
-                throw new IOException("Invalid SEC filing columns");
+                throw new IOException(SecMessages.INVALID_FILING_COLUMNS);
             }
         }
         EnumMap<SecFilingForm.Category, Report> latest = new EnumMap<>(SecFilingForm.Category.class);
@@ -112,7 +112,7 @@ final class SecCompanySync {
             try {
                 url = SecUrls.filingIndex(Long.toString(Long.parseLong(cik)), accession);
             } catch (IllegalArgumentException invalid) {
-                throw new IOException("Invalid SEC filing identifier", invalid);
+                throw new IOException(SecMessages.INVALID_FILING_IDENTIFIER, invalid);
             }
             String end = recent.get(REPORT_DATE_FIELD).get(i).asText("");
             Report report = new Report(form, LocalDate.parse(recent.get(FILING_DATE_FIELD).get(i).asText()),
