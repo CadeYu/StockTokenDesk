@@ -13,6 +13,11 @@ import java.util.Locale;
 import org.springframework.web.reactive.function.client.WebClient;
 
 final class SecMutualFundReferenceApiClient implements SecMutualFundReferenceClient {
+    private static final int MIN_REFERENCE_COLUMNS = 4;
+    private static final int REGISTRANT_CIK_COLUMN = 0;
+    private static final int SERIES_ID_COLUMN = 1;
+    private static final int CLASS_ID_COLUMN = 2;
+    private static final int TICKER_COLUMN = 3;
     private final SecMutualFundReferenceHttpClient client;
     private final ObjectMapper objectMapper;
     private final URI endpoint;
@@ -45,13 +50,13 @@ final class SecMutualFundReferenceApiClient implements SecMutualFundReferenceCli
             }
             List<SecMutualFundReference> references = new ArrayList<>();
             for (JsonNode row : data) {
-                if (!row.isArray() || row.size() < 4) {
+                if (!row.isArray() || row.size() < MIN_REFERENCE_COLUMNS) {
                     continue;
                 }
-                String registrantCik = SecIdentifierFormat.normalizeCik(row.get(0));
-                String seriesId = text(row.get(1));
-                String classId = text(row.get(2));
-                String ticker = normalizeTicker(row.get(3));
+                String registrantCik = SecIdentifierFormat.normalizeCik(row.get(REGISTRANT_CIK_COLUMN));
+                String seriesId = text(row.get(SERIES_ID_COLUMN));
+                String classId = text(row.get(CLASS_ID_COLUMN));
+                String ticker = normalizeTicker(row.get(TICKER_COLUMN));
                 if (registrantCik == null || seriesId == null || classId == null || ticker == null) {
                     continue;
                 }

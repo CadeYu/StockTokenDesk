@@ -4979,3 +4979,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.199 · SEC 基金目录列契约常量化（已完成，2026-12-29）
+
+将 `SecMutualFundReferenceApiClient` 的供应商 JSON 数组契约集中到 `MIN_REFERENCE_COLUMNS`、`REGISTRANT_CIK_COLUMN`、`SERIES_ID_COLUMN`、`CLASS_ID_COLUMN`、`TICKER_COLUMN`。SEC 基金目录字段顺序不再通过裸列下标维护，解析结果和缺失字段降级行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
