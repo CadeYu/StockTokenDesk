@@ -6079,3 +6079,7 @@ mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ## F18.301 · 集中 JSON-RPC 基础校验语义（2026-12-29）
 
 `MarketRpc` 的负数量和 `eth_call` 回滚错误消息统一收敛到 `MarketRpcValidationMessages`，RPC 解析、错误码映射和回滚数据处理逻辑保持不变。
+
+## F18.302 · 集中 v3/v4 Quoter 输入边界语义（2026-12-29）
+
+`V3Quoter` 与 `V4Quoter` 的协议输入数量校验文案统一收敛到 `QuoteMessages`，仍由各自 Quoter 负责协议范围校验，没有改变报价计算或错误类型。

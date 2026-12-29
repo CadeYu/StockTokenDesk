@@ -70,7 +70,7 @@ public final class V3Quoter implements ExactInputPreview.Source {
     @Override
     public Observation quote(VerifiedRoute route, boolean buy, BigInteger amountIn) throws IOException {
         if (!UniswapProtocol.V3.acceptsExactInput(amountIn)) {
-            throw new IllegalArgumentException("amountIn must be a positive int256");
+            throw new IllegalArgumentException(QuoteMessages.V3_AMOUNT_REQUIRED);
         }
         QuoteBlock head = QuoteBlock.latest(rpc);
         ObjectNode block = head.pin();

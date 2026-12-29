@@ -12,6 +12,8 @@ final class QuoteMessages {
     static final String MINIMUM_OUTPUT_ROUNDED_ZERO = "Minimum output rounds to zero";
     static final String NO_FULL_EXACT_INPUT_QUOTE = "No full exact-input quote for this amount";
     static final String OBSERVE_ONLY_POOL = "Observe-only pool";
+    static final String V3_AMOUNT_REQUIRED = "amountIn must be a positive int256";
+    static final String V4_AMOUNT_REQUIRED = "amount must be a positive uint128";
 
     private QuoteMessages() {
     }

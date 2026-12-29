@@ -50,7 +50,7 @@ public final class V4Quoter implements ExactInputPreview.Source {
     @Override
     public Observation quote(VerifiedRoute route, boolean buy, BigInteger amount) throws IOException {
         if (!UniswapProtocol.V4.acceptsExactInput(amount)) {
-            throw new IllegalArgumentException("amount must be a positive uint128");
+            throw new IllegalArgumentException(QuoteMessages.V4_AMOUNT_REQUIRED);
         }
         QuoteBlock head = QuoteBlock.latest(rpc);
         ObjectNode pin = head.pin();
