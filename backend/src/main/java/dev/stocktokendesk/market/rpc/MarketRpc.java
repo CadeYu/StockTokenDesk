@@ -25,7 +25,6 @@ public final class MarketRpc {
     private static final String CALL_METHOD = MarketRpcMethods.ETH_CALL;
     private static final String EXECUTION_REVERTED_MESSAGE = "execution reverted";
     private static final int MAX_REVERT_DATA_HEX_LENGTH = 8_194;
-    private static final int QUANTITY_MAX_HEX_LENGTH = 18;
     private static final Pattern RPC_QUANTITY = Pattern.compile(EvmAddressFormat.PREFIX + "(?:0|[1-9a-fA-F][0-9a-fA-F]*)");
     private static final int EVEN_LENGTH_DIVISOR = 2;
     private static final String HTTP_SCHEME = "http";
@@ -199,7 +198,7 @@ public final class MarketRpc {
     }
 
     private static long quantity(String text, String key, int bits) throws IOException {
-        require(text != null && text.length() <= QUANTITY_MAX_HEX_LENGTH
+        require(text != null && text.length() <= MarketRpcLimits.QUANTITY_MAX_HEX_LENGTH
                 && RPC_QUANTITY.matcher(text).matches(), "invalid quantity: " + key);
         BigInteger number = new BigInteger(text.substring(AbiHexFormat.HEX_PREFIX_LENGTH), AbiHexFormat.HEX_RADIX);
         require(number.bitLength() <= bits, "quantity overflow: " + key);

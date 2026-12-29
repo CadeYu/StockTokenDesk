@@ -3460,3 +3460,22 @@ git diff --check
 ```sh
 mvn -q -Dtest=VerifiedRouteTest,QuoteRoutesServiceTest,V3QuoterTest,V4QuoterTest test
 ```
+
+## F18.100 · JSON-RPC 数量格式限制集中化（已完成，2026-12-29）
+
+将 JSON-RPC quantity 的最大十六进制文本长度移到 `MarketRpcLimits`。区块号位宽和数量文本边界现在由同一个 RPC 限制类维护，`MarketRpc` 只负责解析和校验。
+
+JSON-RPC 请求和响应契约没有变化。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=MarketRpcQuantityTest,MarketRpcLatestBlockTest,RpcPoolLogProviderTest,PoolSyncCoordinatorTest test
+```
