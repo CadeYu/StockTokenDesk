@@ -3536,3 +3536,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolProtocolTest,PoolSyncCoordinatorTest,PoolSyncWorkerConcurrencyTest test
 ```
+
+## F18.104 · 请求日志格式边界命名化（已完成，2026-12-29）
+
+将请求日志中的 ticker、时间和整数输入格式边界从正则字面量提取为命名常量。日志脱敏规则、允许的输入范围和请求参数输出没有变化，格式契约现在可以被直接定位和复用。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=RequestFieldsTest test
+```
