@@ -34,6 +34,15 @@ public final class PoolSyncCoordinator {
     private final long cutoffBlock;
     private final long maxBlockRange;
 
+    private record ScanContext(int chainId, VerifiedRoute route, Instant createdAt) {
+        private PoolSyncJob pending(PoolSyncJobType jobType, Instant windowStart, Instant windowEnd,
+                long fromBlock, long toBlock) {
+            return PoolSyncJob.pending(chainId, PoolProtocol.from(route.protocol()), route.poolId(),
+                    route.stock().address(), route.settlementTokenIsToken0(), jobType, windowStart, windowEnd,
+                    fromBlock, toBlock, createdAt);
+        }
+    }
+
     PoolSyncCoordinator(PoolSyncJobRepository jobs, PoolActivityRepository activity, MarketRpc rpc, Executor executor,
             long maxBlockRange) {
         this(jobs, activity, rpc, executor, maxBlockRange, Clock.systemUTC());
@@ -64,19 +73,19 @@ public final class PoolSyncCoordinator {
             Instant recentWindowStart = recentWindow.recentIndexWindowStart(query.endTime());
             long recentStart = recentStartBlock(head, query.startTime());
             for (VerifiedRoute route : routes) {
+                ScanContext context = new ScanContext(query.chainId(), route, now);
                 long start = Math.max(firstScannableBlock(), nextBlock(query.chainId(), route));
                 while (start <= head) {
                     long end = scanRangeEnd(start, head);
                     PoolSyncJobType jobType = start == firstScannableBlock()
                             ? PoolSyncJobType.BACKFILL
                             : PoolSyncJobType.INCREMENTAL;
-                    jobs.enqueue(PoolSyncJob.pending(query.chainId(), PoolProtocol.from(route.protocol()), route.poolId(),
-                            route.stock().address(), route.settlementTokenIsToken0(), jobType,
-                            INCREMENTAL_WINDOW_ANCHOR, INCREMENTAL_WINDOW_ANCHOR, start, end, now));
+                    jobs.enqueue(context.pending(jobType, INCREMENTAL_WINDOW_ANCHOR, INCREMENTAL_WINDOW_ANCHOR,
+                            start, end));
                     start = nextScanStart(end);
                 }
-                enqueueRecent(route, query.chainId(), Math.max(firstScannableBlock(), recentStart), head,
-                        recentWindowStart, recentWindowEnd, now);
+                enqueueRecent(context, Math.max(firstScannableBlock(), recentStart), head,
+                        recentWindowStart, recentWindowEnd);
             }
         } catch (IOException | RuntimeException failure) {
             LOGGER.warn("Pool activity sync enqueue failed for chain {} and token {}: {}", query.chainId(),
@@ -85,14 +94,12 @@ public final class PoolSyncCoordinator {
         }
     }
 
-    private void enqueueRecent(VerifiedRoute route, int chainId, long start, long head,
-            Instant windowStart, Instant windowEnd, Instant now) {
+    private void enqueueRecent(ScanContext context, long start, long head,
+            Instant windowStart, Instant windowEnd) {
         long current = start;
         while (current <= head) {
             long end = scanRangeEnd(current, head);
-            jobs.enqueue(PoolSyncJob.pending(chainId, PoolProtocol.from(route.protocol()), route.poolId(),
-                    route.stock().address(), route.settlementTokenIsToken0(), PoolSyncJobType.RECENT,
-                    windowStart, windowEnd, current, end, now));
+            jobs.enqueue(context.pending(PoolSyncJobType.RECENT, windowStart, windowEnd, current, end));
             current = nextScanStart(end);
         }
     }

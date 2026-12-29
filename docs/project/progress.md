@@ -4149,3 +4149,20 @@ mvn -q -Dtest=PoolLogQueryTest,BlockNumberFormatTest test
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.141 · 索引任务上下文解耦（已完成，2026-12-29）
+
+`PoolSyncCoordinator` 新增私有 `ScanContext`，集中负责将已核验路线转换为待索引 `PoolSyncJob`。历史回填与最近窗口任务不再重复展开协议、池、Token 和结算币方向字段；任务内容、扫描范围、窗口和入队顺序保持不变。该抽象只存在于真实调用方内部，没有扩大公共 API。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolSyncCoordinatorTest test
+```
