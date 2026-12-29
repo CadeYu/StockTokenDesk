@@ -24,9 +24,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 class RangeAnalysisService {
-    private static final int MAX_PRICE_DIGITS = 78;
-    private static final Pattern PRICE = Pattern.compile("[0-9]{1," + MAX_PRICE_DIGITS
-            + "}(?:\\.[0-9]{1," + MAX_PRICE_DIGITS + "})?");
+    private static final Pattern PRICE = Pattern.compile("[0-9]{1," + RangeAnalysisLimits.MAX_PRICE_DIGITS
+            + "}(?:\\.[0-9]{1," + RangeAnalysisLimits.MAX_PRICE_DIGITS + "})?");
     private final RangeAnalysisMapper mapper;
     private final TimeRangeResolver timeResolver;
 
@@ -60,7 +59,9 @@ class RangeAnalysisService {
         Instant to = parseTime(toText, "toTime");
         if (from.isAfter(to)) throw bad("Expected fromTime <= toTime");
         PriceBounds bounds = prices(lower, upper);
-        if (Duration.between(from, to).compareTo(RangeAnalysisLimits.MAX_TIME_WINDOW) > 0) throw bad("Maximum time window is seven days");
+        if (Duration.between(from, to).compareTo(RangeAnalysisLimits.MAX_TIME_WINDOW) > 0) {
+            throw bad("Maximum time window is " + RangeAnalysisLimits.MAX_TIME_WINDOW.toDays() + " days");
+        }
         TimeRangeResolver.Resolution resolution = timeResolver.resolve(new IndexedPool(chainId, route.poolId()), from, to);
         Report report;
         if (resolution.fromBlock() == null) {

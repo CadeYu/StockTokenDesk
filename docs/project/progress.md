@@ -3757,3 +3757,22 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolActivityWindowTest,PoolActivityResultTest,PoolActivityAdapterTest,PoolActivityServiceChainTimeTest test
 ```
+
+## F18.117 · Range Analysis 限制集中化（已完成，2026-12-29）
+
+将价格输入最大位数从 `RangeAnalysisService` 私有常量移动到 `RangeAnalysisLimits`，并让最大时间窗口错误提示从同一 `Duration` 生成，不再重复写死 `seven days`。区块范围、价格格式、时间窗口和行数限制继续由同一限制类承载，现有校验边界和 API 响应保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下单元测试通过：
+
+```sh
+mvn -q -Dtest=RangeAnalysisTest,TimeRangeResolverTest test
+```
+
+`RangeAnalysisIT` 需要 `CATALOG_TEST_*` 数据库配置；本轮未将数据库连接失败误报为代码测试通过。
