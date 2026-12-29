@@ -24,7 +24,7 @@ public enum PoolProtocol {
         try {
             return valueOf(value.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException invalid) {
-            throw new IllegalArgumentException("Unsupported pool protocol: " + value, invalid);
+            throw PoolProtocolFailures.unsupported(value, invalid);
         }
     }
 }

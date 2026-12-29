@@ -28,7 +28,7 @@ final class PoolLogRegistry {
     private static Definition definition(PoolProtocol protocol) throws IOException {
         Definition definition = DEFINITIONS.get(protocol);
         if (definition == null) {
-            throw new IOException("Unsupported pool protocol: " + protocol);
+            throw PoolProtocolFailures.unsupported(protocol);
         }
         return definition;
     }

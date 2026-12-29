@@ -5442,3 +5442,15 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.242 · 池协议错误语义集中化（已完成，2026-12-29）
+
+新增 `PoolProtocolFailures`，统一池协议解析和池日志注册表对不支持协议的错误构造。两个调用方继续保留原有的异常类型、错误文案和解析失败 cause，不改变池索引行为。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=PoolProtocolTest,RpcPoolLogProviderTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
