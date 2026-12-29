@@ -3171,3 +3171,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.79 · Pool activity raw amount 规则完整集中（已完成，2026-12-29）
+
+将 pool activity raw amount 的最大十进制位数和零值定义集中到 `PoolActivityFormats`。适配器正则和静态快照校验复用同一组规则，不再分别维护 `100` 位上限和字符串零值。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```

@@ -85,7 +85,7 @@ final class PoolActivitySnapshot {
             for (int i = 0; i < HOURS_PER_WEEK; i++) {
                 int count = series.swapCount().get(i);
                 String raw = series.volumeRaw().get(i);
-                require(count >= 0 && PoolActivityFormats.RAW_AMOUNT.matcher(raw).matches() && (count > 0 || raw.equals("0")) && (coverage.get(i) || count == 0));
+                require(count >= 0 && PoolActivityFormats.RAW_AMOUNT.matcher(raw).matches() && (count > 0 || raw.equals(PoolActivityFormats.ZERO_RAW_AMOUNT)) && (coverage.get(i) || count == 0));
             }
             byToken.computeIfAbsent(series.token(), ignored -> new ArrayList<>()).add(series);
         }
