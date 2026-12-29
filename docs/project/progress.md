@@ -4758,3 +4758,16 @@ git diff --check
 ```
 
 额外使用 MyBatis `XMLMapperBuilder` 解析两个 mapper，确认分别加载 6 个和 10 个 statement。
+
+## F18.180 · 目录精确匹配排序简化（已完成，2026-12-29）
+
+将 `CatalogMapper.xml` 搜索中的 `CASE WHEN ... THEN 0 ELSE 1` 精确 ticker 排序改为布尔匹配降序。搜索优先级仍保持“精确 ticker 优先”，但不再维护匿名排序数字；聚合统计中的 0/1 保留为 SQL 聚合语义，不做无收益抽象。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+额外使用 MyBatis `XMLMapperBuilder` 解析 `CatalogMapper.xml`，确认 6 个 mapper statement 正常加载。

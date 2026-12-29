@@ -45,7 +45,7 @@
     <select id="search" resultType="dev.stocktokendesk.catalog.CatalogMapper$Row">
         <include refid="currentEntries"/>
         AND (LOCATE(#{term}, LOWER(e.ticker)) > 0 OR LOCATE(#{term}, LOWER(e.token_name)) > 0)
-        ORDER BY CASE WHEN LOWER(e.ticker) = #{term} THEN 0 ELSE 1 END,
+        ORDER BY (LOWER(e.ticker) = #{term}) DESC,
         <include refid="directoryOrder"/>
         LIMIT #{limit}
     </select>
