@@ -52,5 +52,13 @@ public record AssetPresentation(
                 throw new IllegalStateException("Unknown asset presentation review status", failure);
             }
         }
+
+        static ReviewStatus fromInput(String value) {
+            try {
+                return valueOf(value.toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException | NullPointerException failure) {
+                throw new IllegalArgumentException("Unknown asset presentation review status", failure);
+            }
+        }
     }
 }

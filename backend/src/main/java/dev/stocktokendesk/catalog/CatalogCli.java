@@ -100,7 +100,7 @@ public final class CatalogCli {
         } else if (args.length == 5 && args[0].equals(COMMAND_PRESENTATION_REVIEW)) {
             CliDiagnostics.run("asset presentation review", () -> {
                 int chainId = Integer.parseInt(args[1]);
-                AssetPresentation.ReviewStatus status = AssetPresentation.ReviewStatus.valueOf(args[3].toUpperCase(Locale.ROOT));
+                AssetPresentation.ReviewStatus status = AssetPresentation.ReviewStatus.fromInput(args[3]);
                 AssetPresentationReviewService reviewService = presentationReviewService();
                 reviewService.review(chainId, args[2], status, args[4], "CLI review command");
                 System.out.printf("Asset presentation %s: %d/%s%n", status, chainId, args[2]);

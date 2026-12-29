@@ -45,7 +45,7 @@ final class AssetPresentationReviewController {
         requireToken(token);
         AssetPresentation.ReviewStatus targetStatus;
         try {
-            targetStatus = AssetPresentation.ReviewStatus.valueOf(request.targetStatus().toUpperCase(Locale.ROOT));
+            targetStatus = AssetPresentation.ReviewStatus.fromInput(request.targetStatus());
         } catch (IllegalArgumentException | NullPointerException failure) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown review status");
         }
