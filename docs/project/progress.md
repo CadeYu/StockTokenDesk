@@ -5038,3 +5038,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.205 · 活动数据新鲜度策略集中化（已完成，2026-12-29）
+
+将活动数据的 `STALE_AFTER` 从快照解析类移动到 `PoolActivityDefaults`，由静态快照状态计算和索引结果状态计算共同复用同一新鲜度策略。没有改变 2 小时阈值、状态判定顺序或 API 输出。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

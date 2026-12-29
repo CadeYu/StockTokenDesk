@@ -31,7 +31,7 @@ class PoolActivityStatusResolverTest {
         assertEquals(PoolActivityStatus.SYNCING, resolve(indexed, false, true));
 
         PoolActivityResult stale = new PoolActivityResult("RPC_INDEXER", 1,
-                INDEXED_AT.minus(PoolActivitySnapshot.STALE_AFTER).minusSeconds(1), INDEXED_AT,
+                INDEXED_AT.minus(PoolActivityDefaults.STALE_AFTER).minusSeconds(1), INDEXED_AT,
                 List.of(), PoolActivityFreshnessBasis.INDEXED_BLOCK, false, false, false);
         assertEquals(PoolActivityStatus.STALE, resolve(stale, true, true));
     }

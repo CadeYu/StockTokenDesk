@@ -14,7 +14,7 @@ final class PoolActivityStatusResolver {
         if (result.recentWindowPending() || (result.recentWindowStarted() && !result.recentWindowComplete())) {
             return PoolActivityStatus.SYNCING;
         }
-        if (now.isAfter(result.lastIndexedAt().plus(PoolActivitySnapshot.STALE_AFTER))) {
+        if (now.isAfter(result.lastIndexedAt().plus(PoolActivityDefaults.STALE_AFTER))) {
             return PoolActivityStatus.STALE;
         }
         return completeCoverage ? PoolActivityStatus.AVAILABLE : PoolActivityStatus.SYNCING;

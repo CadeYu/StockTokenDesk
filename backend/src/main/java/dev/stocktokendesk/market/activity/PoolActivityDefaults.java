@@ -1,10 +1,12 @@
 package dev.stocktokendesk.market.activity;
 
 import dev.stocktokendesk.chain.BlockNumberFormat;
+import java.time.Duration;
 import java.time.Instant;
 
 final class PoolActivityDefaults {
     static final String DEFAULT_WINDOW_LABEL = "24h";
+    static final Duration STALE_AFTER = Duration.ofHours(2);
     static final int MIN_BUCKET_SECONDS = 1;
     static final long MAX_BUCKET_COUNT = Integer.MAX_VALUE;
     static final long NO_INDEXED_BLOCK = BlockNumberFormat.MIN_BLOCK_NUMBER;
