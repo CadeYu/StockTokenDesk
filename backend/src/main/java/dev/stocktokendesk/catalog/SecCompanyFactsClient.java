@@ -2,16 +2,15 @@ package dev.stocktokendesk.catalog;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import dev.stocktokendesk.http.ProviderHttp;
 import java.io.IOException;
 import java.net.URI;
-import java.time.Duration;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import org.springframework.http.HttpStatus;
 
 final class SecCompanyFactsClient {
     private static final String FACTS_FIELD = "facts";
     private static final String CIK_PATH_PREFIX = "/CIK";
-    private static final int NOT_FOUND_STATUS = 404;
 
     private final SecCompanyFactsHttpClient client;
     private final ObjectMapper objectMapper;
@@ -36,7 +35,7 @@ final class SecCompanyFactsClient {
         try {
             response = ProviderHttp.await(client.companyFacts(endpoint), SecHttpDefaults.STANDARD_REQUEST_TIMEOUT);
         } catch (ProviderHttp.Failure failure) {
-            if (Integer.valueOf(NOT_FOUND_STATUS).equals(failure.statusCode())) {
+            if (Integer.valueOf(HttpStatus.NOT_FOUND.value()).equals(failure.statusCode())) {
                 return JsonNodeFactory.instance.objectNode().set(FACTS_FIELD, JsonNodeFactory.instance.objectNode());
             }
             throw failure;

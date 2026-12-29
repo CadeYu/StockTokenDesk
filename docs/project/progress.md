@@ -3227,3 +3227,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.84 · SEC HTTP 状态使用框架枚举（已完成，2026-12-29）
+
+将 Company Facts 客户端的 `404` 判断改为复用 `HttpStatus.NOT_FOUND.value()`，删除本地 HTTP 状态数字常量。同时移除未使用的导入，避免供应商错误码和 Spring HTTP 状态语义重复维护。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
