@@ -13,6 +13,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 final class AssetHomepageService {
+    private static final String ISSUER_CONFLICT_TOKEN_ADDRESS = "0x95052ddcd5dc25641657424a8cf04834997e1730";
+    private static final String ISSUER_CONFLICT_CIK = "1920406";
+    private static final Set<String> ISSUER_CONFLICT_LEGAL_NAMES = Set.of("STRIVE, INC.", "STRIVE");
     private static final String RHJ_CATALOG_SOURCE = "RHJ asset catalog and on-chain uid()";
     private static final String RHJ_CATALOG_URL = "/rhj/assets";
     private static final String MARKET_PAGE_SOURCE = "StockTokenDesk market page";
