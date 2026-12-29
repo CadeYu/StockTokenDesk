@@ -37,7 +37,6 @@ public final class UniswapV3PoolRpc implements PoolChain {
     private static final int SQRT_PRICE_BITS = AbiIntegerLimits.UINT160_BITS;
     private static final int LIQUIDITY_BITS = AbiIntegerLimits.UINT128_BITS;
     private static final int SIGNED_TICK_BITS = AbiIntegerLimits.INT24_BITS;
-    private static final int SWAP_DATA_WORDS = 5;
     private final MarketRpc rpc;
     private final IndexedPool pool;
 
@@ -84,7 +83,7 @@ public final class UniswapV3PoolRpc implements PoolChain {
             }
             String data = log.path(MarketRpcFields.DATA).asText();
             require(data.startsWith(EvmAddressFormat.PREFIX)
-                    && data.length() == AbiHexFormat.HEX_PREFIX_LENGTH + SWAP_DATA_WORDS * AbiHexFormat.WORD_BYTES * AbiHexFormat.BYTE_HEX_LENGTH,
+                    && data.length() == AbiHexFormat.HEX_PREFIX_LENGTH + UniswapV3SwapLogDecoder.DATA_WORDS * AbiHexFormat.WORD_HEX_LENGTH,
                     "invalid Swap data length");
             ByteBuffer payload;
             try {

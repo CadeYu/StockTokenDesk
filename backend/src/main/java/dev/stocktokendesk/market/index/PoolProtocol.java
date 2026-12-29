@@ -4,8 +4,27 @@ import dev.stocktokendesk.market.quote.UniswapProtocol;
 import java.util.Locale;
 
 public enum PoolProtocol {
-    V3,
-    V4;
+    V3(new PoolLogFormat(UniswapV3SwapLogDecoder.SWAP_TOPIC, UniswapV3SwapLogDecoder.DATA_WORDS, null),
+            new UniswapV3SwapLogDecoder()),
+    V4(new PoolLogFormat(UniswapV4SwapLogDecoder.SWAP_TOPIC, UniswapV4SwapLogDecoder.DATA_WORDS,
+            UniswapProtocol.V4.poolManagerAddress()),
+            new UniswapV4SwapLogDecoder());
+
+    private final PoolLogFormat logFormat;
+    private final PoolSwapLogDecoder decoder;
+
+    PoolProtocol(PoolLogFormat logFormat, PoolSwapLogDecoder decoder) {
+        this.logFormat = logFormat;
+        this.decoder = decoder;
+    }
+
+    PoolLogFormat logFormat() {
+        return logFormat;
+    }
+
+    PoolSwapLogDecoder decoder() {
+        return decoder;
+    }
 
     public static PoolProtocol from(UniswapProtocol protocol) {
         if (protocol == null) {
@@ -24,7 +43,7 @@ public enum PoolProtocol {
         try {
             return valueOf(value.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException invalid) {
-            throw PoolProtocolFailures.unsupported(value, invalid);
+            throw new IllegalArgumentException("Unsupported pool protocol: " + value, invalid);
         }
     }
 }

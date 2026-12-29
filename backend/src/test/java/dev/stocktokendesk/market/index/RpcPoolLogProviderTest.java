@@ -1,10 +1,13 @@
 package dev.stocktokendesk.market.index;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sun.net.httpserver.HttpServer;
+import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.rpc.MarketRpc;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.math.BigInteger;
 import java.net.InetSocketAddress;
@@ -38,6 +41,30 @@ class RpcPoolLogProviderTest {
             assertTrue(request.get().contains("\"fromBlock\":\"0x5a\""));
             assertTrue(request.get().contains("\"toBlock\":\"0x63\""));
             assertTrue(request.get().contains(UniswapV3SwapLogDecoder.SWAP_TOPIC));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void scopesV4RequestsToManagerAndPoolAndRejectsAnotherPool() throws Exception {
+        String poolId = "0x" + "3".repeat(64);
+        String manager = UniswapProtocol.V4.poolManagerAddress();
+        String response = """
+                {"jsonrpc":"2.0","id":1,"result":[{"address":"%s","removed":false,
+                "topics":["%s","%s","%s"],"transactionHash":"%s","logIndex":"0x7",
+                "blockNumber":"0x63","blockHash":"%s","data":"%s"}]}
+                """.formatted(manager, UniswapV4SwapLogDecoder.SWAP_TOPIC, BLOCK, TX, TX, BLOCK,
+                        words("1", "2", "3", "4", "5", "6"));
+        AtomicReference<String> request = new AtomicReference<>();
+        HttpServer server = server(response, request);
+        try {
+            PoolLogProvider provider = new RpcPoolLogProvider(new MarketRpc(URI.create(endpoint(server))));
+            PoolLogQuery query = new PoolLogQuery(4663, PoolProtocol.V4, poolId, TOKEN, true, 90, 99);
+            IOException failure = assertThrows(IOException.class, () -> provider.logs(query));
+            assertEquals("unexpected v4 pool id", failure.getMessage());
+            assertEquals(manager, MarketRpc.JSON.readTree(request.get()).at("/params/0/address").asText());
+            assertEquals(poolId, MarketRpc.JSON.readTree(request.get()).at("/params/0/topics/1").asText());
         } finally {
             server.stop(0);
         }

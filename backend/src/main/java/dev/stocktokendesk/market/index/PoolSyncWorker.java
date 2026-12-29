@@ -96,7 +96,7 @@ final class PoolSyncWorker {
             List<RawPoolLog> rawLogs = logs.logs(query);
             List<PoolSwapEvent> events = new ArrayList<>();
             for (RawPoolLog rawLog : rawLogs) {
-                PoolSwapEvent decoded = decode(rawLog);
+                PoolSwapEvent decoded = rawLog.protocol().decoder().decode(rawLog);
                 events.add(withTimestamp(decoded));
             }
             BlockObservation endBlock = blockObservation(job.toBlock());
@@ -116,11 +116,6 @@ final class PoolSyncWorker {
                 PoolIndexerDefaults.RETRY_DELAY);
         jobs.fail(job.id(), owner, retry.status(), retry.attemptCount(), retry.nextAttemptAt(),
                 failure.getClass().getSimpleName() + ": " + safeMessage(failure), failedAt);
-    }
-
-
-    private PoolSwapEvent decode(RawPoolLog rawLog) throws IOException {
-        return PoolLogRegistry.decoder(rawLog.protocol()).decode(rawLog);
     }
 
     private PoolSwapEvent withTimestamp(PoolSwapEvent event) throws IOException {

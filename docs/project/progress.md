@@ -5822,3 +5822,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dtest=QuoteFailureContractTest,V3QuoterTest,V4QuoterTest,V3QuoteControllerTest,V4QuoteControllerTest,QuoteRoutesControllerTest test
 git diff --check
 ```
+
+## F18.274 · Swap 日志协议策略与金额解码（已完成，2026-12-29）
+
+`PoolProtocol` 直接绑定协议格式和解码策略，移除独立注册表及不再需要的协议异常工具类。`PoolLogFormat` 负责索引器的事件主题布局，不再反向依赖 `RpcPoolLogProvider`。v3 按池地址过滤，v4 按 PoolManager 和 PoolId 过滤。`SwapLogEncoding` 校验完整载荷并读取两笔带符号金额，仅结算量取绝对值。旧版 v3 扫描器复用数据字数，仍单独校验价格、流动性与 tick 的 ABI 填充。
+
+验证覆盖负数、超过 JavaScript 安全整数的金额、错误协议、事件签名、载荷长度、尾部非法字符及 v4 跨池日志拒绝。不改变时间窗口、数据库格式或 API。
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=PoolSwapLogDecoderTest,RpcPoolLogProviderTest,PoolProtocolTest,PoolSyncWorkerConcurrencyTest,PoolRpcTest test
+git diff --check
+```

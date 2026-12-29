@@ -1,7 +1,9 @@
 package dev.stocktokendesk.market.index;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
 import java.math.BigInteger;
 import org.junit.jupiter.api.Test;
 
@@ -37,6 +39,40 @@ class PoolSwapLogDecoderTest {
         assertEquals(V4_POOL, event.poolId());
         assertEquals(amount, event.settlementAmountRaw());
         assertEquals(amount, event.token0AmountRaw());
+    }
+
+    @Test
+    void preservesSignedAmountsAndUsesOnlyAbsoluteSettlementVolume() throws Exception {
+        String minusOne = "f".repeat(64);
+        RawPoolLog v3 = raw(PoolProtocol.V3, V3_POOL, UniswapV3SwapLogDecoder.SWAP_TOPIC,
+                words("7") + minusOne + "0".repeat(3 * 64), false);
+        RawPoolLog v4 = raw(PoolProtocol.V4, V4_POOL, UniswapV4SwapLogDecoder.SWAP_TOPIC,
+                "0x" + minusOne + words("7", "0", "0", "0", "0").substring(2), true);
+
+        PoolSwapEvent first = PoolProtocol.V3.decoder().decode(v3);
+        PoolSwapEvent second = PoolProtocol.V4.decoder().decode(v4);
+        assertEquals("-1", first.token1AmountRaw());
+        assertEquals("-1", second.token0AmountRaw());
+        assertEquals("1", first.settlementAmountRaw());
+        assertEquals("1", second.settlementAmountRaw());
+    }
+
+    @Test
+    void rejectsWrongProtocolSignatureAndInvalidTrailingWords() {
+        String v3Data = words("1", "2", "3", "4", "5");
+        String v4Data = v3Data + "0".repeat(64);
+        PoolSwapLogDecoder v3 = PoolProtocol.V3.decoder();
+        PoolSwapLogDecoder v4 = PoolProtocol.V4.decoder();
+        assertThrows(IOException.class, () -> v3.decode(raw(PoolProtocol.V4, V4_POOL,
+                UniswapV3SwapLogDecoder.SWAP_TOPIC, v3Data, true)));
+        assertThrows(IOException.class, () -> v4.decode(raw(PoolProtocol.V4, V4_POOL,
+                UniswapV3SwapLogDecoder.SWAP_TOPIC, v4Data, true)));
+        assertThrows(IOException.class, () -> v3.decode(raw(PoolProtocol.V3, V3_POOL,
+                UniswapV3SwapLogDecoder.SWAP_TOPIC, v4Data, false)));
+        assertThrows(IOException.class, () -> v4.decode(raw(PoolProtocol.V4, V4_POOL,
+                UniswapV4SwapLogDecoder.SWAP_TOPIC, v3Data, false)));
+        assertThrows(IOException.class, () -> v4.decode(raw(PoolProtocol.V4, V4_POOL,
+                UniswapV4SwapLogDecoder.SWAP_TOPIC, v4Data.substring(0, v4Data.length() - 1) + "z", true)));
     }
 
     private static RawPoolLog raw(PoolProtocol protocol, String poolId, String topic, String data,
