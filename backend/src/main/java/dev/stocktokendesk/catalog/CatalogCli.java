@@ -60,7 +60,14 @@ public final class CatalogCli {
             return parameters.isEmpty() ? name : name + " " + String.join(" ", parameters);
         }
 
-        private static String commandUsage() { StringBuilder usage = new StringBuilder(); for (Command command : values()) { if (!usage.isEmpty()) usage.append(" | "); usage.append(command.syntax()); } return usage.insert(0, "Usage: CatalogCli ").toString(); }
+        private static String commandUsage() {
+            StringBuilder usage = new StringBuilder("Usage: CatalogCli ");
+            for (Command command : values()) {
+                if (usage.length() > "Usage: CatalogCli ".length()) usage.append(" | ");
+                usage.append(command.syntax());
+            }
+            return usage.toString();
+        }
 
         private static void dispatch(String[] args) {
             Deque<String> arguments = new ArrayDeque<>(Arrays.asList(args));

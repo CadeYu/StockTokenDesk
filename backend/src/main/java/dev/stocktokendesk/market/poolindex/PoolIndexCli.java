@@ -29,7 +29,14 @@ public final class PoolIndexCli {
             throw usage();
         }
 
-        private static String commandUsage() { StringBuilder values = new StringBuilder(); for (Command command : values()) { if (!values.isEmpty()) values.append("|"); values.append(command.value); } return values.toString(); }
+        private static String commandUsage() {
+            StringBuilder usage = new StringBuilder();
+            for (Command command : values()) {
+                if (!usage.isEmpty()) usage.append("|");
+                usage.append(command.value);
+            }
+            return usage.toString();
+        }
 
         private static IllegalArgumentException usage() {
             String commands = commandUsage();
