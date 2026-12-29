@@ -2,6 +2,8 @@ package dev.stocktokendesk.catalog;
 
 final class SecurityMasterReviewMessages {
     static final String REVIEW_FAILURE = "Security master review failed";
+    static final String QUEUE_FAILURE = "Security master review queue failed";
+    static final String LOOKUP_FAILURE = "Security master review lookup failed";
     static final String INVALID_SOURCE_SET = "Invalid security review source set";
     static final String SOURCE_SET_SERIALIZATION_FAILED = "Security review source set cannot be serialized";
     static final String INVALID_CONTRACT_ADDRESS = "Invalid contract address";

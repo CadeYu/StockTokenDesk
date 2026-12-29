@@ -8,6 +8,9 @@ final class AssetPresentationReviewMessages {
     static final String REVIEW_STATE_EVENT_MISMATCH = "Review transition did not update exactly one state and event";
     static final String REVIEW_RESULT_MISSING = "Review transition returned no result";
     static final String REVIEW_STATE_DISAPPEARED = "Review state disappeared during transition";
+    static final String QUEUE_FAILURE = "Asset presentation review queue failed";
+    static final String LOOKUP_FAILURE = "Asset presentation review lookup failed";
+    static final String TRANSITION_FAILURE = "Asset presentation review transition failed";
 
     private AssetPresentationReviewMessages() {
     }

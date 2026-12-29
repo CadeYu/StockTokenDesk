@@ -54,7 +54,7 @@ final class SecurityMasterReviewService {
             }
             return reviews;
         } catch (DataAccessException failure) {
-            throw new SQLException("Security master review queue failed", failure);
+            throw new SQLException(SecurityMasterReviewMessages.QUEUE_FAILURE, failure);
         }
     }
 
@@ -67,7 +67,7 @@ final class SecurityMasterReviewService {
             }
             return toReview(row);
         } catch (DataAccessException failure) {
-            throw new SQLException("Security master review lookup failed", failure);
+            throw new SQLException(SecurityMasterReviewMessages.LOOKUP_FAILURE, failure);
         }
     }
 

@@ -5763,3 +5763,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 mvn -q -f backend/pom.xml -Dtest=AssetHomepageFinancialPresentationTest,FinancialCoverageServiceTest test
 git diff --check
 ```
+
+## F18.269 · 审核数据库失败文案补全集中化（已完成，2026-12-29）
+
+补齐 `AssetPresentationReviewMessages` 与 `SecurityMasterReviewMessages` 中的队列查询、详情查询和状态转换失败诊断文案。审核模块的异常语义现在由对应消息类完整维护，数据库事务和错误传播行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD='...' mvn -q -f backend/pom.xml -Dtest=AssetPresentationReviewPersistenceTest,SecurityMasterReviewPersistenceTest test
+git diff --check
+```

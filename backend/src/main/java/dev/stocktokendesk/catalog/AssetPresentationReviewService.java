@@ -39,7 +39,7 @@ final class AssetPresentationReviewService {
             }
             return reviews;
         } catch (DataAccessException failure) {
-            throw new SQLException("Asset presentation review queue failed", failure);
+            throw new SQLException(AssetPresentationReviewMessages.QUEUE_FAILURE, failure);
         }
     }
 
@@ -58,7 +58,7 @@ final class AssetPresentationReviewService {
             }
             return toReview(row, mapper.events(chainId, normalizedAddress));
         } catch (DataAccessException failure) {
-            throw new SQLException("Asset presentation review lookup failed", failure);
+            throw new SQLException(AssetPresentationReviewMessages.LOOKUP_FAILURE, failure);
         }
     }
 
@@ -93,7 +93,7 @@ final class AssetPresentationReviewService {
             }
             return result;
         } catch (DataAccessException failure) {
-            throw new SQLException("Asset presentation review transition failed", failure);
+            throw new SQLException(AssetPresentationReviewMessages.TRANSITION_FAILURE, failure);
         }
     }
 
