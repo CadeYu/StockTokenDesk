@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.index;
 
+import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
@@ -26,7 +27,6 @@ public final class PoolSyncCoordinator {
     private static final long BLOCK_INCREMENT = 1L;
     private static final long BLOCK_RANGE_END_OFFSET = 1L;
     private static final int BLOCK_SEARCH_DIVISOR = 2;
-    private static final String HEX_PREFIX = "0x";
     private final PoolSyncJobRepository jobs;
     private final PoolActivityRepository activity;
     private final MarketRpc rpc;

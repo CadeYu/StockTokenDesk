@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.rpc;
 
+import dev.stocktokendesk.chain.EvmAddressFormat;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -27,7 +28,7 @@ public final class MarketRpc {
     private static final int EXECUTION_ERROR_CODE = -32_015;
     private static final int MAX_REVERT_DATA_HEX_LENGTH = 8_194;
     private static final int QUANTITY_MAX_HEX_LENGTH = 18;
-    private static final Pattern RPC_QUANTITY = Pattern.compile("0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)");
+    private static final Pattern RPC_QUANTITY = Pattern.compile(EvmAddressFormat.PREFIX + "(?:0|[1-9a-fA-F][0-9a-fA-F]*)");
     private static final int EVEN_LENGTH_DIVISOR = 2;
     private static final String HTTP_SCHEME = "http";
     private static final String HTTPS_SCHEME = "https";
@@ -91,7 +92,7 @@ public final class MarketRpc {
         if (value < 0) {
             throw new IllegalArgumentException("RPC quantity must not be negative");
         }
-        return "0x" + Long.toHexString(value);
+        return EvmAddressFormat.PREFIX + Long.toHexString(value);
     }
 
     public JsonNode call(String method, ArrayNode params) throws IOException {

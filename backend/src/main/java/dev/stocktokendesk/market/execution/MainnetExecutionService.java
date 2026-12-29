@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
@@ -23,7 +24,6 @@ import dev.stocktokendesk.api.ApiFailure;
 
 final class MainnetExecutionService {
     private static final String RPC_GET_BLOCK_METHOD = MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER;
-    private static final String HEX_PREFIX = "0x";
     private static final int MAX_ACTIVE_PLANS = 8192;
 
     record Policy(int ttlSeconds, int maxBlockLag) {
@@ -120,7 +120,7 @@ final class MainnetExecutionService {
             throw unavailable(UnavailableReason.EXECUTION_CHAIN, MarketRpc.reason(failure), failure);
         }
         try {
-            JsonNode block = block(HEX_PREFIX + Long.toHexString(anchor.height()));
+            JsonNode block = block(EvmAddressFormat.PREFIX + Long.toHexString(anchor.height()));
             if (!anchor.hash().equalsIgnoreCase(MarketRpc.hash(block, MarketRpcFields.BLOCK_HEADER_HASH))
                     || anchor.height() != MarketRpc.quantity(block, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS)) {
                 throw conflict(ConflictReason.ANCHOR_CHANGED);

@@ -41,7 +41,7 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
             }
             String key = encodeKey(stock.address(), settlement.address(), feePips, tickSpacing, hooks);
             HexFormat hex = HexFormat.of();
-            String expected = "0x" + hex.formatHex(new Keccak.Digest256().digest(hex.parseHex(key)));
+            String expected = EvmAddressFormat.PREFIX + hex.formatHex(new Keccak.Digest256().digest(hex.parseHex(key)));
             if (!expected.equals(poolId)) throw new IllegalArgumentException("PoolId does not match v4 PoolKey");
         }
     }

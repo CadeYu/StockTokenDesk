@@ -25,7 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 final class ExecutionPlans {
     private static final String RPC_GET_BLOCK_METHOD = MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER;
-    private static final String ZERO_ADDRESS = "0x" + "0".repeat(EvmAddressFormat.ADDRESS_HEX_LENGTH);
+    private static final String ZERO_ADDRESS = EvmAddressFormat.PREFIX + "0".repeat(EvmAddressFormat.ADDRESS_HEX_LENGTH);
 
     private ExecutionPlans() {}
 
@@ -68,6 +68,6 @@ final class ExecutionPlans {
     private static ResponseStatusException invalid() { return new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_EXECUTION_REQUEST.value(), "Invalid execution plan request", "execution.request.invalid", null); }
 
     private static String quantityHex(long value) {
-        return "0x" + Long.toHexString(value);
+        return EvmAddressFormat.PREFIX + Long.toHexString(value);
     }
 }

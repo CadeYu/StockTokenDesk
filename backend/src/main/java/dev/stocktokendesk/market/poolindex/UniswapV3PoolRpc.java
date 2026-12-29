@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.poolindex;
 
+import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcFormats;
@@ -79,7 +80,7 @@ public final class UniswapV3PoolRpc implements PoolChain {
                 require(MarketRpcFormats.INDEXED_ADDRESS_TOPIC.matcher(topics.get(i).asText()).matches(), "invalid indexed address");
             }
             String data = log.path(MarketRpcFields.DATA).asText();
-            require(data.startsWith("0x")
+            require(data.startsWith(EvmAddressFormat.PREFIX)
                     && data.length() == AbiHexFormat.HEX_PREFIX_LENGTH + SWAP_DATA_WORDS * AbiHexFormat.WORD_BYTES * AbiHexFormat.BYTE_HEX_LENGTH,
                     "invalid Swap data length");
             ByteBuffer payload;
@@ -108,6 +109,6 @@ public final class UniswapV3PoolRpc implements PoolChain {
     }
 
     private static String quantityHex(long value) {
-        return "0x" + Long.toHexString(value);
+        return EvmAddressFormat.PREFIX + Long.toHexString(value);
     }
 }

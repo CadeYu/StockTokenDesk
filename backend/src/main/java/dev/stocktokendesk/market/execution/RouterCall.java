@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
@@ -18,7 +19,7 @@ final class RouterCall {
     private static final int ZERO_VALUE = 0;
     private static final int ZERO_FOR_ONE_FALSE = 0;
     private static final int ZERO_FOR_ONE_TRUE = 1;
-    private static final String NATIVE_TRANSACTION_VALUE = "0x0";
+    private static final String NATIVE_TRANSACTION_VALUE = EvmAddressFormat.PREFIX + "0";
     private static final String EXACT_INPUT_SINGLE_SELECTOR = "04e45aaf";
     private static final String MULTICALL_WITH_DEADLINE_SELECTOR = "5ae401dc";
     private static final String EXECUTE_WITH_DEADLINE_SELECTOR = "3593564c";
@@ -52,8 +53,8 @@ final class RouterCall {
             data = EXECUTE_WITH_DEADLINE_SELECTOR + word(V4_COMMANDS_OFFSET_BYTES) + word(V4_INPUTS_OFFSET_BYTES)
                     + word(deadline) + bytes(V4_SWAP_COMMAND) + byteArray(actions);
         }
-        return new Transaction(account, v3 ? SWAP_ROUTER : UNIVERSAL_ROUTER, NATIVE_TRANSACTION_VALUE, "0x" + data,
-                "0x" + Integer.toHexString(signingChain));
+        return new Transaction(account, v3 ? SWAP_ROUTER : UNIVERSAL_ROUTER, NATIVE_TRANSACTION_VALUE, EvmAddressFormat.PREFIX + data,
+                EvmAddressFormat.PREFIX + Integer.toHexString(signingChain));
     }
 
     private static String byteArray(String... values) {

@@ -3193,3 +3193,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.81 · EVM 十六进制前缀单一来源（已完成，2026-12-29）
+
+将市场 RPC、交易 calldata、v3/v4 报价和池日志解码中的 `0x` 前缀统一复用 `EvmAddressFormat.PREFIX`。同时删除只为转发该前缀而存在的局部别名，避免格式规则在不同协议适配器中重复维护。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```

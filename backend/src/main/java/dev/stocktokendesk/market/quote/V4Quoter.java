@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcFormats;
@@ -64,7 +65,7 @@ public final class V4Quoter {
         QuoteBlock head = QuoteBlock.latest(rpc);
         ObjectNode pin = head.pin();
         try {
-            require(("0x" + AbiHexFormat.addressWord(POOL_MANAGER)).equalsIgnoreCase(call(POOL_MANAGER_SELECTOR, pin)), "unexpected v4 pool manager");
+            require((EvmAddressFormat.PREFIX + AbiHexFormat.addressWord(POOL_MANAGER)).equalsIgnoreCase(call(POOL_MANAGER_SELECTOR, pin)), "unexpected v4 pool manager");
         } catch (IOException failure) {
             throw new SourceFailure("pool_manager", failure);
         }
@@ -80,7 +81,7 @@ public final class V4Quoter {
             String error = INSUFFICIENT_LIQUIDITY_SELECTOR + route.poolId().substring(2);
             String wrapped = QUOTE_CALL_ERROR_SELECTOR + AbiHexFormat.word(QUOTE_PARAMS_OFFSET_BYTES) + AbiHexFormat.word(ERROR_DATA_OFFSET_BYTES)
                     + error + "00".repeat(ERROR_PADDING_BYTES);
-            if (wrapped.equals(e.data()) || ("0x" + error).equals(e.data())) {
+            if (wrapped.equals(e.data()) || (EvmAddressFormat.PREFIX + error).equals(e.data())) {
                 throw new QuoteUnavailable();
             }
             throw e;
