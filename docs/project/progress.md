@@ -3897,3 +3897,14 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolActivityWindowTest,PoolActivityAdapterTest,PoolActivityServiceChainTimeTest,PoolActivityServiceRecentCoverageTest test
 ```
+
+## F18.125 · 数据库环境键命名化（已完成，2026-12-29）
+
+将 `ProjectDatabase` 中的 `CATALOG_DB_URL`、`CATALOG_DB_USER` 和 `CATALOG_DB_PASSWORD` 收敛为命名常量。环境变量名称、MySQL 数据源创建方式和 schema 选择均保持不变；本次只消除数据库连接入口的裸字符串。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
