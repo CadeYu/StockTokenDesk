@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.concurrent.Executor;
 import org.slf4j.Logger;
@@ -65,7 +64,7 @@ public final class PoolSyncCoordinator {
         try {
             long head = headBlock();
             Instant now = clock.instant();
-            Instant recentWindowEnd = query.endTime().truncatedTo(ChronoUnit.HOURS);
+            Instant recentWindowEnd = query.endTime();
             Instant recentWindowStart = recentWindowEnd.minus(RECENT_WINDOW);
             long recentStart = recentStartBlock(head, recentWindowStart);
             for (VerifiedRoute route : routes) {

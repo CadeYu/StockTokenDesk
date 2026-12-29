@@ -12,7 +12,6 @@ import dev.stocktokendesk.market.index.PoolSyncJobStatus;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import java.time.Clock;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.Locale;
@@ -158,9 +157,7 @@ final class PoolActivityService {
         if (query.durationHours() != PoolActivityWindow.DAY.hours()) {
             return List.of();
         }
-        Instant coverageEnd = query.endTime().truncatedTo(ChronoUnit.HOURS);
-        Instant coverageStart = coverageEnd.minus(PoolActivityWindow.DAY.duration());
-        return repository.findRecentCoverage(query.chainId(), query.poolIds(), coverageStart, coverageEnd);
+        return repository.findRecentCoverage(query.chainId(), query.poolIds(), query.startTime(), query.endTime());
     }
 
     private static boolean coversCompleteRecentWindow(

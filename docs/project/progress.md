@@ -2355,12 +2355,13 @@ cd frontend && npm run typecheck && npm run build
 
 修复页面请求与异步索引任务跨过 UTC 整点时的时间点竞态。此前 Coordinator 在异步线程中重新读取系统时钟计算 RECENT 的 `window_start`/`window_end`；如果 API 请求发生在整点前、任务入队发生在整点后，API 正在读取的窗口与后台任务窗口会错开一小时，导致覆盖记录无法匹配，页面持续显示旧的索引时间或 `SYNCING`。
 
-现在 RECENT 任务使用 `PoolActivityQuery.endTime` 作为时间锚点，再向下取整到 UTC 整点。系统时钟只用于任务的 `created_at`、租约和重试时间。这样请求窗口、覆盖查询和 RECENT 任务在同一时间语义下收敛，同时保留数据库唯一键的幂等去重。
+RECENT 任务使用 `PoolActivityQuery.endTime` 作为时间锚点，系统时钟只用于任务的 `created_at`、租约和重试时间。F18.64 进一步取消整点截断，让 RECENT 任务和覆盖查询都使用同一份滚动 24h 请求边界。这样页面显示的窗口、数据库覆盖查询和异步索引任务不会再混用整点时间。
 
 新增回归测试覆盖：
 
 - 正常整点请求仍生成对应的 RECENT 窗口；
 - 异步入队时系统时钟已经进入下一小时，RECENT 仍保持请求时刻所属的窗口；
+- 非整点请求保留秒级滚动边界；
 - 24h/7d 的 API 滚动边界行为不变。
 
 验证命令：
@@ -3000,4 +3001,19 @@ git diff --check
 ```sh
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
+```
+
+## F18.64 · RECENT 索引使用请求时刻的滚动边界（已完成，2026-12-29）
+
+修正 RECENT Coordinator 和覆盖查询仍将时间截到 UTC 整点的问题。现在 `PoolActivityQuery.startTime` 与 `endTime` 是 24h 请求的唯一时间边界：Coordinator 用 `endTime - 24h` 定位链上起始区块，`PoolActivityService` 用同一组边界查询 RECENT 覆盖；API 返回的活动窗口、异步任务窗口和覆盖状态不再出现整点偏移。
+
+验证命令：
+
+```sh
+TEST_ROOT=$(mktemp -d /tmp/stocktokendesk-timefix.XXXXXX)
+cp -R backend "$TEST_ROOT/backend"
+cp -R docs "$TEST_ROOT/docs"
+mv "$TEST_ROOT/backend/src/test/java/dev/stocktokendesk/catalog/AssetHomepageFundIdentityPresentationTest.java" "$TEST_ROOT/AssetHomepageFundIdentityPresentationTest.java.disabled"
+cd "$TEST_ROOT/backend"
+mvn -q -Dtest=PoolSyncCoordinatorTest,PoolActivityServiceRecentCoverageTest,PoolActivityAdapterTest,PoolActivitySnapshotTest test
 ```

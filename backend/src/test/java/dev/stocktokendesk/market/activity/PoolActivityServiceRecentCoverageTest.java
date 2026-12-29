@@ -71,7 +71,7 @@ class PoolActivityServiceRecentCoverageTest {
         List<VerifiedRoute> routes = VerifiedRoutes.REGISTRY.forStock(4663, firstToken());
         Instant scannedThroughAt = NON_ALIGNED_NOW.minusSeconds(26);
         List<PoolActivityRepository.RecentCoverageObservation> observations = new java.util.ArrayList<>();
-        Instant windowEnd = NON_ALIGNED_NOW.truncatedTo(java.time.temporal.ChronoUnit.HOURS);
+        Instant windowEnd = NON_ALIGNED_NOW;
         Instant windowStart = windowEnd.minusSeconds(24 * 3600L);
         for (VerifiedRoute route : routes) {
             observations.add(recent(route, windowStart, windowEnd, 100, 199, PoolSyncJobStatus.SUCCEEDED,
@@ -114,9 +114,8 @@ class PoolActivityServiceRecentCoverageTest {
         assertEquals(NON_ALIGNED_NOW, Instant.parse(snapshot.endTime()));
         assertEquals(NON_ALIGNED_NOW.minusSeconds(24 * 3600L), repository.lastSwapStart);
         assertEquals(NON_ALIGNED_NOW, repository.lastSwapEnd);
-        assertEquals(NON_ALIGNED_NOW.truncatedTo(java.time.temporal.ChronoUnit.HOURS).minusSeconds(24 * 3600L),
-                repository.lastCoverageStart);
-        assertEquals(NON_ALIGNED_NOW.truncatedTo(java.time.temporal.ChronoUnit.HOURS), repository.lastCoverageEnd);
+        assertEquals(NON_ALIGNED_NOW.minusSeconds(24 * 3600L), repository.lastCoverageStart);
+        assertEquals(NON_ALIGNED_NOW, repository.lastCoverageEnd);
     }
 
     @Test
