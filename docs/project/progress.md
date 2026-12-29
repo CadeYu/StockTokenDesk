@@ -3908,3 +3908,14 @@ mvn -q -Dtest=PoolActivityWindowTest,PoolActivityAdapterTest,PoolActivityService
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.126 · SEC filing archive URL 命名化（已完成，2026-12-29）
+
+将 `MarketEventService` 中直接拼接的 SEC filing archive URL 模板收敛为 `SEC_FILING_URL_TEMPLATE` 常量。CIK、accession 清洗规则、事件来源 URL 和事件标题均保持不变；本次只明确外部数据源 URL 的归属。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

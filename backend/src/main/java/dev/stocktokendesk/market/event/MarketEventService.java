@@ -22,6 +22,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 final class MarketEventService {
+    private static final String SEC_FILING_URL_TEMPLATE = "https://www.sec.gov/Archives/edgar/data/%s/%s/%s-index.html";
+
     record Event(String id, String title, Instant occurredAt, String sourceUrl) {}
     private record Binding(int chainId, String address, String rhjUid) {}
     private record Filing(String accession, LocalDate periodEnd, Instant acceptedAt) {}
@@ -66,8 +68,7 @@ final class MarketEventService {
         if (!SecIdentifierFormat.isCikReference(cik) || !SecIdentifierFormat.isAccessionNumber(filing.accession())) {
             throw new IllegalArgumentException("Invalid SEC filing identifier");
         }
-        String url = "https://www.sec.gov/Archives/edgar/data/%s/%s/%s-index.html"
-                .formatted(cik, filing.accession().replace("-", ""), filing.accession());
+        String url = SEC_FILING_URL_TEMPLATE.formatted(cik, filing.accession().replace("-", ""), filing.accession());
         return new Event(filing.accession(), "SEC accepted Form 10-Q (quarter ended " + filing.periodEnd() + ")",
                 Objects.requireNonNull(filing.acceptedAt()), url);
     }
