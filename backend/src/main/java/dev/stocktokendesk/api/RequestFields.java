@@ -22,9 +22,24 @@ final class RequestFields {
     private static final Pattern TIME = Pattern.compile("[0-9T:.+Z-]{10,35}");
     private static final Pattern DECIMAL = Pattern.compile("[0-9]+(\\.[0-9]+)?");
     private static final Pattern INTEGER = Pattern.compile("[0-9]{1,78}");
-    private static final List<String> QUERY = List.of("q", "direction", "amountInRaw", "slippageBps", "height", "fromBlock",
-            "toBlock", "fromTime", "toTime", "lower", "upper", "blockHash", "transactionHash");
+    private static final String Q_FIELD = "q";
+    private static final String PROTOCOL_FIELD = "protocol";
+    private static final String POOL_FIELD = "pool";
+    private static final String DIRECTION_FIELD = "direction";
+    private static final String AMOUNT_IN_RAW_FIELD = "amountInRaw";
+    private static final String SLIPPAGE_BPS_FIELD = "slippageBps";
+    private static final String HEIGHT_FIELD = "height";
+    private static final String FROM_BLOCK_FIELD = "fromBlock";
+    private static final String TO_BLOCK_FIELD = "toBlock";
+    private static final String FROM_TIME_FIELD = "fromTime";
+    private static final String TO_TIME_FIELD = "toTime";
+    private static final String LOWER_FIELD = "lower";
+    private static final String UPPER_FIELD = "upper";
+    private static final String BLOCK_HASH_FIELD = "blockHash";
+    private static final String TRANSACTION_HASH_FIELD = "transactionHash";
     private static final String OTHER_METHOD = "OTHER";
+    private static final List<String> QUERY = List.of(Q_FIELD, DIRECTION_FIELD, AMOUNT_IN_RAW_FIELD, SLIPPAGE_BPS_FIELD, HEIGHT_FIELD, FROM_BLOCK_FIELD,
+            TO_BLOCK_FIELD, FROM_TIME_FIELD, TO_TIME_FIELD, LOWER_FIELD, UPPER_FIELD, BLOCK_HASH_FIELD, TRANSACTION_HASH_FIELD);
 
     private RequestFields() {}
 
@@ -60,11 +75,11 @@ final class RequestFields {
             }
         }
         if (request.getAttribute(BODY) instanceof TradeLogFields trade) {
-            fields.put("protocol", value("protocol", trade.protocol()));
-            fields.put("pool", value("pool", trade.pool()));
-            fields.put("direction", trade.direction() == null ? "[missing]" : trade.direction().name());
-            fields.put("amountInRaw", value("amountInRaw", trade.amountInRaw()));
-            fields.put("slippageBps", Integer.toString(trade.slippageBps()));
+            fields.put(PROTOCOL_FIELD, value(PROTOCOL_FIELD, trade.protocol()));
+            fields.put(POOL_FIELD, value(POOL_FIELD, trade.pool()));
+            fields.put(DIRECTION_FIELD, trade.direction() == null ? MISSING_VALUE : trade.direction().name());
+            fields.put(AMOUNT_IN_RAW_FIELD, value(AMOUNT_IN_RAW_FIELD, trade.amountInRaw()));
+            fields.put(SLIPPAGE_BPS_FIELD, Integer.toString(trade.slippageBps()));
         }
         return fields;
     }
@@ -73,13 +88,13 @@ final class RequestFields {
         if (text == null) return MISSING_VALUE;
         if (text.length() > MAX_LOG_VALUE_LENGTH) return REDACTED_VALUE;
         boolean safe = switch (key) {
-            case "q" -> TICKER.matcher(text).matches();
-            case "protocol" -> PROTOCOL.matcher(text).matches();
-            case "pool", "address" -> ADDRESS.matcher(text).matches();
-            case "direction" -> DIRECTION.matcher(text).matches();
-            case "fromTime", "toTime" -> TIME.matcher(text).matches();
-            case "lower", "upper" -> DECIMAL.matcher(text).matches();
-            case "amountInRaw", "height", "chainId", "fromBlock", "toBlock", "slippageBps" -> INTEGER.matcher(text).matches();
+            case Q_FIELD -> TICKER.matcher(text).matches();
+            case PROTOCOL_FIELD -> PROTOCOL.matcher(text).matches();
+            case POOL_FIELD, "address" -> ADDRESS.matcher(text).matches();
+            case DIRECTION_FIELD -> DIRECTION.matcher(text).matches();
+            case FROM_TIME_FIELD, TO_TIME_FIELD -> TIME.matcher(text).matches();
+            case LOWER_FIELD, UPPER_FIELD -> DECIMAL.matcher(text).matches();
+            case AMOUNT_IN_RAW_FIELD, HEIGHT_FIELD, "chainId", FROM_BLOCK_FIELD, TO_BLOCK_FIELD, SLIPPAGE_BPS_FIELD -> INTEGER.matcher(text).matches();
             default -> false;
         };
         return safe ? text : REDACTED_VALUE;

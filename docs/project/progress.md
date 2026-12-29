@@ -2990,3 +2990,14 @@ mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,PoolActivitySnapshotTes
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.63 · API 请求日志字段集中化（已完成，2026-12-29）
+
+将请求日志中的 query、trade body 字段名称集中为 `RequestFields` 常量。GET 参数收集、交易请求记录和字段安全校验复用同一组名称，避免日志字段新增或改名时只修改部分路径；既有 `[missing]`、`[redacted]` 和非法值脱敏语义保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
