@@ -71,7 +71,7 @@ final class FinancialMetricSyncService {
 
         FinancialMetricSyncReport report = new FinancialMetricSyncReport(eligibleAssets, synchronizedAssets,
                 noObservationAssets, fundAssetsSkipped, observationsWritten, failures);
-        if (report.failedAssets() > 0) {
+        if (report.hasFailures()) {
             throw new IOException("SEC Company Facts sync failed for " + report.failedAssets()
                     + " assets after processing " + report.eligibleAssets() + " eligible assets: " + report.failures());
         }

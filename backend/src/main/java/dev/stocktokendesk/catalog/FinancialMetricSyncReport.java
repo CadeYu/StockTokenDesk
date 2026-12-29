@@ -17,4 +17,8 @@ public record FinancialMetricSyncReport(
     public int failedAssets() {
         return failures.size();
     }
+
+    public boolean hasFailures() {
+        return !failures.isEmpty();
+    }
 }

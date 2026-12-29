@@ -5167,3 +5167,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.218 · 财务同步失败状态语义化（已完成，2026-12-29）
+
+为 `FinancialMetricSyncReport` 增加 `hasFailures()`，财务同步服务改用报告状态判断失败，不再通过失败数量与零值比较驱动流程。失败数量继续用于错误诊断信息。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
