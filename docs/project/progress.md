@@ -5225,3 +5225,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.223 · 索引任务窗口语义化（已完成，2026-12-29）
+
+为 `PoolSyncCoordinator.ScanContext` 增加 `pendingWithoutActivityWindow` 和 `pendingRecent` 两个语义化构造入口。回填/增量任务不再由调用方重复传入哨兵窗口，最近窗口则明确要求传入真实起止时间，降低错误组合时间字段的可能性；数据库字段和任务状态不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

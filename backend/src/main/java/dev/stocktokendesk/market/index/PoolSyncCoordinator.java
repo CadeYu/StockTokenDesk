@@ -32,6 +32,17 @@ public final class PoolSyncCoordinator {
     private final long maxBlockRange;
 
     private record ScanContext(int chainId, VerifiedRoute route, Instant createdAt) {
+        private PoolSyncJob pendingWithoutActivityWindow(PoolSyncJobType jobType,
+                long fromBlock, long toBlock) {
+            return pending(jobType, PoolIndexerDefaults.NON_RECENT_WINDOW_ANCHOR,
+                    PoolIndexerDefaults.NON_RECENT_WINDOW_ANCHOR, fromBlock, toBlock);
+        }
+
+        private PoolSyncJob pendingRecent(Instant windowStart, Instant windowEnd,
+                long fromBlock, long toBlock) {
+            return pending(PoolSyncJobType.RECENT, windowStart, windowEnd, fromBlock, toBlock);
+        }
+
         private PoolSyncJob pending(PoolSyncJobType jobType, Instant windowStart, Instant windowEnd,
                 long fromBlock, long toBlock) {
             return PoolSyncJob.pending(chainId, PoolProtocol.from(route.protocol()), route.poolId(),
@@ -79,9 +90,7 @@ public final class PoolSyncCoordinator {
                     PoolSyncJobType jobType = start == firstScannableBlock()
                             ? PoolSyncJobType.BACKFILL
                             : PoolSyncJobType.INCREMENTAL;
-                    jobs.enqueue(context.pending(jobType, PoolIndexerDefaults.NON_RECENT_WINDOW_ANCHOR,
-                            PoolIndexerDefaults.NON_RECENT_WINDOW_ANCHOR,
-                            start, end));
+                    jobs.enqueue(context.pendingWithoutActivityWindow(jobType, start, end));
                     start = nextScanStart(end);
                 }
                 enqueueRecent(context, Math.max(firstScannableBlock(), recentStart), head,
@@ -99,7 +108,7 @@ public final class PoolSyncCoordinator {
         long current = start;
         while (current <= head) {
             long end = scanRangeEnd(current, head);
-            jobs.enqueue(context.pending(PoolSyncJobType.RECENT, windowStart, windowEnd, current, end));
+            jobs.enqueue(context.pendingRecent(windowStart, windowEnd, current, end));
             current = nextScanStart(end);
         }
     }
