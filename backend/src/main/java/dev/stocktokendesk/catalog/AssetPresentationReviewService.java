@@ -54,7 +54,7 @@ final class AssetPresentationReviewService {
                 }
             }
             if (row == null) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Asset presentation not found");
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, AssetPresentationReviewMessages.ASSET_PRESENTATION_NOT_FOUND);
             }
             return toReview(row, mapper.events(chainId, normalizedAddress));
         } catch (DataAccessException failure) {
@@ -65,31 +65,31 @@ final class AssetPresentationReviewService {
     AssetPresentationReview review(int chainId, String address, AssetPresentation.ReviewStatus targetStatus,
                                    String reviewer, String reason) throws SQLException {
         String normalizedAddress = normalizeAddress(address);
-        String normalizedReviewer = requireText(reviewer, "Reviewer is required");
-        String normalizedReason = requireText(reason, "Review reason is required");
+        String normalizedReviewer = requireText(reviewer, AssetPresentationReviewMessages.REVIEWER_REQUIRED);
+        String normalizedReason = requireText(reason, AssetPresentationReviewMessages.REVIEW_REASON_REQUIRED);
         try {
             AssetPresentationReview result = transactions.execute(status -> {
                 String currentValue = mapper.currentStatus(chainId, normalizedAddress);
                 if (currentValue == null) {
-                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Asset presentation not found");
+                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, AssetPresentationReviewMessages.ASSET_PRESENTATION_NOT_FOUND);
                 }
                 AssetPresentation.ReviewStatus currentStatus =
                         AssetPresentation.ReviewStatus.fromDatabase(currentValue);
                 if (!canTransition(currentStatus, targetStatus)) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
-                            "Invalid asset presentation review transition: " + currentStatus + " -> " + targetStatus);
+                            AssetPresentationReviewMessages.invalidTransition(currentStatus, targetStatus));
                 }
                 Timestamp now = Timestamp.from(Instant.now(clock));
                 int updated = mapper.updateCurrent(chainId, normalizedAddress, targetStatus.name(), now, normalizedReviewer);
                 int inserted = mapper.insertEvent(chainId, normalizedAddress, currentStatus.name(), targetStatus.name(),
                         normalizedReviewer, normalizedReason, now);
                 if (updated != EXPECTED_SINGLE_ROW_COUNT || inserted != EXPECTED_SINGLE_ROW_COUNT) {
-                    throw new IllegalStateException("Review transition did not update exactly one state and event");
+                    throw new IllegalStateException(AssetPresentationReviewMessages.REVIEW_STATE_EVENT_MISMATCH);
                 }
                 return findUnchecked(chainId, normalizedAddress);
             });
             if (result == null) {
-                throw new SQLException("Review transition returned no result");
+                throw new SQLException(AssetPresentationReviewMessages.REVIEW_RESULT_MISSING);
             }
             return result;
         } catch (DataAccessException failure) {
@@ -117,7 +117,7 @@ final class AssetPresentationReviewService {
             }
         }
         if (row == null) {
-            throw new IllegalStateException("Review state disappeared during transition");
+            throw new IllegalStateException(AssetPresentationReviewMessages.REVIEW_STATE_DISAPPEARED);
         }
         return toReview(row, mapper.events(chainId, address));
     }

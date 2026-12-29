@@ -46,7 +46,7 @@ final class AssetPresentationReviewController {
         try {
             targetStatus = AssetPresentation.ReviewStatus.fromInput(request.targetStatus());
         } catch (IllegalArgumentException | NullPointerException failure) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown review status");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, AssetPresentationReviewMessages.UNKNOWN_REVIEW_STATUS);
         }
         return service.review(chainId, address, targetStatus, request.reviewer(), request.reason());
     }

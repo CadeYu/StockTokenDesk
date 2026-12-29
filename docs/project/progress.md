@@ -5716,3 +5716,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD='...' mvn -q -f backend/pom.xml -Dtest=SwapIndexControllerIT test
 git diff --check
 ```
+
+## F18.265 · 资产展示审核文案集中化（已完成，2026-12-29）
+
+新增 `AssetPresentationReviewMessages`，集中维护资产展示审核的状态错误、必填字段、状态转换和事务一致性文案。审核 Controller/Service 的 HTTP 状态、事务边界和状态机行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD='...' mvn -q -f backend/pom.xml -Dtest=AssetPresentationReviewServiceTest,AssetPresentationReviewPersistenceTest test
+git diff --check
+```
