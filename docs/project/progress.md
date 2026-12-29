@@ -2836,3 +2836,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,ProviderHttpTest,PoolRpcTest test
 ```
+
+## F18.50 · Quote 金额格式与 basis-point 常量化（已完成，2026-12-29）
+
+将报价金额的正数十进制格式和 basis-point 换算值收敛到命名常量。V3、V4 报价共用同一金额格式校验和滑点计算基准，不再在方法体内重复创建正则和 BigInteger 常量。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=V3QuoteControllerTest,V4QuoteControllerTest test
+```
