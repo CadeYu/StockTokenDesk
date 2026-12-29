@@ -65,7 +65,15 @@ public record AssetHomepageContext(
         ISSUER_REVIEW_REQUIRED,
         FUND_PROFILE_REVIEW_REQUIRED,
         NOT_APPLICABLE_TO_FUND,
-        DATA_STALE
+        DATA_STALE;
+
+        static DisplayStatus fromDatabase(String value) {
+            try {
+                return valueOf(value);
+            } catch (IllegalArgumentException | NullPointerException failure) {
+                throw new IllegalStateException("Unknown asset homepage display status", failure);
+            }
+        }
     }
 
     public enum Status {

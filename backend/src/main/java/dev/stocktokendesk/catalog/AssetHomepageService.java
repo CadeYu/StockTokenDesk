@@ -221,7 +221,7 @@ final class AssetHomepageService {
         }
         if (policy != null) {
             return new AssetHomepageContext.FinancialPresentation(
-                    AssetHomepageContext.DisplayStatus.valueOf(policy.displayStatus()), policy.title(), policy.reason(),
+                    AssetHomepageContext.DisplayStatus.fromDatabase(policy.displayStatus()), policy.title(), policy.reason(),
                     policy.source(), policy.sourceUrl(), policy.observedAt() == null ? null : policy.observedAt().toInstant());
         }
         if (metrics.isEmpty()) {
