@@ -4693,3 +4693,16 @@ git diff --check
 ```
 
 额外使用 MyBatis `XMLMapperBuilder` 解析 `PoolActivityRepository.xml`，确认 3 个 mapper statement 正常加载。
+
+## F18.175 · 资产审核队列排序枚举化（已完成，2026-12-29）
+
+将 `AssetPresentationReviewMapper.xml` 中 `DRAFT/REJECTED/APPROVED/RETIRED` 的匿名 `CASE ... THEN 1/2/3/4/5` 排序改为 `FIELD(...)`，并通过 MyBatis `<bind>` 引用 `AssetPresentation.ReviewStatus` 枚举。审核队列的状态优先级不再由 SQL 维护重复字符串和数字。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+额外使用 MyBatis `XMLMapperBuilder` 解析 `AssetPresentationReviewMapper.xml`，确认 5 个 mapper statement 正常加载。
