@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.poolindex;
 
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
+import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 import dev.stocktokendesk.market.index.UniswapV3SwapLogDecoder;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
@@ -27,8 +28,6 @@ public final class UniswapV3PoolRpc implements PoolChain {
     private static final int HEX_PREFIX_LENGTH = 2;
     private static final int HEX_CHARS_PER_BYTE = 2;
     private static final int ABI_WORD_BYTES = 32;
-    private static final int ABI_ADDRESS_PADDING_HEX_LENGTH = 24;
-    private static final int ABI_ADDRESS_HEX_LENGTH = 40;
     private static final int BLOCK_HEIGHT_BITS = Long.SIZE - 1;
     private static final int LOG_INDEX_BITS = Integer.SIZE - 1;
     private static final int SWAP_TOPIC_COUNT = 3;
@@ -80,8 +79,7 @@ public final class UniswapV3PoolRpc implements PoolChain {
             require(topics.isArray() && topics.size() == SWAP_TOPIC_COUNT
                     && UniswapV3SwapLogDecoder.SWAP_TOPIC.equalsIgnoreCase(topics.get(SWAP_TOPIC_POSITION).textValue()), "unexpected Swap topics");
             for (int i = FIRST_INDEXED_TOPIC_POSITION; i < topics.size(); i++) {
-                require(topics.get(i).asText().matches("0x0{" + ABI_ADDRESS_PADDING_HEX_LENGTH + "}[a-fA-F0-9]{"
-                        + ABI_ADDRESS_HEX_LENGTH + "}"), "invalid indexed address");
+                require(MarketRpcFormats.INDEXED_ADDRESS_TOPIC.matcher(topics.get(i).asText()).matches(), "invalid indexed address");
             }
             String data = log.path(MarketRpcFields.DATA).asText();
             require(data.startsWith("0x")

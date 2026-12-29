@@ -2884,3 +2884,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,PoolRpcTest,RpcPoolLogProviderTest,V3QuoteControllerTest test
 ```
+
+## F18.54 · Indexed address topic 格式复用（已完成，2026-12-29）
+
+将 Uniswap v3 indexed address topic 的 `0x`、24 位 ABI padding 和 40 位地址校验收敛到 `MarketRpcFormats.INDEXED_ADDRESS_TOPIC`。池扫描器不再拼接内联正则。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=PoolRpcTest,RpcPoolLogProviderTest test
+```
