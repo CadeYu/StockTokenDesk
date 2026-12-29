@@ -37,7 +37,4 @@ public record PoolActivityQuery(int chainId, String tokenAddress, List<String> p
         return Duration.between(startTime, endTime);
     }
 
-    public long durationHours() {
-        return duration().toHours();
-    }
 }

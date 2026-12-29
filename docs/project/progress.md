@@ -5269,3 +5269,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.227 · 活动查询时间单位单一化（已完成，2026-12-29）
+
+删除 `PoolActivityQuery.durationHours()`，保留 `duration()` 作为唯一的查询时长表达。当前没有生产代码或测试调用小时数接口，删除后避免同一时间范围同时维护 `Duration` 和小时数两套领域表示。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
