@@ -22,7 +22,7 @@ public final class QuoteServiceRegistry {
 
     public QuoteAnchor quote(VerifiedRoute route, QuoteTerms.Direction direction, String amountInRaw, int slippageBps) {
         ProtocolQuoteService service = services.get(route.protocol());
-        if (service == null) throw new IllegalArgumentException("No quote service for " + route.protocol().wireName());
+        if (service == null) throw new IllegalArgumentException(QuoteMessages.quoteServiceNotFound(route.protocol().wireName()));
         return service.quote(route, direction, amountInRaw, slippageBps);
     }
 }

@@ -52,17 +52,17 @@ public enum UniswapProtocol {
     }
 
     public String factoryAddress() {
-        if (factoryAddress == null) throw new IllegalStateException("Factory is not configured for " + wireName);
+        if (factoryAddress == null) throw new IllegalStateException(QuoteMessages.factoryNotConfigured(wireName));
         return factoryAddress;
     }
 
     public String poolManagerAddress() {
-        if (poolManagerAddress == null) throw new IllegalStateException("Pool manager is not configured for " + wireName);
+        if (poolManagerAddress == null) throw new IllegalStateException(QuoteMessages.poolManagerNotConfigured(wireName));
         return poolManagerAddress;
     }
 
     public String defaultHooks() {
-        if (defaultHooks == null) throw new IllegalStateException("Default hooks are not configured for " + wireName);
+        if (defaultHooks == null) throw new IllegalStateException(QuoteMessages.defaultHooksNotConfigured(wireName));
         return defaultHooks;
     }
 

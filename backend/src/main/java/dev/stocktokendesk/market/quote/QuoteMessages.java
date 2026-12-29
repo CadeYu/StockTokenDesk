@@ -14,6 +14,26 @@ final class QuoteMessages {
     static final String OBSERVE_ONLY_POOL = "Observe-only pool";
     static final String V3_AMOUNT_REQUIRED = "amountIn must be a positive int256";
     static final String V4_AMOUNT_REQUIRED = "amount must be a positive uint128";
+    private static final String FACTORY_NOT_CONFIGURED_PREFIX = "Factory is not configured for ";
+    private static final String POOL_MANAGER_NOT_CONFIGURED_PREFIX = "Pool manager is not configured for ";
+    private static final String DEFAULT_HOOKS_NOT_CONFIGURED_PREFIX = "Default hooks are not configured for ";
+    private static final String QUOTE_SERVICE_NOT_FOUND_PREFIX = "No quote service for ";
+
+    static String factoryNotConfigured(String protocol) {
+        return FACTORY_NOT_CONFIGURED_PREFIX + protocol;
+    }
+
+    static String poolManagerNotConfigured(String protocol) {
+        return POOL_MANAGER_NOT_CONFIGURED_PREFIX + protocol;
+    }
+
+    static String defaultHooksNotConfigured(String protocol) {
+        return DEFAULT_HOOKS_NOT_CONFIGURED_PREFIX + protocol;
+    }
+
+    static String quoteServiceNotFound(String protocol) {
+        return QUOTE_SERVICE_NOT_FOUND_PREFIX + protocol;
+    }
 
     private QuoteMessages() {
     }

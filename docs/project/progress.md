@@ -6111,3 +6111,7 @@ mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ## F18.309 · 集中范围分析校验语义（2026-12-30）
 
 `RangeAnalysisService` 与 `TimeRangeResolver` 的时间、价格、区块范围、行数上限和时间覆盖错误文案统一收敛到 `RangeAnalysisMessages`，动态阈值由消息工厂接收，不再散落拼接。范围解析和分析结果行为保持不变。
+
+## F18.310 · 集中协议配置与报价注册错误语义（2026-12-30）
+
+`UniswapProtocol` 和 `QuoteServiceRegistry` 的 Factory、PoolManager、hooks 配置缺失及 QuoteService 缺失错误统一复用 `QuoteMessages`，协议地址解析和服务注册行为保持不变。
