@@ -12,13 +12,13 @@ public final class QuoteTerms {
     public enum Direction { BUY, SELL }
     public record Asset(String address, String symbol, @com.fasterxml.jackson.annotation.JsonProperty(required = true) int decimals) {}
 
-    static BigInteger input(String raw, int maxBits, int slippageBps) {
+    static BigInteger input(String raw, UniswapProtocol protocol, int slippageBps) {
         if (slippageBps < 0 || slippageBps >= BASIS_POINTS_PER_UNIT) throw RequestError.INVALID_SLIPPAGE.failure();
-        if (raw.length() > BigInteger.ONE.shiftLeft(maxBits).toString().length() || !POSITIVE_DECIMAL.matcher(raw).matches()) {
+        if (raw.length() > protocol.exactInputDigits() || !POSITIVE_DECIMAL.matcher(raw).matches()) {
             throw RequestError.INVALID_AMOUNT.failure();
         }
         BigInteger amount = new BigInteger(raw);
-        if (amount.bitLength() > maxBits) throw RequestError.AMOUNT_OUT_OF_RANGE.failure();
+        if (!protocol.acceptsExactInput(amount)) throw RequestError.AMOUNT_OUT_OF_RANGE.failure();
         return amount;
     }
 

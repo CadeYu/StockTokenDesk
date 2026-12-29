@@ -47,7 +47,9 @@ final class QuoteFailures {
                 QuoteMessages.QUOTE_RPC_NOT_CONFIGURED, protocol.wireName() + QuoteDiagnostics.RPC_NOT_CONFIGURED, null);
     }
 
-    static ApiFailure sourceUnavailable(UniswapProtocol protocol, IOException failure) {
+    static ApiFailure fromSource(UniswapProtocol protocol, IOException failure) {
+        if (failure instanceof V3Quoter.QuoteUnavailable cause) return unavailable(cause);
+        if (failure instanceof V4Quoter.QuoteUnavailable cause) return unavailable(cause);
         return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.QUOTE_SOURCE_UNAVAILABLE.value(),
                 QuoteMessages.QUOTE_SOURCE_UNAVAILABLE, protocol.wireName() + "." + SourceFailure.diagnostic(failure), failure);
     }
@@ -62,12 +64,12 @@ final class QuoteFailures {
                 QuoteMessages.OBSERVE_ONLY_POOL, UniswapProtocol.V4.wireName() + QuoteDiagnostics.OBSERVE_ONLY_POOL, null);
     }
 
-    static ApiFailure unavailable(V3Quoter.QuoteUnavailable cause) {
+    private static ApiFailure unavailable(V3Quoter.QuoteUnavailable cause) {
         return new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_UNAVAILABLE_FOR_AMOUNT.value(),
                 QuoteMessages.NO_FULL_EXACT_INPUT_QUOTE, UniswapProtocol.V3.wireName() + QuoteDiagnostics.QUOTER + cause.reason, cause);
     }
 
-    static ApiFailure unavailable(V4Quoter.QuoteUnavailable cause) {
+    private static ApiFailure unavailable(V4Quoter.QuoteUnavailable cause) {
         return new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.INSUFFICIENT_LIQUIDITY.value(),
                 cause.reason(), UniswapProtocol.V4.wireName() + QuoteDiagnostics.INSUFFICIENT_LIQUIDITY, cause);
     }

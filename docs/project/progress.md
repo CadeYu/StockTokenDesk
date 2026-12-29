@@ -5833,3 +5833,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dtest=PoolSwapLogDecoderTest,RpcPoolLogProviderTest,PoolProtocolTest,PoolSyncWorkerConcurrencyTest,PoolRpcTest test
 git diff --check
 ```
+
+## F18.275 · 统一 v3/v4 精确输入报价预览（已完成，2026-12-29）
+
+`ExactInputPreview` 通过 `Source` 接收协议报价，统一处理输入、买卖方向、最小输出、区块锚点和观测时间。`UniswapProtocol` 维护各协议的输入位宽和十进制长度上限，服务入口和直接调用 Quoter 共用金额边界。`QuoteFailures` 负责区分协议不可报价与 RPC 故障。v4 只观察池仍在询价前拒绝，两个协议保留原有响应结构，预览仍不可直接执行。
+
+使用固定时钟和本地历史 RPC 样本，新增 v3 买入与 v4 卖出服务级断言，检查币种、最小单位金额、滑点向下取整、区块哈希和时间；不代表当前主网流动性。
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=V3QuoterTest,V4QuoterTest,QuoteFailureContractTest,V3QuoteControllerTest,V4QuoteControllerTest,UniswapProtocolTest test
+git diff --check
+```

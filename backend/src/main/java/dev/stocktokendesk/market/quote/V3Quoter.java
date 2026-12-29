@@ -1,7 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
 import dev.stocktokendesk.chain.AbiHexFormat;
-import dev.stocktokendesk.chain.AbiIntegerLimits;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
@@ -19,7 +18,7 @@ import java.net.URI;
 import static dev.stocktokendesk.market.rpc.MarketRpc.JSON;
 import static dev.stocktokendesk.market.rpc.MarketRpc.require;
 
-public final class V3Quoter {
+public final class V3Quoter implements ExactInputPreview.Source {
     private static final int FACTORY_POOL_RESPONSE_WORDS = 1;
     private static final int QUOTE_RESPONSE_WORDS = 4;
     private static final int AMOUNT_OUT_WORD_INDEX = 0;
@@ -35,7 +34,7 @@ public final class V3Quoter {
     private static final BigInteger UPPER_LIMIT = new BigInteger("1461446703485210103287273052203988822378723970341");
     private final MarketRpc rpc;
 
-    public record Observation(long blockNumber, String blockHash, BigInteger amountOut) {}
+    public record Observation(long blockNumber, String blockHash, BigInteger amountOut) implements ExactInputPreview.Observation {}
 
     private enum UnavailableReason {
         DEFAULT("unavailable"),
@@ -66,8 +65,9 @@ public final class V3Quoter {
         rpc = new MarketRpc(endpoint);
     }
 
+    @Override
     public Observation quote(VerifiedRoute route, boolean buy, BigInteger amountIn) throws IOException {
-        if (amountIn == null || amountIn.signum() <= 0 || amountIn.bitLength() > AbiIntegerLimits.INT256_POSITIVE_BITS) {
+        if (!UniswapProtocol.V3.acceptsExactInput(amountIn)) {
             throw new IllegalArgumentException("amountIn must be a positive int256");
         }
         QuoteBlock head = QuoteBlock.latest(rpc);

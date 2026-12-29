@@ -1,6 +1,5 @@
 package dev.stocktokendesk.market.quote;
 
-import dev.stocktokendesk.chain.AbiIntegerLimits;
 import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
@@ -20,7 +19,7 @@ import java.net.URI;
 import static dev.stocktokendesk.market.rpc.MarketRpc.JSON;
 import static dev.stocktokendesk.market.rpc.MarketRpc.require;
 
-public final class V4Quoter {
+public final class V4Quoter implements ExactInputPreview.Source {
     private static final int QUOTE_PARAMS_OFFSET_BYTES = 32;
     private static final int EMPTY_HOOK_DATA_OFFSET_BYTES = 256;
     private static final int ERROR_DATA_OFFSET_BYTES = 36;
@@ -43,15 +42,16 @@ public final class V4Quoter {
 
     public V4Quoter(URI endpoint) { rpc = new MarketRpc(endpoint); }
 
-    public record Observation(long blockNumber, String blockHash, BigInteger amountOut) {}
+    public record Observation(long blockNumber, String blockHash, BigInteger amountOut) implements ExactInputPreview.Observation {}
 
     public static final class QuoteUnavailable extends IOException {
         private QuoteUnavailable() { super(ApiErrorCode.INSUFFICIENT_LIQUIDITY.value()); }
         public String reason() { return getMessage(); }
     }
 
+    @Override
     public Observation quote(VerifiedRoute route, boolean buy, BigInteger amount) throws IOException {
-        if (amount == null || amount.signum() <= 0 || amount.bitLength() > AbiIntegerLimits.UINT128_BITS) {
+        if (!UniswapProtocol.V4.acceptsExactInput(amount)) {
             throw new IllegalArgumentException("amount must be a positive uint128");
         }
         QuoteBlock head = QuoteBlock.latest(rpc);

@@ -15,6 +15,9 @@ import java.math.BigInteger;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.function.BiConsumer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -85,6 +88,23 @@ class V4QuoterTest {
     private ApiFailure buyFailure() {
         return assertThrows(ApiFailure.class, () -> new V4QuoteService(quoter).quote(
                 QuoteFixtures.CHAIN_ID, QuoteFixtures.V4_POOL, QuoteTerms.Direction.BUY, "100000000", 50));
+    }
+
+    @Test
+    void previewsSellWithPinnedAmountsAndObservationTime() {
+        Clock clock = Clock.fixed(Instant.parse("2026-12-07T00:00:00Z"), ZoneOffset.UTC);
+        V4QuoteService.Quote quote = new V4QuoteService(quoter, clock).quote(
+                QuoteFixtures.CHAIN_ID, QuoteFixtures.V4_POOL, QuoteTerms.Direction.SELL, "1000000000000000000", 50);
+
+        assertEquals(QuoteFixtures.RBLX, quote.tokenIn().address());
+        assertEquals(QuoteFixtures.USDG, quote.tokenOut().address());
+        assertEquals("1000000000000000000", quote.amountInRaw());
+        assertEquals("50041252", quote.expectedOutRaw());
+        assertEquals("49791045", quote.minimumOutRaw());
+        assertEquals(sample.path("blockNumber").asLong(), quote.blockNumber());
+        assertEquals(sample.path("blockHash").asText(), quote.blockHash());
+        assertEquals(clock.instant(), quote.observedAt());
+        assertFalse(quote.executable());
     }
 
     @Test
