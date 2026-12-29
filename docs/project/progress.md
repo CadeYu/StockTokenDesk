@@ -5919,3 +5919,13 @@ git diff --check
 mvn -f backend/pom.xml -Dtest=SecurityMasterReviewPersistenceTest test
 git diff --check
 ```
+
+## F18.283 · 展示资料审核查询与初始事件（已完成，2026-12-29）
+
+展示资料审核的详情和事务内回读改用 `(chainId, contractAddress)` 定点查询，不再遍历全量队列。非空队列用两次查询读取资料和事件，两个审核模块共用请求内的 `ReviewHistory`，按链和地址隔离事件。状态迁移规则归入 `AssetPresentation.ReviewStatus`。V10 初始化事件没有前置状态，列表和详情均保留 `previousStatus = null`，不推断为草稿。
+
+两组 MySQL 行为测试共用查询计数器，覆盖队列查询次数、单条详情、初始历史与审核后的事件顺序。
+
+```sh
+mvn -f backend/pom.xml -Dtest='*Review*Test' test
+```

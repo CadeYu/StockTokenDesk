@@ -45,6 +45,14 @@ public record AssetPresentation(
         REJECTED,
         RETIRED;
 
+        boolean canTransitionTo(ReviewStatus target) {
+            return switch (this) {
+                case DRAFT -> target == APPROVED || target == REJECTED;
+                case REJECTED, RETIRED -> target == DRAFT;
+                case APPROVED -> target == RETIRED;
+            };
+        }
+
         static ReviewStatus fromDatabase(String value) {
             try {
                 return valueOf(value);

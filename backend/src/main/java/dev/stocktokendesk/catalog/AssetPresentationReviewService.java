@@ -1,6 +1,9 @@
 package dev.stocktokendesk.catalog;
 
 import dev.stocktokendesk.api.ApiMessages;
+import dev.stocktokendesk.catalog.AssetPresentationReview.Event;
+import dev.stocktokendesk.catalog.AssetPresentationReviewMapper.EventRow;
+import dev.stocktokendesk.catalog.AssetPresentationReviewMapper.QueueRow;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Clock;
@@ -33,11 +36,14 @@ final class AssetPresentationReviewService {
 
     List<AssetPresentationReview> queue() throws SQLException {
         try {
-            List<AssetPresentationReview> reviews = new java.util.ArrayList<>();
-            for (AssetPresentationReviewMapper.QueueRow row : mapper.queue()) {
-                reviews.add(toReview(row, mapper.events(row.chainId(), row.contractAddress())));
+            List<QueueRow> candidates = mapper.queue();
+            if (candidates.isEmpty()) return List.of();
+            ReviewHistory<Event> history = new ReviewHistory<>();
+            for (EventRow row : mapper.queueEvents()) {
+                history.add(row.chainId(), row.contractAddress(), toEvent(row));
             }
-            return reviews;
+            return candidates.stream().map(row -> toReview(row,
+                    history.forAsset(row.chainId(), row.contractAddress()))).toList();
         } catch (DataAccessException failure) {
             throw new SQLException(AssetPresentationReviewMessages.QUEUE_FAILURE, failure);
         }
@@ -46,17 +52,11 @@ final class AssetPresentationReviewService {
     AssetPresentationReview find(int chainId, String address) throws SQLException {
         String normalizedAddress = normalizeAddress(address);
         try {
-            AssetPresentationReviewMapper.QueueRow row = null;
-            for (AssetPresentationReviewMapper.QueueRow candidate : mapper.queue()) {
-                if (candidate.chainId() == chainId && candidate.contractAddress().equals(normalizedAddress)) {
-                    row = candidate;
-                    break;
-                }
-            }
+            QueueRow row = mapper.find(chainId, normalizedAddress);
             if (row == null) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, AssetPresentationReviewMessages.ASSET_PRESENTATION_NOT_FOUND);
             }
-            return toReview(row, mapper.events(chainId, normalizedAddress));
+            return withHistory(row);
         } catch (DataAccessException failure) {
             throw new SQLException(AssetPresentationReviewMessages.LOOKUP_FAILURE, failure);
         }
@@ -75,7 +75,7 @@ final class AssetPresentationReviewService {
                 }
                 AssetPresentation.ReviewStatus currentStatus =
                         AssetPresentation.ReviewStatus.fromDatabase(currentValue);
-                if (!canTransition(currentStatus, targetStatus)) {
+                if (!currentStatus.canTransitionTo(targetStatus)) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
                             AssetPresentationReviewMessages.invalidTransition(currentStatus, targetStatus));
                 }
@@ -97,39 +97,27 @@ final class AssetPresentationReviewService {
         }
     }
 
-    static boolean canTransition(AssetPresentation.ReviewStatus currentStatus,
-                                 AssetPresentation.ReviewStatus targetStatus) {
-        return switch (currentStatus) {
-            case DRAFT -> targetStatus == AssetPresentation.ReviewStatus.APPROVED
-                    || targetStatus == AssetPresentation.ReviewStatus.REJECTED;
-            case REJECTED -> targetStatus == AssetPresentation.ReviewStatus.DRAFT;
-            case APPROVED -> targetStatus == AssetPresentation.ReviewStatus.RETIRED;
-            case RETIRED -> targetStatus == AssetPresentation.ReviewStatus.DRAFT;
-        };
-    }
-
     private AssetPresentationReview findUnchecked(int chainId, String address) {
-        AssetPresentationReviewMapper.QueueRow row = null;
-        for (AssetPresentationReviewMapper.QueueRow candidate : mapper.queue()) {
-            if (candidate.chainId() == chainId && candidate.contractAddress().equals(address)) {
-                row = candidate;
-                break;
-            }
-        }
+        QueueRow row = mapper.find(chainId, address);
         if (row == null) {
             throw new IllegalStateException(AssetPresentationReviewMessages.REVIEW_STATE_DISAPPEARED);
         }
-        return toReview(row, mapper.events(chainId, address));
+        return withHistory(row);
     }
 
-    private static AssetPresentationReview toReview(AssetPresentationReviewMapper.QueueRow row,
-                                                    List<AssetPresentationReviewMapper.EventRow> events) {
-        List<AssetPresentationReview.Event> history = new java.util.ArrayList<>();
-        for (AssetPresentationReviewMapper.EventRow event : events) {
-            history.add(new AssetPresentationReview.Event(event.eventId(), event.previousStatus().name(),
-                    event.nextStatus(), event.reviewer(), event.reason(),
-                    event.occurredAt().toInstant()));
-        }
+    private AssetPresentationReview withHistory(QueueRow row) {
+        return toReview(row, mapper.events(row.chainId(), row.contractAddress()).stream()
+                .map(AssetPresentationReviewService::toEvent).toList());
+    }
+
+    private static Event toEvent(EventRow event) {
+        // Initial migration events have no preceding review state.
+        String previous = event.previousStatus() == null ? null : event.previousStatus().name();
+        return new Event(event.eventId(), previous, event.nextStatus(), event.reviewer(), event.reason(),
+                event.occurredAt().toInstant());
+    }
+
+    private static AssetPresentationReview toReview(QueueRow row, List<Event> history) {
         return new AssetPresentationReview(row.chainId(), row.contractAddress(), row.ticker(), row.companyName(),
                 row.reviewStatus(), row.sourceName(), row.sourceUrl(),
                 toInstant(row.reviewedAt()), row.reviewedBy(), toInstant(row.updatedAt()), history);

@@ -1,6 +1,7 @@
 package dev.stocktokendesk.catalog;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.mysql.cj.jdbc.MysqlDataSource;
@@ -9,6 +10,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.time.Clock;
+import java.util.List;
 import java.util.UUID;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.flywaydb.core.Flyway;
@@ -29,16 +31,35 @@ class AssetPresentationReviewPersistenceTest {
                 Flyway.configure().dataSource(target).load().migrate();
                 insertDraftPresentation(target);
                 SqlSessionFactory factory = MapperSessions.factory(target);
+                ReviewQueryCounter queries = new ReviewQueryCounter();
+                factory.getConfiguration().addInterceptor(queries);
                 AssetPresentationReviewMapper mapper = new org.mybatis.spring.SqlSessionTemplate(factory)
                         .getMapper(AssetPresentationReviewMapper.class);
                 AssetPresentationReviewService service = new AssetPresentationReviewService(mapper,
                         new TransactionTemplate(new DataSourceTransactionManager(target)), Clock.systemUTC(), "test-token");
 
+                try (Connection connection = target.getConnection(); Statement statement = connection.createStatement()) {
+                    statement.executeUpdate("""
+                            INSERT INTO asset_presentation_review_event
+                                (chain_id, contract_address, previous_status, next_status, reviewer, reason)
+                            SELECT chain_id, contract_address, NULL, review_status, 'migration-v10', 'Initial state'
+                            FROM asset_presentation WHERE ticker = 'TEST'
+                            """);
+                }
+                AssetPresentationReview draft = service.find(4663, address());
+                assertNull(draft.events().getFirst().previousStatus());
+                assertThrows(ResponseStatusException.class, () -> service.find(1, address()));
                 AssetPresentationReview approved = service.review(4663, address(),
                         AssetPresentation.ReviewStatus.APPROVED, "reviewer@test", "Evidence checked.");
 
                 assertEquals(AssetPresentation.ReviewStatus.APPROVED, approved.reviewStatus());
-                assertEquals(1, approved.events().size());
+                assertEquals(2, approved.events().size());
+                queries.count = 0;
+                List<AssetPresentationReview> queue = service.queue();
+                assertEquals(2, queries.count);
+                assertEquals(approved, queue.stream().filter(row -> row.contractAddress().equals(address()))
+                        .findFirst().orElseThrow());
+                assertEquals(approved, service.find(4663, address()));
                 assertEquals("DRAFT", approved.events().getFirst().previousStatus());
                 assertEquals(AssetPresentation.ReviewStatus.APPROVED, approved.events().getFirst().nextStatus());
                 assertEquals("Evidence checked.", approved.events().getFirst().reason());

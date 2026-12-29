@@ -14,14 +14,6 @@ import java.sql.Statement;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
-import org.apache.ibatis.executor.Executor;
-import org.apache.ibatis.mapping.MappedStatement;
-import org.apache.ibatis.plugin.Interceptor;
-import org.apache.ibatis.plugin.Intercepts;
-import org.apache.ibatis.plugin.Invocation;
-import org.apache.ibatis.plugin.Signature;
-import org.apache.ibatis.session.ResultHandler;
-import org.apache.ibatis.session.RowBounds;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
@@ -41,7 +33,7 @@ class SecurityMasterReviewPersistenceTest {
                 insertEtfCandidate(target);
                 insertFundIdentity(target, "REVIEW_REQUIRED");
                 SqlSessionFactory factory = MapperSessions.factory(target);
-                QueryCounter queries = new QueryCounter();
+                ReviewQueryCounter queries = new ReviewQueryCounter();
                 factory.getConfiguration().addInterceptor(queries);
                 SecurityMasterReviewService service = service(target, factory);
                 assertEquals(new SecurityMasterReviewBatchReport(1, 1, 1), service.approveSecExactMatches());
@@ -226,18 +218,6 @@ class SecurityMasterReviewPersistenceTest {
             statement.setString(1, etfAddress());
             statement.setString(2, qualityStatus);
             statement.executeUpdate();
-        }
-    }
-
-    @Intercepts(@Signature(type = Executor.class, method = "query",
-            args = {MappedStatement.class, Object.class, RowBounds.class, ResultHandler.class}))
-    private static final class QueryCounter implements Interceptor {
-        private int count;
-
-        @Override
-        public Object intercept(Invocation invocation) throws Throwable {
-            count++;
-            return invocation.proceed();
         }
     }
 

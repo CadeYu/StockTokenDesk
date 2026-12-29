@@ -16,6 +16,10 @@ interface AssetPresentationReviewMapper {
 
     List<QueueRow> queue();
 
+    QueueRow find(@Param("chainId") int chainId, @Param("contractAddress") String contractAddress);
+
+    List<EventRow> queueEvents();
+
     List<EventRow> events(@Param("chainId") int chainId, @Param("contractAddress") String contractAddress);
 
     String currentStatus(@Param("chainId") int chainId, @Param("contractAddress") String contractAddress);

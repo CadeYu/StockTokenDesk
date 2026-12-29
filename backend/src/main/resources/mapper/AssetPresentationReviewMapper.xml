@@ -1,24 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="dev.stocktokendesk.catalog.AssetPresentationReviewMapper">
+    <sql id="presentationRows">
+        SELECT chain_id, contract_address, ticker, company_name, review_status,
+               source_name, source_url, reviewed_at, reviewed_by, updated_at
+        FROM asset_presentation
+    </sql>
+
+    <select id="find" resultType="dev.stocktokendesk.catalog.AssetPresentationReviewMapper$QueueRow">
+        <include refid="presentationRows"/>
+        WHERE chain_id = #{chainId} AND contract_address = #{contractAddress}
+    </select>
+
     <select id="queue" resultType="dev.stocktokendesk.catalog.AssetPresentationReviewMapper$QueueRow">
         <bind name="draftStatus" value="@dev.stocktokendesk.catalog.AssetPresentation$ReviewStatus@DRAFT.name()"/>
         <bind name="rejectedStatus" value="@dev.stocktokendesk.catalog.AssetPresentation$ReviewStatus@REJECTED.name()"/>
         <bind name="approvedStatus" value="@dev.stocktokendesk.catalog.AssetPresentation$ReviewStatus@APPROVED.name()"/>
         <bind name="retiredStatus" value="@dev.stocktokendesk.catalog.AssetPresentation$ReviewStatus@RETIRED.name()"/>
-        SELECT chain_id, contract_address, ticker, company_name, review_status,
-               source_name, source_url, reviewed_at, reviewed_by, updated_at
-        FROM asset_presentation
+        <include refid="presentationRows"/>
         ORDER BY FIELD(review_status, #{draftStatus}, #{rejectedStatus}, #{approvedStatus}, #{retiredStatus}),
                  updated_at DESC,
                  chain_id,
                  contract_address
     </select>
 
-    <select id="events" resultType="dev.stocktokendesk.catalog.AssetPresentationReviewMapper$EventRow">
+    <sql id="reviewEvents">
         SELECT id AS event_id, chain_id, contract_address, previous_status, next_status,
                reviewer, reason, occurred_at
         FROM asset_presentation_review_event
+    </sql>
+
+    <select id="queueEvents" resultType="dev.stocktokendesk.catalog.AssetPresentationReviewMapper$EventRow">
+        <include refid="reviewEvents"/>
+        ORDER BY chain_id, contract_address, occurred_at DESC, id DESC
+    </select>
+
+    <select id="events" resultType="dev.stocktokendesk.catalog.AssetPresentationReviewMapper$EventRow">
+        <include refid="reviewEvents"/>
         WHERE chain_id = #{chainId} AND contract_address = #{contractAddress}
         ORDER BY occurred_at DESC, id DESC
     </select>

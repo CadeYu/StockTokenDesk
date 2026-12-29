@@ -8,10 +8,7 @@ import dev.stocktokendesk.catalog.SecurityMasterReviewMapper.QueueRow;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import org.springframework.dao.DataAccessException;
 
 final class SecurityMasterReviewReader {
@@ -23,19 +20,16 @@ final class SecurityMasterReviewReader {
         this.objectMapper = objectMapper;
     }
 
-    private record AssetKey(int chainId, String address) {}
-
     List<SecurityMasterReview> queue() throws SQLException {
         List<QueueRow> candidates = candidates();
         if (candidates.isEmpty()) return List.of();
         try {
-            Map<AssetKey, List<Event>> history = new HashMap<>();
+            ReviewHistory<Event> history = new ReviewHistory<>();
             for (EventRow row : reviewMapper.queueEvents()) {
-                AssetKey key = new AssetKey(row.chainId(), row.contractAddress());
-                history.computeIfAbsent(key, ignored -> new ArrayList<>()).add(toEvent(row));
+                history.add(row.chainId(), row.contractAddress(), toEvent(row));
             }
-            return candidates.stream().map(row -> toReview(row, history.getOrDefault(
-                    new AssetKey(row.chainId(), row.contractAddress()), List.of()))).toList();
+            return candidates.stream().map(row -> toReview(row,
+                    history.forAsset(row.chainId(), row.contractAddress()))).toList();
         } catch (DataAccessException failure) {
             throw new SQLException(SecurityMasterReviewMessages.QUEUE_FAILURE, failure);
         }
@@ -77,7 +71,7 @@ final class SecurityMasterReviewReader {
     }
 
     private Event toEvent(EventRow row) {
-        return new Event(row.eventId(), row.previousStatus().name(), row.nextStatus(),
+        return new Event(row.eventId(), name(row.previousStatus()), row.nextStatus(),
                 row.reviewer(), row.reason(), instant(row.occurredAt()));
     }
 
