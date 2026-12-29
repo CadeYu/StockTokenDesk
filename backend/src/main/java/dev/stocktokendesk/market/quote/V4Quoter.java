@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.chain.AbiIntegerLimits;
 import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
@@ -40,7 +41,6 @@ public final class V4Quoter {
     public static final int TICK_SPACING = 100;
     public static final String HOOKS = "0x0000000000000000000000000000000000000000";
 
-    static final int MAX_INPUT_BITS = 128; // IV4Quoter.QuoteExactSingleParams.exactAmount is uint128.
     private final MarketRpc rpc;
 
     public V4Quoter(MarketRpc rpc) { this.rpc = rpc; }
@@ -59,7 +59,7 @@ public final class V4Quoter {
     }
 
     Observation quote(VerifiedRoute route, boolean buy, BigInteger amount) throws IOException {
-        if (amount == null || amount.signum() <= 0 || amount.bitLength() > MAX_INPUT_BITS) {
+        if (amount == null || amount.signum() <= 0 || amount.bitLength() > AbiIntegerLimits.UINT128_BITS) {
             throw new IllegalArgumentException("amount must be a positive uint128");
         }
         QuoteBlock head = QuoteBlock.latest(rpc);

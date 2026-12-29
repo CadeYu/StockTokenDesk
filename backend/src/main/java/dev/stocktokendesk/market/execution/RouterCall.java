@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.chain.AbiIntegerLimits;
 import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
@@ -42,7 +43,7 @@ final class RouterCall {
             data = MULTICALL_WITH_DEADLINE_SELECTOR + word(deadline) + word(V3_BYTE_ARRAY_OFFSET_BYTES)
                     + byteArray(swap);
         } else {
-            if (new BigInteger(minimum).bitLength() > 128) throw new IllegalArgumentException("Minimum output exceeds uint128");
+            if (new BigInteger(minimum).bitLength() > AbiIntegerLimits.UINT128_BITS) throw new IllegalArgumentException("Minimum output exceeds uint128");
             String pool = route.encodedKey();
             String swap = word(V4_POOL_KEY_OFFSET_BYTES) + pool
                     + word(route.zeroForOne(buy) ? ZERO_FOR_ONE_TRUE : ZERO_FOR_ONE_FALSE) + amount + min

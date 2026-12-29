@@ -3405,3 +3405,22 @@ git diff --check
 ```sh
 mvn -q -Dtest=RangeAnalysisTest,TimeRangeResolverTest test
 ```
+
+## F18.97 · ABI `uint128` 位宽统一（已完成，2026-12-29）
+
+新增 `AbiIntegerLimits.UINT128_BITS`，统一 v4 Quoter 输入、v4 交易最低输出和 v3 池流动性字段的 `uint128` 位宽定义。协议适配器和交易 calldata 校验不再各自维护裸的 `128`。
+
+现有 v3 的 `int256` 输入限制保持独立，因为它来自 v3 核心的不同协议约束。报价和交易接口契约没有变化。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=V3QuoterTest,V4QuoterTest,V3QuoteControllerTest,V4QuoteControllerTest,PoolRpcTest,MainnetExecutionControllerTest test
+```

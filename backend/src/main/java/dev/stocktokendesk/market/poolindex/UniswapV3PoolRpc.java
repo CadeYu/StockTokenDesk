@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.poolindex;
 
+import dev.stocktokendesk.chain.AbiIntegerLimits;
 import dev.stocktokendesk.chain.EvmAddressFormat;
 import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
@@ -32,7 +33,7 @@ public final class UniswapV3PoolRpc implements PoolChain {
     private static final int SWAP_TOPIC_POSITION = 0;
     private static final int FIRST_INDEXED_TOPIC_POSITION = 1;
     private static final int SQRT_PRICE_BITS = 160;
-    private static final int LIQUIDITY_BITS = 128;
+    private static final int LIQUIDITY_BITS = AbiIntegerLimits.UINT128_BITS;
     private static final int SIGNED_TICK_BITS = 24;
     private static final int SWAP_DATA_WORDS = 5;
     private final MarketRpc rpc;

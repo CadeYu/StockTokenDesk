@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.quote;
 
 import dev.stocktokendesk.api.ApiErrorCode;
+import dev.stocktokendesk.chain.AbiIntegerLimits;
 import dev.stocktokendesk.api.ApiFailure;
 import java.math.BigInteger;
 
@@ -40,7 +41,7 @@ public final class V4QuoteService {
         if (!route.quoteSupported()) {
             throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_NOT_SUPPORTED.value(), "Observe-only pool", "v4.quote.unsupported", null);
         }
-        BigInteger amount = QuoteTerms.input(amountInRaw, V4Quoter.MAX_INPUT_BITS, slippageBps);
+        BigInteger amount = QuoteTerms.input(amountInRaw, AbiIntegerLimits.UINT128_BITS, slippageBps);
         if (quoter == null) throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.QUOTE_RPC_NOT_CONFIGURED.value(), "Quote RPC is not configured", "v4.rpc.not_configured", null);
         boolean buy = direction == Direction.BUY;
         try {
