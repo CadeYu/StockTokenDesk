@@ -5668,3 +5668,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 mvn -q -f backend/pom.xml -Dtest=MainnetExecutionControllerTest,ExecutionPlansTest,RemoteAccountEligibilityTest test
 git diff --check
 ```
+
+## F18.261 · 请求关联 ID 上下文集中化（已完成，2026-12-29）
+
+新增 `RequestContextFields`，统一 API MDC、Problem Details 响应和 Swap Index 日志使用的 `requestId` 上下文字段。请求头、响应字段和日志字段名称保持不变，跨模块的请求关联语义不再重复硬编码。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD='...' mvn -q -f backend/pom.xml -Dtest=ApiErrorsTest,SwapIndexControllerIT test
+git diff --check
+```

@@ -37,7 +37,7 @@ final class ApiRequestLog extends OncePerRequestFilter {
         request.setAttribute(ID, id);
         response.setHeader(HEADER, id);
         long start = System.nanoTime();
-        try (MDC.MDCCloseable ignored = MDC.putCloseable("requestId", id)) {
+        try (MDC.MDCCloseable ignored = MDC.putCloseable(RequestContextFields.REQUEST_ID, id)) {
             boolean completed = false;
             try {
                 chain.doFilter(request, response);

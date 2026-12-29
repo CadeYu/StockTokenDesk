@@ -1,5 +1,6 @@
 package dev.stocktokendesk.swapindex;
 
+import dev.stocktokendesk.api.RequestContextFields;
 import java.util.Optional;
 
 import dev.stocktokendesk.market.poolindex.IndexedPool;
@@ -31,7 +32,7 @@ final class SwapIndexService {
             return SwapIndexStatus.UNKNOWN;
         } catch (DataAccessException failure) {
             LOG.warn("Receipt index read failed requestId={} chainId={} height={} error={}",
-                    MDC.get("requestId"), chainId, height, failure.getClass().getSimpleName());
+                    MDC.get(RequestContextFields.REQUEST_ID), chainId, height, failure.getClass().getSimpleName());
             return SwapIndexStatus.UNKNOWN;
         }
     }

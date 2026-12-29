@@ -27,7 +27,6 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
     private static final int MAX_APPLICATION_FRAMES = 6;
     private static final String REASON_PROPERTY = "reason";
     private static final String CODE_PROPERTY = "code";
-    private static final String REQUEST_ID_PROPERTY = "requestId";
 
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
@@ -99,7 +98,7 @@ final class ApiErrors extends ResponseEntityExceptionHandler {
         Object id = request.getAttribute(ApiRequestLog.ID);
         if (id != null) body.setInstance(java.net.URI.create("urn:uuid:" + id));
         body.setProperty(CODE_PROPERTY, code);
-        body.setProperty(REQUEST_ID_PROPERTY, id);
+        body.setProperty(RequestContextFields.REQUEST_ID, id);
         request.setAttribute(ApiRequestLog.FAILURE, new ApiRequestLog.Failure(code, diagnostic));
         return ResponseEntity.status(status).headers(headers).contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .cacheControl(org.springframework.http.CacheControl.noStore()).body(body);
