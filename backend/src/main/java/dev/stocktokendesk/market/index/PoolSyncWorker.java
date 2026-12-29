@@ -107,7 +107,7 @@ final class PoolSyncWorker {
     }
 
     private void fail(PoolSyncJob job, Throwable failure) {
-        int attempt = job.attemptCount() + 1;
+        int attempt = job.nextAttemptCount();
         PoolSyncJobStatus status = PoolSyncJobStatus.afterFailure(attempt, PoolIndexerDefaults.MAX_RETRIES);
         Instant failedAt = clock.instant();
         jobs.fail(job.id(), owner, status, attempt, failedAt.plus(PoolIndexerDefaults.RETRY_DELAY),

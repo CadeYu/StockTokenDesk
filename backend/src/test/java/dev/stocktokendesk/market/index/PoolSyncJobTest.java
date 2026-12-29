@@ -31,6 +31,15 @@ class PoolSyncJobTest {
     }
 
     @Test
+    void nextAttemptCountAdvancesTheJobRetrySequence() {
+        PoolSyncJob job = new PoolSyncJob(1, 4663, PoolProtocol.V3, "pool", "token", true,
+                PoolSyncJobType.RECENT, Instant.EPOCH, Instant.EPOCH, 10, 20, PoolSyncJobStatus.RETRY_WAIT,
+                2, Instant.EPOCH, "owner", Instant.EPOCH, "failure");
+
+        assertEquals(3, job.nextAttemptCount());
+    }
+
+    @Test
     void pendingFactoryOwnsInitialPersistenceState() {
         Instant createdAt = Instant.parse("2026-12-29T00:00:00Z");
 

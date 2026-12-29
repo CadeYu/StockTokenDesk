@@ -4638,3 +4638,17 @@ git diff --check
 ```
 
 额外使用 MyBatis `XMLMapperBuilder` 解析 `PoolSyncJobRepository.xml`，确认 7 个 mapper statement 正常加载。
+
+## F18.171 · 索引失败重试序列封装（已完成，2026-12-29）
+
+将 `PoolSyncWorker` 中直接维护的 `attemptCount + 1` 收敛到 `PoolSyncJob.nextAttemptCount()`。任务对象现在负责表达重试序列的推进规则，Worker 只组合失败状态和持久化副作用，避免在执行层重复解释任务状态字段。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+mvn -q -Dtest=PoolSyncJobTest,PoolSyncWorkerConcurrencyTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+聚焦测试在隔离副本中执行，以排除工作区已有资产首页测试编译错误。

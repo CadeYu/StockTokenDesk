@@ -30,4 +30,8 @@ public record PoolSyncJob(
                 jobType, windowStart, windowEnd, fromBlock, toBlock, PoolSyncJobStatus.PENDING,
                 INITIAL_ATTEMPT_COUNT, createdAt, null, null, null);
     }
+
+    int nextAttemptCount() {
+        return attemptCount + 1;
+    }
 }
