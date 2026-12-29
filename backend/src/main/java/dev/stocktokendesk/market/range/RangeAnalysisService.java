@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.range;
 
+import dev.stocktokendesk.api.ApiParameterNames;
 import dev.stocktokendesk.market.poolindex.IndexedPool;
 import dev.stocktokendesk.chain.BlockNumberFormat;
 import dev.stocktokendesk.market.poolindex.PoolLedger.Gap;
@@ -57,8 +58,8 @@ class RangeAnalysisService {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public TimeReport analyzeTime(int chainId, String pool, String fromText, String toText, String lower, String upper) {
         VerifiedRoute route = route(chainId, pool);
-        Instant from = parseTime(fromText, "fromTime");
-        Instant to = parseTime(toText, "toTime");
+        Instant from = parseTime(fromText, ApiParameterNames.FROM_TIME);
+        Instant to = parseTime(toText, ApiParameterNames.TO_TIME);
         if (from.isAfter(to)) throw bad("Expected fromTime <= toTime");
         PriceBounds bounds = prices(lower, upper);
         if (Duration.between(from, to).compareTo(RangeAnalysisLimits.MAX_TIME_WINDOW) > 0) {
