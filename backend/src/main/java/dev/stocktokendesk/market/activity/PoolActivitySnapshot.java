@@ -22,7 +22,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
 final class PoolActivitySnapshot {
@@ -31,7 +30,6 @@ final class PoolActivitySnapshot {
     static final int HOUR_SECONDS = 3600;
     static final Duration STALE_AFTER = Duration.ofHours(2);
     static final String SOURCE = PoolActivitySource.STATIC_SNAPSHOT.key();
-    private static final Pattern RAW = Pattern.compile("0|[1-9][0-9]{0,99}");
     private static final JsonMapper JSON = JsonMapper.builder().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
             .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT).build();
@@ -87,7 +85,7 @@ final class PoolActivitySnapshot {
             for (int i = 0; i < HOURS_PER_WEEK; i++) {
                 int count = series.swapCount().get(i);
                 String raw = series.volumeRaw().get(i);
-                require(count >= 0 && RAW.matcher(raw).matches() && (count > 0 || raw.equals("0")) && (coverage.get(i) || count == 0));
+                require(count >= 0 && PoolActivityFormats.RAW_AMOUNT.matcher(raw).matches() && (count > 0 || raw.equals("0")) && (coverage.get(i) || count == 0));
             }
             byToken.computeIfAbsent(series.token(), ignored -> new ArrayList<>()).add(series);
         }

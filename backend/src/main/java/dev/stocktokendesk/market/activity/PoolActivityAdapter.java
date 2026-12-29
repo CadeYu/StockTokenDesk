@@ -12,10 +12,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 final class PoolActivityAdapter {
-    private static final Pattern RAW = Pattern.compile("0|[1-9][0-9]{0,99}");
 
     private PoolActivityAdapter() {
     }
@@ -32,7 +30,7 @@ final class PoolActivityAdapter {
             String poolId = swap.poolId().toLowerCase(Locale.ROOT);
             if (!PoolIdentity.isPoolId(poolId) || !reviewedPoolIds.contains(poolId)
                     || !seenSwapIds.add(swap.id()) || swap.observedAt().isBefore(query.startTime())
-                    || !swap.observedAt().isBefore(query.endTime()) || !RAW.matcher(swap.settlementAmountRaw()).matches()) {
+                    || !swap.observedAt().isBefore(query.endTime()) || !PoolActivityFormats.RAW_AMOUNT.matcher(swap.settlementAmountRaw()).matches()) {
                 throw invalidResult();
             }
             long offsetSeconds = Duration.between(query.startTime(), swap.observedAt()).getSeconds();

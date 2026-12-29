@@ -2967,3 +2967,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=PoolSwapLogDecoderTest,V3QuoteControllerTest,V4QuoteControllerTest test
 ```
+
+## F18.61 · Pool activity raw amount 格式复用（已完成，2026-12-29）
+
+新增 `PoolActivityFormats.RAW_AMOUNT`，统一 pool activity 适配器和静态快照对非负 raw amount 的格式校验。链上 RPC 格式与活动领域格式保持在各自模块内，避免跨域复用错误抽象。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,PoolActivitySnapshotTest,PoolActivityServiceRecentCoverageTest test
+```
