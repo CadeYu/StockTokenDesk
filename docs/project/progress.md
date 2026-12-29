@@ -2050,7 +2050,8 @@ mvn -q -f backend/pom.xml -Dtest=GoldskyPoolActivityClientTest test
 - 新增 `PoolActivityProvider`，作为历史池活动索引的稳定接口；
 - 新增通用 `PoolActivityResult` 和 `PoolActivityResult.Swap`，不携带 GraphQL 或 Goldsky 类型；
 - `GoldskyPoolActivityClient` 只负责实现 provider、请求 GraphQL 和解析供应商响应；
-- `PoolActivityService` 只依赖 `PoolActivityProvider`；
+- `PoolActivityService` 当时只依赖 `PoolActivityProvider`；
+- 该 provider 边界后来没有接入实际实现，已在 F18.90 删除，避免保留空接口；当前活动读取直接使用实际的 repository 与 index coordinator。
 - `PoolActivityAdapter` 只消费通用结果；
 - 新增服务级测试，证明业务服务可以使用非 Goldsky provider。
 
@@ -3284,6 +3285,18 @@ git diff --check
 ```sh
 mvn -q -f backend/pom.xml -DskipTests compile
 mvn -q -Dtest=PoolSwapLogDecoderTest,PoolSyncWorkerConcurrencyTest,RpcPoolLogProviderTest test
+git diff --check
+```
+
+## F18.90 · 清理未接入的池活动空接口（已完成，2026-12-29）
+
+删除从未被生产代码或测试引用的 `PoolActivityProvider`。当前池活动读取路径已经由 `PoolActivityService`、`PoolActivityRepository` 和 `PoolSyncCoordinator` 明确组成，保留一个没有实现类的 provider 接口只会制造错误的抽象边界。F17.11 的历史记录保留原始设计，并注明该接口后续未接入而被移除。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+mvn -q -Dtest=PoolActivityAdapterTest,PoolActivityServiceRecentCoverageTest,PoolActivitySnapshotTest test
 git diff --check
 ```
 
