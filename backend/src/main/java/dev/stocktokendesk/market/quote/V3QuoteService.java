@@ -37,7 +37,7 @@ public final class V3QuoteService implements ProtocolQuoteService {
     public Quote quote(VerifiedRoute route, Direction direction, String amountInRaw, int slippageBps) {
         BigInteger amount = QuoteTerms.input(amountInRaw, V3Quoter.MAX_INPUT_BITS, slippageBps);
         String protocol = UniswapProtocol.V3.wireName();
-        if (quoter == null) throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.QUOTE_RPC_NOT_CONFIGURED.value(), "Quote RPC is not configured", protocol + ".rpc.not_configured", null);
+        if (quoter == null) throw QuoteFailures.rpcNotConfigured(protocol);
         boolean buy = direction == Direction.BUY;
         try {
             V3Quoter.Observation observation = quoter.quote(route, buy, amount);
@@ -48,8 +48,7 @@ public final class V3QuoteService implements ProtocolQuoteService {
         } catch (V3Quoter.QuoteUnavailable unavailable) {
             throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_UNAVAILABLE_FOR_AMOUNT.value(), "No full exact-input quote for this amount", protocol + ".quoter." + unavailable.reason, unavailable);
         } catch (IOException failure) {
-            throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.QUOTE_SOURCE_UNAVAILABLE.value(), "Quote source unavailable",
-                    protocol + "." + SourceFailure.diagnostic(failure), failure);
+            throw QuoteFailures.sourceUnavailable(protocol, failure);
         }
     }
 

@@ -43,7 +43,7 @@ public final class V4QuoteService implements ProtocolQuoteService {
             throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.QUOTE_NOT_SUPPORTED.value(), "Observe-only pool", protocol + ".quote.unsupported", null);
         }
         BigInteger amount = QuoteTerms.input(amountInRaw, AbiIntegerLimits.UINT128_BITS, slippageBps);
-        if (quoter == null) throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.QUOTE_RPC_NOT_CONFIGURED.value(), "Quote RPC is not configured", protocol + ".rpc.not_configured", null);
+        if (quoter == null) throw QuoteFailures.rpcNotConfigured(protocol);
         boolean buy = direction == Direction.BUY;
         try {
             V4Quoter.Observation observation = quoter.quote(route, buy, amount);
@@ -58,8 +58,7 @@ public final class V4QuoteService implements ProtocolQuoteService {
             error.getBody().setProperty("reason", unavailable.reason());
             throw error;
         } catch (IOException failure) {
-            throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.QUOTE_SOURCE_UNAVAILABLE.value(), "Quote source unavailable",
-                    protocol + "." + SourceFailure.diagnostic(failure), failure);
+            throw QuoteFailures.sourceUnavailable(protocol, failure);
         }
     }
 

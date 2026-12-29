@@ -4421,3 +4421,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=V3QuoteControllerTest,V4QuoteControllerTest,QuoteRoutesControllerTest,V3QuoterTest,V4QuoterTest test
 ```
+
+## F18.158 · 报价依赖错误映射集中化（已完成，2026-12-29）
+
+新增 `QuoteFailures`，统一 v3/v4 报价服务对“RPC 未配置”和“报价源不可用”的 API 错误映射。协议服务仍保留各自的池不支持和流动性不足语义，只有真正共享的依赖故障规则被提取，避免错误码、HTTP 状态和诊断格式漂移。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=V3QuoteControllerTest,V4QuoteControllerTest,QuoteRoutesControllerTest,V3QuoterTest,V4QuoterTest test
+```
