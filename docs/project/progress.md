@@ -6264,3 +6264,14 @@ bash scripts/verify/no-java-streams.sh
 mvn -f backend/pom.xml -Dtest=AssetHomepageFundIdentityPresentationTest,AssetHomepageFinancialPresentationTest test
 git diff --check
 ```
+
+
+## F18.328 · 集中池索引 CLI 用法语义（2026-12-29）
+
+新增 `PoolIndexMessages`，将池索引 CLI 的命令用法模板移出命令解析枚举。命令解析、参数顺序和错误类型保持不变。
+
+```sh
+bash scripts/verify/no-java-streams.sh
+mvn -f backend/pom.xml -Dtest=CliArgumentsTest,CliDiagnosticsTest test
+git diff --check
+```

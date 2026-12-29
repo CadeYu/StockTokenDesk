@@ -40,8 +40,7 @@ public final class PoolIndexCli {
 
         private static IllegalArgumentException usage() {
             String commands = commandUsage();
-            return new IllegalArgumentException("Usage: PoolIndexCli " + commands
-                    + " <fromBlock> <toBlock> [verifiedV3PoolAddress]");
+            return new IllegalArgumentException(PoolIndexMessages.usage(commands));
         }
     }
 
