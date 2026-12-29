@@ -5325,3 +5325,15 @@ mvn -q -f backend/pom.xml -Dtest=V3QuoterTest test
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.232 · v3 报价不可用原因枚举化（已完成，2026-12-29）
+
+将 v3 报价中的 `unavailable`、`execution_reverted`、`partial_input` 和 `zero_output` reason code 收敛到 `UnavailableReason` 枚举。`QuoteUnavailable.reason()` 继续返回原有字符串，保持 API 兼容；新增不可用原因时只需扩展枚举，避免在报价分支中散落协议字面量。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=V3QuoterTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

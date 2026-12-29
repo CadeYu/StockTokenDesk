@@ -36,13 +36,26 @@ public final class V3Quoter {
 
     public record Observation(long blockNumber, String blockHash, BigInteger amountOut) {}
 
+    private enum UnavailableReason {
+        DEFAULT("unavailable"),
+        EXECUTION_REVERTED("execution_reverted"),
+        PARTIAL_INPUT("partial_input"),
+        ZERO_OUTPUT("zero_output");
+
+        private final String code;
+
+        UnavailableReason(String code) {
+            this.code = code;
+        }
+    }
+
     public static final class QuoteUnavailable extends IOException {
         final String reason;
 
-        public QuoteUnavailable(String message) { this(message, "unavailable", null); }
-        private QuoteUnavailable(String message, String reason, Exception cause) {
+        public QuoteUnavailable(String message) { this(message, UnavailableReason.DEFAULT, null); }
+        private QuoteUnavailable(String message, UnavailableReason reason, Exception cause) {
             super(message, cause);
-            this.reason = reason;
+            this.reason = reason.code;
         }
     }
 
@@ -74,7 +87,7 @@ public final class V3Quoter {
         try {
             result = call(QUOTER, data, block, QUOTE_RESPONSE_WORDS);
         } catch (MarketRpc.ExecutionReverted e) {
-            throw new QuoteUnavailable("QuoterV2 execution reverted", "execution_reverted", e);
+            throw new QuoteUnavailable("QuoterV2 execution reverted", UnavailableReason.EXECUTION_REVERTED, e);
         }
         BigInteger amountOut = new BigInteger(AbiHexFormat.wordAt(result, AMOUNT_OUT_WORD_INDEX), AbiHexFormat.HEX_RADIX);
         BigInteger priceAfter = new BigInteger(AbiHexFormat.wordAt(result, PRICE_AFTER_WORD_INDEX), AbiHexFormat.HEX_RADIX);
@@ -84,8 +97,8 @@ public final class V3Quoter {
                 "invalid QuoterV2 tuple");
         // The pool loop can exit with unspent input at its directional price limit.
         // QuoterV2 reports only output and the terminal price, so equality is ambiguous.
-        if (priceAfter.equals(route.zeroForOne(buy) ? LOWER_LIMIT : UPPER_LIMIT)) throw new QuoteUnavailable("full input consumption unconfirmed", "partial_input", null);
-        if (amountOut.signum() == 0) throw new QuoteUnavailable("zero output", "zero_output", null);
+        if (priceAfter.equals(route.zeroForOne(buy) ? LOWER_LIMIT : UPPER_LIMIT)) throw new QuoteUnavailable("full input consumption unconfirmed", UnavailableReason.PARTIAL_INPUT, null);
+        if (amountOut.signum() == 0) throw new QuoteUnavailable("zero output", UnavailableReason.ZERO_OUTPUT, null);
         return new Observation(head.number(), head.hash(), amountOut);
     }
 
