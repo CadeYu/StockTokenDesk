@@ -4336,3 +4336,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest test
 ```
+
+## F18.152 · v3 Factory 部署元数据集中化（已完成，2026-12-29）
+
+将 v3 Factory 地址从 `V3Quoter` 收敛到 `UniswapProtocol`，与 v3/v4 Quoter、Router、PoolManager 和 hooks 的部署元数据保持同一来源。v4 访问 Factory 时会明确报告未配置，而不是复用或猜测 v3 地址。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest test
+```
