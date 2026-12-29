@@ -18,6 +18,8 @@ final class QuoteMessages {
     private static final String POOL_MANAGER_NOT_CONFIGURED_PREFIX = "Pool manager is not configured for ";
     private static final String DEFAULT_HOOKS_NOT_CONFIGURED_PREFIX = "Default hooks are not configured for ";
     private static final String QUOTE_SERVICE_NOT_FOUND_PREFIX = "No quote service for ";
+    private static final String CONFIGURED_QUOTE_SERVICES_REQUIRED = "configured quote services";
+    private static final String QUOTE_SERVICE_REQUIRED_PREFIX = "quote service for ";
 
     static String factoryNotConfigured(String protocol) {
         return FACTORY_NOT_CONFIGURED_PREFIX + protocol;
@@ -33,6 +35,14 @@ final class QuoteMessages {
 
     static String quoteServiceNotFound(String protocol) {
         return QUOTE_SERVICE_NOT_FOUND_PREFIX + protocol;
+    }
+
+    static String configuredQuoteServicesRequired() {
+        return CONFIGURED_QUOTE_SERVICES_REQUIRED;
+    }
+
+    static String quoteServiceRequired(String protocol) {
+        return QUOTE_SERVICE_REQUIRED_PREFIX + protocol;
     }
 
     private QuoteMessages() {

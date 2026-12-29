@@ -6119,3 +6119,7 @@ mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ## F18.311 · 集中本地 Fork RPC 配置错误语义（2026-12-30）
 
 `MarketTradingConfiguration` 的 Fork RPC 地址校验错误统一复用 `ExecutionFailureMessages`，仍要求 HTTP 与 localhost，未改变 profile、端点解析或交易服务装配行为。
+
+## F18.312 · 完成 QuoteServiceRegistry 依赖校验语义收敛（2026-12-30）
+
+`QuoteServiceRegistry` 的配置 Map 缺失和单个协议服务缺失诊断统一复用 `QuoteMessages`，注册表的空值校验和服务查找行为保持不变。

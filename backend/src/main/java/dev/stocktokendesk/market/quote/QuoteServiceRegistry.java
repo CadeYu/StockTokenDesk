@@ -13,10 +13,10 @@ public final class QuoteServiceRegistry {
     }
 
     public QuoteServiceRegistry(Map<UniswapProtocol, ? extends ProtocolQuoteService> configured) {
-        Objects.requireNonNull(configured, "configured quote services");
+        Objects.requireNonNull(configured, QuoteMessages.configuredQuoteServicesRequired());
         EnumMap<UniswapProtocol, ProtocolQuoteService> servicesByProtocol = new EnumMap<>(UniswapProtocol.class);
         configured.forEach((protocol, service) -> servicesByProtocol.put(protocol,
-                Objects.requireNonNull(service, "quote service for " + protocol)));
+                Objects.requireNonNull(service, QuoteMessages.quoteServiceRequired(protocol.wireName()))));
         services = Collections.unmodifiableMap(servicesByProtocol);
     }
 
