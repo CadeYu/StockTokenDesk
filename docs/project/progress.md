@@ -4625,3 +4625,16 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolSyncPersistenceRulesTest,PoolSyncJobTest,PoolSyncWorkerConcurrencyTest test
 ```
+
+## F18.170 · 索引 claim 条件片段化（已完成，2026-12-29）
+
+将 `PoolSyncJobRepository.xml` 中 `findClaimable` 和 `claim` 重复的 `next_attempt_at`、任务状态及租约过期条件提取为 `claimableCondition` SQL 片段。两个查询路径现在共享同一套 lease 可领取规则，避免并发状态边界发生漂移；查询使用 MyBatis `<where>` 自动处理片段前导 `AND`，不再依赖 `WHERE 1 = 1`。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+额外使用 MyBatis `XMLMapperBuilder` 解析 `PoolSyncJobRepository.xml`，确认 7 个 mapper statement 正常加载。

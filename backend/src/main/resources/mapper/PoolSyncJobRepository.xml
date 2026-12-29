@@ -11,6 +11,11 @@
         )
     </insert>
 
+    <sql id="claimableCondition">
+        AND next_attempt_at &lt;= #{now}
+        AND (status IN (#{pendingStatus}, #{retryWaitStatus}) OR (status = #{runningStatus} AND lease_until &lt; #{now}))
+    </sql>
+
     <select id="findClaimable" resultType="dev.stocktokendesk.market.index.PoolSyncJob">
         <bind name="pendingStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@PENDING.name()"/>
         <bind name="retryWaitStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@RETRY_WAIT.name()"/>
@@ -24,8 +29,9 @@
                status, attempt_count AS attemptCount, next_attempt_at AS nextAttemptAt,
                lease_owner AS leaseOwner, lease_until AS leaseUntil, last_error AS lastError
         FROM pool_activity_sync_job
-        WHERE next_attempt_at &lt;= #{now}
-          AND (status IN (#{pendingStatus}, #{retryWaitStatus}) OR (status = #{runningStatus} AND lease_until &lt; #{now}))
+        <where>
+            <include refid="claimableCondition"/>
+        </where>
         ORDER BY FIELD(job_type, #{recentJobType}, #{incrementalJobType}, #{backfillJobType}),
                  next_attempt_at, id
         LIMIT #{limit}
@@ -39,8 +45,7 @@
         SET status = #{runningStatus}, lease_owner = #{owner}, lease_until = #{leaseUntil},
             attempt_count = attempt_count + 1, updated_at = #{now}
         WHERE id = #{id}
-          AND next_attempt_at &lt;= #{now}
-          AND (status IN (#{pendingStatus}, #{retryWaitStatus}) OR (status = #{runningStatus} AND lease_until &lt; #{now}))
+        <include refid="claimableCondition"/>
     </update>
 
     <insert id="insertEvent" parameterType="dev.stocktokendesk.market.index.PoolSwapEvent">
