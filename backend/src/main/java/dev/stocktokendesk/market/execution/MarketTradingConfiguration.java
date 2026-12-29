@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.AnvilChain;
 import dev.stocktokendesk.market.quote.QuoteRoutesService;
 import dev.stocktokendesk.market.quote.V3QuoteService;
 import dev.stocktokendesk.market.quote.V3Quoter;
@@ -85,6 +86,6 @@ public class MarketTradingConfiguration {
         if (!HTTP_SCHEME.equals(endpoint.getScheme()) || !LOCALHOST.equals(endpoint.getHost())) {
             throw new IllegalArgumentException(FORK_RPC_URL + " must use HTTP on " + LOCALHOST);
         }
-        return new MarketRpc(builder, endpoint, ForkExecutionService.SIGNING_CHAIN);
+        return new MarketRpc(builder, endpoint, AnvilChain.LOCAL_ID);
     }
 }

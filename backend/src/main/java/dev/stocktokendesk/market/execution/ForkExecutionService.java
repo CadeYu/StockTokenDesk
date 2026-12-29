@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.AnvilChain;
 import dev.stocktokendesk.market.quote.V3QuoteService;
 import dev.stocktokendesk.market.quote.V4QuoteService;
 import dev.stocktokendesk.market.rpc.MarketRpc;
@@ -7,7 +8,7 @@ import dev.stocktokendesk.market.rpc.MarketRpc;
 import java.io.IOException;
 
 final class ForkExecutionService {
-    static final int SIGNING_CHAIN = 31337;
+    static final int SIGNING_CHAIN = AnvilChain.LOCAL_ID;
     private final V3QuoteService v3;
     private final V4QuoteService v4;
     private final MarketRpc rpc;

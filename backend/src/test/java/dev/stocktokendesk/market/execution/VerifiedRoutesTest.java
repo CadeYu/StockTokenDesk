@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.AnvilChain;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 import java.io.InputStream;
 import java.util.List;
@@ -78,10 +79,10 @@ class VerifiedRoutesTest {
         assertEquals(routes.get(0), registry.forPool(4663, "v3", PAIR));
         assertEquals(routes.get(1), registry.forPool(4663, "v4", id));
         for (boolean buy : new boolean[]{true, false}) {
-            RouterCall.Transaction v3 = RouterCall.swap(31337, routes.get(0), buy, PAIR, "42", "3", 100);
+            RouterCall.Transaction v3 = RouterCall.swap(AnvilChain.LOCAL_ID, routes.get(0), buy, PAIR, "42", "3", 100);
             String in = buy ? V3Quoter.USDG : STOCK, out = buy ? STOCK : V3Quoter.USDG;
             assertTrue(v3.data().contains("04e45aaf%024x%s%024x%s%064x".formatted(0, in.substring(2), 0, out.substring(2), 500)));
-            RouterCall.Transaction v4 = RouterCall.swap(31337, routes.get(1), buy, PAIR, "42", "3", 100);
+            RouterCall.Transaction v4 = RouterCall.swap(AnvilChain.LOCAL_ID, routes.get(1), buy, PAIR, "42", "3", 100);
             assertTrue(v4.data().contains(key + "%064x%064x%064x".formatted(buy ? 0 : 1, 42, 3)));
         }
     }

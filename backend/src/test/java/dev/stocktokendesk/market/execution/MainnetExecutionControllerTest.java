@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.AnvilChain;
 import java.time.Clock;
 import org.springframework.http.ResponseEntity;
 
@@ -111,7 +112,7 @@ class MainnetExecutionControllerTest {
     @Test void recheckBindsWalletChainCanonicalBlockAndInclusiveLagLimit() {
         String id = api.issue(request).getBody().planId();
         status(409, () -> api.recheck("unknown", wallet));
-        status(409, () -> api.recheck(id, new MainnetExecutionService.Wallet(31337, ACCOUNT)));
+        status(409, () -> api.recheck(id, new MainnetExecutionService.Wallet(AnvilChain.LOCAL_ID, ACCOUNT)));
         status(409, () -> api.recheck(id, new MainnetExecutionService.Wallet(4663, V3Quoter.POOL)));
         headLag = 2;
         assertEquals(204, api.recheck(id, wallet).getStatusCode().value());
@@ -143,7 +144,7 @@ class MainnetExecutionControllerTest {
         status(503, () -> api.issue(request));
         decision.put("expiresAt", START + TTL).put("account", V3Quoter.POOL);
         status(503, () -> api.issue(request));
-        decision.put("account", ACCOUNT).put("chainId", 31337);
+        decision.put("account", ACCOUNT).put("chainId", AnvilChain.LOCAL_ID);
         status(503, () -> api.issue(request));
         decision.put("chainId", 4663).put("eligible", "true");
         status(503, () -> api.issue(request));

@@ -3160,3 +3160,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.78 · 本地 Anvil 链身份常量化（已完成，2026-12-29）
+
+新增 `AnvilChain.LOCAL_ID`，将本地分叉执行、RPC 配置和相关测试中的 `31337` 统一到明确的链身份常量。RHJ 主网 `4663` 与本地 Anvil 链不再通过裸数字区分。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
