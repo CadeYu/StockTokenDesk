@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.quote;
 
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
+import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -103,7 +104,7 @@ public final class V3Quoter {
         ObjectNode transaction = JSON.createObjectNode().put(MarketRpcFields.TRANSACTION_TO, to).put(MarketRpcFields.DATA, data);
         String result = rpc.call(MarketRpcMethods.ETH_CALL, JSON.createArrayNode().add(transaction).add(block)).asText();
         require(result.length() == HEX_PREFIX_LENGTH + ABI_WORD_HEX_LENGTH * words
-                && result.matches("0x[0-9a-fA-F]+"), "invalid ABI response");
+                && MarketRpcFormats.HEX_VALUE.matcher(result).matches(), "invalid ABI response");
         return result.substring(HEX_PREFIX_LENGTH);
     }
 

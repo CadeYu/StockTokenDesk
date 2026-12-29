@@ -2872,3 +2872,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,PoolRpcTest,ProviderHttpTest test
 ```
+
+## F18.53 · 跨模块十六进制格式规则复用（已完成，2026-12-29）
+
+新增 `MarketRpcFormats`，集中复用十六进制 payload、value 和 topic 的格式规则。RPC、V3 Quoter、V3 Swap 解码器和池日志适配器不再各自内联同一类正则表达式。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,PoolRpcTest,RpcPoolLogProviderTest,V3QuoteControllerTest test
+```

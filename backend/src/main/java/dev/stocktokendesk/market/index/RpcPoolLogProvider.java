@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.index;
 
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
+import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -16,7 +17,6 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
     private static final int TOPIC_COUNT = 3;
     private static final int EVENT_TOPIC_POSITION = 0;
     private static final int POOL_ID_TOPIC_POSITION = 1;
-    private static final int TOPIC_HEX_LENGTH = 64;
     private static final int LOG_INDEX_MAX_BITS = Integer.SIZE - 1;
     private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;
     private static final boolean REMOVED_LOG_DEFAULT = true;
@@ -74,7 +74,7 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
         String[] result = new String[node.size()];
         for (int index = 0; index < node.size(); index++) {
             String topic = node.get(index).asText();
-            MarketRpc.require(topic.matches("0x[0-9a-fA-F]{" + TOPIC_HEX_LENGTH + "}"), "invalid topic");
+            MarketRpc.require(MarketRpcFormats.TOPIC.matcher(topic).matches(), "invalid topic");
             result[index] = topic.toLowerCase(Locale.ROOT);
         }
         return result;

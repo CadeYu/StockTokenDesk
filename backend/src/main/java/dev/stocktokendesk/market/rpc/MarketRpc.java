@@ -27,7 +27,6 @@ public final class MarketRpc {
     private static final int MAX_REVERT_DATA_HEX_LENGTH = 8_194;
     private static final int QUANTITY_MAX_HEX_LENGTH = 18;
     private static final int HASH_HEX_LENGTH = 64;
-    private static final Pattern HEX_PAYLOAD = Pattern.compile("0x[0-9a-fA-F]*");
     private static final Pattern RPC_QUANTITY = Pattern.compile("0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)");
     private static final Pattern RPC_HASH = Pattern.compile("0x[0-9a-fA-F]{" + HASH_HEX_LENGTH + "}");
     private static final int HEX_PREFIX_LENGTH = 2;
@@ -160,7 +159,7 @@ public final class MarketRpc {
             super("eth_call execution reverted");
             data = payload != null && payload.length() <= MAX_REVERT_DATA_HEX_LENGTH
                     && (payload.length() % EVEN_LENGTH_DIVISOR) == 0
-                    && HEX_PAYLOAD.matcher(payload).matches() ? payload.toLowerCase(Locale.ROOT) : null;
+                    && MarketRpcFormats.HEX_PAYLOAD.matcher(payload).matches() ? payload.toLowerCase(Locale.ROOT) : null;
         }
 
         public String data() { return data; }

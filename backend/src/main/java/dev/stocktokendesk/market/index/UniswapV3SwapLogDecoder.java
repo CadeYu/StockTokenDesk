@@ -1,5 +1,7 @@
 package dev.stocktokendesk.market.index;
 
+import dev.stocktokendesk.market.rpc.MarketRpcFormats;
+
 import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
@@ -33,7 +35,7 @@ public final class UniswapV3SwapLogDecoder {
     }
 
     static byte[] decodePayload(String data, int words) throws IOException {
-        if (data == null || !data.matches("0x[0-9a-fA-F]+")
+        if (data == null || !MarketRpcFormats.HEX_VALUE.matcher(data).matches()
                 || data.length() != HEX_PREFIX_LENGTH + words * WORD_BYTES * HEX_CHARS_PER_BYTE) {
             throw new IOException("Invalid Swap data length");
         }
