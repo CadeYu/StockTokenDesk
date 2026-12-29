@@ -27,7 +27,6 @@ public final class PoolSyncCoordinator {
     private final MarketRpc rpc;
     private final Executor executor;
     private final Clock clock;
-    private static final Instant INCREMENTAL_WINDOW_ANCHOR = Instant.parse("1970-01-02T00:00:00Z");
 
     private final long cutoffBlock;
     private final long maxBlockRange;
@@ -80,7 +79,8 @@ public final class PoolSyncCoordinator {
                     PoolSyncJobType jobType = start == firstScannableBlock()
                             ? PoolSyncJobType.BACKFILL
                             : PoolSyncJobType.INCREMENTAL;
-                    jobs.enqueue(context.pending(jobType, INCREMENTAL_WINDOW_ANCHOR, INCREMENTAL_WINDOW_ANCHOR,
+                    jobs.enqueue(context.pending(jobType, PoolIndexerDefaults.NON_RECENT_WINDOW_ANCHOR,
+                            PoolIndexerDefaults.NON_RECENT_WINDOW_ANCHOR,
                             start, end));
                     start = nextScanStart(end);
                 }

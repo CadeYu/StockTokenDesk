@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.index;
 
 import java.time.Duration;
+import java.time.Instant;
 
 final class PoolIndexerDefaults {
     static final String ENABLED_PROPERTY = "POOL_INDEXER_ENABLED";
@@ -19,6 +20,7 @@ final class PoolIndexerDefaults {
     static final int COORDINATOR_THREAD_COUNT = 1;
     static final int COORDINATOR_QUEUE_CAPACITY = 100;
     static final int WORKER_QUEUE_MULTIPLIER = 2;
+    static final Instant NON_RECENT_WINDOW_ANCHOR = Instant.parse("1970-01-02T00:00:00Z");
     static final Duration LEASE = Duration.ofMinutes(2);
     static final Duration RETRY_DELAY = Duration.ofSeconds(30);
 

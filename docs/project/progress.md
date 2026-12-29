@@ -5214,3 +5214,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.222 · 索引非时间窗口锚点集中化（已完成，2026-12-29）
+
+将回填和增量任务使用的非时间窗口哨兵时间集中到 `PoolIndexerDefaults.NON_RECENT_WINDOW_ANCHOR`。协调器不再直接持有 epoch 日期字面量，最近窗口仍使用真实查询窗口，回填/增量任务的数据库匹配语义保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
