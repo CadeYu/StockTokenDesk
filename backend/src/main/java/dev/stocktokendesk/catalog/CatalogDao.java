@@ -76,7 +76,7 @@ final class CatalogDao {
             for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
                 if (cause instanceof SQLException sql) throw sql;
             }
-            throw new SQLException("Catalog storage operation failed", failure);
+            throw new SQLException(CatalogMessages.STORAGE_OPERATION_FAILED, failure);
         }
     }
 }

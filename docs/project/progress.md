@@ -5775,3 +5775,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD='...' mvn -q -f backend/pom.xml -Dtest=AssetPresentationReviewPersistenceTest,SecurityMasterReviewPersistenceTest test
 git diff --check
 ```
+
+## F18.270 · Catalog DAO 失败诊断集中化（已完成，2026-12-29）
+
+将 Catalog DAO 的统一存储失败文案纳入 `CatalogMessages`。数据库异常提取、SQLException 转换、重放和事务行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD='...' mvn -q -f backend/pom.xml -Dtest=CatalogSearchTest,CatalogIdentityTest test
+git diff --check
+```
