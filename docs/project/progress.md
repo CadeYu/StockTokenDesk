@@ -5203,3 +5203,14 @@ git diff --check
 - `asset-scenes.properties` 等数据文件中的链 ID和资产身份键。
 
 完整测试仍受工作区原有资产首页测试编译错误影响；主代码编译和差异检查不受影响。本项保持进行中，待资产首页测试边界清理后再做最终全量验收。
+
+## F18.221 · Catalog CLI 命令契约与分派收敛（已完成，2026-12-29）
+
+将 `CatalogCli` 的命令名称、参数数量和 usage 语法收敛到 `Command` 枚举。入口只负责解析命令并分派到命名的命令处理方法，各命令的业务执行逻辑不再和一长串参数条件交织。命令名称、参数校验、输出和业务调用保持不变；新增命令时只需扩展命令枚举和对应处理分支。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

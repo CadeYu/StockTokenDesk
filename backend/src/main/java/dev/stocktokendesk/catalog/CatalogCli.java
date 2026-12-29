@@ -14,6 +14,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.time.Clock;
 import java.util.Optional;
@@ -22,103 +23,160 @@ import org.flywaydb.core.Flyway;
 public final class CatalogCli {
     private static final String CLI_ACTOR = "CLI";
     private static final String CLI_REVIEW_REASON = "CLI review command";
-    private static final int COMMAND_ONLY_ARGUMENT_COUNT = 1;
-    private static final int COMMAND_WITH_FILE_ARGUMENT_COUNT = 2;
-    private static final int PRESENTATION_REVIEW_ARGUMENT_COUNT = 5;
-    private static final String COMMAND_COMPANY_PROFILE_SEC_SYNC = "company-profile-sec-sync";
-    private static final String COMMAND_SECURITY_FUND_IDENTITY_SYNC = "security-fund-identity-sync";
-    private static final String COMMAND_SECURITY_MASTER_REVIEW_BATCH = "security-master-review-batch";
-    private static final String COMMAND_SECURITY_FUND_REVIEW_BATCH = "security-fund-review-batch";
-    private static final String COMMAND_COMPANY_PROFILE_BATCH_SYNC = "company-profile-batch-sync";
-    private static final String COMMAND_FINANCIAL_COVERAGE = "financial-coverage";
-    private static final String COMMAND_FINANCIAL_SYNC = "financial-sync";
-    private static final String COMMAND_IMPORT = "import";
-    private static final String COMMAND_LATEST = "latest";
-    private static final String COMMAND_MIGRATE = "migrate";
-    private static final String COMMAND_PRESENTATION_REVIEW = "presentation-review";
-    private static final String USAGE = "Usage: CatalogCli " + COMMAND_MIGRATE + " | " + COMMAND_IMPORT
-            + " <reconciliation.json> | " + COMMAND_LATEST + " | " + COMMAND_FINANCIAL_SYNC
-            + " | " + COMMAND_COMPANY_PROFILE_SEC_SYNC + " | " + COMMAND_COMPANY_PROFILE_BATCH_SYNC
-            + " | " + COMMAND_SECURITY_FUND_IDENTITY_SYNC + " | " + COMMAND_SECURITY_MASTER_REVIEW_BATCH
-            + " | " + COMMAND_SECURITY_FUND_REVIEW_BATCH + " <evidence.json> | " + COMMAND_PRESENTATION_REVIEW
-            + " <chainId> <address> <status> <reviewer> | " + COMMAND_FINANCIAL_COVERAGE;
-    public static void main(String[] args) throws Exception {
-        if (args.length == COMMAND_ONLY_ARGUMENT_COUNT && args[0].equals(COMMAND_COMPANY_PROFILE_SEC_SYNC)) {
-            CliDiagnostics.run("SEC company sync", () -> {
-                SecCompanyMapper mapper = CliPersistence.open().sessions().getMapper(SecCompanyMapper.class);
-                String agent = System.getenv().getOrDefault(CatalogPropertyKeys.SEC_USER_AGENT, SecHttpDefaults.USER_AGENT);
-                SecCompanySync.sync(mapper, new SecSubmissionClient(agent), Clock.systemUTC());
-            });
-        } else if (args.length == COMMAND_ONLY_ARGUMENT_COUNT && args[0].equals(COMMAND_SECURITY_FUND_IDENTITY_SYNC)) {
-            CliDiagnostics.run("security fund identity sync", () -> {
-                SecurityFundIdentitySyncReport report = securityFundIdentitySyncService().sync();
-                System.out.printf("SEC fund identities synchronized: total=%d, matched=%d, ambiguous=%d, skipped=%d%n",
-                        report.totalAssets(), report.matched(), report.ambiguous(), report.skipped());
-            });
-        } else if (args.length == COMMAND_ONLY_ARGUMENT_COUNT && args[0].equals(COMMAND_SECURITY_MASTER_REVIEW_BATCH)) {
-            CliDiagnostics.run("security master review batch", () -> {
-                SecurityMasterReviewBatchReport report = securityMasterReviewService().approveSecExactMatches();
-                System.out.printf("Security master reviews applied: eligible=%d, approved=%d, skipped=%d%n",
-                        report.eligible(), report.approved(), report.skipped());
-            });
-        } else if (args.length == COMMAND_WITH_FILE_ARGUMENT_COUNT && args[0].equals(COMMAND_SECURITY_FUND_REVIEW_BATCH)) {
-            CliDiagnostics.run("security fund review batch", () -> {
-                ObjectMapper objectMapper = new ObjectMapper();
-                List<SecurityFundReviewEvidence> evidence = objectMapper.readValue(
-                        Path.of(args[1]).toFile(),
-                        objectMapper.getTypeFactory().constructCollectionType(List.class, SecurityFundReviewEvidence.class));
-                SecurityMasterReviewBatchReport report = securityMasterReviewService()
-                        .approveEtfFundIdentities(evidence);
-                System.out.printf("ETF fund reviews applied: eligible=%d, approved=%d, skipped=%d%n",
-                        report.eligible(), report.approved(), report.skipped());
-            });
-        } else if (args.length == COMMAND_ONLY_ARGUMENT_COUNT && args[0].equals(COMMAND_COMPANY_PROFILE_BATCH_SYNC)) {
-            CliDiagnostics.run("company profile batch sync", () -> {
-                CompanyProfileCandidateSyncReport report = companyProfileCandidateSyncService().sync();
-                System.out.printf("Company profile candidates synchronized: total=%d, VERIFIED=%d, REVIEW_REQUIRED=%d, UNAVAILABLE=%d%n",
-                        report.total(), report.verified(), report.reviewRequired(), report.unavailable());
-            });
-        } else if (args.length == COMMAND_ONLY_ARGUMENT_COUNT && args[0].equals(COMMAND_FINANCIAL_COVERAGE)) {
-            CliDiagnostics.run("financial coverage", () -> {
-                FinancialCoverageReport report = financialCoverageService().latest();
-                System.out.printf("Financial coverage: total=%d, ready=%d, fund-profile=%d, no-observation=%d, security-review=%d, fund-review=%d%n",
-                        report.totalAssets(), report.readyAssets(), report.fundProfileAssets(),
-                        report.noObservationAssets(), report.securityReviewRequiredAssets(), report.fundReviewRequiredAssets());
-                report.assets().forEach(asset -> System.out.printf("%s | %s | metrics=%d | period=%s%n",
-                        asset.ticker(), asset.status(), asset.verifiedMetricCount(), asset.latestPeriodEnd()));
-            });
-        } else if (args.length == COMMAND_ONLY_ARGUMENT_COUNT && args[0].equals(COMMAND_FINANCIAL_SYNC)) {
-            CliDiagnostics.run("financial sync", () -> {
-                FinancialMetricSyncReport report = financialSyncService().sync();
-                System.out.printf("Financial metrics synchronized: eligible=%d, assets=%d, no-observation=%d, fund-skipped=%d, observations=%d%n",
-                        report.eligibleAssets(), report.synchronizedAssets(), report.noObservationAssets(),
-                        report.fundAssetsSkipped(), report.observationsWritten());
-            });
-        } else if (args.length == COMMAND_WITH_FILE_ARGUMENT_COUNT && args[0].equals(COMMAND_IMPORT)) {
-            CliDiagnostics.run("catalog import", () -> {
-                RhjSnapshot snapshot = RhjSnapshot.read(Path.of(args[1]));
-                long version = service().publish(snapshot);
-                System.out.printf("Snapshot %d: %s, %d tokens%n", version, snapshot.observedDate(), snapshot.tokens().size());
-            });
-        } else if (args.length == COMMAND_ONLY_ARGUMENT_COUNT && args[0].equals(COMMAND_LATEST)) {
-            CliDiagnostics.run("catalog latest", () -> {
-                Optional<RhjSnapshot> latest = service().latest();
-                System.out.println(latest.map(s -> "Latest snapshot: " + s.observedDate() + ", " + s.tokens().size() + " tokens")
-                        .orElse("No published snapshot"));
-            });
-        } else if (args.length == COMMAND_ONLY_ARGUMENT_COUNT && args[0].equals(COMMAND_MIGRATE)) {
-            CliDiagnostics.run("catalog migrate", () -> Flyway.configure().dataSource(ProjectDatabase.fromEnvironment()).load().migrate());
-        } else if (args.length == PRESENTATION_REVIEW_ARGUMENT_COUNT && args[0].equals(COMMAND_PRESENTATION_REVIEW)) {
-            CliDiagnostics.run("asset presentation review", () -> {
-                int chainId = Integer.parseInt(args[1]);
-                AssetPresentation.ReviewStatus status = AssetPresentation.ReviewStatus.fromInput(args[3]);
-                AssetPresentationReviewService reviewService = presentationReviewService();
-                reviewService.review(chainId, args[2], status, args[4], CLI_REVIEW_REASON);
-                System.out.printf("Asset presentation %s: %d/%s%n", status, chainId, args[2]);
-            });
-        } else {
-            throw new IllegalArgumentException(USAGE);
+
+    private enum Command {
+        COMPANY_PROFILE_SEC_SYNC("company-profile-sec-sync", 1, "company-profile-sec-sync"),
+        SECURITY_FUND_IDENTITY_SYNC("security-fund-identity-sync", 1, "security-fund-identity-sync"),
+        SECURITY_MASTER_REVIEW_BATCH("security-master-review-batch", 1, "security-master-review-batch"),
+        SECURITY_FUND_REVIEW_BATCH("security-fund-review-batch", 2, "security-fund-review-batch <evidence.json>"),
+        COMPANY_PROFILE_BATCH_SYNC("company-profile-batch-sync", 1, "company-profile-batch-sync"),
+        FINANCIAL_COVERAGE("financial-coverage", 1, "financial-coverage"),
+        FINANCIAL_SYNC("financial-sync", 1, "financial-sync"),
+        IMPORT("import", 2, "import <reconciliation.json>"),
+        LATEST("latest", 1, "latest"),
+        MIGRATE("migrate", 1, "migrate"),
+        PRESENTATION_REVIEW("presentation-review", 5, "presentation-review <chainId> <address> <status> <reviewer>");
+
+        private final String name;
+        private final int argumentCount;
+        private final String syntax;
+
+        Command(String name, int argumentCount, String syntax) {
+            this.name = name;
+            this.argumentCount = argumentCount;
+            this.syntax = syntax;
         }
+
+        private boolean matches(String[] args) {
+            return args.length == argumentCount && name.equals(args[0]);
+        }
+
+        private static Command from(String[] args) {
+            return Arrays.stream(values())
+                    .filter(command -> command.matches(args))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException(usage()));
+        }
+
+        private static String usage() {
+            return "Usage: CatalogCli " + Arrays.stream(values())
+                    .map(command -> command.syntax)
+                    .reduce((left, right) -> left + " | " + right)
+                    .orElseThrow();
+        }
+    }
+    public static void main(String[] args) throws Exception {
+        Command command = Command.from(args);
+        switch (command) {
+            case COMPANY_PROFILE_SEC_SYNC -> runCompanyProfileSecSync();
+            case SECURITY_FUND_IDENTITY_SYNC -> runSecurityFundIdentitySync();
+            case SECURITY_MASTER_REVIEW_BATCH -> runSecurityMasterReviewBatch();
+            case SECURITY_FUND_REVIEW_BATCH -> runSecurityFundReviewBatch(Path.of(args[1]));
+            case COMPANY_PROFILE_BATCH_SYNC -> runCompanyProfileBatchSync();
+            case FINANCIAL_COVERAGE -> runFinancialCoverage();
+            case FINANCIAL_SYNC -> runFinancialSync();
+            case IMPORT -> runImport(Path.of(args[1]));
+            case LATEST -> runLatest();
+            case MIGRATE -> runMigrate();
+            case PRESENTATION_REVIEW -> runPresentationReview(args);
+        }
+    }
+
+    private static void runCompanyProfileSecSync() {
+        CliDiagnostics.run("SEC company sync", () -> {
+            SecCompanyMapper mapper = CliPersistence.open().sessions().getMapper(SecCompanyMapper.class);
+            String agent = System.getenv().getOrDefault(CatalogPropertyKeys.SEC_USER_AGENT, SecHttpDefaults.USER_AGENT);
+            SecCompanySync.sync(mapper, new SecSubmissionClient(agent), Clock.systemUTC());
+        });
+    }
+
+    private static void runSecurityFundIdentitySync() {
+        CliDiagnostics.run("security fund identity sync", () -> {
+            SecurityFundIdentitySyncReport report = securityFundIdentitySyncService().sync();
+            System.out.printf("SEC fund identities synchronized: total=%d, matched=%d, ambiguous=%d, skipped=%d%n",
+                    report.totalAssets(), report.matched(), report.ambiguous(), report.skipped());
+        });
+    }
+
+    private static void runSecurityMasterReviewBatch() {
+        CliDiagnostics.run("security master review batch", () -> {
+            SecurityMasterReviewBatchReport report = securityMasterReviewService().approveSecExactMatches();
+            System.out.printf("Security master reviews applied: eligible=%d, approved=%d, skipped=%d%n",
+                    report.eligible(), report.approved(), report.skipped());
+        });
+    }
+
+    private static void runSecurityFundReviewBatch(Path evidencePath) {
+        CliDiagnostics.run("security fund review batch", () -> {
+            ObjectMapper objectMapper = new ObjectMapper();
+            List<SecurityFundReviewEvidence> evidence = objectMapper.readValue(
+                    evidencePath.toFile(),
+                    objectMapper.getTypeFactory().constructCollectionType(List.class, SecurityFundReviewEvidence.class));
+            SecurityMasterReviewBatchReport report = securityMasterReviewService()
+                    .approveEtfFundIdentities(evidence);
+            System.out.printf("ETF fund reviews applied: eligible=%d, approved=%d, skipped=%d%n",
+                    report.eligible(), report.approved(), report.skipped());
+        });
+    }
+
+    private static void runCompanyProfileBatchSync() {
+        CliDiagnostics.run("company profile batch sync", () -> {
+            CompanyProfileCandidateSyncReport report = companyProfileCandidateSyncService().sync();
+            System.out.printf("Company profile candidates synchronized: total=%d, VERIFIED=%d, REVIEW_REQUIRED=%d, UNAVAILABLE=%d%n",
+                    report.total(), report.verified(), report.reviewRequired(), report.unavailable());
+        });
+    }
+
+    private static void runFinancialCoverage() {
+        CliDiagnostics.run("financial coverage", () -> {
+            FinancialCoverageReport report = financialCoverageService().latest();
+            System.out.printf("Financial coverage: total=%d, ready=%d, fund-profile=%d, no-observation=%d, security-review=%d, fund-review=%d%n",
+                    report.totalAssets(), report.readyAssets(), report.fundProfileAssets(),
+                    report.noObservationAssets(), report.securityReviewRequiredAssets(), report.fundReviewRequiredAssets());
+            report.assets().forEach(asset -> System.out.printf("%s | %s | metrics=%d | period=%s%n",
+                    asset.ticker(), asset.status(), asset.verifiedMetricCount(), asset.latestPeriodEnd()));
+        });
+    }
+
+    private static void runFinancialSync() {
+        CliDiagnostics.run("financial sync", () -> {
+            FinancialMetricSyncReport report = financialSyncService().sync();
+            System.out.printf("Financial metrics synchronized: eligible=%d, assets=%d, no-observation=%d, fund-skipped=%d, observations=%d%n",
+                    report.eligibleAssets(), report.synchronizedAssets(), report.noObservationAssets(),
+                    report.fundAssetsSkipped(), report.observationsWritten());
+        });
+    }
+
+    private static void runImport(Path snapshotPath) {
+        CliDiagnostics.run("catalog import", () -> {
+            RhjSnapshot snapshot = RhjSnapshot.read(snapshotPath);
+            long version = service().publish(snapshot);
+            System.out.printf("Snapshot %d: %s, %d tokens%n", version, snapshot.observedDate(), snapshot.tokens().size());
+        });
+    }
+
+    private static void runLatest() {
+        CliDiagnostics.run("catalog latest", () -> {
+            Optional<RhjSnapshot> latest = service().latest();
+            System.out.println(latest.map(snapshot -> "Latest snapshot: " + snapshot.observedDate() + ", "
+                            + snapshot.tokens().size() + " tokens")
+                    .orElse("No published snapshot"));
+        });
+    }
+
+    private static void runMigrate() {
+        CliDiagnostics.run("catalog migrate", () -> Flyway.configure()
+                .dataSource(ProjectDatabase.fromEnvironment()).load().migrate());
+    }
+
+    private static void runPresentationReview(String[] args) {
+        CliDiagnostics.run("asset presentation review", () -> {
+            int chainId = Integer.parseInt(args[1]);
+            AssetPresentation.ReviewStatus status = AssetPresentation.ReviewStatus.fromInput(args[3]);
+            AssetPresentationReviewService reviewService = presentationReviewService();
+            reviewService.review(chainId, args[2], status, args[4], CLI_REVIEW_REASON);
+            System.out.printf("Asset presentation %s: %d/%s%n", status, chainId, args[2]);
+        });
     }
 
     private static AssetPresentationReviewService presentationReviewService() {
