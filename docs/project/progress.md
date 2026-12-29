@@ -3335,3 +3335,14 @@ mvn -q -f backend/pom.xml -DskipTests compile
 mvn -q -Dtest=PoolActivitySnapshotTest,PoolActivityAdapterTest,PoolActivityServiceRecentCoverageTest test
 git diff --check
 ```
+
+## F18.93 · 财务指标同步注入 Clock（已完成，2026-12-29）
+
+将 `FinancialMetricSyncService` 写入观察值时的 `Instant.now()` 改为构造器注入 `Clock`。默认构造路径继续使用 UTC，批量同步的所有指标共享同一个可替换时间源，便于测试观察时间和后续数据时效判定。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```

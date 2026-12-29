@@ -2,6 +2,7 @@ package dev.stocktokendesk.catalog;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,15 +13,23 @@ final class FinancialMetricSyncService {
     private final SecCompanyFactsNormalizer normalizer;
     private final FinancialMetricPersistenceService persistence;
     private final SecurityFundIdentityMapper fundIdentityMapper;
+    private final Clock clock;
 
     FinancialMetricSyncService(SecurityMasterService securityMasterService, SecCompanyFactsClient client,
                                SecCompanyFactsNormalizer normalizer, FinancialMetricPersistenceService persistence,
                                SecurityFundIdentityMapper fundIdentityMapper) {
+        this(securityMasterService, client, normalizer, persistence, fundIdentityMapper, Clock.systemUTC());
+    }
+
+    FinancialMetricSyncService(SecurityMasterService securityMasterService, SecCompanyFactsClient client,
+                               SecCompanyFactsNormalizer normalizer, FinancialMetricPersistenceService persistence,
+                               SecurityFundIdentityMapper fundIdentityMapper, Clock clock) {
         this.securityMasterService = securityMasterService;
         this.client = client;
         this.normalizer = normalizer;
         this.persistence = persistence;
         this.fundIdentityMapper = fundIdentityMapper;
+        this.clock = clock;
     }
 
     FinancialMetricSyncReport sync() throws IOException {
@@ -45,7 +54,7 @@ final class FinancialMetricSyncService {
             eligibleAssets++;
             try {
                 JsonNode document = client.fetch(security.cik());
-                List<FinancialMetricObservation> observations = normalizer.normalize(security, document, Instant.now());
+                List<FinancialMetricObservation> observations = normalizer.normalize(security, document, clock.instant());
                 if (observations.isEmpty()) {
                     noObservationAssets++;
                     continue;
