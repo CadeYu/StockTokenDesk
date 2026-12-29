@@ -3,6 +3,7 @@ package dev.stocktokendesk.market.quote;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.market.PoolIdentity;
 import java.util.HexFormat;
 import java.util.regex.Pattern;
@@ -11,16 +12,12 @@ import org.bouncycastle.jcajce.provider.digest.Keccak;
 public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId, QuoteTerms.Asset stock,
                      QuoteTerms.Asset settlement, @JsonProperty(required = true) int feePips,
                      Integer tickSpacing, String hooks) {
-    private static final int HEX_PREFIX_LENGTH = 2;
-    private static final int ADDRESS_HEX_LENGTH = 40;
-    private static final int ABI_WORD_HEX_LENGTH = 64;
-    private static final int ABI_ADDRESS_PADDING_HEX_LENGTH = 24;
     private static final int MAX_FEE_PIPS = 1_000_000;
     private static final int V4_DYNAMIC_FEE = 0x800000;
     private static final int MIN_TICK_SPACING = 1;
     private static final int MAX_TICK_SPACING = Short.MAX_VALUE;
     private static final int MAX_TOKEN_DECIMALS = 255;
-    private static final Pattern ADDRESS = Pattern.compile("0x[0-9a-f]{" + ADDRESS_HEX_LENGTH + "}");
+    private static final Pattern ADDRESS = Pattern.compile("0x[0-9a-f]{" + AbiHexFormat.ADDRESS_HEX_LENGTH + "}");
 
     public VerifiedRoute {
         if (chainId != MAINNET_ID || protocol == null) {
@@ -77,10 +74,10 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
     }
 
     private static String abiAddressWord(String address) {
-        return "0".repeat(ABI_ADDRESS_PADDING_HEX_LENGTH) + address.substring(HEX_PREFIX_LENGTH);
+        return AbiHexFormat.addressWord(address);
     }
 
     private static String abiWord(int value) {
-        return ("%0" + ABI_WORD_HEX_LENGTH + "x").formatted(value);
+        return AbiHexFormat.word(value);
     }
 }

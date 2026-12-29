@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
@@ -17,9 +18,6 @@ import static dev.stocktokendesk.market.rpc.MarketRpc.JSON;
 import static dev.stocktokendesk.market.rpc.MarketRpc.require;
 
 public final class V3Quoter {
-    private static final int HEX_PREFIX_LENGTH = 2;
-    private static final int ABI_WORD_HEX_LENGTH = 64;
-    private static final int ABI_ADDRESS_PADDING_HEX_LENGTH = 24;
     private static final int FACTORY_POOL_RESPONSE_WORDS = 1;
     private static final int QUOTE_RESPONSE_WORDS = 4;
     private static final int AMOUNT_OUT_WORD_INDEX = 0;
@@ -69,18 +67,18 @@ public final class V3Quoter {
         }
         QuoteBlock head = QuoteBlock.latest(rpc);
         ObjectNode block = head.pin();
-        String fee = word(BigInteger.valueOf(route.feePips()));
+        String fee = AbiHexFormat.word(BigInteger.valueOf(route.feePips()));
         try {
-            String pool = call(FACTORY, GET_POOL_SELECTOR + addressWord(route.currency0()) + addressWord(route.currency1()) + fee,
+            String pool = call(FACTORY, GET_POOL_SELECTOR + AbiHexFormat.addressWord(route.currency0()) + AbiHexFormat.addressWord(route.currency1()) + fee,
                     block, FACTORY_POOL_RESPONSE_WORDS);
-            require(pool.equalsIgnoreCase(addressWord(route.poolId())), "unexpected factory pool mapping");
+            require(pool.equalsIgnoreCase(AbiHexFormat.addressWord(route.poolId())), "unexpected factory pool mapping");
         } catch (IOException failure) {
             throw new SourceFailure("factory", failure);
         }
 
         String tokenIn = route.input(buy).address();
         String tokenOut = route.output(buy).address();
-        String data = QUOTE_EXACT_INPUT_SINGLE_SELECTOR + addressWord(tokenIn) + addressWord(tokenOut) + word(amountIn) + fee + word(BigInteger.ZERO);
+        String data = QUOTE_EXACT_INPUT_SINGLE_SELECTOR + AbiHexFormat.addressWord(tokenIn) + AbiHexFormat.addressWord(tokenOut) + AbiHexFormat.word(amountIn) + fee + AbiHexFormat.word(BigInteger.ZERO);
         String result;
         try {
             result = call(QUOTER, data, block, QUOTE_RESPONSE_WORDS);
@@ -103,20 +101,13 @@ public final class V3Quoter {
     private String call(String to, String data, JsonNode block, int words) throws IOException {
         ObjectNode transaction = JSON.createObjectNode().put(MarketRpcFields.TRANSACTION_TO, to).put(MarketRpcFields.DATA, data);
         String result = rpc.call(MarketRpcMethods.ETH_CALL, JSON.createArrayNode().add(transaction).add(block)).asText();
-        require(MarketRpcFormats.isHexValue(result, HEX_PREFIX_LENGTH + ABI_WORD_HEX_LENGTH * words), "invalid ABI response");
-        return result.substring(HEX_PREFIX_LENGTH);
-    }
-
-    private static String addressWord(String address) {
-        return "0".repeat(ABI_ADDRESS_PADDING_HEX_LENGTH) + address.substring(HEX_PREFIX_LENGTH);
+        require(MarketRpcFormats.isHexValue(result, AbiHexFormat.HEX_PREFIX_LENGTH + AbiHexFormat.WORD_HEX_LENGTH * words), "invalid ABI response");
+        return result.substring(AbiHexFormat.HEX_PREFIX_LENGTH);
     }
 
     private static String abiWord(String response, int index) {
-        int start = index * ABI_WORD_HEX_LENGTH;
-        return response.substring(start, start + ABI_WORD_HEX_LENGTH);
+        int start = index * AbiHexFormat.WORD_HEX_LENGTH;
+        return response.substring(start, start + AbiHexFormat.WORD_HEX_LENGTH);
     }
 
-    private static String word(BigInteger value) {
-        return ("%0" + ABI_WORD_HEX_LENGTH + "x").formatted(value);
-    }
 }

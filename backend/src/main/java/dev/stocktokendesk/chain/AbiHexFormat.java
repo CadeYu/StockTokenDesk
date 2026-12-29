@@ -1,0 +1,26 @@
+package dev.stocktokendesk.chain;
+
+import java.math.BigInteger;
+
+public final class AbiHexFormat {
+    public static final int HEX_PREFIX_LENGTH = 2;
+    public static final int WORD_BYTES = 32;
+    public static final int WORD_HEX_LENGTH = WORD_BYTES * 2;
+    public static final int ADDRESS_HEX_LENGTH = 40;
+    public static final int ADDRESS_PADDING_HEX_LENGTH = WORD_HEX_LENGTH - ADDRESS_HEX_LENGTH;
+
+    private AbiHexFormat() {
+    }
+
+    public static String addressWord(String address) {
+        return "0".repeat(ADDRESS_PADDING_HEX_LENGTH) + address.substring(HEX_PREFIX_LENGTH);
+    }
+
+    public static String word(int value) {
+        return ("%0" + WORD_HEX_LENGTH + "x").formatted(value);
+    }
+
+    public static String word(BigInteger value) {
+        return ("%0" + WORD_HEX_LENGTH + "x").formatted(value);
+    }
+}

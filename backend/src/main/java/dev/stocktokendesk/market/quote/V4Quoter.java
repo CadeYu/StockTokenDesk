@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.quote;
 
+import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 import dev.stocktokendesk.market.rpc.MarketRpcMethods;
@@ -18,9 +19,6 @@ import static dev.stocktokendesk.market.rpc.MarketRpc.JSON;
 import static dev.stocktokendesk.market.rpc.MarketRpc.require;
 
 public final class V4Quoter {
-    private static final int HEX_PREFIX_LENGTH = 2;
-    private static final int ABI_WORD_HEX_LENGTH = 64;
-    private static final int ABI_ADDRESS_PADDING_HEX_LENGTH = 24;
     private static final int QUOTE_PARAMS_OFFSET_BYTES = 32;
     private static final int EMPTY_HOOK_DATA_OFFSET_BYTES = 256;
     private static final int ERROR_DATA_OFFSET_BYTES = 36;
@@ -66,28 +64,28 @@ public final class V4Quoter {
         QuoteBlock head = QuoteBlock.latest(rpc);
         ObjectNode pin = head.pin();
         try {
-            require(("0x" + addressWord(POOL_MANAGER)).equalsIgnoreCase(call(POOL_MANAGER_SELECTOR, pin)), "unexpected v4 pool manager");
+            require(("0x" + AbiHexFormat.addressWord(POOL_MANAGER)).equalsIgnoreCase(call(POOL_MANAGER_SELECTOR, pin)), "unexpected v4 pool manager");
         } catch (IOException failure) {
             throw new SourceFailure("pool_manager", failure);
         }
 
         // The dynamic tuple starts at byte 32; its empty hookData starts at tuple byte 256.
-        String data = QUOTE_EXACT_INPUT_SINGLE_SELECTOR + word(QUOTE_PARAMS_OFFSET_BYTES) + route.encodedKey()
-                + word(route.zeroForOne(buy) ? ZERO_FOR_ONE_TRUE : ZERO_FOR_ONE_FALSE) + word(amount)
-                + word(EMPTY_HOOK_DATA_OFFSET_BYTES) + word(0);
+        String data = QUOTE_EXACT_INPUT_SINGLE_SELECTOR + AbiHexFormat.word(QUOTE_PARAMS_OFFSET_BYTES) + route.encodedKey()
+                + AbiHexFormat.word(route.zeroForOne(buy) ? ZERO_FOR_ONE_TRUE : ZERO_FOR_ONE_FALSE) + AbiHexFormat.word(amount)
+                + AbiHexFormat.word(EMPTY_HOOK_DATA_OFFSET_BYTES) + AbiHexFormat.word(0);
         String result;
         try {
             result = call(data, pin);
         } catch (MarketRpc.ExecutionReverted e) {
             String error = INSUFFICIENT_LIQUIDITY_SELECTOR + route.poolId().substring(2);
-            String wrapped = QUOTE_CALL_ERROR_SELECTOR + word(QUOTE_PARAMS_OFFSET_BYTES) + word(ERROR_DATA_OFFSET_BYTES)
+            String wrapped = QUOTE_CALL_ERROR_SELECTOR + AbiHexFormat.word(QUOTE_PARAMS_OFFSET_BYTES) + AbiHexFormat.word(ERROR_DATA_OFFSET_BYTES)
                     + error + "00".repeat(ERROR_PADDING_BYTES);
             if (wrapped.equals(e.data()) || ("0x" + error).equals(e.data())) {
                 throw new QuoteUnavailable();
             }
             throw e;
         }
-        require(MarketRpcFormats.isHexValue(result, HEX_PREFIX_LENGTH + ABI_WORD_HEX_LENGTH * QUOTE_RESPONSE_WORDS),
+        require(MarketRpcFormats.isHexValue(result, AbiHexFormat.HEX_PREFIX_LENGTH + AbiHexFormat.WORD_HEX_LENGTH * QUOTE_RESPONSE_WORDS),
                 "invalid v4 quote tuple");
         BigInteger amountOut = new BigInteger(abiWord(result, AMOUNT_OUT_WORD_INDEX), 16);
         require(amountOut.signum() > 0, "zero v4 quote output");
@@ -99,20 +97,9 @@ public final class V4Quoter {
         return rpc.call(MarketRpcMethods.ETH_CALL, JSON.createArrayNode().add(tx).add(block)).textValue();
     }
 
-    private static String addressWord(String address) {
-        return "0".repeat(ABI_ADDRESS_PADDING_HEX_LENGTH) + address.substring(HEX_PREFIX_LENGTH);
-    }
-
     private static String abiWord(String response, int index) {
-        int start = HEX_PREFIX_LENGTH + index * ABI_WORD_HEX_LENGTH;
-        return response.substring(start, start + ABI_WORD_HEX_LENGTH);
+        int start = AbiHexFormat.HEX_PREFIX_LENGTH + index * AbiHexFormat.WORD_HEX_LENGTH;
+        return response.substring(start, start + AbiHexFormat.WORD_HEX_LENGTH);
     }
 
-    private static String word(int value) {
-        return ("%0" + ABI_WORD_HEX_LENGTH + "x").formatted(value);
-    }
-
-    private static String word(BigInteger value) {
-        return ("%0" + ABI_WORD_HEX_LENGTH + "x").formatted(value);
-    }
 }

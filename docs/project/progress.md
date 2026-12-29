@@ -3050,3 +3050,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.68 · ABI 十六进制编码规则共享（已完成，2026-12-29）
+
+新增 `chain.AbiHexFormat`，集中维护 EVM ABI 的 `0x` 前缀、32-byte word、64 位 word hex 长度、地址 padding 以及 word 编码。v3 quoter、v4 quoter 和 `VerifiedRoute` 复用同一套编码规则，不再各自维护 `2`、`64` 和 `24` 等协议格式值。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
