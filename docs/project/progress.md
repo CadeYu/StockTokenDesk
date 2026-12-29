@@ -6075,3 +6075,7 @@ mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ## F18.300 · 集中市场事件文案语义（2026-12-29）
 
 `MarketEventService` 的重复 Token 绑定错误和 SEC 季度财报事件标题模板统一收敛到 `MarketEventMessages`，事件排序、Token 匹配和来源 URL 逻辑保持不变。
+
+## F18.301 · 集中 JSON-RPC 基础校验语义（2026-12-29）
+
+`MarketRpc` 的负数量和 `eth_call` 回滚错误消息统一收敛到 `MarketRpcValidationMessages`，RPC 解析、错误码映射和回滚数据处理逻辑保持不变。

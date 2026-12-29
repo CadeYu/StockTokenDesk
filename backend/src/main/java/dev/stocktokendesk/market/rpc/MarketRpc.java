@@ -111,7 +111,7 @@ public final class MarketRpc {
 
     public static String quantity(long value) {
         if (!BlockNumberFormat.isValid(value)) {
-            throw new IllegalArgumentException("RPC quantity must not be negative");
+            throw new IllegalArgumentException(MarketRpcValidationMessages.RPC_QUANTITY_NEGATIVE);
         }
         return EvmQuantityFormat.encode(value);
     }
@@ -181,7 +181,7 @@ public final class MarketRpc {
         private final String data;
 
         private ExecutionReverted(String payload) {
-            super("eth_call execution reverted");
+            super(MarketRpcValidationMessages.EXECUTION_REVERTED);
             data = payload != null && payload.length() <= MarketRpcLimits.MAX_REVERT_DATA_HEX_LENGTH
                     && (payload.length() % AbiHexFormat.BYTE_HEX_LENGTH) == 0
                     && MarketRpcFormats.HEX_PAYLOAD.matcher(payload).matches() ? payload.toLowerCase(Locale.ROOT) : null;
