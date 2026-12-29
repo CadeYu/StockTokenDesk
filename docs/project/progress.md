@@ -5512,3 +5512,15 @@ mvn -q -f backend/pom.xml -Dtest=MarketRpcQuantityTest,V3QuoterTest test
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.248 · Token 地址格式逻辑共享化（已完成，2026-12-29）
+
+新增 `TokenAddressFormat`，集中维护 Token 地址的 EVM 格式校验、规范化和无效地址错误语义。`CatalogIdentity` 与 `MarketIdentity` 保留原有方法名和可见性，仅委托共享格式组件，避免两个领域 façade 重复实现同一规则。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=CatalogIdentityTest,MarketIdentityTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
