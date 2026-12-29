@@ -3323,3 +3323,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 mvn -q -Dtest=V3QuoteControllerTest,V4QuoteControllerTest,V3QuoterTest,V4QuoterTest,MainnetExecutionControllerTest test
 git diff --check
 ```
+
+## F18.92 · 静态活动快照注入 Clock（已完成，2026-12-29）
+
+将 `PoolActivitySnapshot` 的默认选择时间从方法内部直接创建系统时钟，改为由快照实例持有可注入的 `Clock`。生产构造器继续默认使用 UTC，测试和静态快照新鲜度判断可以使用固定时间，避免同一个快照对象在不同调用中依赖不可控的全局时间。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+mvn -q -Dtest=PoolActivitySnapshotTest,PoolActivityAdapterTest,PoolActivityServiceRecentCoverageTest test
+git diff --check
+```

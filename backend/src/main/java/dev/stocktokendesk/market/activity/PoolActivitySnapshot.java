@@ -46,6 +46,7 @@ final class PoolActivitySnapshot {
                   List<Boolean> coverage, List<Pool> pools, String source, String lastIndexedAt, String lastSyncedAt,
                   String indexedThroughBlock, String freshnessBasis, PoolActivityStatus status) {}
 
+    private final Clock clock;
     private final Instant end;
     private final List<Boolean> coverage;
     private final Map<String, List<Series>> byToken = new HashMap<>();
@@ -72,6 +73,11 @@ final class PoolActivitySnapshot {
     }
 
     PoolActivitySnapshot(Capture data) {
+        this(data, Clock.systemUTC());
+    }
+
+    PoolActivitySnapshot(Capture data, Clock clock) {
+        this.clock = clock;
         end = Instant.parse(data.endTime());
         require(data.chainId() == MAINNET_ID && data.bucketSeconds() == HOUR_SECONDS
                 && end.getEpochSecond() % HOUR_SECONDS == 0 && end.getNano() == 0);
@@ -92,7 +98,7 @@ final class PoolActivitySnapshot {
     }
 
     Window select(String address, String window, int hours) {
-        return select(address, window, hours, Clock.systemUTC().instant());
+        return select(address, window, hours, clock.instant());
     }
 
     Window select(String address, String window, int hours, Instant now) {
