@@ -7,6 +7,7 @@ import org.apache.ibatis.session.Configuration;
 import dev.stocktokendesk.market.poolindex.PoolChain.Header;
 import dev.stocktokendesk.market.poolindex.PoolChain.Swap;
 import dev.stocktokendesk.chain.BlockNumberFormat;
+import dev.stocktokendesk.chain.UnixTimestampFormat;
 import dev.stocktokendesk.storage.MapperSessions;
 import java.io.IOException;
 import java.math.BigInteger;
@@ -105,7 +106,9 @@ public final class PoolLedger {
             if (!BlockNumberFormat.isValid(block.height())) {
                 throw new IllegalArgumentException("Negative block height");
             }
-            if (block.timestamp() == null || block.timestamp() < 0) throw new IllegalArgumentException("Expected block timestamp");
+            if (block.timestamp() == null || !UnixTimestampFormat.isValid(block.timestamp())) {
+                throw new IllegalArgumentException("Expected block timestamp");
+            }
             Header tip = tip();
             if (tip != null && block.height() <= tip.height()) {
                 if (!block.equals(at(block.height()))) throw new SQLException("Conflicting block replay");

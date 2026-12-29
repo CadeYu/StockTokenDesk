@@ -4104,3 +4104,20 @@ mvn -q -Dtest=PoolSyncCoordinatorTest test
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.138 · 区块时间戳格式规则集中化（已完成，2026-12-29）
+
+新增 `UnixTimestampFormat`，统一表达链上区块时间戳必须是非负 Unix 秒。`PoolLedger.Session.append` 复用该规则，空时间戳仍按原有错误处理；区块高度和区块时间戳的领域边界不再直接散落在账本代码中。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=UnixTimestampFormatTest,BlockNumberFormatTest test
+```
