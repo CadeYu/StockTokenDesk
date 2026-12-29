@@ -4793,3 +4793,15 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.183 · ABI 零 word 编码集中化（已完成，2026-12-29）
+
+在 `AbiHexFormat` 增加 `zeroWord()`，并迁移 Router、v3 Quoter、v4 Quoter 的 ABI 零 word 编码调用。协议层不再分别使用 `BigInteger.ZERO` 或 `word(0)` 拼接相同的 32-byte 零值，编码行为保持一致。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+mvn -q -Dtest=V3QuoterTest,V4QuoterTest,VerifiedRoutesTest,MainnetExecutionControllerTest -Dsurefire.failIfNoSpecifiedTests=false test
+```

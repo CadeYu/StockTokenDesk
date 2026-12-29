@@ -65,7 +65,7 @@ public final class V4Quoter {
         // The dynamic tuple starts at byte 32; its empty hookData starts at tuple byte 256.
         String data = QUOTE_EXACT_INPUT_SINGLE_SELECTOR + AbiHexFormat.word(QUOTE_PARAMS_OFFSET_BYTES) + route.encodedKey()
                 + AbiHexFormat.word(route.zeroForOne(buy) ? ZERO_FOR_ONE_TRUE : ZERO_FOR_ONE_FALSE) + AbiHexFormat.word(amount)
-                + AbiHexFormat.word(EMPTY_HOOK_DATA_OFFSET_BYTES) + AbiHexFormat.word(0);
+                + AbiHexFormat.word(EMPTY_HOOK_DATA_OFFSET_BYTES) + AbiHexFormat.zeroWord();
         String result;
         try {
             result = call(data, pin);

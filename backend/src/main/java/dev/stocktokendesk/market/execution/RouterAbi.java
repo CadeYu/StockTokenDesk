@@ -33,7 +33,7 @@ final class RouterAbi {
     }
 
     static String zeroWord() {
-        return AbiHexFormat.word(BigInteger.ZERO);
+        return AbiHexFormat.zeroWord();
     }
 
     static String booleanWord(boolean value) {

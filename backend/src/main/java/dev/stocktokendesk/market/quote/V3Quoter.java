@@ -69,7 +69,7 @@ public final class V3Quoter {
 
         String tokenIn = route.input(buy).address();
         String tokenOut = route.output(buy).address();
-        String data = QUOTE_EXACT_INPUT_SINGLE_SELECTOR + AbiHexFormat.addressWord(tokenIn) + AbiHexFormat.addressWord(tokenOut) + AbiHexFormat.word(amountIn) + fee + AbiHexFormat.word(BigInteger.ZERO);
+        String data = QUOTE_EXACT_INPUT_SINGLE_SELECTOR + AbiHexFormat.addressWord(tokenIn) + AbiHexFormat.addressWord(tokenOut) + AbiHexFormat.word(amountIn) + fee + AbiHexFormat.zeroWord();
         String result;
         try {
             result = call(QUOTER, data, block, QUOTE_RESPONSE_WORDS);
