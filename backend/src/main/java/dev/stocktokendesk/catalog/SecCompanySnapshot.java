@@ -24,7 +24,7 @@ public record SecCompanySnapshot(String cik, String exchange, String sic, String
                     row.website(), List.of(JSON.readValue(row.reports(), Report[].class)), row.observedAt(),
                     SecUrls.submissions(row.cik()));
         } catch (JsonProcessingException invalid) {
-            throw new IllegalStateException("Invalid stored SEC reports for " + row.cik(), invalid);
+            throw new IllegalStateException(SecMessages.invalidStoredReports(row.cik()), invalid);
         }
     }
 

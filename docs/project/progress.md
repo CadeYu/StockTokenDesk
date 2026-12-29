@@ -6162,3 +6162,13 @@ git diff --check
 mvn -f backend/pom.xml -Dmaven.test.skip=true package
 git diff --check
 ```
+
+
+## F18.319 · 集中 SEC 快照存储错误语义（2026-12-29）
+
+`SecCompanySnapshot` 读取损坏的历史报告 JSON 时，改为复用 `SecMessages.invalidStoredReports(cik)` 生成诊断文案。SEC 快照转换、来源 URL 和报告字段行为保持不变。
+
+```sh
+mvn -f backend/pom.xml -Dmaven.test.skip=true package
+git diff --check
+```
