@@ -79,7 +79,8 @@ class RangeAnalysisService {
 
     private Report analyzeResolved(VerifiedRoute route, long from, long to, String lower, String upper,
                                    BigDecimal low, BigDecimal high) {
-        List<RangeAnalysisMapper.Row> rows = mapper.snapshot(new IndexedPool(route.chainId(), route.poolId()), from, to, RangeAnalysisLimits.MAX_ROWS + 1);
+        List<RangeAnalysisMapper.Row> rows = mapper.snapshot(new IndexedPool(route.chainId(), route.poolId()), from, to,
+                RangeAnalysisLimits.MAX_ROWS_PROBE);
         if (rows.size() > RangeAnalysisLimits.MAX_ROWS) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Window has too many rows; narrow the block range");
         }

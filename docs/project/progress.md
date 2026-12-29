@@ -4023,3 +4023,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=SqlStateFormatTest,CliDiagnosticsTest test
 ```
+
+## F18.133 · 范围分析超限探测上限命名化（已完成，2026-12-29）
+
+新增 `RangeAnalysisLimits.MAX_ROWS_PROBE`，明确表示查询时为识别超出 `MAX_ROWS` 而额外读取的一行。`RangeAnalysisService` 不再直接写 `MAX_ROWS + 1`，行数限制和数据库读取上限的关系由限制类统一维护。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=RangeAnalysisTest,TimeRangeResolverTest test
+```
