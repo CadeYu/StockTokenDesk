@@ -57,7 +57,7 @@ final class RemoteAccountEligibility implements AccountEligibility {
         }
         if (!decision.get(ELIGIBLE_FIELD).booleanValue()) {
             throw new ApiFailure(HttpStatus.FORBIDDEN, ApiErrorCode.ACCOUNT_INELIGIBLE.value(),
-                    "Account is ineligible", "eligibility.decision.denied", null);
+                    ExecutionFailureMessages.accountIneligible(), "eligibility.decision.denied", null);
         }
         if (decision.get(EXPIRES_AT_FIELD).longValue() < deadline) {
             throw unavailable(FailureReason.INSUFFICIENT_VALIDITY);

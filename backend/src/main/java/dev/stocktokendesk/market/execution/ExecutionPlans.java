@@ -40,7 +40,7 @@ final class ExecutionPlans {
             JsonNode block = rpc.call(RPC_GET_BLOCK_METHOD,
                     MarketRpc.blockByNumberParams(MarketRpc.quantity(quote.blockNumber())));
             if (!quote.blockHash().equalsIgnoreCase(MarketRpc.hash(block, MarketRpcFields.BLOCK_HEADER_HASH))) {
-                throw new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.QUOTE_BLOCK_CHANGED.value(), "Quote block changed",
+                throw new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.QUOTE_BLOCK_CHANGED.value(), ExecutionFailureMessages.quoteBlockChanged(),
                         "execution.anchor.hash_mismatch", null);
             }
             deadline = Math.addExact(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS),
@@ -61,6 +61,6 @@ final class ExecutionPlans {
                 r.pool == null || r.direction == null || r.amountInRaw == null) throw invalid();
     }
 
-    private static ResponseStatusException invalid() { return new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_EXECUTION_REQUEST.value(), "Invalid execution plan request", "execution.request.invalid", null); }
+    private static ResponseStatusException invalid() { return new ApiFailure(HttpStatus.BAD_REQUEST, ApiErrorCode.INVALID_EXECUTION_REQUEST.value(), ExecutionFailureMessages.invalidExecutionPlan(), "execution.request.invalid", null); }
 
 }

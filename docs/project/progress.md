@@ -5632,3 +5632,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 mvn -q -f backend/pom.xml -Dtest=ControllerBoundaryTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest,V3QuoteControllerTest,V4QuoteControllerTest test
 git diff --check
 ```
+
+## F18.258 · 执行错误文案集中化（已完成，2026-12-29）
+
+扩展 `ExecutionFailureMessages`，集中维护执行计划无效、报价区块变化、重新申请主网计划和账户不具备资格等用户可见文案。执行模块的错误码、诊断码、HTTP 状态和异常边界保持不变，避免不同错误来源被错误合并。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+mvn -q -f backend/pom.xml -Dtest=MainnetExecutionControllerTest,ExecutionPlansTest,RemoteAccountEligibilityTest test
+git diff --check
+```
