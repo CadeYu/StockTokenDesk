@@ -55,7 +55,9 @@ final class PoolSyncWorker {
         this.rpc = rpc;
         this.persistence = persistence;
         this.executor = executor;
-        if (workerCount <= 0) throw new IllegalArgumentException("workerCount must be positive");
+        if (workerCount < PoolIndexerDefaults.MIN_WORKER_COUNT) {
+            throw new IllegalArgumentException("workerCount must be positive");
+        }
         this.workerCount = workerCount;
         this.clock = clock;
         this.permits = new Semaphore(workerCount);

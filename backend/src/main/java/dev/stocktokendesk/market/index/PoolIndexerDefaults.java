@@ -9,9 +9,12 @@ final class PoolIndexerDefaults {
     static final String POLL_INTERVAL_PROPERTY = "POOL_INDEXER_POLL_INTERVAL_MS";
     static final String MAX_BLOCK_RANGE_PROPERTY = "POOL_INDEXER_MAX_BLOCK_RANGE";
 
+    static final long MIN_BLOCK_RANGE = 1L;
     static final long MAX_BLOCK_RANGE = 2_000L;
+    static final int MIN_WORKER_COUNT = 1;
     static final int WORKER_COUNT = 2;
     static final long POLL_INTERVAL_MILLIS = 30_000L;
+    static final int MIN_RETRY_COUNT = 1;
     static final int MAX_RETRIES = 5;
     static final int COORDINATOR_THREAD_COUNT = 1;
     static final int COORDINATOR_QUEUE_CAPACITY = 100;

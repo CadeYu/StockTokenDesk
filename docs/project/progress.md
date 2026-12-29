@@ -5156,3 +5156,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.217 · 索引正数边界命名化（已完成，2026-12-29）
+
+将索引模块的最小区块范围、最小 Worker 数和最小重试次数提取到 `PoolIndexerDefaults`。协调器、Worker 和重试状态机不再直接使用 `<= 0` 表达配置边界，校验语义保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
