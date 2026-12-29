@@ -2764,3 +2764,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=MainnetExecutionControllerTest test
 ```
+
+## F18.44 · 主网执行区块字段复用（已完成，2026-12-29）
+
+主网执行重审统一复用 `BLOCK_HASH_FIELD` 读取锚定区块和最新区块的 hash 字段，避免同一 JSON-RPC 字段在校验逻辑中重复维护。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=MainnetExecutionControllerTest test
+```

@@ -125,7 +125,7 @@ final class MainnetExecutionService {
             long now = clock.instant().getEpochSecond();
             long quoteTime = anchor.deadline() - policy.ttlSeconds();
             if (height < anchor.height() || height - anchor.height() > policy.maxBlockLag()) throw conflict(ConflictReason.BLOCK_LAG);
-            if (height == anchor.height() && !anchor.hash().equalsIgnoreCase(MarketRpc.hash(head, "hash"))) throw conflict(ConflictReason.HEAD_CHANGED);
+            if (height == anchor.height() && !anchor.hash().equalsIgnoreCase(MarketRpc.hash(head, BLOCK_HASH_FIELD))) throw conflict(ConflictReason.HEAD_CHANGED);
             if (timestamp < quoteTime || timestamp > now || now - timestamp >= policy.ttlSeconds()) throw conflict(ConflictReason.HEAD_TIME);
             if (now >= anchor.deadline()) throw conflict(ConflictReason.EXPIRED);
         } catch (IOException failure) {
