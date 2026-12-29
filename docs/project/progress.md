@@ -6127,3 +6127,7 @@ mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ## F18.313 · 集中 v3/v4 Quoter 源校验语义（2026-12-30）
 
 v3/v4 Quoter 的 Factory 映射、PoolManager、ABI tuple、零输出、部分成交和 execution reverted 文案统一收敛到 `QuoteMessages`，报价 reason code、RPC 调用顺序和金额计算保持不变。
+
+## F18.314 · 集中资产展示状态错误语义（2026-12-30）
+
+`AssetPresentation` 的未知审核状态和 `AssetPresentationService` 的损坏主题 JSON 错误统一复用 `AssetPresentationReviewMessages`，展示状态解析与 fallback 主题行为保持不变。

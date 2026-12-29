@@ -57,7 +57,7 @@ public record AssetPresentation(
             try {
                 return valueOf(value);
             } catch (IllegalArgumentException | NullPointerException failure) {
-                throw new IllegalStateException("Unknown asset presentation review status", failure);
+                throw new IllegalStateException(AssetPresentationReviewMessages.UNKNOWN_ASSET_PRESENTATION_REVIEW_STATUS, failure);
             }
         }
 
@@ -65,7 +65,7 @@ public record AssetPresentation(
             try {
                 return valueOf(value.toUpperCase(java.util.Locale.ROOT));
             } catch (IllegalArgumentException | NullPointerException failure) {
-                throw new IllegalArgumentException("Unknown asset presentation review status", failure);
+                throw new IllegalArgumentException(AssetPresentationReviewMessages.UNKNOWN_ASSET_PRESENTATION_REVIEW_STATUS, failure);
             }
         }
     }

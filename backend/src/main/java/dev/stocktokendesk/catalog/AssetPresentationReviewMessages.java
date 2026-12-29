@@ -2,6 +2,8 @@ package dev.stocktokendesk.catalog;
 
 final class AssetPresentationReviewMessages {
     static final String UNKNOWN_REVIEW_STATUS = "Unknown review status";
+    static final String UNKNOWN_ASSET_PRESENTATION_REVIEW_STATUS = "Unknown asset presentation review status";
+    static final String INVALID_STORED_THEME = "Invalid stored asset presentation theme";
     static final String ASSET_PRESENTATION_NOT_FOUND = "Asset presentation not found";
     static final String REVIEWER_REQUIRED = "Reviewer is required";
     static final String REVIEW_REASON_REQUIRED = "Review reason is required";

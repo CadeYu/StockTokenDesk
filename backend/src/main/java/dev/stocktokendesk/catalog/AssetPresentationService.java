@@ -50,7 +50,7 @@ final class AssetPresentationService {
         try {
             theme = jsonMapper.readValue(row.themeJson(), AssetPresentation.AssetTheme.class);
         } catch (JsonProcessingException exception) {
-            throw new IllegalStateException("Invalid stored asset presentation theme", exception);
+            throw new IllegalStateException(AssetPresentationReviewMessages.INVALID_STORED_THEME, exception);
         }
         return new AssetPresentation(row.chainId(), row.contractAddress(), row.ticker(), row.companyName(), row.exchange(),
                 row.sector(), row.summary(), row.motif(), row.logoSrc(), theme, row.filingLabel(),
