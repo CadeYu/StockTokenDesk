@@ -4353,3 +4353,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest test
 ```
+
+## F18.154 · 活动窗口桶约束常量化（已完成，2026-12-29）
+
+将池活动查询中的最小桶秒数和最大桶数量提取到 `PoolActivityDefaults`，`PoolActivityQuery` 与 `PoolActivityAdapter` 复用同一组边界规则。窗口拆分的校验语义保持不变，但不再在不同层重复表达裸数字。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolActivityAdapterTest,PoolActivitySnapshotTest,PoolActivityServiceRecentCoverageTest,PoolActivityWindowTest test
+```

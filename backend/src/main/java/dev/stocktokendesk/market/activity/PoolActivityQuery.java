@@ -28,7 +28,7 @@ public record PoolActivityQuery(int chainId, String tokenAddress, List<String> p
         if (startTime.isAfter(endTime)) {
             throw new IllegalArgumentException("startTime must not be after endTime");
         }
-        if (bucketSeconds <= 0) {
+        if (bucketSeconds < PoolActivityDefaults.MIN_BUCKET_SECONDS) {
             throw new IllegalArgumentException("bucketSeconds must be positive");
         }
     }
