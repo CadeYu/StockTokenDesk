@@ -5145,3 +5145,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.216 · 索引启用配置值集中化（已完成，2026-12-29）
+
+将 `POOL_INDEXER_ENABLED` 的 Spring 条件值 `true` 提取为 `PoolIndexerDefaults.ENABLED_VALUE`，由索引配置类和 Worker 共同复用。默认启用行为和环境变量覆盖行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

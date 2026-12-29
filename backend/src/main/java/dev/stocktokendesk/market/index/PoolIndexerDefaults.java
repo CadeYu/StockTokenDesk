@@ -4,6 +4,7 @@ import java.time.Duration;
 
 final class PoolIndexerDefaults {
     static final String ENABLED_PROPERTY = "POOL_INDEXER_ENABLED";
+    static final String ENABLED_VALUE = "true";
     static final String WORKER_COUNT_PROPERTY = "POOL_INDEXER_WORKER_COUNT";
     static final String POLL_INTERVAL_PROPERTY = "POOL_INDEXER_POLL_INTERVAL_MS";
     static final String MAX_BLOCK_RANGE_PROPERTY = "POOL_INDEXER_MAX_BLOCK_RANGE";

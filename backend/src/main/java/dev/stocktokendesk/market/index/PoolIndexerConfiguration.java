@@ -13,7 +13,8 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 @Configuration(proxyBeanMethods = false)
 @EnableScheduling
-@ConditionalOnProperty(name = PoolIndexerDefaults.ENABLED_PROPERTY, havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = PoolIndexerDefaults.ENABLED_PROPERTY,
+        havingValue = PoolIndexerDefaults.ENABLED_VALUE, matchIfMissing = true)
 @ConditionalOnBean(MarketRpc.class)
 class PoolIndexerConfiguration {
     @Bean

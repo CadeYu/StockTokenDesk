@@ -25,7 +25,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 
 @Component
-@ConditionalOnProperty(name = PoolIndexerDefaults.ENABLED_PROPERTY, havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = PoolIndexerDefaults.ENABLED_PROPERTY,
+        havingValue = PoolIndexerDefaults.ENABLED_VALUE, matchIfMissing = true)
 @ConditionalOnBean(MarketRpc.class)
 final class PoolSyncWorker {
     private static final int ERROR_MESSAGE_MAX_LENGTH = 500;
