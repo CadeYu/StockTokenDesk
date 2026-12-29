@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -58,7 +57,7 @@ final class CompanyProfileCandidateSyncService {
     private static Map<String, List<SecCompanyTickerReference>> index(List<SecCompanyTickerReference> values) {
         Map<String, List<SecCompanyTickerReference>> index = new HashMap<>();
         for (SecCompanyTickerReference value : values) {
-            String ticker = value.ticker().trim().toUpperCase(Locale.ROOT);
+            String ticker = SecTickerFormat.normalize(value.ticker());
             index.computeIfAbsent(ticker, ignored -> new ArrayList<>()).add(value);
         }
         for (List<SecCompanyTickerReference> matches : index.values()) {
@@ -71,7 +70,7 @@ final class CompanyProfileCandidateSyncService {
     private static CompanyProfileCandidate candidate(RhjSnapshot.Token token,
                                                      Map<String, List<SecCompanyTickerReference>> references,
                                                      Instant observedAt) {
-        String ticker = token.ticker().trim().toUpperCase(Locale.ROOT);
+        String ticker = SecTickerFormat.normalize(token.ticker());
         List<SecCompanyTickerReference> matches = references.getOrDefault(ticker, List.of());
         return switch (MatchCardinality.from(matches.size())) {
             case UNIQUE -> verifiedCandidate(token, matches.getFirst(), observedAt);

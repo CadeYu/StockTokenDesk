@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -59,13 +58,13 @@ final class SecurityFundIdentitySyncService {
         int ambiguous = 0;
         int skipped = 0;
         for (CompanyProfileCandidateMapper.Row candidate : candidates) {
-            String tokenKey = tokenKey(candidate.chainId(), candidate.contractAddress());
+            String tokenKey = CatalogIdentity.tokenKey(candidate.chainId(), candidate.contractAddress());
             RhjSnapshot.Token token = tokens.get(tokenKey);
             if (token == null) {
                 skipped++;
                 continue;
             }
-            String ticker = token.ticker().trim().toUpperCase(Locale.ROOT);
+            String ticker = SecTickerFormat.normalize(token.ticker());
             List<SecMutualFundReference> matches = references.getOrDefault(ticker, List.of());
             switch (MatchCardinality.from(matches.size())) {
                 case UNIQUE -> identities.add(identity(token, matches.getFirst(), observedAt));
@@ -83,7 +82,7 @@ final class SecurityFundIdentitySyncService {
     private static Map<String, RhjSnapshot.Token> tokenIndex(List<RhjSnapshot.Token> values) {
         Map<String, RhjSnapshot.Token> index = new HashMap<>();
         for (RhjSnapshot.Token value : values) {
-            index.put(tokenKey(value.chainId(), value.contractAddress()), value);
+            index.put(CatalogIdentity.tokenKey(value.chainId(), value.contractAddress()), value);
         }
         return index;
     }
@@ -91,7 +90,7 @@ final class SecurityFundIdentitySyncService {
     private static Map<String, List<SecMutualFundReference>> index(List<SecMutualFundReference> values) {
         Map<String, List<SecMutualFundReference>> index = new HashMap<>();
         for (SecMutualFundReference value : values) {
-            String ticker = value.ticker().trim().toUpperCase(Locale.ROOT);
+            String ticker = SecTickerFormat.normalize(value.ticker());
             index.computeIfAbsent(ticker, ignored -> new ArrayList<>()).add(value);
         }
         for (List<SecMutualFundReference> matches : index.values()) {
@@ -110,7 +109,4 @@ final class SecurityFundIdentitySyncService {
                 SOURCE_URL, observedAt, SecurityFundIdentity.QualityStatus.REVIEW_REQUIRED, MATCH_REASON);
     }
 
-    private static String tokenKey(int chainId, String contractAddress) {
-        return chainId + ":" + contractAddress.toLowerCase(Locale.ROOT);
-    }
 }

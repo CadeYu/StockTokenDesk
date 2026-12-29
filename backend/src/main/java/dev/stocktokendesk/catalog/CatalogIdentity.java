@@ -1,6 +1,7 @@
 package dev.stocktokendesk.catalog;
 
 import dev.stocktokendesk.chain.TokenAddressFormat;
+import java.util.Locale;
 
 final class CatalogIdentity {
     private CatalogIdentity() {
@@ -12,5 +13,9 @@ final class CatalogIdentity {
 
     static String normalizeAddress(String value) {
         return TokenAddressFormat.normalize(value);
+    }
+
+    static String tokenKey(int chainId, String contractAddress) {
+        return chainId + ":" + contractAddress.toLowerCase(Locale.ROOT);
     }
 }

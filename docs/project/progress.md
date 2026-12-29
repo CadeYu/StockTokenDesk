@@ -5984,3 +5984,17 @@ BUILD SUCCESS
 ```
 
 验证包含所有普通测试和 `*IT` 集成测试。
+
+## F18.289 · 统一 SEC ticker 与 Token 身份键规则（2026-12-29）
+
+新增 `SecTickerFormat`，统一 SEC ticker 的空白裁剪、大小写归一化和空值处理。公司候选同步、基金身份同步以及两个 SEC reference HTTP client 不再各自实现 ticker 规范化。`CatalogIdentity` 统一生成 `(chainId, contractAddress)` 的内部索引键，避免基金同步服务私有重复实现地址大小写规则。没有合并两个同步服务的候选生成或持久化语义，它们仍由各自业务模块负责。
+
+新增单元测试覆盖 ticker 空白与空值、地址大小写下的稳定 Token key；公司候选和基金身份持久化测试继续验证同步结果与幂等行为。
+
+```sh
+bash scripts/verify/no-java-streams.sh
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' \
+CATALOG_TEST_USER='root' \
+CATALOG_TEST_PASSWORD="$(cat ~/.mysql-root-3306.password)" \
+mvn -f backend/pom.xml clean test '-Dtest=*Test,*IT'
+```

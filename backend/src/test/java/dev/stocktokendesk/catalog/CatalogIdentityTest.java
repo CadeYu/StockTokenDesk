@@ -17,6 +17,12 @@ class CatalogIdentityTest {
     }
 
     @Test
+    void createsStableTokenKeysAcrossAddressCase() {
+        assertEquals("4663:0xabcdef0123456789abcdef0123456789abcdef01",
+                CatalogIdentity.tokenKey(4663, ADDRESS));
+    }
+
+    @Test
     void rejectsMalformedTokenAddresses() {
         assertFalse(CatalogIdentity.isTokenAddress(null));
         assertFalse(CatalogIdentity.isTokenAddress("0x1234"));

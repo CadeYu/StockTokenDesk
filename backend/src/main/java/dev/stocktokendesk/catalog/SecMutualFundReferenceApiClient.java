@@ -9,7 +9,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import org.springframework.web.reactive.function.client.WebClient;
 
 final class SecMutualFundReferenceApiClient implements SecMutualFundReferenceClient {
@@ -57,7 +56,7 @@ final class SecMutualFundReferenceApiClient implements SecMutualFundReferenceCli
                 String registrantCik = SecIdentifierFormat.normalizeCik(row.get(REGISTRANT_CIK_COLUMN));
                 String seriesId = text(row.get(SERIES_ID_COLUMN));
                 String classId = text(row.get(CLASS_ID_COLUMN));
-                String ticker = normalizeTicker(row.get(TICKER_COLUMN));
+                String ticker = SecTickerFormat.normalize(text(row.get(TICKER_COLUMN)));
                 if (registrantCik == null || seriesId == null || classId == null || ticker == null) {
                     continue;
                 }
@@ -71,11 +70,6 @@ final class SecMutualFundReferenceApiClient implements SecMutualFundReferenceCli
         } catch (com.fasterxml.jackson.core.JsonProcessingException malformed) {
             throw new IOException("SEC mutual fund reference is not valid JSON", malformed);
         }
-    }
-
-    private static String normalizeTicker(JsonNode value) {
-        String valueText = text(value);
-        return valueText == null ? null : valueText.toUpperCase(Locale.ROOT);
     }
 
     private static String text(JsonNode value) {

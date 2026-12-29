@@ -9,7 +9,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import org.springframework.web.reactive.function.client.WebClient;
 
 final class SecCompanyTickerReferenceApiClient implements SecCompanyTickerReferenceClient {
@@ -52,7 +51,7 @@ final class SecCompanyTickerReferenceApiClient implements SecCompanyTickerRefere
                     continue;
                 }
                 String cik = SecIdentifierFormat.normalizeCik(value.path(CIK_FIELD));
-                String ticker = normalizeTicker(value.path(TICKER_FIELD));
+                String ticker = SecTickerFormat.normalize(text(value.path(TICKER_FIELD)));
                 String legalName = text(value.path(LEGAL_NAME_FIELD));
                 if (cik == null || ticker == null || legalName == null) {
                     continue;
@@ -66,11 +65,6 @@ final class SecCompanyTickerReferenceApiClient implements SecCompanyTickerRefere
         } catch (com.fasterxml.jackson.core.JsonProcessingException malformed) {
             throw new IOException("SEC company ticker reference is not valid JSON", malformed);
         }
-    }
-
-    private static String normalizeTicker(JsonNode value) {
-        String text = text(value);
-        return text == null ? null : text.toUpperCase(Locale.ROOT);
     }
 
     private static String text(JsonNode value) {
