@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.poolindex;
 
+import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFields;
 import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 import dev.stocktokendesk.market.index.UniswapV3SwapLogDecoder;
@@ -25,9 +26,6 @@ import static dev.stocktokendesk.market.rpc.MarketRpc.*;
 public final class UniswapV3PoolRpc implements PoolChain {
     private static final String RPC_GET_BLOCK_METHOD = MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER;
     private static final String RPC_GET_LOGS_METHOD = MarketRpcMethods.ETH_GET_LOGS;
-    private static final int HEX_PREFIX_LENGTH = 2;
-    private static final int HEX_CHARS_PER_BYTE = 2;
-    private static final int ABI_WORD_BYTES = 32;
     private static final int BLOCK_HEIGHT_BITS = Long.SIZE - 1;
     private static final int LOG_INDEX_BITS = Integer.SIZE - 1;
     private static final int SWAP_TOPIC_COUNT = 3;
@@ -83,11 +81,11 @@ public final class UniswapV3PoolRpc implements PoolChain {
             }
             String data = log.path(MarketRpcFields.DATA).asText();
             require(data.startsWith("0x")
-                    && data.length() == HEX_PREFIX_LENGTH + SWAP_DATA_WORDS * ABI_WORD_BYTES * HEX_CHARS_PER_BYTE,
+                    && data.length() == AbiHexFormat.HEX_PREFIX_LENGTH + SWAP_DATA_WORDS * AbiHexFormat.WORD_BYTES * AbiHexFormat.BYTE_HEX_LENGTH,
                     "invalid Swap data length");
             ByteBuffer payload;
             try {
-                payload = ByteBuffer.wrap(HexFormat.of().parseHex(data, HEX_PREFIX_LENGTH, data.length()));
+                payload = ByteBuffer.wrap(HexFormat.of().parseHex(data, AbiHexFormat.HEX_PREFIX_LENGTH, data.length()));
             } catch (IllegalArgumentException invalidHex) {
                 throw new IOException("invalid Swap data encoding", invalidHex);
             }
@@ -105,7 +103,7 @@ public final class UniswapV3PoolRpc implements PoolChain {
     }
 
     private static byte[] nextWord(ByteBuffer payload) {
-        byte[] word = new byte[ABI_WORD_BYTES];
+        byte[] word = new byte[AbiHexFormat.WORD_BYTES];
         payload.get(word);
         return word;
     }

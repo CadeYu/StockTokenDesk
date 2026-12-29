@@ -3061,3 +3061,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.69 · ABI 编码长度跨模块复用（已完成，2026-12-29）
+
+将 `RouterCall` 和 `UniswapV3PoolRpc` 迁移到 `AbiHexFormat` 的 byte、word 和 `0x` 长度常量。执行 calldata 构造与 v3 Swap 数据校验继续保留各自的业务偏移量，但不再重复维护相同的 ABI 基础尺寸。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```

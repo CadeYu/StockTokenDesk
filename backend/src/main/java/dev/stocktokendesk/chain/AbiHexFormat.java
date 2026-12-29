@@ -4,6 +4,7 @@ import java.math.BigInteger;
 
 public final class AbiHexFormat {
     public static final int HEX_PREFIX_LENGTH = 2;
+    public static final int BYTE_HEX_LENGTH = 2;
     public static final int WORD_BYTES = 32;
     public static final int WORD_HEX_LENGTH = WORD_BYTES * 2;
     public static final int ADDRESS_HEX_LENGTH = 40;

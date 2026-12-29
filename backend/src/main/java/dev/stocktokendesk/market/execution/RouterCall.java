@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.execution;
 
+import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 
@@ -7,9 +8,6 @@ import java.math.BigInteger;
 
 /** Canonical ABI for the two supported exact-input routes. */
 final class RouterCall {
-    private static final int HEX_PREFIX_LENGTH = 2;
-    private static final int ABI_WORD_BYTES = 32;
-    private static final int ABI_WORD_HEX_LENGTH = 64;
     private static final int V3_BYTE_ARRAY_OFFSET_BYTES = 64;
     private static final int V4_POOL_KEY_OFFSET_BYTES = 32;
     private static final int V4_HOOK_DATA_OFFSET_BYTES = 320;
@@ -62,16 +60,16 @@ final class RouterCall {
         StringBuilder offsets = new StringBuilder();
         StringBuilder payload = new StringBuilder();
         for (String value : values) {
-            offsets.append(word(values.length * (long) ABI_WORD_BYTES + payload.length() / HEX_PREFIX_LENGTH));
+            offsets.append(word(values.length * (long) AbiHexFormat.WORD_BYTES + payload.length() / AbiHexFormat.HEX_PREFIX_LENGTH));
             payload.append(bytes(value));
         }
         return word(values.length) + offsets + payload;
     }
     private static String bytes(String hex) {
-        int padding = (ABI_WORD_HEX_LENGTH - hex.length() % ABI_WORD_HEX_LENGTH) % ABI_WORD_HEX_LENGTH;
-        return word(hex.length() / HEX_PREFIX_LENGTH) + hex + "0".repeat(padding);
+        int padding = (AbiHexFormat.WORD_HEX_LENGTH - hex.length() % AbiHexFormat.WORD_HEX_LENGTH) % AbiHexFormat.WORD_HEX_LENGTH;
+        return word(hex.length() / AbiHexFormat.HEX_PREFIX_LENGTH) + hex + "0".repeat(padding);
     }
-    private static String address(String hex) { return word(new BigInteger(hex.substring(HEX_PREFIX_LENGTH), 16)); }
+    private static String address(String hex) { return word(new BigInteger(hex.substring(AbiHexFormat.HEX_PREFIX_LENGTH), 16)); }
     private static String word(long value) { return word(BigInteger.valueOf(value)); }
-    private static String word(BigInteger value) { return ("%0" + ABI_WORD_HEX_LENGTH + "x").formatted(value); }
+    private static String word(BigInteger value) { return AbiHexFormat.word(value); }
 }
