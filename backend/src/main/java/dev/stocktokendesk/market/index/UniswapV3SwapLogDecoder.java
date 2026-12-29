@@ -1,5 +1,6 @@
 package dev.stocktokendesk.market.index;
 
+import dev.stocktokendesk.chain.AbiHexFormat;
 import dev.stocktokendesk.market.rpc.MarketRpcFormats;
 
 import java.io.IOException;
@@ -9,9 +10,6 @@ import java.util.HexFormat;
 
 public final class UniswapV3SwapLogDecoder {
     public static final String SWAP_TOPIC = "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67";
-    private static final int HEX_PREFIX_LENGTH = 2;
-    private static final int HEX_CHARS_PER_BYTE = 2;
-    private static final int WORD_BYTES = 32;
     private static final int WORDS = 5;
     private static final int TOPIC_COUNT = 3;
     private static final int EVENT_TOPIC_POSITION = 0;
@@ -35,18 +33,18 @@ public final class UniswapV3SwapLogDecoder {
     }
 
     static byte[] decodePayload(String data, int words) throws IOException {
-        if (!MarketRpcFormats.isHexValue(data, HEX_PREFIX_LENGTH + words * WORD_BYTES * HEX_CHARS_PER_BYTE)) {
+        if (!MarketRpcFormats.isHexValue(data, AbiHexFormat.HEX_PREFIX_LENGTH + words * AbiHexFormat.WORD_BYTES * AbiHexFormat.BYTE_HEX_LENGTH)) {
             throw new IOException("Invalid Swap data length");
         }
         try {
-            return HexFormat.of().parseHex(data, HEX_PREFIX_LENGTH, data.length());
+            return HexFormat.of().parseHex(data, AbiHexFormat.HEX_PREFIX_LENGTH, data.length());
         } catch (IllegalArgumentException invalidHex) {
             throw new IOException("Invalid Swap data encoding", invalidHex);
         }
     }
 
     static byte[] nextWord(ByteBuffer buffer) {
-        byte[] word = new byte[WORD_BYTES];
+        byte[] word = new byte[AbiHexFormat.WORD_BYTES];
         buffer.get(word);
         return word;
     }

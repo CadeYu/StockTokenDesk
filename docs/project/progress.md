@@ -3083,3 +3083,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.71 · v3 Swap 解码 ABI 尺寸复用（已完成，2026-12-29）
+
+将 `UniswapV3SwapLogDecoder` 的 hex 前缀、byte 长度和 ABI word 尺寸迁移到 `AbiHexFormat`。v3 Swap 日志解码、池 RPC 校验和交易 calldata 构造现在共享同一套 ABI 基础尺寸。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
