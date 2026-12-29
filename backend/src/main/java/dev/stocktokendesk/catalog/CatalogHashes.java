@@ -20,7 +20,7 @@ final class CatalogHashes {
         try {
             return MessageDigest.getInstance(SHA_256);
         } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException(SHA_256 + " is unavailable", exception);
+            throw new IllegalStateException(CatalogMessages.hashAlgorithmUnavailable(SHA_256), exception);
         }
     }
 

@@ -32,7 +32,7 @@ public final class CliDiagnostics {
                 }
             }
             // Launchers render the entire cause chain, including provider messages and input values.
-            throw new IllegalStateException(operation + " failed (" + diagnostic + ")" + location);
+            throw new IllegalStateException(CliMessages.commandFailed(operation, diagnostic, location));
         }
     }
 }

@@ -6275,3 +6275,14 @@ bash scripts/verify/no-java-streams.sh
 mvn -f backend/pom.xml -Dtest=CliArgumentsTest,CliDiagnosticsTest test
 git diff --check
 ```
+
+
+## F18.329 · 集中 CLI 与哈希基础设施诊断语义（2026-12-29）
+
+新增 `CliMessages` 并扩展 `CatalogMessages`，将命令失败摘要和哈希算法不可用文案移出流程实现。诊断中的异常类型、SQLState、调用位置和哈希算法选择保持不变。
+
+```sh
+bash scripts/verify/no-java-streams.sh
+mvn -f backend/pom.xml -Dtest=CliDiagnosticsTest,CatalogHashesTest test
+git diff --check
+```
