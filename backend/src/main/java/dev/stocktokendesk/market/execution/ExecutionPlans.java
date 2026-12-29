@@ -32,7 +32,7 @@ final class ExecutionPlans {
                 int ttlSeconds, String spender, RouterCall.Transaction transaction) {}
 
     static Plan build(Request r, QuoteServiceRegistry quotes, MarketRpc rpc,
-                      int signingChain, int ttlSeconds, int maxBlockLag) {
+                      int signingChain, QuoteExecutionPolicy policy) {
         validate(r);
         VerifiedRoute route = VerifiedRoutes.EXECUTION.forPool(dev.stocktokendesk.RobinhoodChain.MAINNET_ID, r.protocol, r.pool);
         QuoteAnchor quote = quotes.quote(route, r.direction, r.amountInRaw, r.slippageBps);
@@ -44,7 +44,8 @@ final class ExecutionPlans {
                 throw new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.QUOTE_BLOCK_CHANGED.value(), "Quote block changed",
                         "execution.anchor.hash_mismatch", null);
             }
-            deadline = Math.addExact(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS), ttlSeconds);
+            deadline = Math.addExact(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS),
+                    policy.ttlSeconds());
         } catch (IOException failure) {
             throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.EXECUTION_UNAVAILABLE.value(),
                     signingChain == dev.stocktokendesk.RobinhoodChain.MAINNET_ID ? "Mainnet execution checks unavailable" : "Fork execution checks unavailable",
@@ -52,7 +53,7 @@ final class ExecutionPlans {
         }
         RouterCall.Transaction tx = RouterCall.swap(signingChain, route, r.direction == QuoteTerms.Direction.BUY, r.account, r.amountInRaw, quote.minimumOutRaw(), deadline);
         return new Plan(signingChain, r.account, r.account,
-                quote, deadline, maxBlockLag, ttlSeconds, RouterCall.spender(route.protocol()), tx);
+                quote, deadline, policy.maxBlockLag(), policy.ttlSeconds(), RouterCall.spender(route.protocol()), tx);
     }
 
     private static void validate(Request r) {

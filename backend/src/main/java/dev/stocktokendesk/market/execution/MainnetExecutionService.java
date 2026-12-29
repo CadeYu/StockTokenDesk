@@ -78,7 +78,7 @@ final class MainnetExecutionService {
 
     Issued issue(ExecutionPlans.Request request) {
         configured();
-        ExecutionPlans.Plan plan = ExecutionPlans.build(request, quotes, rpc, MAINNET_ID, policy.ttlSeconds(), policy.maxBlockLag());
+        ExecutionPlans.Plan plan = ExecutionPlans.build(request, quotes, rpc, MAINNET_ID, policy);
         Active anchor = new Active(plan.account(), plan.deadline(), plan.quote().blockNumber(), plan.quote().blockHash());
         check(anchor);
         String id = UUID.randomUUID().toString();

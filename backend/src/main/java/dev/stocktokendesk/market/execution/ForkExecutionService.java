@@ -19,6 +19,6 @@ final class ForkExecutionService {
     }
 
     ExecutionPlans.Plan plan(ExecutionPlans.Request request) throws IOException {
-        return ExecutionPlans.build(request, quotes, rpc, SIGNING_CHAIN, policy.ttlSeconds(), policy.maxBlockLag());
+        return ExecutionPlans.build(request, quotes, rpc, SIGNING_CHAIN, policy);
     }
 }

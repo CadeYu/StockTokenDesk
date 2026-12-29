@@ -4387,3 +4387,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=MainnetExecutionControllerTest,VerifiedRoutesTest,QuoteRoutesControllerTest test
 ```
+
+## F18.156 · 执行计划复用报价策略对象（已完成，2026-12-29）
+
+`ExecutionPlans` 不再接收彼此独立的 `ttlSeconds` 与 `maxBlockLag` 参数，而是直接接收 `QuoteExecutionPolicy`。主网、Fork 和测试调用方共享同一个已校验策略对象，避免执行计划边界在调用链中被拆散或重复传递。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=MainnetExecutionControllerTest,VerifiedRoutesTest,QuoteRoutesControllerTest test
+```

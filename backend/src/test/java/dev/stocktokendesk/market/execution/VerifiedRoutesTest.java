@@ -39,7 +39,7 @@ class VerifiedRoutesTest {
         ExecutionPlans.Request request = new ExecutionPlans.Request("v3", nvda.poolId(),
                 dev.stocktokendesk.market.quote.QuoteTerms.Direction.BUY, "1000000", 50, STOCK);
         ResponseStatusException rejected = assertThrows(org.springframework.web.server.ResponseStatusException.class,
-                () -> ExecutionPlans.build(request, new dev.stocktokendesk.market.quote.QuoteServiceRegistry(null, null), null, 4663, 60, 10));
+                () -> ExecutionPlans.build(request, new dev.stocktokendesk.market.quote.QuoteServiceRegistry(null, null), null, 4663, new QuoteExecutionPolicy(60, 10)));
         assertEquals(404, rejected.getStatusCode().value());
     }
 
@@ -56,7 +56,7 @@ class VerifiedRoutesTest {
             ExecutionPlans.Request request = new ExecutionPlans.Request(route.protocol().wireName(), route.poolId(),
                     dev.stocktokendesk.market.quote.QuoteTerms.Direction.BUY, "1000000", 50, STOCK);
             ResponseStatusException rejected = assertThrows(ResponseStatusException.class,
-                    () -> ExecutionPlans.build(request, new dev.stocktokendesk.market.quote.QuoteServiceRegistry(null, null), null, 4663, 60, 10));
+                    () -> ExecutionPlans.build(request, new dev.stocktokendesk.market.quote.QuoteServiceRegistry(null, null), null, 4663, new QuoteExecutionPolicy(60, 10)));
             assertEquals(404, rejected.getStatusCode().value());
         }
     }
