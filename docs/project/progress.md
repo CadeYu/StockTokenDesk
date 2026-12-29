@@ -3149,3 +3149,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.77 · RPC topic 与 v4 pool 格式复用（已完成，2026-12-29）
+
+将 `MarketRpcFormats` 的 topic、hash 和 indexed address topic 规则迁移到 `AbiHexFormat` 与 `EvmAddressFormat`。`PoolIdentity` 的 v4 pool id 校验也复用 ABI word 长度；`TOPIC` 和 `HASH` 仍保留独立命名，便于表达不同业务字段。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
