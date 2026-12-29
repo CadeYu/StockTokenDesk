@@ -105,7 +105,8 @@ final class AssetHomepageService {
         if (row == null) {
             return null;
         }
-        SecurityFundIdentity.QualityStatus qualityStatus = SecurityFundIdentity.QualityStatus.valueOf(row.qualityStatus());
+        SecurityFundIdentity.QualityStatus qualityStatus =
+                SecurityFundIdentity.QualityStatus.fromDatabase(row.qualityStatus());
         AssetHomepageContext.Status displayStatus = switch (qualityStatus) {
             case VERIFIED -> AssetHomepageContext.Status.VERIFIED;
             case REVIEW_REQUIRED -> AssetHomepageContext.Status.REVIEW_REQUIRED;
