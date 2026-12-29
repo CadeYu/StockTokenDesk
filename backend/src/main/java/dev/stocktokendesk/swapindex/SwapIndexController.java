@@ -26,7 +26,7 @@ final class SwapIndexController {
                                       @RequestParam(ApiParameterNames.TRANSACTION_HASH) String transactionHash) {
         if (!BlockNumberFormat.isValid(height) || !MarketRpcFormats.HASH.matcher(blockHash).matches()
                 || !MarketRpcFormats.HASH.matcher(transactionHash).matches()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid receipt anchor");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, SwapIndexMessages.INVALID_RECEIPT_ANCHOR);
         }
         SwapIndexStatus status = service.lookup(chainId, protocol, pool, height, blockHash, transactionHash);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Evidence(status));

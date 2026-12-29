@@ -5704,3 +5704,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 mvn -q -f backend/pom.xml -Dtest=PoolSyncCoordinatorTest,PoolSyncWorkerTest,PoolSyncJobTest test
 git diff --check
 ```
+
+## F18.264 · Swap Index 校验文案集中化（已完成，2026-12-29）
+
+新增 `SwapIndexMessages`，集中维护无效 receipt anchor 的用户可见文案。Controller 的输入校验、HTTP 状态和响应结构保持不变，Swap Index 模块不再直接散落 API 错误文本。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD='...' mvn -q -f backend/pom.xml -Dtest=SwapIndexControllerIT test
+git diff --check
+```
