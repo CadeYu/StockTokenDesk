@@ -5656,3 +5656,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 mvn -q -f backend/pom.xml -Dtest=QuoteRoutesControllerTest,V3QuoteControllerTest,V4QuoteControllerTest,QuoteTermsTest,VerifiedRoutesTest test
 git diff --check
 ```
+
+## F18.260 · 执行诊断码集中化（已完成，2026-12-29）
+
+新增 `ExecutionDiagnostics`，集中维护执行请求、锚点校验、计划复核和资格判定的诊断命名空间。诊断码的外部字符串保持不变，错误文案、错误码和诊断码继续由不同类型分别负责。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+mvn -q -f backend/pom.xml -Dtest=MainnetExecutionControllerTest,ExecutionPlansTest,RemoteAccountEligibilityTest test
+git diff --check
+```

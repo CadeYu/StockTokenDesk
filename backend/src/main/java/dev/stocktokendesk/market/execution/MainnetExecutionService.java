@@ -146,7 +146,7 @@ final class MainnetExecutionService {
         if (!available()) throw unavailable(UnavailableReason.POLICY_NOT_CONFIGURED, null, null);
     }
     private static ApiFailure conflict(ConflictReason reason) {
-        return new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.MAINNET_PLAN_CONFLICT.value(), ExecutionFailureMessages.requestNewMainnetPlan(), "execution.recheck." + reason.code, null);
+        return new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.MAINNET_PLAN_CONFLICT.value(), ExecutionFailureMessages.requestNewMainnetPlan(), ExecutionDiagnostics.recheck(reason.code), null);
     }
     private static ApiFailure unavailable(UnavailableReason reason, String detail, IOException cause) {
         String diagnostic = reason.code + (detail == null ? "" : detail);

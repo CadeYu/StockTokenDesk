@@ -57,7 +57,7 @@ final class RemoteAccountEligibility implements AccountEligibility {
         }
         if (!decision.get(ELIGIBLE_FIELD).booleanValue()) {
             throw new ApiFailure(HttpStatus.FORBIDDEN, ApiErrorCode.ACCOUNT_INELIGIBLE.value(),
-                    ExecutionFailureMessages.accountIneligible(), "eligibility.decision.denied", null);
+                    ExecutionFailureMessages.accountIneligible(), ExecutionDiagnostics.ELIGIBILITY_DENIED, null);
         }
         if (decision.get(EXPIRES_AT_FIELD).longValue() < deadline) {
             throw unavailable(FailureReason.INSUFFICIENT_VALIDITY);
@@ -66,7 +66,7 @@ final class RemoteAccountEligibility implements AccountEligibility {
 
     private static ApiFailure unavailable(FailureReason reason) {
         return new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.ELIGIBILITY_UNAVAILABLE.value(),
-                ExecutionFailureMessages.mainnetChecksUnavailable(), "eligibility.decision." + reason.code, null);
+                ExecutionFailureMessages.mainnetChecksUnavailable(), ExecutionDiagnostics.eligibilityDecision(reason.code), null);
     }
 
     private enum FailureReason {
