@@ -6,6 +6,7 @@ import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.stocktokendesk.market.rpc.MarketRpc;
+import dev.stocktokendesk.market.rpc.MarketRpcLimits;
 import java.io.IOException;
 
 record QuoteBlock(long number, String hash) {
@@ -18,7 +19,7 @@ record QuoteBlock(long number, String hash) {
         try {
             JsonNode head = rpc.call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
                     MarketRpc.JSON.createArrayNode().add(MarketRpcFields.LATEST_BLOCK_TAG).add(false));
-            return new QuoteBlock(MarketRpc.quantity(head, MarketRpcFields.BLOCK_HEADER_NUMBER, Long.SIZE - 1), MarketRpc.hash(head, MarketRpcFields.BLOCK_HEADER_HASH));
+            return new QuoteBlock(MarketRpc.quantity(head, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS), MarketRpc.hash(head, MarketRpcFields.BLOCK_HEADER_HASH));
         } catch (IOException failure) {
             throw new SourceFailure("head", failure);
         }

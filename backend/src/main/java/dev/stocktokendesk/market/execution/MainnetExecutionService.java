@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import dev.stocktokendesk.market.quote.V3QuoteService;
 import dev.stocktokendesk.market.quote.V4QuoteService;
 import dev.stocktokendesk.market.rpc.MarketRpc;
+import dev.stocktokendesk.market.rpc.MarketRpcLimits;
 
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
@@ -22,7 +23,6 @@ import dev.stocktokendesk.api.ApiFailure;
 
 final class MainnetExecutionService {
     private static final String RPC_GET_BLOCK_METHOD = MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER;
-    private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;
     private static final String HEX_PREFIX = "0x";
     private static final int MAX_ACTIVE_PLANS = 8192;
 
@@ -122,7 +122,7 @@ final class MainnetExecutionService {
         try {
             JsonNode block = block(HEX_PREFIX + Long.toHexString(anchor.height()));
             if (!anchor.hash().equalsIgnoreCase(MarketRpc.hash(block, MarketRpcFields.BLOCK_HEADER_HASH))
-                    || anchor.height() != MarketRpc.quantity(block, MarketRpcFields.BLOCK_HEADER_NUMBER, BLOCK_NUMBER_MAX_BITS)) {
+                    || anchor.height() != MarketRpc.quantity(block, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS)) {
                 throw conflict(ConflictReason.ANCHOR_CHANGED);
             }
         } catch (IOException failure) {
@@ -130,8 +130,8 @@ final class MainnetExecutionService {
         }
         try {
             JsonNode head = block(MarketRpcFields.LATEST_BLOCK_TAG);
-            long height = MarketRpc.quantity(head, MarketRpcFields.BLOCK_HEADER_NUMBER, BLOCK_NUMBER_MAX_BITS);
-            long timestamp = MarketRpc.quantity(head, MarketRpcFields.BLOCK_TIMESTAMP, BLOCK_NUMBER_MAX_BITS);
+            long height = MarketRpc.quantity(head, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS);
+            long timestamp = MarketRpc.quantity(head, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS);
             long now = clock.instant().getEpochSecond();
             long quoteTime = anchor.deadline() - policy.ttlSeconds();
             if (height < anchor.height() || height - anchor.height() > policy.maxBlockLag()) throw conflict(ConflictReason.BLOCK_LAG);

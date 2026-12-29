@@ -3182,3 +3182,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.80 · RPC 数值位宽集中化（已完成，2026-12-29）
+
+将区块号与日志索引的 JSON-RPC 数值位宽分别集中到 `MarketRpcLimits.BLOCK_NUMBER_MAX_BITS` 和 `MarketRpcLimits.LOG_INDEX_MAX_BITS`。报价锚点、执行校验、池扫描与异步索引模块复用同一组边界定义，避免重复维护 `Long.SIZE - 1` 与 `Integer.SIZE - 1`。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```

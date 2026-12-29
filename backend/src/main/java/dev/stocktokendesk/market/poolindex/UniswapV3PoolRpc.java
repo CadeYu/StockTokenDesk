@@ -9,6 +9,7 @@ import dev.stocktokendesk.market.rpc.MarketRpcMethods;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import dev.stocktokendesk.market.rpc.MarketRpc;
+import dev.stocktokendesk.market.rpc.MarketRpcLimits;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
@@ -26,8 +27,6 @@ import static dev.stocktokendesk.market.rpc.MarketRpc.*;
 public final class UniswapV3PoolRpc implements PoolChain {
     private static final String RPC_GET_BLOCK_METHOD = MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER;
     private static final String RPC_GET_LOGS_METHOD = MarketRpcMethods.ETH_GET_LOGS;
-    private static final int BLOCK_HEIGHT_BITS = Long.SIZE - 1;
-    private static final int LOG_INDEX_BITS = Integer.SIZE - 1;
     private static final int SWAP_TOPIC_COUNT = 3;
     private static final int SWAP_TOPIC_POSITION = 0;
     private static final int FIRST_INDEXED_TOPIC_POSITION = 1;
@@ -52,8 +51,8 @@ public final class UniswapV3PoolRpc implements PoolChain {
         require(height >= 0, "negative block height");
         rpc.verifyChain();
         JsonNode result = rpc.call(RPC_GET_BLOCK_METHOD, JSON.createArrayNode().add(quantityHex(height)).add(false));
-        require(quantity(result, MarketRpcFields.BLOCK_HEADER_NUMBER, BLOCK_HEIGHT_BITS) == height, "unexpected block number");
-        return new Header(height, hash(result, MarketRpcFields.BLOCK_HEADER_HASH), hash(result, MarketRpcFields.BLOCK_PARENT_HASH), quantity(result, MarketRpcFields.BLOCK_TIMESTAMP, BLOCK_HEIGHT_BITS));
+        require(quantity(result, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS) == height, "unexpected block number");
+        return new Header(height, hash(result, MarketRpcFields.BLOCK_HEADER_HASH), hash(result, MarketRpcFields.BLOCK_PARENT_HASH), quantity(result, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS));
     }
 
     @Override
@@ -68,10 +67,10 @@ public final class UniswapV3PoolRpc implements PoolChain {
         for (JsonNode log : logs) {
             require(pool.address().equalsIgnoreCase(log.path(MarketRpcFields.ADDRESS).textValue()), "unexpected pool");
             require(hash(log, MarketRpcFields.BLOCK_HASH).equalsIgnoreCase(block.hash())
-                    && quantity(log, MarketRpcFields.BLOCK_NUMBER, BLOCK_HEIGHT_BITS) == block.height(), "unexpected log block");
+                    && quantity(log, MarketRpcFields.BLOCK_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS) == block.height(), "unexpected log block");
             require(log.path(MarketRpcFields.REMOVED).isBoolean() && !log.get(MarketRpcFields.REMOVED).booleanValue(), "missing or removed log");
-            quantity(log, MarketRpcFields.TRANSACTION_INDEX, LOG_INDEX_BITS);
-            int index = (int) quantity(log, MarketRpcFields.LOG_INDEX, LOG_INDEX_BITS);
+            quantity(log, MarketRpcFields.TRANSACTION_INDEX, MarketRpcLimits.LOG_INDEX_MAX_BITS);
+            int index = (int) quantity(log, MarketRpcFields.LOG_INDEX, MarketRpcLimits.LOG_INDEX_MAX_BITS);
             require(indices.add(index), "duplicate block log index");
             JsonNode topics = log.path(MarketRpcFields.TOPICS);
             require(topics.isArray() && topics.size() == SWAP_TOPIC_COUNT

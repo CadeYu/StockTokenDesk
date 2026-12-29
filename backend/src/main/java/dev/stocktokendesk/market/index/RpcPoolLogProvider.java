@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.stocktokendesk.market.quote.V4Quoter;
 import dev.stocktokendesk.market.rpc.MarketRpc;
+import dev.stocktokendesk.market.rpc.MarketRpcLimits;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,8 +18,6 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
     private static final int TOPIC_COUNT = 3;
     private static final int EVENT_TOPIC_POSITION = 0;
     private static final int POOL_ID_TOPIC_POSITION = 1;
-    private static final int LOG_INDEX_MAX_BITS = Integer.SIZE - 1;
-    private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;
     private static final boolean REMOVED_LOG_DEFAULT = true;
     private static final String V4_POOL_MANAGER = V4Quoter.POOL_MANAGER;
 
@@ -64,8 +63,8 @@ public final class RpcPoolLogProvider implements PoolLogProvider {
         return new RawPoolLog(query.chainId(), query.protocol(), query.poolId().toLowerCase(Locale.ROOT),
                 query.tokenAddress().toLowerCase(Locale.ROOT), query.settlementTokenIsToken0(),
                 MarketRpc.hash(log, MarketRpcFields.TRANSACTION_HASH),
-                (int) MarketRpc.quantity(log, MarketRpcFields.LOG_INDEX, LOG_INDEX_MAX_BITS),
-                MarketRpc.quantity(log, MarketRpcFields.BLOCK_NUMBER, BLOCK_NUMBER_MAX_BITS),
+                (int) MarketRpc.quantity(log, MarketRpcFields.LOG_INDEX, MarketRpcLimits.LOG_INDEX_MAX_BITS),
+                MarketRpc.quantity(log, MarketRpcFields.BLOCK_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS),
                 MarketRpc.hash(log, MarketRpcFields.BLOCK_HASH), log.path(MarketRpcFields.DATA).asText(), topics);
     }
 

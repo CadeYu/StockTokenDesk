@@ -9,6 +9,7 @@ import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import dev.stocktokendesk.market.rpc.MarketRpc;
+import dev.stocktokendesk.market.rpc.MarketRpcLimits;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.Duration;
@@ -25,7 +26,6 @@ public final class PoolSyncCoordinator {
     private static final long BLOCK_INCREMENT = 1L;
     private static final long BLOCK_RANGE_END_OFFSET = 1L;
     private static final int BLOCK_SEARCH_DIVISOR = 2;
-    private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;
     private static final String HEX_PREFIX = "0x";
     private final PoolSyncJobRepository jobs;
     private final PoolActivityRepository activity;
@@ -124,7 +124,7 @@ public final class PoolSyncCoordinator {
     private Instant blockTimestamp(long blockNumber) throws IOException {
         JsonNode block = rpc.call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
                 MarketRpc.JSON.createArrayNode().add(MarketRpc.quantity(blockNumber)).add(false));
-        return Instant.ofEpochSecond(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, BLOCK_NUMBER_MAX_BITS));
+        return Instant.ofEpochSecond(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS));
     }
 
     private long nextBlock(int chainId, VerifiedRoute route) {
@@ -139,7 +139,7 @@ public final class PoolSyncCoordinator {
 
     private long headBlock() throws IOException {
         String value = rpc.call(MarketRpcMethods.ETH_BLOCK_NUMBER, MarketRpc.JSON.createArrayNode()).asText();
-        return MarketRpc.quantity(value, BLOCK_NUMBER_MAX_BITS);
+        return MarketRpc.quantity(value, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS);
     }
 
     private long firstScannableBlock() {

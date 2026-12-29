@@ -17,6 +17,7 @@ import dev.stocktokendesk.market.quote.V3QuoteService;
 import dev.stocktokendesk.market.quote.V4QuoteService;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import dev.stocktokendesk.market.rpc.MarketRpc;
+import dev.stocktokendesk.market.rpc.MarketRpcLimits;
 
 import java.io.IOException;
 import org.springframework.http.HttpStatus;
@@ -24,7 +25,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 final class ExecutionPlans {
     private static final String RPC_GET_BLOCK_METHOD = MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER;
-    private static final int BLOCK_NUMBER_MAX_BITS = Long.SIZE - 1;
     private static final String ZERO_ADDRESS = "0x" + "0".repeat(EvmAddressFormat.ADDRESS_HEX_LENGTH);
 
     private ExecutionPlans() {}
@@ -48,7 +48,7 @@ final class ExecutionPlans {
                 throw new ApiFailure(HttpStatus.CONFLICT, ApiErrorCode.QUOTE_BLOCK_CHANGED.value(), "Quote block changed",
                         "execution.anchor.hash_mismatch", null);
             }
-            deadline = Math.addExact(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, BLOCK_NUMBER_MAX_BITS), ttlSeconds);
+            deadline = Math.addExact(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS), ttlSeconds);
         } catch (IOException failure) {
             throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE, ApiErrorCode.EXECUTION_UNAVAILABLE.value(),
                     signingChain == dev.stocktokendesk.RobinhoodChain.MAINNET_ID ? "Mainnet execution checks unavailable" : "Fork execution checks unavailable",
