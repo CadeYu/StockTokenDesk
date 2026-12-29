@@ -73,7 +73,7 @@ final class PoolActivityService {
             poolIds.add(route.poolId().toLowerCase(Locale.ROOT));
         }
         PoolActivityQuery query = new PoolActivityQuery(chainId, address, poolIds, start, now,
-                PoolActivitySnapshot.HOUR_SECONDS);
+                Math.toIntExact(PoolActivityDefaults.BUCKET_DURATION.getSeconds()));
         Set<String> reviewedPoolIds = Set.copyOf(new HashSet<>(poolIds));
         try {
             PoolActivityResult result = readIndexedActivity(query);

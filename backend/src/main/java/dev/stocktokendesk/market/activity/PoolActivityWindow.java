@@ -13,8 +13,6 @@ public enum PoolActivityWindow {
     DAY(PoolActivityDefaults.DEFAULT_WINDOW_LABEL, Duration.ofDays(1)),
     WEEK(PoolActivityDefaults.WEEK_WINDOW_LABEL, Duration.ofDays(7));
 
-    private static final int HOUR_SECONDS = Math.toIntExact(Duration.ofHours(1).getSeconds());
-
     private final String label;
     private final Duration duration;
 
@@ -36,10 +34,6 @@ public enum PoolActivityWindow {
             }
         }
         throw new IllegalArgumentException("Unsupported activity window: " + value);
-    }
-
-    static int hourSeconds() {
-        return HOUR_SECONDS;
     }
 
     String label() {

@@ -5787,3 +5787,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 CATALOG_TEST_SERVER_URL='jdbc:mysql://127.0.0.1:3306/' CATALOG_TEST_USER='root' CATALOG_TEST_PASSWORD='...' mvn -q -f backend/pom.xml -Dtest=CatalogSearchTest,CatalogIdentityTest test
 git diff --check
 ```
+
+## F18.271 · 池活动时间粒度集中化（已完成，2026-12-29）
+
+统一池活动静态快照、实时查询和窗口校验使用的小时桶定义。新增 `PoolActivityDefaults.BUCKET_DURATION`，静态快照起点改用 `Duration` 计算，整点校验改用时间截断，移除 `PoolActivityWindow` 中重复的小时秒数常量。API 字段、快照格式和查询结果保持不变，时间单位现在只有一个维护位置。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+mvn -q -f backend/pom.xml -Dtest=PoolActivitySnapshotTest,PoolActivityWindowTest,PoolActivityServiceChainTimeTest,PoolActivityServiceRecentCoverageTest test
+git diff --check
+```

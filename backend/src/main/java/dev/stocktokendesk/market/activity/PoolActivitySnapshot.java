@@ -16,6 +16,7 @@ import java.io.InputStream;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,7 +27,7 @@ import java.util.zip.GZIPInputStream;
 
 final class PoolActivitySnapshot {
     static final int HOURS_PER_WEEK = PoolActivityWindow.WEEK.hours();
-    static final int HOUR_SECONDS = PoolActivityWindow.hourSeconds();
+    static final int HOUR_SECONDS = Math.toIntExact(PoolActivityDefaults.BUCKET_DURATION.getSeconds());
     static final String SOURCE = PoolActivitySource.STATIC_SNAPSHOT.key();
     private static final JsonMapper JSON = JsonMapper.builder().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
@@ -78,7 +79,7 @@ final class PoolActivitySnapshot {
         this.clock = clock;
         end = Instant.parse(data.endTime());
         require(data.chainId() == MAINNET_ID && data.bucketSeconds() == HOUR_SECONDS
-                && end.getEpochSecond() % HOUR_SECONDS == 0 && end.getNano() == 0);
+                && end.truncatedTo(ChronoUnit.HOURS).equals(end));
         coverage = List.copyOf(data.coverage());
         require(coverage.size() == HOURS_PER_WEEK);
         Set<String> seen = new HashSet<>();
@@ -120,7 +121,8 @@ final class PoolActivitySnapshot {
         }
         PoolActivityStatus status = result.isEmpty() ? PoolActivityStatus.EMPTY
                 : now.isAfter(end.plus(PoolActivityDefaults.STALE_AFTER)) ? PoolActivityStatus.STALE : PoolActivityStatus.AVAILABLE;
-        return new Window(MAINNET_ID, address, window, end.minusSeconds((long) hours * HOUR_SECONDS).toString(),
+        Duration selectedDuration = PoolActivityDefaults.BUCKET_DURATION.multipliedBy(hours);
+        return new Window(MAINNET_ID, address, window, end.minus(selectedDuration).toString(),
                 end.toString(), HOUR_SECONDS, coverage.subList(start, HOURS_PER_WEEK), result, SOURCE, end.toString(),
                 end.toString(), Long.toString(PoolActivityDefaults.NO_INDEXED_BLOCK), PoolActivityFreshnessBasis.STATIC_SNAPSHOT.name(), status);
     }

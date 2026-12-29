@@ -15,17 +15,19 @@ class PoolActivitySnapshotTest {
     private static final String POOL = "0x" + "3".repeat(64);
 
     @Test void windowsUseTheSameHourBoundaryAndPreservePrecisionAndGaps() {
-        List<Boolean> coverage = new ArrayList<>(Collections.nCopies(168, true));
-        coverage.set(145, false);
-        List<String> volumes = new ArrayList<>(Collections.nCopies(168, "0"));
-        List<Integer> counts = new ArrayList<>(Collections.nCopies(168, 0));
-        counts.set(143, 2);
-        volumes.set(143, "252");
-        counts.set(144, 1);
-        volumes.set(144, "9007199254740993");
+        int primaryBucket = PoolActivitySnapshot.HOURS_PER_WEEK - 25;
+        int secondaryBucket = PoolActivitySnapshot.HOURS_PER_WEEK - 24;
+        List<Boolean> coverage = new ArrayList<>(Collections.nCopies(PoolActivitySnapshot.HOURS_PER_WEEK, true));
+        coverage.set(PoolActivitySnapshot.HOURS_PER_WEEK - 23, false);
+        List<String> volumes = new ArrayList<>(Collections.nCopies(PoolActivitySnapshot.HOURS_PER_WEEK, "0"));
+        List<Integer> counts = new ArrayList<>(Collections.nCopies(PoolActivitySnapshot.HOURS_PER_WEEK, 0));
+        counts.set(primaryBucket, 2);
+        volumes.set(primaryBucket, "252");
+        counts.set(secondaryBucket, 1);
+        volumes.set(secondaryBucket, "9007199254740993");
         PoolActivitySnapshot.Series row = new PoolActivitySnapshot.Series(STOCK, POOL, volumes, counts);
         PoolActivitySnapshot snapshot = new PoolActivitySnapshot(new PoolActivitySnapshot.Capture(4663,
-                "2026-12-20T00:00:00Z", 3600, coverage, List.of(row), null));
+                "2026-12-20T00:00:00Z", PoolActivitySnapshot.HOUR_SECONDS, coverage, List.of(row), null));
         PoolActivitySnapshot.Window day = snapshot.select(STOCK, "24h", 24, Instant.parse("2026-12-20T01:00:00Z"));
         assertEquals("2026-12-19T00:00:00Z", day.startTime());
         assertEquals("STATIC_SNAPSHOT", day.source());
@@ -35,12 +37,12 @@ class PoolActivitySnapshotTest {
         assertEquals(24, day.coverage().size());
         assertFalse(day.coverage().get(1));
         assertEquals("9007199254740993", day.pools().getFirst().volumeRaw().getFirst());
-        assertEquals(2, snapshot.select(STOCK, "7d", 168).pools().getFirst().swapCount().get(143));
+        assertEquals(2, snapshot.select(STOCK, "7d", PoolActivitySnapshot.HOURS_PER_WEEK).pools().getFirst().swapCount().get(primaryBucket));
         PoolActivitySnapshot.Window empty = snapshot.select(OTHER, "24h", 24, Instant.parse("2026-12-20T01:00:00Z"));
         assertTrue(empty.pools().isEmpty());
         assertEquals(PoolActivityStatus.EMPTY, empty.status());
         assertThrows(IllegalArgumentException.class, () -> new PoolActivitySnapshot(new PoolActivitySnapshot.Capture(
-                4663, day.endTime(), 3600, coverage, List.of(row, row), null)));
+                4663, day.endTime(), PoolActivitySnapshot.HOUR_SECONDS, coverage, List.of(row, row), null)));
     }
 
     @Test void bundledEvidenceMatchesInventoryAndRejectsAnotherAnchor() throws Exception {
@@ -49,7 +51,7 @@ class PoolActivitySnapshotTest {
         try (InputStream input = getClass().getResourceAsStream(resource)) {
             assertNotNull(input);
             PoolActivitySnapshot snapshot = PoolActivitySnapshot.read(input, anchor);
-            assertTrue(snapshot.select(STOCK, "7d", 168).coverage().contains(true));
+            assertTrue(snapshot.select(STOCK, "7d", PoolActivitySnapshot.HOURS_PER_WEEK).coverage().contains(true));
         }
         try (InputStream input = getClass().getResourceAsStream(resource)) {
             VerifiedRoutes.Metadata wrong = new VerifiedRoutes.Metadata(anchor.cutoffBlock() + 1,
