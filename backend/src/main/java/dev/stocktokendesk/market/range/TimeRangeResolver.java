@@ -25,7 +25,9 @@ final class TimeRangeResolver {
             return new Resolution(Coverage.TIME_COVERAGE_UNKNOWN, null, null);
         }
         long count = guards.afterHeight() - guards.beforeHeight() - BlockNumberFormat.BLOCK_DISTANCE;
-        if (count == 0) return new Resolution(Coverage.COMPLETE, null, null);
+        if (count == RangeAnalysisLimits.NO_RESOLVED_BLOCKS) {
+            return new Resolution(Coverage.COMPLETE, null, null);
+        }
         if (count > RangeAnalysisLimits.MAX_BLOCKS) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Time window spans more than " + RangeAnalysisLimits.MAX_BLOCKS + " blocks");
         }

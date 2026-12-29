@@ -5280,3 +5280,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.228 · 区间分析空结果边界命名化（已完成，2026-12-29）
+
+将区间分析中“没有可解析区块”和“完整窗口下零笔 Swap”的两个业务边界分别命名为 `NO_RESOLVED_BLOCKS` 与 `ZERO_SWAP_COUNT`。时间范围解析和空报告构造不再直接使用无上下文的 `0`，结果语义保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

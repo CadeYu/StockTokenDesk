@@ -68,7 +68,8 @@ class RangeAnalysisService {
         Report report;
         if (resolution.fromBlock() == null) {
             Coverage coverage = resolution.coverage();
-            Integer count = coverage == Coverage.COMPLETE ? Integer.valueOf(0) : null;
+            Integer count = coverage == Coverage.COMPLETE
+                    ? Integer.valueOf(RangeAnalysisLimits.ZERO_SWAP_COUNT) : null;
             report = new Report(chainId, route.poolId(), route.stock(), route.settlement(), null, null, lower, upper,
                     coverage, List.of(), count, count, count, List.of());
         } else {
