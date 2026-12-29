@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.event;
 
 import dev.stocktokendesk.catalog.CatalogSearch;
+import dev.stocktokendesk.catalog.SecIdentifierFormat;
 import java.io.InputStream;
 
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -62,7 +63,7 @@ final class MarketEventService {
     }
 
     private static Event acceptance(String cik, Filing filing) {
-        if (!cik.matches("[1-9][0-9]{0,9}") || !filing.accession().matches("[0-9]{10}-[0-9]{2}-[0-9]{6}")) {
+        if (!SecIdentifierFormat.isCikReference(cik) || !SecIdentifierFormat.isAccessionNumber(filing.accession())) {
             throw new IllegalArgumentException("Invalid SEC filing identifier");
         }
         String url = "https://www.sec.gov/Archives/edgar/data/%s/%s/%s-index.html"

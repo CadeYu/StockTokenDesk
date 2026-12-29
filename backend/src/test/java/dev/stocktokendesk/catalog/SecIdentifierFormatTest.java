@@ -9,6 +9,7 @@ class SecIdentifierFormatTest {
     @Test
     void recognizesSecIdentifierFormats() {
         assertTrue(SecIdentifierFormat.isCik("0000320193"));
+        assertTrue(SecIdentifierFormat.isCikReference("320193"));
         assertTrue(SecIdentifierFormat.isSic("3571"));
         assertTrue(SecIdentifierFormat.isAccessionNumber("0000320193-26-000001"));
     }
@@ -17,6 +18,7 @@ class SecIdentifierFormatTest {
     void rejectsMalformedSecIdentifierFormats() {
         assertFalse(SecIdentifierFormat.isCik(null));
         assertFalse(SecIdentifierFormat.isCik("320193"));
+        assertFalse(SecIdentifierFormat.isCikReference("0"));
         assertFalse(SecIdentifierFormat.isSic("357"));
         assertFalse(SecIdentifierFormat.isAccessionNumber("0000320193-26-1"));
     }

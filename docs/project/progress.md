@@ -2896,3 +2896,15 @@ mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 mvn -q -f backend/pom.xml -Dtest=PoolRpcTest,RpcPoolLogProviderTest test
 ```
+
+## F18.55 · SEC 事件标识校验复用（已完成，2026-12-29）
+
+将市场事件服务的 CIK 和 accession number 校验迁移到 `SecIdentifierFormat`。新增 `isCikReference` 表达 SEC 归档路径允许的非零、最多 10 位 CIK 引用，canonical CIK 和事件引用不再各自维护正则。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+mvn -q -f backend/pom.xml -Dtest=SecIdentifierFormatTest,MainnetExecutionControllerTest test
+```
