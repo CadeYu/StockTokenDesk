@@ -54,7 +54,7 @@ public final class CatalogService {
     private static byte[] fingerprint(RhjSnapshot snapshot) {
         MessageDigest digest;
         try {
-            digest = MessageDigest.getInstance("SHA-256");
+            digest = MessageDigest.getInstance(CatalogHashAlgorithms.SHA_256);
         } catch (NoSuchAlgorithmException impossible) {
             throw new AssertionError(impossible);
         }

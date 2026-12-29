@@ -5572,3 +5572,15 @@ mvn -q -f backend/pom.xml -Dtest=PoolSyncJobTest,PoolSyncWorkerConcurrencyTest t
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.253 · Catalog 哈希算法常量复用（已完成，2026-12-29）
+
+新增 `CatalogHashAlgorithms`，统一目录快照指纹和资产 fallback 主题使用的 SHA-256 算法名称及不可用错误文案。哈希输入、摘要结果和异常边界保持不变，不再由两个目录组件分别维护算法字面量。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=CatalogPersistenceTest,AssetPresentationFallbackTest test
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

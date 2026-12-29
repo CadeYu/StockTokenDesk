@@ -88,9 +88,9 @@ final class AssetPresentationService {
         String identity = token.chainId() + ":" + token.contractAddress().toLowerCase(Locale.ROOT);
         byte[] digest;
         try {
-            digest = MessageDigest.getInstance("SHA-256").digest(identity.getBytes(StandardCharsets.UTF_8));
+            digest = MessageDigest.getInstance(CatalogHashAlgorithms.SHA_256).digest(identity.getBytes(StandardCharsets.UTF_8));
         } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException("SHA-256 is unavailable", exception);
+            throw new IllegalStateException(CatalogHashAlgorithms.SHA_256_UNAVAILABLE, exception);
         }
         int index = Byte.toUnsignedInt(digest[0]) % FALLBACK_THEMES.size();
         return FALLBACK_THEMES.get(index);
