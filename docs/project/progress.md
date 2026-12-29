@@ -3238,3 +3238,15 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.85 · Pool index CLI 参数规则集中化（已完成，2026-12-29）
+
+将 `PoolIndexCli` 的必需参数数量、最大参数数量、可选池地址位置和 usage 文案集中为具名常量。CLI 参数校验和默认池选择不再重复维护裸的 `3`、`4` 和 `3`。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+mvn -q -Dtest=CliDiagnosticsTest test
+git diff --check
+```

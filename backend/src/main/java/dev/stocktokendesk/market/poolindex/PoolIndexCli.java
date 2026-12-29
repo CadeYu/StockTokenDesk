@@ -8,6 +8,10 @@ import java.net.URI;
 import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 
 public final class PoolIndexCli {
+    private static final int REQUIRED_ARGUMENT_COUNT = 3;
+    private static final int MAXIMUM_ARGUMENT_COUNT = 4;
+    private static final int OPTIONAL_POOL_ARGUMENT_INDEX = 3;
+    private static final String USAGE = "Usage: PoolIndexCli scan|report <fromBlock> <toBlock> [verifiedV3PoolAddress]";
     private enum Command {
         SCAN("scan"),
         REPORT("report");
@@ -27,12 +31,12 @@ public final class PoolIndexCli {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 3 && args.length != 4) {
-            throw new IllegalArgumentException("Usage: PoolIndexCli scan|report <fromBlock> <toBlock> [verifiedV3PoolAddress]");
+        if (args.length < REQUIRED_ARGUMENT_COUNT || args.length > MAXIMUM_ARGUMENT_COUNT) {
+            throw new IllegalArgumentException(USAGE);
         }
         Command command = Command.parse(args[0]);
         if (command == null) {
-            throw new IllegalArgumentException("Usage: PoolIndexCli scan|report <fromBlock> <toBlock> [verifiedV3PoolAddress]");
+            throw new IllegalArgumentException(USAGE);
         }
         CliDiagnostics.run("pool " + command.value, () -> execute(args, command));
     }
@@ -41,7 +45,8 @@ public final class PoolIndexCli {
         long from = Long.parseLong(args[1]);
         long to = Long.parseLong(args[2]);
         PoolScanner.requireWindow(from, to);
-        String address = args.length == 3 ? IndexedPool.RBLX_USDG_V3.address() : args[3];
+        String address = args.length == REQUIRED_ARGUMENT_COUNT
+                ? IndexedPool.RBLX_USDG_V3.address() : args[OPTIONAL_POOL_ARGUMENT_INDEX];
         IndexedPool pool = IndexedPool.verified(MAINNET_ID, address)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown verified v3 pool"));
         PoolLedger ledger = new PoolLedger(ProjectDatabase.fromEnvironment(), pool);
