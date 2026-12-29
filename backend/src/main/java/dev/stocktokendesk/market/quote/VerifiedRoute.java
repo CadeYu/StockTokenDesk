@@ -21,27 +21,27 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
 
     public VerifiedRoute {
         if (chainId != MAINNET_ID || protocol == null) {
-            throw new IllegalArgumentException("Unsupported route deployment");
+            throw new IllegalArgumentException(VerifiedRouteMessages.UNSUPPORTED_ROUTE_DEPLOYMENT);
         }
         validateAsset(stock);
         validateAsset(settlement);
         if (stock.address().equals(settlement.address()) || feePips < 0 || (feePips > MAX_FEE_PIPS
                 && !(protocol == UniswapProtocol.V4 && feePips == V4_DYNAMIC_FEE))) {
-            throw new IllegalArgumentException("Invalid route pair or fee");
+            throw new IllegalArgumentException(VerifiedRouteMessages.INVALID_ROUTE_PAIR_OR_FEE);
         }
         if (protocol == UniswapProtocol.V3) {
             if (!PoolIdentity.isV3PoolId(poolId) || feePips == MAX_FEE_PIPS || tickSpacing != null || hooks != null) {
-                throw new IllegalArgumentException("Invalid v3 pool");
+                throw new IllegalArgumentException(VerifiedRouteMessages.INVALID_V3_POOL);
             }
         } else {
             if (tickSpacing == null || tickSpacing < MIN_TICK_SPACING || tickSpacing > MAX_TICK_SPACING
                     || hooks == null || !EvmAddressFormat.isLowercaseAddress(hooks)) {
-                throw new IllegalArgumentException("Invalid v4 spacing or hooks");
+                throw new IllegalArgumentException(VerifiedRouteMessages.INVALID_V4_SPACING_OR_HOOKS);
             }
             String key = encodeKey(stock.address(), settlement.address(), feePips, tickSpacing, hooks);
             HexFormat hex = HexFormat.of();
             String expected = EvmAddressFormat.PREFIX + hex.formatHex(new Keccak.Digest256().digest(hex.parseHex(key)));
-            if (!expected.equals(poolId)) throw new IllegalArgumentException("PoolId does not match v4 PoolKey");
+            if (!expected.equals(poolId)) throw new IllegalArgumentException(VerifiedRouteMessages.POOL_ID_MISMATCH);
         }
     }
 
@@ -51,7 +51,9 @@ public record VerifiedRoute(int chainId, UniswapProtocol protocol, String poolId
 
     private static void validateAsset(QuoteTerms.Asset asset) {
         if (asset == null || !isAddress(asset.address()) || asset.symbol() == null || asset.symbol().isBlank()
-                || asset.decimals() < 0 || asset.decimals() > MAX_TOKEN_DECIMALS) throw new IllegalArgumentException("Invalid route asset");
+                || asset.decimals() < 0 || asset.decimals() > MAX_TOKEN_DECIMALS) {
+            throw new IllegalArgumentException(VerifiedRouteMessages.INVALID_ROUTE_ASSET);
+        }
     }
 
     String currency0() { return stock.address().compareTo(settlement.address()) < 0 ? stock.address() : settlement.address(); }

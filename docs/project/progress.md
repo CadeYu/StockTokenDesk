@@ -6059,3 +6059,7 @@ CATALOG_TEST_USER='root' \
 CATALOG_TEST_PASSWORD="$(cat ~/.mysql-root-3306.password)" \
 mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ```
+
+## F18.297 · 集中 VerifiedRoute 路由校验错误语义（2026-12-29）
+
+`VerifiedRoute` 的部署、交易对、v3/v4 PoolKey、hooks 和资产校验错误消息统一收敛到 `VerifiedRouteMessages`，领域构造器只保留校验流程。新增不支持部署的行为测试，确保调用方仍收到稳定的校验消息；没有引入额外接口或改变路由数据结构。
