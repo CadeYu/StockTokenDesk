@@ -6220,3 +6220,14 @@ bash scripts/verify/no-java-streams.sh
 mvn -f backend/pom.xml -Dtest=PoolRpcTest test
 git diff --check
 ```
+
+
+## F18.324 · 集中 JSON-RPC 字段诊断语义（2026-12-29）
+
+`MarketRpc` 的数量格式、数量溢出和哈希字段诊断改为由 `MarketRpcValidationMessages` 统一生成。字段名仍进入诊断上下文，RPC 解析、位宽校验和失败 reason code 保持不变。
+
+```sh
+bash scripts/verify/no-java-streams.sh
+mvn -f backend/pom.xml -Dtest=MarketRpcQuantityTest,MarketRpcLatestBlockTest test
+git diff --check
+```

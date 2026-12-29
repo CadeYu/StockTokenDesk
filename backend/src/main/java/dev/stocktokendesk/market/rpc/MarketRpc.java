@@ -200,15 +200,15 @@ public final class MarketRpc {
 
     private static long quantity(String text, String key, int bits) throws IOException {
         require(text != null && text.length() <= MarketRpcLimits.QUANTITY_MAX_HEX_LENGTH
-                && RPC_QUANTITY.matcher(text).matches(), "invalid quantity: " + key);
+                && RPC_QUANTITY.matcher(text).matches(), MarketRpcValidationMessages.invalidQuantity(key));
         BigInteger number = new BigInteger(text.substring(AbiHexFormat.HEX_PREFIX_LENGTH), AbiHexFormat.HEX_RADIX);
-        require(number.bitLength() <= bits, "quantity overflow: " + key);
+        require(number.bitLength() <= bits, MarketRpcValidationMessages.quantityOverflow(key));
         return number.longValueExact();
     }
 
     public static String hash(JsonNode value, String key) throws IOException {
         String text = value.path(key).asText();
-        require(MarketRpcFormats.HASH.matcher(text).matches(), "invalid hash: " + key);
+        require(MarketRpcFormats.HASH.matcher(text).matches(), MarketRpcValidationMessages.invalidHash(key));
         return text.toLowerCase(Locale.ROOT);
     }
 
