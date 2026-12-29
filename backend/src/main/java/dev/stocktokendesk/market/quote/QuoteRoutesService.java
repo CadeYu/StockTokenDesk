@@ -30,7 +30,8 @@ public final class QuoteRoutesService {
         if (!ChainIdFormat.isValid(chainId) || !MarketIdentity.isTokenAddress(address)) {
             throw RequestError.INVALID_TOKEN.failure();
         }
-        List<VerifiedRoute> matches = VerifiedRoutes.REGISTRY.forStock(chainId, address);
+        String normalizedAddress = MarketIdentity.normalizeTokenAddress(address);
+        List<VerifiedRoute> matches = VerifiedRoutes.REGISTRY.forStock(chainId, normalizedAddress);
         VerifiedRoutes.Metadata cutoff = chainId == MAINNET_ID ? VerifiedRoutes.metadata() : null;
         if (!matches.isEmpty()) {
             VerifiedRoute first = matches.getFirst();

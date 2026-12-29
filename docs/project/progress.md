@@ -6040,3 +6040,11 @@ mvn -f backend/pom.xml -Dtest=PoolActivityAdapterTest,PoolActivityResultTest,Poo
 ```sh
 mvn -f backend/pom.xml -Dtest=PoolProtocolTest,PoolLogQueryTest,PoolSwapLogDecoderTest test
 ```
+
+## F18.295 · 统一市场 Token 地址归一化入口（2026-12-29）
+
+`PoolActivityService` 和 `QuoteRoutesService` 不再各自先调用 `toLowerCase` 再校验 Token 地址，而是统一复用 `MarketIdentity.normalizeTokenAddress`。两个入口继续保留原有的链校验和错误语义。Pool ID 没有套用 Token 地址规则，因为 v3 地址型 Pool ID 与 v4 bytes32 Pool ID 的身份格式不同。
+
+```sh
+mvn -f backend/pom.xml -Dtest=PoolActivityServiceRecentCoverageTest,PoolActivityServiceChainTimeTest,MarketIdentityTest test
+```

@@ -55,10 +55,10 @@ final class PoolActivityService {
     }
 
     PoolActivitySnapshot.Window window(int chainId, String token, String window) {
-        String address = token.toLowerCase(Locale.ROOT);
-        if (chainId != MAINNET_ID || !MarketIdentity.isTokenAddress(address)) {
+        if (chainId != MAINNET_ID || !MarketIdentity.isTokenAddress(token)) {
             throw PoolActivityFailures.unsupportedMarketIdentity();
         }
+        String address = MarketIdentity.normalizeTokenAddress(token);
         PoolActivityWindow activityWindow;
         try {
             activityWindow = PoolActivityWindow.parse(window);
