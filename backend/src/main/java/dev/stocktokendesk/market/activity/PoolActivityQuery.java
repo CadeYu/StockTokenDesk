@@ -11,25 +11,25 @@ public record PoolActivityQuery(int chainId, String tokenAddress, List<String> p
                                 Instant endTime, int bucketSeconds) {
     public PoolActivityQuery {
         if (!ChainIdFormat.isValid(chainId)) {
-            throw new IllegalArgumentException("chainId must be positive");
+            throw new IllegalArgumentException(PoolActivityValidationMessages.CHAIN_ID_REQUIRED);
         }
         if (tokenAddress == null || tokenAddress.isBlank()) {
-            throw new IllegalArgumentException("tokenAddress must not be blank");
+            throw new IllegalArgumentException(PoolActivityValidationMessages.TOKEN_ADDRESS_REQUIRED);
         }
-        Objects.requireNonNull(poolIds, "poolIds");
+        Objects.requireNonNull(poolIds, PoolActivityValidationMessages.POOL_IDS_REQUIRED);
         for (String poolId : poolIds) {
             if (poolId == null || poolId.isBlank()) {
-                throw new IllegalArgumentException("poolIds must not contain blank values");
+                throw new IllegalArgumentException(PoolActivityValidationMessages.POOL_ID_REQUIRED);
             }
         }
         poolIds = List.copyOf(poolIds);
-        Objects.requireNonNull(startTime, "startTime");
-        Objects.requireNonNull(endTime, "endTime");
+        Objects.requireNonNull(startTime, PoolActivityValidationMessages.START_TIME_REQUIRED);
+        Objects.requireNonNull(endTime, PoolActivityValidationMessages.END_TIME_REQUIRED);
         if (startTime.isAfter(endTime)) {
-            throw new IllegalArgumentException("startTime must not be after endTime");
+            throw new IllegalArgumentException(PoolActivityValidationMessages.START_TIME_ORDER);
         }
         if (bucketSeconds < PoolActivityDefaults.MIN_BUCKET_SECONDS) {
-            throw new IllegalArgumentException("bucketSeconds must be positive");
+            throw new IllegalArgumentException(PoolActivityValidationMessages.BUCKET_SECONDS_REQUIRED);
         }
     }
 

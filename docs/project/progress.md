@@ -6024,3 +6024,11 @@ mvn -f backend/pom.xml -Dtest=PoolSyncJobTest,PoolActivityServiceRecentCoverageT
 ```sh
 mvn -f backend/pom.xml -Dtest=PoolSyncJobTest test
 ```
+
+## F18.293 · 收敛池活动校验消息（2026-12-29）
+
+新增包内 `PoolActivityValidationMessages`，集中维护 `PoolActivityQuery`、`PoolActivityResult` 和 `PoolActivitySnapshot` 的校验消息。校验逻辑仍保留在各自的数据边界类型中，没有引入额外 Service 或接口；异常类型和现有文本保持不变。
+
+```sh
+mvn -f backend/pom.xml -Dtest=PoolActivityAdapterTest,PoolActivityResultTest,PoolActivitySnapshotTest,PoolActivityWindowTest test
+```

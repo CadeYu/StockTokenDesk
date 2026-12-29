@@ -128,6 +128,6 @@ final class PoolActivitySnapshot {
     }
 
     private static void require(boolean valid) {
-        if (!valid) throw new IllegalArgumentException("Invalid pool activity snapshot");
+        if (!valid) throw new IllegalArgumentException(PoolActivityValidationMessages.INVALID_SNAPSHOT);
     }
 }

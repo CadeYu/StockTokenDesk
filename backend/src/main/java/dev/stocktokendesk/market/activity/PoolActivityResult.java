@@ -29,22 +29,22 @@ public record PoolActivityResult(String source, long lastIndexedBlock, Instant l
     }
     public PoolActivityResult {
         if (source == null || source.isBlank()) {
-            throw new IllegalArgumentException("source must not be blank");
+            throw new IllegalArgumentException(PoolActivityValidationMessages.SOURCE_REQUIRED);
         }
         if (!BlockNumberFormat.isValid(lastIndexedBlock)) {
-            throw new IllegalArgumentException("lastIndexedBlock must not be negative");
+            throw new IllegalArgumentException(PoolActivityValidationMessages.LAST_INDEXED_BLOCK_REQUIRED);
         }
         if (lastIndexedAt == null) {
-            throw new IllegalArgumentException("lastIndexedAt must not be null");
+            throw new IllegalArgumentException(PoolActivityValidationMessages.LAST_INDEXED_AT_REQUIRED);
         }
         if (lastSyncedAt == null) {
-            throw new IllegalArgumentException("lastSyncedAt must not be null");
+            throw new IllegalArgumentException(PoolActivityValidationMessages.LAST_SYNCED_AT_REQUIRED);
         }
         if (swaps == null) {
-            throw new IllegalArgumentException("swaps must not be null");
+            throw new IllegalArgumentException(PoolActivityValidationMessages.SWAPS_REQUIRED);
         }
         if (freshnessBasis == null) {
-            throw new IllegalArgumentException("freshnessBasis must not be null");
+            throw new IllegalArgumentException(PoolActivityValidationMessages.FRESHNESS_BASIS_REQUIRED);
         }
         swaps = List.copyOf(swaps);
     }
@@ -53,22 +53,22 @@ public record PoolActivityResult(String source, long lastIndexedBlock, Instant l
                 String settlementAmountRaw) {
         public Swap {
             if (id == null || id.isBlank()) {
-                throw new IllegalArgumentException("id must not be blank");
+                throw new IllegalArgumentException(PoolActivityValidationMessages.SWAP_ID_REQUIRED);
             }
             if (poolId == null || poolId.isBlank()) {
-                throw new IllegalArgumentException("poolId must not be blank");
+                throw new IllegalArgumentException(PoolActivityValidationMessages.SWAP_POOL_ID_REQUIRED);
             }
             if (protocol == null) {
-                throw new IllegalArgumentException("protocol must not be null");
+                throw new IllegalArgumentException(PoolActivityValidationMessages.SWAP_PROTOCOL_REQUIRED);
             }
             if (observedAt == null) {
-                throw new IllegalArgumentException("observedAt must not be null");
+                throw new IllegalArgumentException(PoolActivityValidationMessages.SWAP_OBSERVED_AT_REQUIRED);
             }
             if (!BlockNumberFormat.isValid(blockNumber)) {
-                throw new IllegalArgumentException("blockNumber must not be negative");
+                throw new IllegalArgumentException(PoolActivityValidationMessages.SWAP_BLOCK_NUMBER_REQUIRED);
             }
             if (settlementAmountRaw == null || settlementAmountRaw.isBlank()) {
-                throw new IllegalArgumentException("settlementAmountRaw must not be blank");
+                throw new IllegalArgumentException(PoolActivityValidationMessages.SWAP_SETTLEMENT_AMOUNT_REQUIRED);
             }
         }
     }
