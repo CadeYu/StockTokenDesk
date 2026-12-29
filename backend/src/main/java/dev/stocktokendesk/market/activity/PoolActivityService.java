@@ -98,8 +98,7 @@ final class PoolActivityService {
 
     private PoolActivityResult readIndexedActivity(PoolActivityQuery query) {
         if (query.poolIds().isEmpty()) {
-            return new PoolActivityResult(INDEX_SOURCE, 0, Instant.EPOCH, Instant.EPOCH, List.of(),
-                    PoolActivityFreshnessBasis.INDEXED_BLOCK, false, false, false);
+            return PoolActivityResult.empty(INDEX_SOURCE);
         }
         List<PoolActivityRepository.PoolSwapObservation> observations = repository.findSwaps(query.chainId(),
                 query.tokenAddress(), query.poolIds(), query.startTime(), query.endTime());

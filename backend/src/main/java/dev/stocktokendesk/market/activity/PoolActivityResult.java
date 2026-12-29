@@ -16,6 +16,11 @@ public record PoolActivityResult(String source, long lastIndexedBlock, Instant l
         this(source, lastIndexedBlock, lastIndexedAt, lastIndexedAt, swaps,
                 PoolActivityFreshnessBasis.INDEXED_BLOCK, false, false, false);
     }
+
+    public static PoolActivityResult empty(String source) {
+        return new PoolActivityResult(source, 0L, Instant.EPOCH, Instant.EPOCH, List.of(),
+                PoolActivityFreshnessBasis.INDEXED_BLOCK, false, false, false);
+    }
     public PoolActivityResult {
         if (source == null || source.isBlank()) {
             throw new IllegalArgumentException("source must not be blank");

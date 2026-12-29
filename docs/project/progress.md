@@ -3604,3 +3604,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=VerifiedRouteTest,PoolSyncCoordinatorTest,PoolSwapLogDecoderTest test
 ```
+
+## F18.108 · 空池活动结果领域工厂化（已完成，2026-12-29）
+
+新增 `PoolActivityResult.empty(source)`，统一封装没有可查询池时的空活动结果。`PoolActivityService` 不再直接拼装零区块、Epoch 时间、空列表和多个布尔哨兵值。正常索引结果和 API 响应结构没有变化。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolActivityResultTest,PoolActivityAdapterTest,PoolActivityServiceChainTimeTest test
+```
