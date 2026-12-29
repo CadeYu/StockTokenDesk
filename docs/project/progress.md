@@ -5478,3 +5478,14 @@ mvn -q -f backend/pom.xml -Dtest=AssetHomepageQualityTest,MarketEventServiceTest
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.245 · HTTP JSON media type 常量复用（已完成，2026-12-29）
+
+将 SEC HTTP Service Clients 中重复的 `application/json` 字面量替换为 Spring 官方 `MediaType.APPLICATION_JSON_VALUE`。HTTP 契约保持不变，媒体类型不再在多个接口声明中重复书写。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

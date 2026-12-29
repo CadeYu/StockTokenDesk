@@ -9,6 +9,7 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.http.MediaType;
 import org.springframework.web.service.annotation.GetExchange;
 import reactor.core.publisher.Mono;
 
@@ -19,7 +20,7 @@ final class SecSubmissionClient {
     private static final java.util.List<String> EXCHANGE_FIELDS = java.util.List.of("cik", "name", "ticker", "exchange");
 
     interface Http {
-        @GetExchange(accept = "application/json")
+        @GetExchange(accept = MediaType.APPLICATION_JSON_VALUE)
         Mono<byte[]> get(URI endpoint);
     }
 
