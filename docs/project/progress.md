@@ -5799,3 +5799,15 @@ mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 mvn -q -f backend/pom.xml -Dtest=PoolActivitySnapshotTest,PoolActivityWindowTest,PoolActivityServiceChainTimeTest,PoolActivityServiceRecentCoverageTest test
 git diff --check
 ```
+
+## F18.272 · SEC 供应商失败原因改用枚举（已完成，2026-12-29）
+
+`SecCompanySync` 不再通过 `http_rate_limited` 和 `http_access_denied` 字符串判断是否立即中止同步，改为复用 `ProviderHttp.Reason` 枚举。供应商错误码、同步中止条件和失败报告内容保持不变，避免跨模块字符串漂移。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+mvn -q -f backend/pom.xml -Dtest=SecCompanySyncTest,ProviderHttpTest test
+git diff --check
+```
