@@ -3989,3 +3989,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=V3QuoteControllerTest,V4QuoteControllerTest,V3QuoterTest,V4QuoterTest,QuoteRoutesControllerTest test
 ```
+
+## F18.131 · 池活动状态决策解耦（已完成，2026-12-29）
+
+新增 `PoolActivityStatusResolver`，将 `PoolActivityAdapter` 中的空结果、同步中、过期和可用状态转换规则独立出来。Adapter 现在只负责校验、聚合和覆盖计算；状态决策由具体 Resolver 负责。新增测试覆盖无索引活动、最近窗口待处理/未完成、完整覆盖、覆盖缺口和过期结果，接口输出保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolActivityStatusResolverTest,PoolActivityAdapterTest,PoolActivitySnapshotTest,PoolActivityResultTest test
+```

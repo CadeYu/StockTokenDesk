@@ -59,13 +59,7 @@ final class PoolActivityAdapter {
                 completeCoverage = false;
             }
         }
-        PoolActivityStatus status = !result.hasIndexedActivity()
-                ? (hasCoverage ? PoolActivityStatus.EMPTY : PoolActivityStatus.SYNCING)
-                : result.recentWindowPending() ? PoolActivityStatus.SYNCING
-                : result.recentWindowStarted() && !result.recentWindowComplete() ? PoolActivityStatus.SYNCING
-                : now.isAfter(result.lastIndexedAt().plus(PoolActivitySnapshot.STALE_AFTER)) ? PoolActivityStatus.STALE
-                : !completeCoverage ? PoolActivityStatus.SYNCING
-                : PoolActivityStatus.AVAILABLE;
+        PoolActivityStatus status = PoolActivityStatusResolver.resolve(result, now, completeCoverage, hasCoverage);
         return new PoolActivitySnapshot.Window(query.chainId(), query.tokenAddress().toLowerCase(Locale.ROOT),
                 windowName(query), query.startTime().toString(), query.endTime().toString(), query.bucketSeconds(),
                 coverage, resultPools, result.source(), result.lastIndexedAt().toString(), result.lastSyncedAt().toString(),
