@@ -3638,3 +3638,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=PoolSyncWorkerConcurrencyTest,PoolSyncCoordinatorTest,PoolSyncJobTest test
 ```
+
+## F18.110 · 索引持久化单行更新契约集中化（已完成，2026-12-29）
+
+新增 `PoolSyncPersistenceRules`，集中定义任务 claim 和 complete 必须影响一行的数据库契约。Worker 与事务持久化服务不再分别写死 `1`，避免数据库并发控制规则在不同层出现分叉。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=PoolSyncWorkerConcurrencyTest,PoolSyncCoordinatorTest,PoolSyncJobTest test
+```

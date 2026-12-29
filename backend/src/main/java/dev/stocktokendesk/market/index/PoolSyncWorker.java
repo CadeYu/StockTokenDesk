@@ -76,7 +76,7 @@ final class PoolSyncWorker {
             if (!permits.tryAcquire()) return;
 
             Instant leaseUntil = now.plus(PoolIndexerDefaults.LEASE);
-            if (jobs.claim(candidate.id(), owner, now, leaseUntil) != 1) {
+            if (jobs.claim(candidate.id(), owner, now, leaseUntil) != PoolSyncPersistenceRules.EXPECTED_SINGLE_ROW_UPDATE) {
                 permits.release();
                 continue;
             }
