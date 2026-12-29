@@ -47,8 +47,7 @@ public final class V4QuoteService implements ProtocolQuoteService {
         boolean buy = direction == Direction.BUY;
         try {
             V4Quoter.Observation observation = quoter.quote(route, buy, amount);
-            BigInteger minimum = minimumOutput(observation.amountOut(), slippageBps);
-            if (minimum.signum() == 0) throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.MINIMUM_OUTPUT_ROUNDS_TO_ZERO.value(), "Minimum output rounds to zero", protocol + ".minimum_output.rounded_zero", null);
+            BigInteger minimum = minimumOutputOrThrow(observation.amountOut(), slippageBps, protocol);
             return new Quote(PreviewKind.V4_EXACT_INPUT_PREVIEW, route.chainId(), route.poolId(), UniswapProtocol.V4.poolManagerAddress(),
                     new PoolKey(route.currency0(), route.currency1(), route.feePips(), route.tickSpacing(), route.hooks()), route.quoter(),
                     direction, route.input(buy), route.output(buy), amountInRaw, observation.amountOut().toString(),

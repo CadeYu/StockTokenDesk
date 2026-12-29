@@ -4404,3 +4404,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=MainnetExecutionControllerTest,VerifiedRoutesTest,QuoteRoutesControllerTest test
 ```
+
+## F18.157 · 最小可成交数量规则集中化（已完成，2026-12-29）
+
+将 v3/v4 报价服务中重复的“滑点后最小输出不能舍入为零”判断收敛到 `QuoteTerms.minimumOutputOrThrow(...)`。金额计算、零输出保护和稳定 API 错误现在只有一个维护位置，两个协议服务保留各自的报价器与响应结构。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+在隔离副本中排除已有资产首页测试，并补齐测试所需的项目快照后，以下测试通过：
+
+```sh
+mvn -q -Dtest=V3QuoteControllerTest,V4QuoteControllerTest,QuoteRoutesControllerTest,V3QuoterTest,V4QuoterTest test
+```

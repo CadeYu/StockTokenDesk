@@ -30,6 +30,16 @@ public final class QuoteTerms {
                 .divide(BASIS_POINTS_PER_UNIT_VALUE);
     }
 
+    static BigInteger minimumOutputOrThrow(BigInteger expected, int slippageBps, String protocol) {
+        BigInteger minimum = minimumOutput(expected, slippageBps);
+        if (minimum.signum() == 0) {
+            throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY,
+                    ApiErrorCode.MINIMUM_OUTPUT_ROUNDS_TO_ZERO.value(),
+                    "Minimum output rounds to zero", protocol + ".minimum_output.rounded_zero", null);
+        }
+        return minimum;
+    }
+
     private static ResponseStatusException invalid(String code, String detail, String diagnostic) {
         return new ApiFailure(HttpStatus.BAD_REQUEST, code, detail, diagnostic, null);
     }
