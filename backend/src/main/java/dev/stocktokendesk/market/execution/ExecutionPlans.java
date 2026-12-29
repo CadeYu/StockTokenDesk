@@ -15,6 +15,7 @@ import dev.stocktokendesk.market.quote.QuoteTerms;
 import dev.stocktokendesk.market.quote.UniswapProtocol;
 import dev.stocktokendesk.market.quote.V3QuoteService;
 import dev.stocktokendesk.market.quote.V4QuoteService;
+import dev.stocktokendesk.market.quote.QuoteServiceRegistry;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import dev.stocktokendesk.market.rpc.MarketRpc;
 import dev.stocktokendesk.market.rpc.MarketRpcLimits;
@@ -35,11 +36,14 @@ final class ExecutionPlans {
 
     static Plan build(Request r, V3QuoteService v3, V4QuoteService v4, MarketRpc rpc,
                       int signingChain, int ttlSeconds, int maxBlockLag) {
+        return build(r, new QuoteServiceRegistry(v3, v4), rpc, signingChain, ttlSeconds, maxBlockLag);
+    }
+
+    static Plan build(Request r, QuoteServiceRegistry quotes, MarketRpc rpc,
+                      int signingChain, int ttlSeconds, int maxBlockLag) {
         validate(r);
         VerifiedRoute route = VerifiedRoutes.EXECUTION.forPool(dev.stocktokendesk.RobinhoodChain.MAINNET_ID, r.protocol, r.pool);
-        boolean isV3 = route.protocol() == UniswapProtocol.V3;
-        QuoteAnchor quote = isV3 ? v3.quote(route, r.direction, r.amountInRaw, r.slippageBps)
-                : v4.quote(route, r.direction, r.amountInRaw, r.slippageBps);
+        QuoteAnchor quote = quotes.quote(route, r.direction, r.amountInRaw, r.slippageBps);
         long deadline;
         try {
             JsonNode block = rpc.call(RPC_GET_BLOCK_METHOD,
@@ -56,7 +60,7 @@ final class ExecutionPlans {
         }
         RouterCall.Transaction tx = RouterCall.swap(signingChain, route, r.direction == QuoteTerms.Direction.BUY, r.account, r.amountInRaw, quote.minimumOutRaw(), deadline);
         return new Plan(signingChain, r.account, r.account,
-                quote, deadline, maxBlockLag, ttlSeconds, isV3 ? tx.to() : RouterCall.PERMIT2, tx);
+                quote, deadline, maxBlockLag, ttlSeconds, route.protocol() == UniswapProtocol.V3 ? tx.to() : RouterCall.PERMIT2, tx);
     }
 
     private static void validate(Request r) {

@@ -7,6 +7,7 @@ import dev.stocktokendesk.market.quote.V3QuoteService;
 import dev.stocktokendesk.market.quote.V3Quoter;
 import dev.stocktokendesk.market.quote.V4QuoteService;
 import dev.stocktokendesk.market.quote.V4Quoter;
+import dev.stocktokendesk.market.quote.QuoteServiceRegistry;
 import dev.stocktokendesk.market.rpc.MarketRpc;
 import dev.stocktokendesk.market.rpc.MarketRpcEnvironment;
 
@@ -44,22 +45,32 @@ public class MarketTradingConfiguration {
     }
 
     @Bean
+    QuoteServiceRegistry quoteServiceRegistry(V3QuoteService v3, V4QuoteService v4) {
+        return new QuoteServiceRegistry(v3, v4);
+    }
+
+    @Bean
     QuoteRoutesService quoteRoutesService(Environment env, Optional<MainnetExecutionService> mainnet) {
         return new QuoteRoutesService(env.matchesProfiles(FORK_PROFILE), mainnet.map(MainnetExecutionService::available).orElse(false));
     }
 
     @Bean
     @Profile(MAINNET_EXECUTION_PROFILE)
+    MainnetExecutionService mainnetExecutionService(QuoteServiceRegistry quotes, Environment env,
+            Optional<MarketRpc> rpc, WebClient.Builder builder) {
+        return new MainnetExecutionService(quotes, policy(env), rpc.orElse(null),
+                AccountEligibilityConfiguration.configured(env, builder), Clock.systemUTC());
+    }
+
     MainnetExecutionService mainnetExecutionService(V3QuoteService v3, V4QuoteService v4, Environment env,
             Optional<MarketRpc> rpc, WebClient.Builder builder) {
-        return new MainnetExecutionService(v3, v4, policy(env), rpc.orElse(null),
-                AccountEligibilityConfiguration.configured(env, builder), Clock.systemUTC());
+        return mainnetExecutionService(new QuoteServiceRegistry(v3, v4), env, rpc, builder);
     }
 
     @Bean
     @Profile(FORK_PROFILE)
-    ForkExecutionService forkExecutionService(V3QuoteService v3, V4QuoteService v4, Environment env, MarketRpc rpc) {
-        return new ForkExecutionService(v3, v4, rpc, env.getRequiredProperty(FORK_QUOTE_TTL_SECONDS, Integer.class),
+    ForkExecutionService forkExecutionService(QuoteServiceRegistry quotes, Environment env, MarketRpc rpc) {
+        return new ForkExecutionService(quotes, rpc, env.getRequiredProperty(FORK_QUOTE_TTL_SECONDS, Integer.class),
                 env.getRequiredProperty(FORK_QUOTE_MAX_BLOCK_LAG, Integer.class));
     }
 

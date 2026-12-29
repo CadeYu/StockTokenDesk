@@ -4251,3 +4251,20 @@ git diff --check
 ```sh
 mvn -q -Dtest=MainnetExecutionControllerTest,QuoteRoutesControllerTest test
 ```
+
+## F18.147 · 协议报价策略注册表（已完成，2026-12-29）
+
+新增 `ProtocolQuoteService` 和 `QuoteServiceRegistry`，将 v3/v4 报价服务作为真实策略实现按 `UniswapProtocol` 注册。`ExecutionPlans`、主网执行和 Fork 执行不再通过 `v3 ? ... : v4 ...` 直接选择报价器；生产 Spring 配置注入统一 registry，旧构造器和包内工厂方法保留为兼容委托。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=VerifiedRoutesTest,MainnetExecutionControllerTest,QuoteRoutesControllerTest,V3QuoteControllerTest,V4QuoteControllerTest test
+```

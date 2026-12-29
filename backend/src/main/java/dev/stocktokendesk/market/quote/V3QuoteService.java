@@ -11,7 +11,7 @@ import java.time.Clock;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
 
-public final class V3QuoteService {
+public final class V3QuoteService implements ProtocolQuoteService {
     private final V3Quoter quoter;
     private final Clock clock;
 

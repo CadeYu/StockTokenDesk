@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import dev.stocktokendesk.market.quote.V3QuoteService;
 import dev.stocktokendesk.market.quote.V4QuoteService;
+import dev.stocktokendesk.market.quote.QuoteServiceRegistry;
 import dev.stocktokendesk.market.rpc.MarketRpc;
 import dev.stocktokendesk.market.rpc.MarketRpcLimits;
 
@@ -66,8 +67,7 @@ final class MainnetExecutionService {
         }
     }
 
-    private final V3QuoteService v3;
-    private final V4QuoteService v4;
+    private final QuoteServiceRegistry quotes;
     private final Policy policy;
     private final MarketRpc rpc;
     private final AccountEligibility eligibility;
@@ -76,8 +76,12 @@ final class MainnetExecutionService {
 
     MainnetExecutionService(V3QuoteService v3, V4QuoteService v4, Policy policy, MarketRpc rpc,
                                AccountEligibility eligibility, Clock clock) {
-        this.v3 = v3;
-        this.v4 = v4;
+        this(new QuoteServiceRegistry(v3, v4), policy, rpc, eligibility, clock);
+    }
+
+    MainnetExecutionService(QuoteServiceRegistry quotes, Policy policy, MarketRpc rpc,
+            AccountEligibility eligibility, Clock clock) {
+        this.quotes = quotes;
         this.policy = policy;
         this.rpc = rpc;
         this.eligibility = eligibility;
@@ -86,7 +90,7 @@ final class MainnetExecutionService {
 
     Issued issue(ExecutionPlans.Request request) {
         configured();
-        ExecutionPlans.Plan plan = ExecutionPlans.build(request, v3, v4, rpc, MAINNET_ID, policy.ttlSeconds(), policy.maxBlockLag());
+        ExecutionPlans.Plan plan = ExecutionPlans.build(request, quotes, rpc, MAINNET_ID, policy.ttlSeconds(), policy.maxBlockLag());
         Active anchor = new Active(plan.account(), plan.deadline(), plan.quote().blockNumber(), plan.quote().blockHash());
         check(anchor);
         String id = UUID.randomUUID().toString();

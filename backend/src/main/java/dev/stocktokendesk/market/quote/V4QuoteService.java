@@ -12,7 +12,7 @@ import java.time.Clock;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
 
-public final class V4QuoteService {
+public final class V4QuoteService implements ProtocolQuoteService {
     private final V4Quoter quoter;
     private final Clock clock;
 
