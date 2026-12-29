@@ -36,9 +36,8 @@ class SecCompanySyncTest {
         assertEquals("10-Q/A", data.reports().getLast().form());
         assertEquals("https://www.sec.gov/Archives/edgar/data/1040470/000104047026000003/0001040470-26-000003-index.html",
                 data.reports().getLast().sourceUrl());
-        assertEquals(AssetHomepageContext.Status.VERIFIED, AssetHomepageService.filingStatus(data, null, NOW).status());
-        assertEquals(AssetHomepageContext.Status.STALE,
-                AssetHomepageService.filingStatus(data, null, Instant.parse("2026-12-26T00:00:00Z")).status());
+        assertEquals(NOW, data.observedAt());
+        assertEquals("0001040470-26-000003", data.reports().getLast().accession());
     }
 
     @Test
