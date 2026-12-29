@@ -3498,3 +3498,22 @@ git diff --check
 ```sh
 mvn -q -Dtest=SecIdentifierFormatTest,SecCompanyFactsClientTest,SecCompanyFactsNormalizerTest test
 ```
+
+## F18.102 · Uniswap Pool 身份规则复用（已完成，2026-12-29）
+
+删除 `UniswapProtocol` 中重复的 v3/v4 Pool ID 正则和长度表。协议枚举现在委托 `PoolIdentity` 进行 Pool ID 校验，池身份格式只有一个维护位置。
+
+协议解析、路由发现和报价入口的行为没有变化。新增测试验证协议与 Pool ID 类型不会交叉接受。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```
+
+隔离工作区并排除已有资产首页测试后，以下测试通过：
+
+```sh
+mvn -q -Dtest=UniswapProtocolTest,PoolIdentityTest,VerifiedRoutesTest,V3QuoteControllerTest,V4QuoteControllerTest test
+```
