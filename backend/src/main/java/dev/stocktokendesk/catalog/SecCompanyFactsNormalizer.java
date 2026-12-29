@@ -1,111 +1,83 @@
 package dev.stocktokendesk.catalog;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import dev.stocktokendesk.catalog.FinancialMetricObservation.Metric;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
 final class SecCompanyFactsNormalizer {
+    private static final String FACTS = "facts";
+    private static final String UNITS = "units";
+    private static final String VALUE = "val";
+    private static final String START = "start";
+    private static final String END = "end";
+    private static final String FILED = "filed";
+    private static final String FORM = "form";
+    private static final String FISCAL_PERIOD = "fp";
+    private static final String ACCESSION = "accn";
+    private static final String PERCENT_UNIT = "%";
     private static final int PERCENT_SCALE = 8;
     private static final BigDecimal PERCENT_MULTIPLIER = BigDecimal.valueOf(100);
     private static final List<FactDefinition> FACT_DEFINITIONS = List.of(
-            new FactDefinition(XbrlNamespace.US_GAAP, FinancialMetricObservation.Metric.REVENUE,
-                    List.of("RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet"), false),
-            new FactDefinition(XbrlNamespace.US_GAAP, FinancialMetricObservation.Metric.NET_INCOME,
-                    List.of("NetIncomeLoss", "ProfitLoss"), false),
-            new FactDefinition(XbrlNamespace.US_GAAP, FinancialMetricObservation.Metric.EPS,
-                    List.of("EarningsPerShareDiluted", "EarningsPerShareBasic"), true),
-            new FactDefinition(XbrlNamespace.US_GAAP, FinancialMetricObservation.Metric.OPERATING_MARGIN,
-                    List.of("OperatingIncomeLoss"), false),
-            new FactDefinition(XbrlNamespace.IFRS_FULL, FinancialMetricObservation.Metric.REVENUE,
-                    List.of("Revenue", "RevenueFromContractsWithCustomers"), false),
-            new FactDefinition(XbrlNamespace.IFRS_FULL, FinancialMetricObservation.Metric.NET_INCOME,
-                    List.of("ProfitLoss", "ProfitLossAttributableToOwnersOfParent"), false),
-            new FactDefinition(XbrlNamespace.IFRS_FULL, FinancialMetricObservation.Metric.EPS,
+            new FactDefinition(XbrlNamespace.US_GAAP, Metric.REVENUE,
+                    List.of("RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet")),
+            new FactDefinition(XbrlNamespace.US_GAAP, Metric.NET_INCOME,
+                    List.of("NetIncomeLoss", "ProfitLoss")),
+            new FactDefinition(XbrlNamespace.US_GAAP, Metric.EPS,
+                    List.of("EarningsPerShareDiluted", "EarningsPerShareBasic")),
+            new FactDefinition(XbrlNamespace.US_GAAP, Metric.OPERATING_MARGIN,
+                    List.of("OperatingIncomeLoss")),
+            new FactDefinition(XbrlNamespace.IFRS_FULL, Metric.REVENUE,
+                    List.of("Revenue", "RevenueFromContractsWithCustomers")),
+            new FactDefinition(XbrlNamespace.IFRS_FULL, Metric.NET_INCOME,
+                    List.of("ProfitLoss", "ProfitLossAttributableToOwnersOfParent")),
+            new FactDefinition(XbrlNamespace.IFRS_FULL, Metric.EPS,
                     List.of("DilutedEarningsLossPerShare", "BasicEarningsLossPerShare",
-                            "BasicAndDilutedEarningsLossPerShare"), true),
-            new FactDefinition(XbrlNamespace.IFRS_FULL, FinancialMetricObservation.Metric.OPERATING_MARGIN,
-                    List.of("ProfitLossFromOperatingActivities"), false));
+                            "BasicAndDilutedEarningsLossPerShare")),
+            new FactDefinition(XbrlNamespace.IFRS_FULL, Metric.OPERATING_MARGIN,
+                    List.of("ProfitLossFromOperatingActivities")));
 
     List<FinancialMetricObservation> normalize(SecurityMaster security, JsonNode document, Instant observedAt) {
-        Map<FinancialMetricObservation.Metric, List<Fact>> factsByMetric = new HashMap<>();
+        LatestFacts latest = new LatestFacts();
+        JsonNode facts = document.path(FACTS);
         for (FactDefinition definition : FACT_DEFINITIONS) {
-            collectFacts(factsByMetric, document, definition);
+            definition.collect(facts.path(definition.namespace().path()), latest);
         }
-
-        ReportingPeriod latestPeriod = latestPeriod(factsByMetric);
-        if (latestPeriod == null) {
-            return List.of();
-        }
-
-        Fact revenue = selectWithinPeriod(factsByMetric, FinancialMetricObservation.Metric.REVENUE, latestPeriod);
-        Fact netIncome = selectWithinPeriod(factsByMetric, FinancialMetricObservation.Metric.NET_INCOME, latestPeriod);
-        Fact eps = selectWithinPeriod(factsByMetric, FinancialMetricObservation.Metric.EPS, latestPeriod);
-        Fact operatingIncome = selectWithinPeriod(factsByMetric,
-                FinancialMetricObservation.Metric.OPERATING_MARGIN, latestPeriod);
 
         List<FinancialMetricObservation> observations = new ArrayList<>();
-        addReported(observations, security, FinancialMetricObservation.Metric.REVENUE, revenue, observedAt);
-        addReported(observations, security, FinancialMetricObservation.Metric.NET_INCOME, netIncome, observedAt);
-        addReported(observations, security, FinancialMetricObservation.Metric.EPS, eps, observedAt);
-        addOperatingMargin(observations, security, revenue, operatingIncome, observedAt);
+        Fact revenue = latest.get(Metric.REVENUE);
+        addReported(observations, security, Metric.REVENUE, revenue, observedAt);
+        addReported(observations, security, Metric.NET_INCOME, latest.get(Metric.NET_INCOME), observedAt);
+        addReported(observations, security, Metric.EPS, latest.get(Metric.EPS), observedAt);
+        addOperatingMargin(observations, security, revenue, latest.get(Metric.OPERATING_MARGIN), observedAt);
         return observations;
     }
 
-    private static void collectFacts(Map<FinancialMetricObservation.Metric, List<Fact>> factsByMetric,
-            JsonNode document, FactDefinition definition) {
-        List<Fact> facts = factsByMetric.computeIfAbsent(definition.metric(), ignored -> new ArrayList<>());
-        for (String tag : definition.tags()) {
-            JsonNode units = document.path("facts").path(definition.namespace().path()).path(tag).path("units");
-            if (!units.isObject()) {
-                continue;
-            }
-            for (java.util.Iterator<String> names = units.fieldNames(); names.hasNext();) {
-                String unit = names.next();
-                JsonNode factsNode = units.path(unit);
-                if (!factsNode.isArray()) {
-                    continue;
-                }
-                for (JsonNode factNode : factsNode) {
-                    Fact candidate = parseFact(definition.namespace(), tag, unit, factNode, definition.perShare());
-                    if (candidate != null) {
-                        facts.add(candidate);
-                    }
-                }
-            }
-        }
-    }
+    private static final class LatestFacts {
+        private final EnumMap<Metric, Fact> selected = new EnumMap<>(Metric.class);
+        private ReportingPeriod latest;
 
-    private static ReportingPeriod latestPeriod(Map<FinancialMetricObservation.Metric, List<Fact>> factsByMetric) {
-        ReportingPeriod latest = null;
-        for (List<Fact> facts : factsByMetric.values()) {
-            for (Fact fact : facts) {
-                ReportingPeriod period = fact.period();
-                if (latest == null || period.compareTo(latest) > 0) {
-                    latest = period;
-                }
+        void accept(Metric metric, Fact fact) {
+            ReportingPeriod period = fact.period();
+            if (latest == null || period.compareTo(latest) > 0) {
+                latest = period;
+                selected.clear();
             }
+            if (!period.equals(latest)) return;
+            Fact previous = selected.get(metric);
+            if (previous == null || compareFactPriority(fact, previous) > 0) selected.put(metric, fact);
         }
-        return latest;
-    }
 
-    private static Fact selectWithinPeriod(Map<FinancialMetricObservation.Metric, List<Fact>> factsByMetric,
-            FinancialMetricObservation.Metric metric, ReportingPeriod period) {
-        Fact selected = null;
-        for (Fact fact : factsByMetric.getOrDefault(metric, List.of())) {
-            if (!fact.period().equals(period)) {
-                continue;
-            }
-            if (selected == null || compareFactPriority(fact, selected) > 0) {
-                selected = fact;
-            }
+        Fact get(Metric metric) {
+            return selected.get(metric);
         }
-        return selected;
     }
 
     private static int compareFactPriority(Fact left, Fact right) {
@@ -113,30 +85,24 @@ final class SecCompanyFactsNormalizer {
         return namespaceComparison != 0 ? namespaceComparison : left.orderKey().compareTo(right.orderKey());
     }
 
-    private static Fact parseFact(XbrlNamespace namespace, String tag, String unit, JsonNode fact, boolean perShare) {
-        if (!fact.has("val") || !fact.has("end") || !fact.has("filed") || !fact.has("form")) {
-            return null;
-        }
-        if (!(fact.has("start") || perShare)) {
-            return null;
-        }
-        FilingForm form = FilingForm.parse(fact.path("form").asText());
-        if (form == null) {
-            return null;
-        }
+    private static Fact parseFact(FactDefinition definition, String tag, String unit, JsonNode fact) {
+        if (!fact.has(VALUE) || !fact.has(END) || !fact.has(FILED)) return null;
+        if (!fact.has(START) && definition.metric() != Metric.EPS) return null;
+        SecFilingForm form = SecFilingForm.forFacts(fact.path(FORM).asText());
+        if (form == null) return null;
         try {
-            LocalDate end = LocalDate.parse(fact.path("end").asText());
-            LocalDate start = fact.has("start") ? LocalDate.parse(fact.path("start").asText()) : end;
-            return new Fact(namespace, tag, unit, new BigDecimal(fact.path("val").asText()), start, end,
-                    fact.path("fp").asText(null), form, fact.path("filed").asText(),
-                    fact.path("accn").asText(null));
-        } catch (RuntimeException invalid) {
+            LocalDate end = LocalDate.parse(fact.path(END).asText());
+            LocalDate start = fact.has(START) ? LocalDate.parse(fact.path(START).asText()) : end;
+            return new Fact(definition.namespace(), tag, unit, new BigDecimal(fact.path(VALUE).asText()), start, end,
+                    fact.path(FISCAL_PERIOD).asText(null), form, fact.path(FILED).asText(),
+                    fact.path(ACCESSION).asText(null));
+        } catch (DateTimeParseException | NumberFormatException invalid) {
             return null;
         }
     }
 
     private static void addReported(List<FinancialMetricObservation> observations, SecurityMaster security,
-            FinancialMetricObservation.Metric metric, Fact fact, Instant observedAt) {
+            Metric metric, Fact fact, Instant observedAt) {
         if (fact == null) {
             return;
         }
@@ -157,7 +123,7 @@ final class SecCompanyFactsNormalizer {
         BigDecimal margin = operatingIncome.value().divide(revenue.value(), PERCENT_SCALE, RoundingMode.HALF_UP)
                 .multiply(PERCENT_MULTIPLIER);
         observations.add(new FinancialMetricObservation(security.chainId(), security.contractAddress(),
-                FinancialMetricObservation.Metric.OPERATING_MARGIN, margin.stripTrailingZeros().toPlainString(), "%",
+                Metric.OPERATING_MARGIN, margin.stripTrailingZeros().toPlainString(), PERCENT_UNIT,
                 revenue.start(), revenue.end(), revenue.fiscalPeriod(), SecDataSource.COMPANY_FACTS.key(),
                 FinancialMetricObservation.SourceType.DERIVED, operatingIncome.tag() + "/" + revenue.tag(),
                 operatingIncome.accessionNumber(), security.sourceUrl(), observedAt,
@@ -185,45 +151,21 @@ final class SecCompanyFactsNormalizer {
         }
     }
 
-    private enum FilingForm {
-        QUARTERLY("10-Q", "10-Q", true),
-        ANNUAL("10-K", "10-K", false),
-        FOREIGN_ANNUAL("20-F", "20-F", false),
-        FOREIGN_ANNUAL_AMENDED("20-F/A", "20-F", false);
-
-        private final String value;
-        private final String family;
-        private final boolean quarterly;
-
-        FilingForm(String value, String family, boolean quarterly) {
-            this.value = value;
-            this.family = family;
-            this.quarterly = quarterly;
-        }
-
-        static FilingForm parse(String value) {
-            for (FilingForm candidate : values()) {
-                if (candidate.value.equals(value)) {
-                    return candidate;
+    private record FactDefinition(XbrlNamespace namespace, Metric metric, List<String> tags) {
+        void collect(JsonNode taxonomy, LatestFacts latest) {
+            for (String tag : tags) {
+                for (Map.Entry<String, JsonNode> unit : taxonomy.path(tag).path(UNITS).properties()) {
+                    if (!unit.getValue().isArray()) continue;
+                    for (JsonNode node : unit.getValue()) {
+                        Fact candidate = parseFact(this, tag, unit.getKey(), node);
+                        if (candidate != null) latest.accept(metric, candidate);
+                    }
                 }
             }
-            return null;
-        }
-
-        String family() {
-            return family;
-        }
-
-        boolean quarterly() {
-            return quarterly;
         }
     }
 
-    private record FactDefinition(XbrlNamespace namespace, FinancialMetricObservation.Metric metric,
-            List<String> tags, boolean perShare) {
-    }
-
-    private record ReportingPeriod(LocalDate end, String fiscalPeriod, String formFamily, boolean quarterly)
+    private record ReportingPeriod(LocalDate end, String fiscalPeriod, SecFilingForm form)
             implements Comparable<ReportingPeriod> {
         @Override
         public int compareTo(ReportingPeriod other) {
@@ -231,14 +173,13 @@ final class SecCompanyFactsNormalizer {
             if (endOrder != 0) {
                 return endOrder;
             }
-            if (quarterly != other.quarterly) {
-                return quarterly ? 1 : -1;
-            }
+            int frequencyOrder = Boolean.compare(form == SecFilingForm.QUARTERLY, other.form == SecFilingForm.QUARTERLY);
+            if (frequencyOrder != 0) return frequencyOrder;
             int fiscalPeriodOrder = fiscalPeriodValue().compareTo(other.fiscalPeriodValue());
             if (fiscalPeriodOrder != 0) {
                 return fiscalPeriodOrder;
             }
-            return formFamily.compareTo(other.formFamily);
+            return form.code().compareTo(other.form.code());
         }
 
         private String fiscalPeriodValue() {
@@ -247,9 +188,9 @@ final class SecCompanyFactsNormalizer {
     }
 
     private record Fact(XbrlNamespace namespace, String tag, String unit, BigDecimal value, LocalDate start,
-            LocalDate end, String fiscalPeriod, FilingForm form, String filed, String accessionNumber) {
+            LocalDate end, String fiscalPeriod, SecFilingForm form, String filed, String accessionNumber) {
         ReportingPeriod period() {
-            return new ReportingPeriod(end, fiscalPeriod, form.family(), form.quarterly());
+            return new ReportingPeriod(end, fiscalPeriod, form);
         }
 
         String orderKey() {

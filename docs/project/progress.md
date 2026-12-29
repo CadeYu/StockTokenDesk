@@ -5897,3 +5897,14 @@ git diff --check
 mvn -f backend/pom.xml clean test
 git diff --check
 ```
+
+## F18.281 · SEC 申报表单与财务事实筛选（已完成，2026-12-29）
+
+`SecFilingForm` 分开定义申报记录分类与 Company Facts 的准入规则。比如 `10-Q/A` 能归入定期申报，但不参与指标计算；`20-F/A` 与 `20-F` 归入同一财报期间。`SecCompanyFactsNormalizer` 集中声明供应商字段，按期间、会计准则和申报优先级单次筛选。每次归一化使用独立的 `EnumMap`，只保留最新期间每个指标的候选；原始 JSON 仍整体读取。只有 EPS 允许缺失起始日。
+
+`SecFilingFormTest` 覆盖修订版与非定期申报边界；`SecCompanyFactsNormalizerTest` 覆盖乱序、同日季报和年报、跨准则优先级、无效日期与金额、跨期隔离及营业利润率。
+
+```sh
+mvn -f backend/pom.xml -Dtest=SecFilingFormTest,SecCompanyFactsNormalizerTest test
+git diff --check
+```

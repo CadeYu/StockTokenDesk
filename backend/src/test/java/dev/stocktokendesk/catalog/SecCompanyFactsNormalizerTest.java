@@ -150,6 +150,36 @@ class SecCompanyFactsNormalizerTest {
         }
     }
 
+    @Test
+    void selectsOnlyEligibleFactsByPeriodThenNamespaceThenFilingDate() throws Exception {
+        JsonNode document = JSON.readTree("""
+                {"facts":{
+                  "us-gaap":{"EarningsPerShareDiluted":{"units":{"USD/shares":[
+                    {"end":"2025-12-31","form":"10-Q","filed":"2026-02-01","val":2},
+                    {"end":"2025-12-31","form":"10-Q","filed":"2026-01-10","val":1},
+                    {"end":"2025-12-31","form":"10-K","filed":"2026-03-01","val":3},
+                    {"end":"2026-03-31","form":"10-Q/A","filed":"2026-04-01","val":4},
+                    {"end":"2026-03-31","form":"40-F","filed":"2026-04-01","val":5},
+                    {"end":"2026-03-31","form":"8-K","filed":"2026-04-01","val":6},
+                    {"end":"2026-03-31","form":"10-Q","filed":"2026-04-01","val":"invalid"},
+                    {"end":"invalid","form":"10-Q","filed":"2026-04-01","val":7}
+                  ]}}},
+                  "ifrs-full":{"DilutedEarningsLossPerShare":{"units":{"USD/shares":[
+                    {"end":"2025-12-31","form":"10-Q","filed":"2026-03-01","val":8}
+                  ]}}}
+                }}
+                """);
+        Instant observedAt = Instant.parse("2026-05-01T00:00:00Z");
+        SecurityMaster security = new SecurityMaster(4663, "0x" + "4".repeat(40), "0001315098", "Roblox Corporation",
+                "SEC_COMPANY_FACTS_MAPPING", "https://data.sec.gov/api/xbrl/companyfacts/CIK0001315098.json",
+                observedAt, SecurityMaster.QualityStatus.VERIFIED);
+        List<FinancialMetricObservation> observations = new SecCompanyFactsNormalizer()
+                .normalize(security, document, observedAt);
+        assertEquals(1, observations.size());
+        assertEquals("2", observations.getFirst().value());
+        assertEquals("EarningsPerShareDiluted", observations.getFirst().rawFactName());
+    }
+
     private static FinancialMetricObservation findMetric(List<FinancialMetricObservation> observations,
                                                          FinancialMetricObservation.Metric metric) {
         for (FinancialMetricObservation observation : observations) {
