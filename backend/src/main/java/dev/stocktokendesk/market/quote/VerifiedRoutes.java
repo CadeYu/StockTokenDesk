@@ -33,7 +33,7 @@ public final class VerifiedRoutes {
         try (InputStream input = resource("verified-routes.json")) {
             return new VerifiedRoutes(input);
         } catch (IOException failure) {
-            throw new IllegalStateException("Invalid execution whitelist", failure);
+            throw new IllegalStateException(VerifiedRoutesMessages.INVALID_EXECUTION_WHITELIST, failure);
         }
     }
 
@@ -41,13 +41,13 @@ public final class VerifiedRoutes {
         try (InputStream input = new GZIPInputStream(resource("rhj-usdg-pools.json.gz"))) {
             return JSON.readValue(input, Inventory.class);
         } catch (IOException failure) {
-            throw new IllegalStateException("Invalid RHJ/USDG pool inventory", failure);
+            throw new IllegalStateException(VerifiedRoutesMessages.INVALID_POOL_INVENTORY, failure);
         }
     }
 
     private static InputStream resource(String filename) throws IOException {
         InputStream input = VerifiedRoutes.class.getResourceAsStream("/trading/" + filename);
-        if (input == null) throw new IOException("Missing trading/" + filename);
+        if (input == null) throw new IOException(VerifiedRoutesMessages.MISSING_TRADING_RESOURCE_PREFIX + filename);
         return input;
     }
 
@@ -62,16 +62,16 @@ public final class VerifiedRoutes {
         Map<String, QuoteTerms.Asset> assets = new HashMap<>();
         for (VerifiedRoute route : entries) {
             if (pools.putIfAbsent(route.poolId(), route) != null) {
-                throw new IllegalArgumentException("Duplicate pool: " + route.poolId());
+                throw new IllegalArgumentException(VerifiedRoutesMessages.DUPLICATE_POOL_PREFIX + route.poolId());
             }
             for (QuoteTerms.Asset asset : List.of(route.stock(), route.settlement())) {
                 if (!asset.equals(assets.computeIfAbsent(asset.address(), key -> asset))) {
-                    throw new IllegalArgumentException("Conflicting asset metadata: " + asset.address());
+                    throw new IllegalArgumentException(VerifiedRoutesMessages.CONFLICTING_ASSET_METADATA_PREFIX + asset.address());
                 }
             }
             List<VerifiedRoute> matches = stocks.computeIfAbsent(route.stock().address(), key -> new ArrayList<>());
             if (!matches.isEmpty() && !route.settlement().equals(matches.getFirst().settlement())) {
-                throw new IllegalArgumentException("Quote routes must share one settlement asset per stock");
+                throw new IllegalArgumentException(VerifiedRoutesMessages.SHARED_SETTLEMENT_REQUIRED);
             }
             matches.add(route);
         }

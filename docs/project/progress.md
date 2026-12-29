@@ -6067,3 +6067,7 @@ mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ## F18.298 · 集中池索引失败语义（2026-12-29）
 
 `PoolScanner`、`IndexedPool` 和 `PoolIndexCli` 的池身份、连续扫描窗口、链重组、未知池和 RPC 配置错误统一收敛到 `PoolIndexFailures`。动态区块号仍由失败工厂方法拼接，调用方不再直接维护相同业务文案；新增失败语义测试，未改变扫描边界、重组恢复或 CLI 行为。
+
+## F18.299 · 集中 VerifiedRoutes 注册表校验语义（2026-12-29）
+
+`VerifiedRoutes` 的执行白名单、RHJ/USDG 池清单、资源缺失、重复池、资产元数据冲突和结算资产一致性错误统一收敛到 `VerifiedRoutesMessages`。注册表仍负责加载和校验，未增加额外服务层或改变路由查询结果。
