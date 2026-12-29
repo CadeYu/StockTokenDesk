@@ -21,7 +21,7 @@ public final class PoolScanner {
             PoolChain.Header tip = session.tip();
             if (tip != null && ((from <= tip.height() && session.at(from) == null)
                     || from > BlockNumberFormat.after(tip.height()))) {
-                throw new IllegalArgumentException("Requested start is outside the contiguous scan window");
+                throw PoolIndexFailures.requestedStartOutsideWindow();
             }
             if (tip != null && !chain.header(tip.height()).hash().equals(tip.hash())) {
                 session.beginReorg();
@@ -40,11 +40,11 @@ public final class PoolScanner {
                 PoolChain.Header block = chain.header(height);
                 if (previous != null && !block.parentHash().equals(previous.hash())) {
                     session.beginReorg();
-                    throw new IOException("Chain changed before block " + height + "; resume the scan");
+                    throw PoolIndexFailures.chainChangedBefore(height);
                 }
                 List<PoolChain.Swap> swaps = chain.swaps(block);
                 if (!chain.header(height).hash().equals(block.hash())) {
-                    throw new IOException("Chain changed while reading block " + height + "; resume the scan");
+                    throw PoolIndexFailures.chainChangedDuring(height);
                 }
                 session.append(block, swaps);
                 previous = block;
@@ -59,7 +59,7 @@ public final class PoolScanner {
             if (stored.parentHash().equals(current.parentHash())) return BlockNumberFormat.before(stored.height());
             stored = session.at(BlockNumberFormat.before(stored.height()));
         }
-        throw new IOException("Fork predates coverage; rebuild from a trusted block in a fresh index database");
+        throw PoolIndexFailures.forkPredatesCoverage();
     }
 
     static void requireWindow(long from, long to) {

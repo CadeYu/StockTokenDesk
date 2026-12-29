@@ -60,11 +60,11 @@ public final class PoolIndexCli {
         long to = Long.parseLong(toBlock);
         PoolScanner.requireWindow(from, to);
         IndexedPool pool = IndexedPool.verified(MAINNET_ID, address)
-                .orElseThrow(() -> new IllegalArgumentException("Unknown verified v3 pool"));
+                .orElseThrow(() -> PoolIndexFailures.unknownVerifiedPool());
         PoolLedger ledger = new PoolLedger(ProjectDatabase.fromEnvironment(), pool);
         if (command == Command.SCAN) {
             String endpoint = System.getenv(MarketRpcEnvironment.ROBINHOOD_RPC_URL);
-            if (endpoint == null) throw new IllegalArgumentException("Missing " + MarketRpcEnvironment.ROBINHOOD_RPC_URL);
+            if (endpoint == null) throw PoolIndexFailures.missingRpcEndpoint(MarketRpcEnvironment.ROBINHOOD_RPC_URL);
             new PoolScanner(new UniswapV3PoolRpc(URI.create(endpoint), pool), ledger).scan(from, to);
         }
         try (PoolLedger.Session session = ledger.open()) {

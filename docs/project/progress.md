@@ -6063,3 +6063,7 @@ mvn -f backend/pom.xml -Dtest=CatalogSearchTest,MarketIdentityTest test
 ## F18.297 · 集中 VerifiedRoute 路由校验错误语义（2026-12-29）
 
 `VerifiedRoute` 的部署、交易对、v3/v4 PoolKey、hooks 和资产校验错误消息统一收敛到 `VerifiedRouteMessages`，领域构造器只保留校验流程。新增不支持部署的行为测试，确保调用方仍收到稳定的校验消息；没有引入额外接口或改变路由数据结构。
+
+## F18.298 · 集中池索引失败语义（2026-12-29）
+
+`PoolScanner`、`IndexedPool` 和 `PoolIndexCli` 的池身份、连续扫描窗口、链重组、未知池和 RPC 配置错误统一收敛到 `PoolIndexFailures`。动态区块号仍由失败工厂方法拼接，调用方不再直接维护相同业务文案；新增失败语义测试，未改变扫描边界、重组恢复或 CLI 行为。

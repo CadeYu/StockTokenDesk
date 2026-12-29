@@ -17,7 +17,7 @@ public record IndexedPool(int chainId, String address) {
 
     public IndexedPool {
         if (chainId != MAINNET_ID || !MarketIdentity.isTokenAddress(address)) {
-            throw new IllegalArgumentException("Invalid v3 pool identity");
+            throw PoolIndexFailures.invalidPoolIdentity();
         }
         address = MarketIdentity.normalizeTokenAddress(address);
     }
