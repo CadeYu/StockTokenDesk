@@ -32,6 +32,7 @@ import org.springframework.stereotype.Service;
 final class PoolActivityService {
     private static final Logger LOGGER = LoggerFactory.getLogger(PoolActivityService.class);
     private static final String INDEX_SOURCE = PoolActivitySource.RPC_INDEXER.key();
+    private static final PoolActivityWindow RECENT_ACTIVITY_WINDOW = PoolActivityWindow.DAY;
 
     private final PoolActivityRepository repository;
     private final Optional<PoolSyncCoordinator> coordinator;
@@ -96,7 +97,7 @@ final class PoolActivityService {
     private static boolean shouldEnsure(PoolActivityWindow activityWindow, PoolActivitySnapshot.Window snapshot) {
         return snapshot.status() == PoolActivityStatus.EMPTY
                 || snapshot.status() == PoolActivityStatus.SYNCING
-                || (activityWindow == PoolActivityWindow.DAY && snapshot.status() == PoolActivityStatus.STALE);
+                || (activityWindow == RECENT_ACTIVITY_WINDOW && snapshot.status() == PoolActivityStatus.STALE);
     }
 
     private PoolActivityResult readIndexedActivity(PoolActivityQuery query) {
@@ -156,7 +157,7 @@ final class PoolActivityService {
                     PoolProtocol.parse(observation.protocol()), observation.observedAt(), observation.blockNumber(),
                     observation.settlementAmountRaw()));
         }
-        boolean recentWindowPending = PoolActivityWindow.DAY.matches(query.duration())
+        boolean recentWindowPending = RECENT_ACTIVITY_WINDOW.matches(query.duration())
                 && !recentWindowComplete;
         return new PoolActivityResult(INDEX_SOURCE, lastIndexedBlock, lastIndexedAt, lastSyncedAt, swaps,
                 PoolActivityFreshnessBasis.INDEXED_BLOCK, recentWindowComplete, recentWindowStarted,
@@ -164,10 +165,10 @@ final class PoolActivityService {
     }
 
     private List<PoolActivityRepository.RecentCoverageObservation> recentCoverage(PoolActivityQuery query) {
-        if (!PoolActivityWindow.DAY.matches(query.duration())) {
+        if (!RECENT_ACTIVITY_WINDOW.matches(query.duration())) {
             return List.of();
         }
-        PoolActivityWindow recentWindow = PoolActivityWindow.DAY;
+        PoolActivityWindow recentWindow = RECENT_ACTIVITY_WINDOW;
         return repository.findRecentCoverage(query.chainId(), query.poolIds(),
                 recentWindow.recentIndexWindowStart(query.endTime()),
                 recentWindow.recentIndexWindowEnd(query.endTime()));

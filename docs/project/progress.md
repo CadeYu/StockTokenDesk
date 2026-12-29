@@ -5302,3 +5302,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.230 · 最近活动窗口引用语义化（已完成，2026-12-29）
+
+将 `PoolActivityService` 中重复出现的 `PoolActivityWindow.DAY` 收敛为 `RECENT_ACTIVITY_WINDOW`。最近活动是否需要补齐、是否已覆盖以及最近覆盖读取现在共享同一处业务定义，避免后续调整最近窗口时遗漏调用点；查询结果和索引行为保持不变。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```
