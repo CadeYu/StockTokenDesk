@@ -69,7 +69,7 @@ final class RouterCall {
         int padding = (AbiHexFormat.WORD_HEX_LENGTH - hex.length() % AbiHexFormat.WORD_HEX_LENGTH) % AbiHexFormat.WORD_HEX_LENGTH;
         return word(hex.length() / AbiHexFormat.HEX_PREFIX_LENGTH) + hex + "0".repeat(padding);
     }
-    private static String address(String hex) { return word(new BigInteger(hex.substring(AbiHexFormat.HEX_PREFIX_LENGTH), 16)); }
+    private static String address(String hex) { return word(new BigInteger(hex.substring(AbiHexFormat.HEX_PREFIX_LENGTH), AbiHexFormat.HEX_RADIX)); }
     private static String word(long value) { return word(BigInteger.valueOf(value)); }
     private static String word(BigInteger value) { return AbiHexFormat.word(value); }
 }

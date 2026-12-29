@@ -85,10 +85,10 @@ public final class V3Quoter {
         } catch (MarketRpc.ExecutionReverted e) {
             throw new QuoteUnavailable("QuoterV2 execution reverted", "execution_reverted", e);
         }
-        BigInteger amountOut = new BigInteger(abiWord(result, AMOUNT_OUT_WORD_INDEX), 16);
-        BigInteger priceAfter = new BigInteger(abiWord(result, PRICE_AFTER_WORD_INDEX), 16);
+        BigInteger amountOut = new BigInteger(abiWord(result, AMOUNT_OUT_WORD_INDEX), AbiHexFormat.HEX_RADIX);
+        BigInteger priceAfter = new BigInteger(abiWord(result, PRICE_AFTER_WORD_INDEX), AbiHexFormat.HEX_RADIX);
         require(priceAfter.compareTo(LOWER_LIMIT) >= 0 && priceAfter.compareTo(UPPER_LIMIT) <= 0
-                && new BigInteger(abiWord(result, INITIALIZED_TICKS_CROSSED_WORD_INDEX), 16).bitLength()
+                && new BigInteger(abiWord(result, INITIALIZED_TICKS_CROSSED_WORD_INDEX), AbiHexFormat.HEX_RADIX).bitLength()
                         <= INITIALIZED_TICKS_CROSSED_BITS,
                 "invalid QuoterV2 tuple");
         // The pool loop can exit with unspent input at its directional price limit.

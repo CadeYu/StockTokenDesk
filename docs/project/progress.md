@@ -3105,3 +3105,14 @@ git diff --check
 mvn -q -f backend/pom.xml -DskipTests compile
 git diff --check
 ```
+
+## F18.73 · 十六进制 radix 共享（已完成，2026-12-29）
+
+将 ABI 和 JSON-RPC 解码使用的十六进制 radix `16` 收敛到 `AbiHexFormat.HEX_RADIX`。RPC quantity、v3/v4 quote 结果和 Router calldata 地址编码不再重复维护同一个解析基数。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -DskipTests compile
+git diff --check
+```

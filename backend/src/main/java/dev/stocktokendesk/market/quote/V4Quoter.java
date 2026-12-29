@@ -87,7 +87,7 @@ public final class V4Quoter {
         }
         require(MarketRpcFormats.isHexValue(result, AbiHexFormat.HEX_PREFIX_LENGTH + AbiHexFormat.WORD_HEX_LENGTH * QUOTE_RESPONSE_WORDS),
                 "invalid v4 quote tuple");
-        BigInteger amountOut = new BigInteger(abiWord(result, AMOUNT_OUT_WORD_INDEX), 16);
+        BigInteger amountOut = new BigInteger(abiWord(result, AMOUNT_OUT_WORD_INDEX), AbiHexFormat.HEX_RADIX);
         require(amountOut.signum() > 0, "zero v4 quote output");
         return new Observation(head.number(), head.hash(), amountOut);
     }
