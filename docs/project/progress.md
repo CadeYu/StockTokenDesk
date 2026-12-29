@@ -4968,3 +4968,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.198 · RHJ 快照 CLI 参数契约常量化（已完成，2026-12-29）
+
+将 `RhjSnapshot` 入口中的裸参数数量 `1` 提取为 `SNAPSHOT_FILE_ARGUMENT_COUNT`。快照文件 CLI 的参数契约现在使用命名常量表达，与 `CatalogCli` 的命令参数校验保持一致。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

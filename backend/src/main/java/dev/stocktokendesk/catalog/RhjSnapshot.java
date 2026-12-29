@@ -19,6 +19,7 @@ import java.util.Locale;
 /** Local reader for the versioned address reconciliation research fixture. */
 public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
     private static final int SNAPSHOT_SCHEMA_VERSION = 1;
+    private static final int SNAPSHOT_FILE_ARGUMENT_COUNT = 1;
     public record Token(int chainId, String contractAddress, String rhjUid, String ticker, String tokenName) {}
 
     public RhjSnapshot {
@@ -73,7 +74,7 @@ public record RhjSnapshot(LocalDate observedDate, List<Token> tokens) {
     }
 
     public static void main(String[] args) throws IOException {
-        require(args.length == 1, "Usage: RhjSnapshot <reconciliation.json>");
+        require(args.length == SNAPSHOT_FILE_ARGUMENT_COUNT, "Usage: RhjSnapshot <reconciliation.json>");
         CliDiagnostics.run("snapshot read", () -> {
             RhjSnapshot snapshot = read(Path.of(args[0]));
             System.out.printf("RHJ discovery snapshot %s: %d tokens%n", snapshot.observedDate(), snapshot.tokens().size());
