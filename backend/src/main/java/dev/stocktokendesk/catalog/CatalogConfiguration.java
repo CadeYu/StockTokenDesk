@@ -2,6 +2,7 @@ package dev.stocktokendesk.catalog;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
+import org.springframework.http.HttpHeaders;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -64,7 +65,7 @@ class CatalogConfiguration {
         String configuredUrl = environment.getProperty(CatalogPropertyKeys.SEC_COMPANY_TICKERS_URL,
                 SecHttpDefaults.COMPANY_TICKERS_URL);
         return SecCompanyTickerReferenceApiClient.create(
-                builder.defaultHeader("User-Agent",
+                builder.defaultHeader(HttpHeaders.USER_AGENT,
                         environment.getProperty(CatalogPropertyKeys.SEC_USER_AGENT, SecHttpDefaults.USER_AGENT)),
                 objectMapper, URI.create(configuredUrl));
     }
@@ -89,7 +90,7 @@ class CatalogConfiguration {
         String configuredUrl = environment.getProperty(CatalogPropertyKeys.SEC_MUTUAL_FUNDS_URL,
                 SecHttpDefaults.MUTUAL_FUNDS_URL);
         return SecMutualFundReferenceApiClient.create(
-                builder.defaultHeader("User-Agent",
+                builder.defaultHeader(HttpHeaders.USER_AGENT,
                         environment.getProperty(CatalogPropertyKeys.SEC_USER_AGENT, SecHttpDefaults.USER_AGENT)),
                 objectMapper, URI.create(configuredUrl));
     }
@@ -178,7 +179,7 @@ class CatalogConfiguration {
         String configuredBaseUrl = environment.getProperty(CatalogPropertyKeys.SEC_COMPANY_FACTS_BASE_URL,
                 SecHttpDefaults.COMPANY_FACTS_BASE_URL);
         URI baseUrl = URI.create(configuredBaseUrl);
-        return SecCompanyFactsClient.create(builder.defaultHeader("User-Agent",
+        return SecCompanyFactsClient.create(builder.defaultHeader(HttpHeaders.USER_AGENT,
                 environment.getProperty(CatalogPropertyKeys.SEC_USER_AGENT, SecHttpDefaults.USER_AGENT)),
                 objectMapper, baseUrl);
     }

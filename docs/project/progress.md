@@ -5489,3 +5489,14 @@ git diff --check
 mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
 git diff --check
 ```
+
+## F18.246 · HTTP User-Agent 头常量复用（已完成，2026-12-29）
+
+将 SEC 目录配置、CLI HTTP 适配器和 submissions 客户端中的 `User-Agent` 字面量替换为 Spring 官方 `HttpHeaders.USER_AGENT`。请求头名称和调用行为保持不变，不再重复维护协议字段字符串。
+
+验证命令：
+
+```sh
+mvn -q -f backend/pom.xml -Dmaven.test.skip=true compile
+git diff --check
+```

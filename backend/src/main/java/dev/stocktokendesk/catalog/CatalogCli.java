@@ -6,6 +6,7 @@ import dev.stocktokendesk.storage.ProjectDatabase;
 import javax.sql.DataSource;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionTemplate;
+import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.core.env.StandardEnvironment;
@@ -260,7 +261,7 @@ public final class CatalogCli {
         }
 
         private WebClient.Builder builder() {
-            return WebClient.builder().defaultHeader("User-Agent",
+            return WebClient.builder().defaultHeader(HttpHeaders.USER_AGENT,
                     property(CatalogPropertyKeys.SEC_USER_AGENT, SecHttpDefaults.USER_AGENT));
         }
     }

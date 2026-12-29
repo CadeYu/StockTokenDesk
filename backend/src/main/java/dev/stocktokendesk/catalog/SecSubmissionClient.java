@@ -8,6 +8,7 @@ import java.net.URI;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.http.MediaType;
 import org.springframework.web.service.annotation.GetExchange;
@@ -28,7 +29,7 @@ final class SecSubmissionClient {
     private final Http http;
 
     SecSubmissionClient(String agent) {
-        http = ProviderHttp.create(Http.class, WebClient.builder().defaultHeader("User-Agent", agent),
+        http = ProviderHttp.create(Http.class, WebClient.builder().defaultHeader(HttpHeaders.USER_AGENT, agent),
                 SecHttpDefaults.STANDARD_CONNECT_TIMEOUT, SecHttpDefaults.STANDARD_MAX_RESPONSE_BYTES);
     }
 
