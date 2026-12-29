@@ -9,8 +9,6 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import dev.stocktokendesk.catalog.CatalogSearch.Candidate;
 import dev.stocktokendesk.catalog.CatalogService;
 import java.sql.SQLException;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDate;
