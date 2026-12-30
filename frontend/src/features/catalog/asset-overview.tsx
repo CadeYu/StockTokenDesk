@@ -235,7 +235,7 @@ export function AssetOverview({ token, observedDate, children }: { token: Candid
       ? `${token.ticker} is a Robinhood Stock Token issued by Robinhood Assets (Jersey) Limited.`
       : visual.summary
   };
-  return <div className={`asset-overview motif-${visual.motif.toLowerCase()}`} style={themeStyle(visual)}>
+  return <div id="asset-overview" className={`asset-overview motif-${visual.motif.toLowerCase()}`} style={themeStyle(visual)}>
     <div className="asset-backdrop" aria-hidden="true">
       {visual.motif === 'APPLE_DEVICES' && <img className="asset-backdrop-art" src="/assets/apple-backdrop.svg" alt="" />}
       {!sceneSrc && <div className="asset-motif-shape" />}

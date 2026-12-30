@@ -30,10 +30,16 @@ export function Market({chain, address}: { chain: string; address: string }) {
             <p>{query.data.status === 'NO_SNAPSHOT' ? 'No published snapshot.' : 'Token not found in the current catalog.'}</p>}
         {token && <AssetOverview token={token} observedDate={query.data?.observedDate ?? null}>
             <section className="market-section" aria-labelledby="market-title">
-                <div className="section-kicker">04 / ON-CHAIN MARKET</div>
-                <h2 id="market-title">Choose a route, then review the transaction</h2>
-                <p>The API compares available Uniswap routes. Your wallet signs only after the selected quote and calldata are reviewed.</p>
-                <nav aria-label="Market sections"><a href="#trade">Trade</a><a href="#discovery-title">Pool discovery</a></nav>
+                <div className="market-workspace-head">
+                    <div>
+                        <div className="section-kicker">04 / ON-CHAIN MARKET</div>
+                        <h2 id="market-title">Choose a route, then review the transaction</h2>
+                        <p>The API compares available Uniswap routes. Your wallet signs only after the selected quote and calldata are reviewed.</p>
+                    </div>
+                    <nav className="market-workspace-nav" aria-label="Market sections">
+                        <a href="#asset-overview">Overview</a><a href="#trade">Trade</a><a href="#discovery-title">Pool discovery</a>
+                    </nav>
+                </div>
                 <div id="trade"><Trade key={`trade/${chain}/${address}`} chainId={chain} address={address}
                                        symbol={token.ticker}/></div>
                 <HistoricalDiscovery token={token}/>
