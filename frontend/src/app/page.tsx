@@ -31,6 +31,11 @@ export default function LandingPage() {
       </div>
     </section>
 
+    <section className="landing-motion-reel" aria-label="Market motion preview">
+      <div className="motion-reel-copy"><div className="landing-eyebrow"><span className="hero-pulse" aria-hidden="true" />MARKET MOTION REEL</div><h2>See the market<br /><span>in motion.</span></h2><p>A visual preview of how identity, activity and route review come together. This is a product signal, not a fabricated price feed.</p><div className="motion-reel-meta"><span>OBSERVED FLOW</span><span>V3 / V4 ROUTES</span><span>READ-ONLY</span></div></div>
+      <div className="motion-reel-screen" aria-hidden="true"><div className="reel-screen-top"><span><i />LIVE EDGE / 4663</span><small>PREVIEW MODE</small></div><div className="reel-grid" /><svg className="reel-chart" viewBox="0 0 600 220" preserveAspectRatio="none"><path className="reel-chart-shadow" d="M0 170 C70 150 78 180 125 132 S195 85 235 122 S300 175 347 100 S420 65 455 92 S520 145 600 35 L600 220 L0 220 Z" /><path className="reel-chart-line" pathLength="1" d="M0 170 C70 150 78 180 125 132 S195 85 235 122 S300 175 347 100 S420 65 455 92 S520 145 600 35" /></svg><div className="reel-scan" /><div className="reel-bars">{[36, 55, 44, 70, 48, 82, 61, 74, 52, 90, 67, 78].map((height, index) => <i style={{ height: `${height}%` }} key={index} />)}</div><div className="reel-screen-footer"><span>POOL ACTIVITY</span><strong>INDEXED</strong><span>ROUTE</span><strong>USER SELECTED</strong></div></div>
+    </section>
+
     <section className="landing-signal-strip" aria-label="Platform capabilities">
       <span>StockTokenDesk</span><b>→</b><span>RHJ Token Universe</span><b>→</b><span>Uniswap V3 / V4</span><b>→</b><span>Wallet Review</span><b>→</b><span className="signal-live"><i aria-hidden="true" />Read-only live edge</span>
     </section>
