@@ -1,0 +1,24 @@
+import { expect, test } from '@playwright/test';
+
+test('top navigation switches between protocol surfaces', async ({ page }) => {
+  const pages = [
+    { href: '/', heading: 'Stock directory', label: 'Markets' },
+    { href: '/pools', heading: 'Pool explorer', label: 'Pools' },
+    { href: '/perps', heading: 'Perpetuals', label: 'Perps' },
+    { href: '/portfolio', heading: 'Portfolio', label: 'Portfolio' },
+  ];
+
+  await page.goto('/pools');
+  for (const item of pages) {
+    await page.getByRole('link', { name: item.label, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${item.href === '/' ? '\\/$' : item.href + '\\/?$'}`));
+    await expect(page.getByRole('heading', { name: item.heading, exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: item.label, exact: true })).toHaveAttribute('aria-current', 'page');
+  }
+});
+
+test('market detail keeps Markets selected in the global shell', async ({ page }) => {
+  await page.goto('/market/4663/0x0000000000000000000000000000000000000001');
+  await expect(page.getByRole('link', { name: 'Markets', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: 'Pools', exact: true })).not.toHaveAttribute('aria-current', 'page');
+});
