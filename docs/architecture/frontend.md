@@ -208,3 +208,19 @@ PLANNED  = 计划中的模块，当前不展示业务数据
 ```
 
 协议工作台不生成池成交量、永续多空比例、钱包余额或 LP 收入等假数据。实际数据接入后，应替换对应模块状态和数据卡片，不改变顶部路由与页面布局边界。
+
+## Landing Page 入口
+
+根路由 `/` 现在是产品 Landing Page，负责解释 StockTokenDesk 的定位、工作流和只读边界，并通过 CTA 进入 `/markets`。资产目录不再占用根路由，避免品牌入口和交易工作台混为一页。
+
+```text
+/                  Product landing page
+/markets           RHJ Token directory and search
+/market/{chainId}/{address}
+                   Asset context, pool discovery and quote review
+/pools             Liquidity workspace
+/perps             Perpetual market-sentiment workspace
+/portfolio         Wallet and LP workspace
+```
+
+Landing Page 的文案和视觉只描述当前已经存在或明确标注状态的能力：`Read-only by default`、`V3 + V4 aware` 和 `User-signed execution`。它不展示虚构的交易量、持仓、收益或实时多空比例。进入 Markets 后，目录仍通过同一套 API、查询状态和资产身份校验工作。
