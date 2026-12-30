@@ -103,3 +103,49 @@
 .financial-empty-not_yet_available { border-color: color-mix(in srgb, var(--asset-accent) 55%, var(--asset-border)); }
 .financial-empty-source_unsupported { border-color: color-mix(in srgb, #ff9d9d 45%, var(--asset-border)); }
 .financial-empty-not_applicable_to_fund { border-color: color-mix(in srgb, #8df0c0 45%, var(--asset-border)); }
+.asset-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.asset-facts dt { flex: 0 0 34%; }
+.filing-card a { color: var(--asset-accent); }
+.filing-details > div { min-width: 0; overflow-wrap: anywhere; }
+
+/* The market workbench inherits the asset theme instead of switching to a separate product palette. */
+.asset-overview .market-section {
+  margin-inline: calc(clamp(1.25rem, 4vw, 3.5rem) * -1);
+  padding: clamp(1.25rem, 4vw, 2.25rem) clamp(1.25rem, 4vw, 3.5rem);
+  border-block: 1px solid color-mix(in srgb, var(--asset-border) 82%, transparent);
+  background: color-mix(in srgb, var(--asset-background) 68%, var(--asset-panel));
+  color: var(--asset-text);
+}
+.asset-overview .market-section > h2 { color: var(--asset-primary); }
+.asset-overview .market-section > p { color: var(--asset-muted); }
+.asset-overview .market-section .section-kicker { color: var(--asset-accent); }
+.asset-overview .market-section nav[aria-label="Market sections"] { border-color: var(--asset-border); }
+.asset-overview .market-section nav[aria-label="Market sections"] a { color: var(--asset-accent); }
+.asset-overview .market-section .pool-tape { color: var(--asset-text); }
+.asset-overview .market-section .pool-tape h3 { color: var(--asset-primary); }
+.asset-overview .market-section .pool-tape small,
+.asset-overview .market-section .pool-tape .tape-note,
+.asset-overview .market-section .pool-tape .tape-series small { color: var(--asset-muted); }
+.asset-overview .market-section .pool-tape .tape-identity { color: var(--asset-muted); }
+.asset-overview .market-section .pool-tape .tape-axis { color: var(--asset-text); }
+@media (max-width: 700px) {
+  .asset-overview .market-section { margin-inline: -1.25rem; padding-inline: 1.25rem; }
+}
+
+.asset-overview .market-section button {
+  border-color: var(--asset-border);
+  background: var(--asset-panel);
+  color: var(--asset-text);
+}
+.asset-overview .market-section button:hover:not(:disabled) {
+  border-color: var(--asset-accent);
+  background: color-mix(in srgb, var(--asset-accent) 12%, var(--asset-panel));
+}
+.asset-overview .market-section .pool-tape button[aria-pressed="true"] {
+  border-color: var(--asset-accent);
+  background: color-mix(in srgb, var(--asset-accent) 30%, var(--asset-panel));
+  color: var(--asset-primary);
+}
+.asset-overview .market-section .tape-row strong { color: var(--asset-primary); }
+.asset-overview .market-section .tape-row { color: var(--asset-text); }
+.asset-overview .market-section .tape-chart { background: color-mix(in srgb, var(--asset-panel) 82%, var(--asset-background)); }

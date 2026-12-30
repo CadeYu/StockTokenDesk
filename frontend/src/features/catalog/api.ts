@@ -234,7 +234,43 @@ function isFinancialPresentation(value: unknown): value is FinancialPresentation
     (item.observedAt === null || typeof item.observedAt === 'string');
 }
 
+interface SecReport {
+  form: string;
+  filed: string;
+  periodEnd: string | null;
+  acceptedAt: string;
+  accession: string;
+  sourceUrl: string;
+}
+
+interface SecCompany {
+  cik: string;
+  exchange: string;
+  sic: string | null;
+  sector: string | null;
+  industry: string | null;
+  website: string | null;
+  observedAt: string;
+  sourceUrl: string;
+  reports: SecReport[];
+}
+
+function isSecCompany(value: unknown): value is SecCompany {
+  if (!value || typeof value !== 'object') return false;
+  const data = value as Record<string, unknown>;
+  const date = (input: unknown) => typeof input === 'string' && Number.isFinite(Date.parse(input));
+  return typeof data.cik === 'string' && /^\d{10}$/.test(data.cik) && typeof data.exchange === 'string' &&
+    [data.sic, data.sector, data.industry].every(field => field === null || typeof field === 'string') &&
+    (data.website === null || (typeof data.website === 'string' && data.website.startsWith('https://'))) &&
+    data.sourceUrl === `https://data.sec.gov/submissions/CIK${data.cik}.json` && date(data.observedAt) &&
+    Array.isArray(data.reports) && data.reports.every(report => report && typeof report.form === 'string' &&
+      date(report.filed) && (report.periodEnd === null || date(report.periodEnd)) && date(report.acceptedAt) &&
+      typeof report.accession === 'string' && /^\d{10}-\d{2}-\d{6}$/.test(report.accession) &&
+      report.sourceUrl === `https://www.sec.gov/Archives/edgar/data/${Number(data.cik)}/${report.accession.replaceAll('-', '')}/${report.accession}-index.html`);
+}
+
 export interface AssetHomepageContext {
+  secCompany?: SecCompany | null;
   issuerIdentityConflict: boolean;
   editorialSceneSrc?: string | null;
   token: Candidate;
@@ -271,7 +307,7 @@ function isAssetHomepageContext(value: unknown): value is AssetHomepageContext {
   const dataQuality = item.dataQuality;
   return typeof item.issuerIdentityConflict === 'boolean' && isCandidate(item.token) && isAssetPresentation(item.presentation) &&
     (item.editorialSceneSrc == null || (typeof item.editorialSceneSrc === 'string' && /^\/assets\/scenes\/[a-z0-9-]+\.svg$/.test(item.editorialSceneSrc))) &&
-    isCompanyProfileObservation(item.companyProfile) &&
+    (item.secCompany == null || isSecCompany(item.secCompany)) && isCompanyProfileObservation(item.companyProfile) &&
     (item.fundIdentity === null || isFundIdentityPresentation(item.fundIdentity)) && Array.isArray(item.financialMetrics) &&
     item.financialMetrics.every(isFinancialMetricObservation) && isFinancialPresentation(item.financialPresentation) &&
     isHomepageSectionStatus(item.underlyingSecurity) && isHomepageSectionStatus(item.presentationStatus) &&

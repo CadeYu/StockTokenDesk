@@ -19,9 +19,11 @@ for (const symbol of ['RBLX', 'TTWO']) {
 }
 
 test('recover after a dependency failure and show empty results', async ({page}) => {
-  await page.route('**/api/catalog?q=TTWO', route => route.fulfill({status:503}), {times:1});
+  const dependency = '**/api/catalog?q=TTWO';
+  await page.route(dependency, route => route.fulfill({status:503}));
   await page.goto('/?q=TTWO');
   await expect(page.locator('main').getByRole('alert')).toContainText('503');
+  await page.unroute(dependency);
   await page.getByRole('button', {name:'Retry'}).click();
   await expect(page.locator('.row')).toContainText('TTWO');
   await page.getByRole('searchbox').fill('no-such-rhj-token');
@@ -37,7 +39,7 @@ test('market research stays on the independent frontend', async ({page}) => {
   await expect(page.getByRole('link', {name: 'LP analysis'})).toHaveCount(0);
   await expect(page.locator('#lp-analysis')).toHaveCount(0);
   await expect(page.getByRole('heading', {name: 'What this token represents'})).toBeVisible();
-  await expect(page.getByRole('heading', {name: 'Latest filing'})).toBeVisible();
+  await expect(page.getByRole('heading', {name: /Latest filing|Saved filings/})).toBeVisible();
 });
 
 test('unknown contract and mismatched catalog identity cannot open a trading form', async ({page}) => {
@@ -79,28 +81,32 @@ test('shows a backend-provided asset presentation and falls back on failure', as
   await expect(page.getByText('Underlying company context unavailable', {exact: true})).toBeVisible();
 });
 
-test('shows the latest confirmed filing and its source on the asset overview', async ({page}) => {
+test('renders SEC reports and classification from the homepage snapshot', async ({page}) => {
   const path = '/market/4663/0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8';
-  await page.route('**/api/catalog/4663/0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8', route => route.fulfill({json: {status: 'FOUND', observedDate: '2026-12-21', candidates: [{chainId: 4663, contractAddress: '0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8', rhjUid: '0x00000000000000000000000000000000eed533334fe84ce08253d5b1dcff7373', ticker: 'RBLX', tokenName: 'Roblox Stock Token', mappingStatus: 'REVIEW_REQUIRED'}]}}));
-  await page.route('**/api/chains/4663/tokens/0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8/events', route => route.fulfill({json: [
-    {
-      id: '0001628280-26-068253',
-      title: 'SEC accepted Form 10-Q (quarter ended 2026-09-30)',
-      occurredAt: '2026-10-29T20:17:35Z',
-      sourceUrl: 'https://www.sec.gov/Archives/edgar/data/1315098/000162828026068253/0001628280-26-068253-index.html'
-    }
-  ]}));
+  const url = 'https://www.sec.gov/Archives/edgar/data/1315098/000162828026068253/0001628280-26-068253-index.html';
+  await page.route('**/api/catalog/**/homepage', async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    await route.fulfill({json: {...data, filingStatus: {...data.filingStatus, status: 'VERIFIED'}, secCompany: {
+      cik: '0001315098', exchange: 'NYSE', sic: '7372', sector: 'Services', industry: 'Prepackaged Software',
+      observedAt: '2026-12-24T02:00:00Z', website: null, sourceUrl: 'https://data.sec.gov/submissions/CIK0001315098.json',
+      reports: [{form: '10-Q', filed: '2026-10-29', periodEnd: '2026-09-30', acceptedAt: '2026-10-29T20:17:35Z',
+        accession: '0001628280-26-068253', sourceUrl: url}]
+    }}});
+  });
   await page.goto(path);
-  await expect(page.getByText('SEC accepted Form 10-Q (quarter ended 2026-09-30)')).toBeVisible();
+  await expect(page.locator('.asset-hero')).toContainText('NYSE: RBLX');
+  await expect(page.locator('.filing-card')).toContainText('Period ended 2026-09-30');
   await expect(page.getByText('Accepted Oct 29, 2026, 8:17 PM UTC')).toBeVisible();
-  await expect(page.getByRole('link', {name: 'Open SEC filing ↗'})).toHaveAttribute('href', /sec\.gov/);
+  await expect(page.getByRole('link', {name: 'Open SEC filing ↗'})).toHaveAttribute('href', url);
 });
 
-test('shows an explicit filing state when the asset has no confirmed filing', async ({page}) => {
-  const path = '/market/4663/0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8';
-  await page.route('**/api/catalog/4663/0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8', route => route.fulfill({json: {status: 'FOUND', observedDate: '2026-12-21', candidates: [{chainId: 4663, contractAddress: '0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8', rhjUid: '0x00000000000000000000000000000000eed533334fe84ce08253d5b1dcff7373', ticker: 'RBLX', tokenName: 'Roblox Stock Token', mappingStatus: 'REVIEW_REQUIRED'}]}}));
-  await page.route('**/api/chains/4663/tokens/0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8/events', route => route.fulfill({json: []}));
-  await page.goto(path);
+test('metrics alone cannot invent a filing', async ({page}) => {
+  await page.route('**/api/catalog/**/homepage', async route => {
+    const data = await (await route.fetch()).json();
+    await route.fulfill({json: {...data, secCompany: null}});
+  });
+  await page.goto('/market/4663/0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8');
   await expect(page.getByText('No confirmed filing is available for this token.')).toBeVisible();
 });
 

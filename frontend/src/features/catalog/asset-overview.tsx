@@ -4,7 +4,6 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { readAssetHomepage, type AssetHomepageContext, type Candidate, type CompanyProfileObservation, type FinancialMetricObservation, type FundIdentityPresentation, type FinancialDisplayStatus } from './api';
 import { fallbackAssetVisual, type AssetVisual } from './asset-theme';
-import { readMarketFilings, type MarketFiling } from './market-filings';
 import './asset-overview.css';
 
 type ThemeStyle = CSSProperties & Record<`--${string}`, string>;
@@ -27,7 +26,8 @@ function AssetIdentity({ token, visual, profile }: {
   profile: CompanyProfileObservation | undefined;
 }) {
   const companyName = profile?.displayName ?? visual.companyName;
-  const exchange = profile?.exchange ? `${profile.exchange}: ${token.ticker}` : visual.exchange;
+  const exchange = visual.exchange === 'Exchange unavailable' || visual.exchange.includes(':')
+    ? visual.exchange : `${visual.exchange}: ${token.ticker}`;
   return <div className="asset-identity">
     <div className="asset-brand-mark" aria-label={`${token.ticker} asset mark`}>
       {visual.logoSrc ? <img src={visual.logoSrc} alt="" /> : <span>{token.ticker.slice(0, 1)}</span>}
@@ -44,7 +44,8 @@ function formatObservedDate(observedAt: string | null): string {
   return observedAt ? formatUtc(observedAt) + ' UTC' : 'Not available';
 }
 
-function AssetFacts({ token, observedDate, visual, profile }: {
+function AssetFacts({ token, observedDate, visual, profile, sec }: {
+  sec: AssetHomepageContext['secCompany'];
   token: Candidate;
   observedDate: string | null;
   visual: AssetVisual;
@@ -52,7 +53,7 @@ function AssetFacts({ token, observedDate, visual, profile }: {
 }) {
   const profileAvailable = profile?.qualityStatus !== 'UNAVAILABLE';
   const companyName = profile?.displayName ?? visual.companyName;
-  const exchange = profile?.exchange ?? visual.exchange;
+  const exchange = sec?.exchange ?? profile?.exchange ?? visual.exchange;
   return <section className="asset-card asset-facts" aria-labelledby="asset-facts-title">
     <div className="section-kicker">01 / REAL-WORLD CONTEXT</div>
     <h2 id="asset-facts-title">What this token represents</h2>
@@ -62,12 +63,16 @@ function AssetFacts({ token, observedDate, visual, profile }: {
       <div><dt>Underlying security</dt><dd>{companyName}</dd></div>
       <div><dt>Legal entity</dt><dd>{profile?.legalName ?? 'Not available'}</dd></div>
       <div><dt>Exchange</dt><dd>{exchange}</dd></div>
-      <div><dt>Sector / industry</dt><dd>{profile?.sector ?? visual.sector}{profile?.industry ? ` · ${profile.industry}` : ''}</dd></div>
+      {sec?.sic ? <>
+        <div><dt>SIC division</dt><dd>{sec.sector ?? 'Unclassified'}</dd></div>
+        <div><dt>SEC industry</dt><dd>{sec.sic} · {sec.industry ?? 'Not specified'}</dd></div>
+      </> : <div><dt>Sector / industry</dt><dd>{profile?.sector ?? visual.sector}{profile?.industry ? ` · ${profile.industry}` : ''}</dd></div>}
       <div><dt>Token standard</dt><dd>RHJ Stock Token</dd></div>
       <div><dt>Directory snapshot</dt><dd>{observedDate ?? 'Not available'}</dd></div>
       <div><dt>Company profile observed</dt><dd>{formatObservedDate(profile?.observedAt ?? null)}</dd></div>
     </dl>
-    {profileAvailable && <p className="fact-source">Source: {profile?.source ?? 'Not specified'} · Quality: {profile?.qualityStatus}</p>}
+    {sec && <p className="fact-source">Exchange from SEC submissions.{sec.sic && ' Industry from SEC. Division derived from SIC.'}</p>}
+    {profile && profileAvailable && <p className="fact-source">Source: {profile?.source ?? 'Not specified'} · Quality: {profile?.qualityStatus}</p>}
   </section>;
 }
 
@@ -82,7 +87,7 @@ function formatUtc(occurredAt: string): string {
 function FundIdentityCard({ identity }: { identity: FundIdentityPresentation | null }) {
   if (!identity) return null;
   return <section className="asset-card fund-identity-card" aria-labelledby="fund-identity-title">
-    <div className="section-kicker">01A / FUND IDENTITY EVIDENCE</div>
+    <div className="section-kicker">02 / FUND INTELLIGENCE</div>
     <h2 id="fund-identity-title">SEC fund identity</h2>
     <p>{identity.reason}</p>
     <dl>
@@ -97,30 +102,36 @@ function FundIdentityCard({ identity }: { identity: FundIdentityPresentation | n
   </section>;
 }
 
-function FilingCard({ chainId, address }: { chainId: number; address: string }) {
-  const query = useQuery({
-    queryKey: ['market-filings', chainId, address],
-    queryFn: ({signal}) => readMarketFilings(chainId, address, signal),
-    refetchOnWindowFocus: false
-  });
-  const latest: MarketFiling | undefined = query.data?.[0];
+function FilingCard({ context }: { context: AssetHomepageContext }) {
+  const company = context.secCompany;
+  const stale = context.filingStatus.status === 'STALE';
   return <section className="asset-card filing-card" aria-labelledby="filing-title">
     <div className="section-kicker">02 / COMPANY INTELLIGENCE</div>
-    <h2 id="filing-title">Latest filing</h2>
-    {query.isPending && <p className="filing-state" role="status">Loading confirmed filings…</p>}
-    {query.isError && <div className="filing-state filing-error" role="alert">
-      <p>Confirmed filings unavailable. {query.error.message}</p>
-      <button type="button" onClick={() => query.refetch()}>Retry filings</button>
-    </div>}
-    {query.data && !latest && <p className="filing-state" role="status">No confirmed filing is available for this token.</p>}
-    {latest && <div className="filing-details">
-      <span className="status-dot" aria-hidden="true" />
-      <div>
-        <strong>{latest.title}</strong>
-        <p>Accepted {formatUtc(latest.occurredAt)} UTC</p>
-        <a href={latest.sourceUrl} target="_blank" rel="noopener noreferrer">Open SEC filing ↗</a>
-      </div>
-    </div>}
+    <h2 id="filing-title">{stale ? 'Saved filings' : 'Latest filing'}</h2>
+    <p className="fact-source">Most recent periodic and current reports, including amendments.</p>
+    {stale && <p className="filing-state" role="status">Snapshot needs refresh. Newer filings may exist.</p>}
+    {!company && <p className="filing-state" role="status">No confirmed filing is available for this token.</p>}
+    {company && <>
+      <p className="fact-source">SEC EDGAR · CIK {company.cik}</p>
+      {!company.reports.length && <p className="filing-state">No periodic or current report in recent SEC submissions.</p>}
+      {company.reports.map(report => {
+        const current = /^(6|8)-K/.test(report.form);
+        return <article className="filing-details" key={report.accession}>
+          <span className="status-dot" aria-hidden="true" />
+          <div>
+            <strong>Form {report.form}</strong>
+            <p>{current ? 'Current report' : 'Periodic report'}</p>
+            <p>Filed {report.filed}</p>
+            {report.periodEnd && !current && <p>Period ended {report.periodEnd}</p>}
+            <p>Accepted {formatUtc(report.acceptedAt)} UTC</p>
+            <a href={report.sourceUrl} target="_blank" rel="noopener noreferrer">Open SEC filing ↗</a>
+          </div>
+        </article>;
+      })}
+      <p className="fact-source"><a href={company.sourceUrl} target="_blank" rel="noopener noreferrer">SEC submissions ↗</a>
+        <br />Checked {formatObservedDate(company.observedAt)}</p>
+      {company.website && <a href={company.website} target="_blank" rel="noopener noreferrer">Issuer website ↗</a>}
+    </>}
   </section>;
 }
 
@@ -212,7 +223,18 @@ export function AssetOverview({ token, observedDate, children }: { token: Candid
   const context = homepage.data;
   const sceneSrc = context?.issuerIdentityConflict ? null : context?.editorialSceneSrc;
   const visual: AssetVisual = context?.presentation ?? fallbackAssetVisual(token);
-  const companyProfile: CompanyProfileObservation | undefined = context?.companyProfile;
+  const sec = context?.secCompany;
+  const fund = context?.fundIdentity;
+  const companyProfile = context?.companyProfile;
+  const sector = sec?.sector ?? (fund?.qualityStatus === 'VERIFIED' ? 'Fund' : companyProfile?.sector);
+  const enrichedVisual = {
+    ...visual,
+    exchange: sec?.exchange ?? companyProfile?.exchange ?? visual.exchange,
+    sector: sector ?? (sec ? 'SIC unavailable' : visual.sector),
+    summary: visual.motif === 'WEB_LOGO'
+      ? `${token.ticker} is a Robinhood Stock Token issued by Robinhood Assets (Jersey) Limited.`
+      : visual.summary
+  };
   return <div className={`asset-overview motif-${visual.motif.toLowerCase()}`} style={themeStyle(visual)}>
     <div className="asset-backdrop" aria-hidden="true">
       {visual.motif === 'APPLE_DEVICES' && <img className="asset-backdrop-art" src="/assets/apple-backdrop.svg" alt="" />}
@@ -220,11 +242,11 @@ export function AssetOverview({ token, observedDate, children }: { token: Candid
     </div>
     <div className="asset-overview-content">
       <header className="asset-hero">
-        <AssetIdentity token={token} visual={visual} profile={companyProfile} />
+        <AssetIdentity token={token} visual={enrichedVisual} profile={companyProfile} />
         <div className="asset-hero-aside">
           {sceneSrc && <img className="asset-editorial-scene" data-contrast={visual.theme.contrastMode} src={sceneSrc} alt="" />}
           <div className="asset-hero-meta">
-            <span className="asset-chip">{companyProfile?.sector ?? visual.sector}</span>
+            <span className="asset-chip">{enrichedVisual.sector}</span>
             <span className="asset-chip asset-chip-muted">Chain {token.chainId}</span>
           </div>
         </div>
@@ -232,9 +254,9 @@ export function AssetOverview({ token, observedDate, children }: { token: Candid
       {homepage.isPending && <p className="asset-presentation-state" role="status">Loading asset homepage…</p>}
       {homepage.isError && <p className="asset-presentation-state" role="alert">Asset homepage unavailable. Showing verified token identity only.</p>}
       <div className="asset-overview-grid">
-        <AssetFacts token={token} observedDate={observedDate} visual={visual} profile={companyProfile} />
+        <AssetFacts sec={sec} token={token} observedDate={observedDate} visual={enrichedVisual} profile={companyProfile} />
         <FundIdentityCard identity={context?.fundIdentity ?? null} />
-        {context && !context.issuerIdentityConflict && <FilingCard chainId={token.chainId} address={token.contractAddress} />}
+        {context && !fund && !context.issuerIdentityConflict && <FilingCard context={context} />}
         {context && <FinancialMetricsCard context={context} />}
       </div>
       {context && <HomepageStatusRail context={context} />}
