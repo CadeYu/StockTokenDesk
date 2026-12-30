@@ -224,3 +224,13 @@ PLANNED  = 计划中的模块，当前不展示业务数据
 ```
 
 Landing Page 的文案和视觉只描述当前已经存在或明确标注状态的能力：`Read-only by default`、`V3 + V4 aware` 和 `User-signed execution`。它不展示虚构的交易量、持仓、收益或实时多空比例。进入 Markets 后，目录仍通过同一套 API、查询状态和资产身份校验工作。
+
+## Landing Page 动态视觉边界
+
+Landing Page 使用纯 CSS / SVG 的动态视觉层，不依赖外部视频 CDN，也不把演示动画当成真实行情：
+
+- 全局 `MarketTicker` 展示资产上下文、池观察和路由审阅状态，使用无价格的 ticker 文案，避免伪造市场报价；
+- Hero Orbit 使用缓慢轨道、节点漂移和状态脉冲，表达 RHJ Token 与 USDG 市场关系；
+- `Market Motion Reel` 使用扫描线、路径和柱线动画，表达产品工作流的“动态预览”，不是实时价格图；
+- `prefers-reduced-motion` 会关闭 marquee、漂移、扫描和路径动画；
+- 动态层不改变 API、交易、报价或数据质量语义，所有实际数据仍由 Markets 和 Market detail 工作台提供。
