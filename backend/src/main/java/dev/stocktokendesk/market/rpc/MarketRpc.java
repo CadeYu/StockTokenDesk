@@ -17,7 +17,11 @@ import java.math.BigInteger;
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -101,8 +105,7 @@ public final class MarketRpc {
     public Instant latestBlockTimestamp() throws IOException {
         JsonNode block = call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
                 blockByNumberParams(MarketRpcFields.LATEST_BLOCK_TAG));
-        return Instant.ofEpochSecond(
-                quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS));
+        return blockTimestamp(block);
     }
 
     public static ArrayNode blockByNumberParams(String blockTag) {
@@ -114,6 +117,45 @@ public final class MarketRpc {
             throw new IllegalArgumentException(MarketRpcValidationMessages.RPC_QUANTITY_NEGATIVE);
         }
         return EvmQuantityFormat.encode(value);
+    }
+
+    public Map<Long, Instant> blockTimestamps(List<Long> blockNumbers) throws IOException {
+        if (blockNumbers.isEmpty()) return Map.of();
+        ArrayNode requests = JSON.createArrayNode();
+        Map<Long, Long> requestBlocks = new HashMap<>();
+        for (Long blockNumber : blockNumbers) {
+            long id = ids.incrementAndGet();
+            ObjectNode request = JSON.createObjectNode().put(MarketRpcFields.JSON_RPC_VERSION, JSON_RPC_VERSION)
+                    .put(MarketRpcFields.JSON_RPC_ID, id).put(MarketRpcFields.JSON_RPC_METHOD,
+                            MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER);
+            request.set(MarketRpcFields.JSON_RPC_PARAMS, blockByNumberParams(quantity(blockNumber)));
+            requests.add(request);
+            requestBlocks.put(id, blockNumber);
+        }
+        byte[] response = ProviderHttp.await(client.exchange(endpoint, requests.toString()),
+                MarketRpcDefaults.REQUEST_TIMEOUT);
+        JsonNode replies;
+        try {
+            replies = JSON.readTree(response);
+        } catch (JsonProcessingException malformed) {
+            throw new Failure(FailureReason.INVALID_JSON);
+        }
+        requireRpc(replies != null && replies.isArray() && replies.size() == requestBlocks.size(),
+                FailureReason.INVALID_ENVELOPE);
+        Map<Long, Instant> result = new HashMap<>();
+        for (JsonNode reply : replies) {
+            requireRpc(reply.path(MarketRpcFields.JSON_RPC_VERSION).asText().equals(JSON_RPC_VERSION)
+                    && reply.path(MarketRpcFields.JSON_RPC_ID).canConvertToLong(), FailureReason.INVALID_ENVELOPE);
+            long id = reply.get(MarketRpcFields.JSON_RPC_ID).longValue();
+            requireRpc(requestBlocks.containsKey(id), FailureReason.RESPONSE_ID_MISMATCH);
+            if (reply.has(MarketRpcFields.JSON_RPC_ERROR)) {
+                throw new Failure(FailureReason.RPC_ERROR);
+            }
+            requireRpc(reply.hasNonNull(MarketRpcFields.JSON_RPC_RESULT), FailureReason.MISSING_RESULT);
+            result.put(requestBlocks.get(id), blockTimestamp(reply.get(MarketRpcFields.JSON_RPC_RESULT)));
+        }
+        requireRpc(result.size() == requestBlocks.size(), FailureReason.INVALID_ENVELOPE);
+        return Map.copyOf(result);
     }
 
     public JsonNode call(String method, ArrayNode params) throws IOException {
@@ -146,6 +188,11 @@ public final class MarketRpc {
         }
         requireRpc(reply.hasNonNull(MarketRpcFields.JSON_RPC_RESULT), FailureReason.MISSING_RESULT);
         return reply.get(MarketRpcFields.JSON_RPC_RESULT);
+    }
+
+    private static Instant blockTimestamp(JsonNode block) throws IOException {
+        return Instant.ofEpochSecond(quantity(block, MarketRpcFields.BLOCK_TIMESTAMP,
+                MarketRpcLimits.BLOCK_NUMBER_MAX_BITS));
     }
 
     private static boolean isExecutionReverted(int code, String message) {

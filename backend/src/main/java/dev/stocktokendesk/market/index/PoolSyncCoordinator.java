@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.Executor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +31,8 @@ public final class PoolSyncCoordinator {
 
     private final long cutoffBlock;
     private final long maxBlockRange;
+    private final long recentMaxBlockRange;
+    private final AtomicReference<Instant> scheduledRecentWindow = new AtomicReference<>();
 
     private record ScanContext(int chainId, VerifiedRoute route, Instant createdAt) {
         private PoolSyncJob pendingWithoutActivityWindow(PoolSyncJobType jobType,
@@ -53,12 +56,19 @@ public final class PoolSyncCoordinator {
 
     PoolSyncCoordinator(PoolSyncJobRepository jobs, PoolActivityRepository activity, MarketRpc rpc, Executor executor,
             long maxBlockRange) {
-        this(jobs, activity, rpc, executor, maxBlockRange, Clock.systemUTC());
+        this(jobs, activity, rpc, executor, maxBlockRange, PoolIndexerDefaults.RECENT_MAX_BLOCK_RANGE,
+                Clock.systemUTC());
     }
 
     PoolSyncCoordinator(PoolSyncJobRepository jobs, PoolActivityRepository activity, MarketRpc rpc, Executor executor,
             long maxBlockRange, Clock clock) {
-        if (maxBlockRange < PoolIndexerDefaults.MIN_BLOCK_RANGE) {
+        this(jobs, activity, rpc, executor, maxBlockRange, PoolIndexerDefaults.RECENT_MAX_BLOCK_RANGE, clock);
+    }
+
+    PoolSyncCoordinator(PoolSyncJobRepository jobs, PoolActivityRepository activity, MarketRpc rpc, Executor executor,
+            long maxBlockRange, long recentMaxBlockRange, Clock clock) {
+        if (maxBlockRange < PoolIndexerDefaults.MIN_BLOCK_RANGE
+                || recentMaxBlockRange < PoolIndexerDefaults.MIN_BLOCK_RANGE) {
             throw new IllegalArgumentException(PoolSyncMessages.INVALID_MAX_BLOCK_RANGE);
         }
         this.jobs = jobs;
@@ -66,12 +76,70 @@ public final class PoolSyncCoordinator {
         this.rpc = rpc;
         this.executor = executor;
         this.maxBlockRange = maxBlockRange;
+        this.recentMaxBlockRange = recentMaxBlockRange;
         this.clock = clock;
         this.cutoffBlock = VerifiedRoutes.metadata().cutoffBlock();
     }
 
     public void ensure(PoolActivityQuery query, List<VerifiedRoute> routes) {
         executor.execute(() -> enqueue(query, routes));
+    }
+
+    public void ensureRecent() {
+        Instant windowEnd = PoolActivityWindow.RECENT_ACTIVITY.recentIndexWindowEnd(clock.instant());
+        synchronized (scheduledRecentWindow) {
+            if (windowEnd.equals(scheduledRecentWindow.get())) return;
+            executor.execute(() -> {
+                try {
+                    enqueueRecentForAllRoutes(windowEnd);
+                } catch (RuntimeException failure) {
+                    scheduledRecentWindow.compareAndSet(windowEnd, null);
+                    throw failure;
+                }
+            });
+            scheduledRecentWindow.set(windowEnd);
+        }
+    }
+
+    public void ensureBackfill() {
+        executor.execute(this::enqueueNextBackfillForAllRoutes);
+    }
+
+    private void enqueueRecentForAllRoutes(Instant windowEnd) {
+        try {
+            jobs.skipStaleRecent(PoolActivityWindow.RECENT_ACTIVITY.recentIndexWindowStart(windowEnd), clock.instant());
+            long head = headBlock();
+            PoolActivityWindow recentWindow = PoolActivityWindow.RECENT_ACTIVITY;
+            Instant windowStart = recentWindow.recentIndexWindowStart(windowEnd);
+            long start = Math.max(firstScannableBlock(), recentStartBlock(head, windowStart));
+            for (VerifiedRoute route : VerifiedRoutes.REGISTRY.allRoutes()) {
+                ScanContext context = new ScanContext(route.chainId(), route, windowEnd);
+                enqueueRecent(context, start, head, windowStart, windowEnd);
+            }
+        } catch (IOException | RuntimeException failure) {
+            LOGGER.warn(PoolSyncMessages.ENQUEUE_FAILED, VerifiedRoutes.metadata().cutoffBlock(),
+                    "all-routes-recent", failure.getMessage());
+            throw new IllegalStateException(PoolSyncMessages.ENQUEUE_FAILED, failure);
+        }
+    }
+
+    private void enqueueNextBackfillForAllRoutes() {
+        try {
+            long head = headBlock();
+            Instant now = clock.instant();
+            for (VerifiedRoute route : VerifiedRoutes.REGISTRY.allRoutes()) {
+                long start = Math.max(firstScannableBlock(), nextBlock(route.chainId(), route));
+                if (start > head) continue;
+                long end = scanRangeEnd(start, head);
+                PoolSyncJobType jobType = start == firstScannableBlock()
+                        ? PoolSyncJobType.BACKFILL : PoolSyncJobType.INCREMENTAL;
+                jobs.enqueue(new ScanContext(route.chainId(), route, now)
+                        .pendingWithoutActivityWindow(jobType, start, end));
+            }
+        } catch (IOException | RuntimeException failure) {
+            LOGGER.warn(PoolSyncMessages.ENQUEUE_FAILED, VerifiedRoutes.metadata().cutoffBlock(),
+                    "all-routes-backfill", failure.getMessage());
+        }
     }
 
     private void enqueue(PoolActivityQuery query, List<VerifiedRoute> routes) {
@@ -107,14 +175,18 @@ public final class PoolSyncCoordinator {
             Instant windowStart, Instant windowEnd) {
         long current = start;
         while (current <= head) {
-            long end = scanRangeEnd(current, head);
+            long end = scanRangeEnd(current, head, recentMaxBlockRange);
             jobs.enqueue(context.pendingRecent(windowStart, windowEnd, current, end));
             current = nextScanStart(end);
         }
     }
 
     private long scanRangeEnd(long start, long head) {
-        return Math.min(head, start + maxBlockRange - BlockNumberFormat.BLOCK_DISTANCE);
+        return scanRangeEnd(start, head, maxBlockRange);
+    }
+
+    private static long scanRangeEnd(long start, long head, long range) {
+        return Math.min(head, start + range - BlockNumberFormat.BLOCK_DISTANCE);
     }
 
     private long nextScanStart(long rangeEnd) {

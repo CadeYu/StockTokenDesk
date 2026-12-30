@@ -67,7 +67,7 @@ class PoolActivityServiceRecentCoverageTest {
     }
 
     @Test
-    void reportsTheActualRecentScanTimeInsteadOfTheStableHourlyBoundary() {
+    void clampsActivityToTheCompletedHourlyBoundary() {
         List<VerifiedRoute> routes = VerifiedRoutes.REGISTRY.forStock(4663, firstToken());
         Instant scannedThroughAt = NON_ALIGNED_NOW.minusSeconds(26);
         List<PoolActivityRepository.RecentCoverageObservation> observations = new java.util.ArrayList<>();
@@ -85,8 +85,8 @@ class PoolActivityServiceRecentCoverageTest {
 
         PoolActivitySnapshot.Window snapshot = service.window(4663, firstToken(), "24h");
 
-        assertEquals(scannedThroughAt, Instant.parse(snapshot.lastIndexedAt()));
-        assertEquals(PoolActivityStatus.SYNCING, snapshot.status());
+        assertEquals(NON_ALIGNED_NOW.truncatedTo(java.time.temporal.ChronoUnit.HOURS), Instant.parse(snapshot.lastIndexedAt()));
+        assertEquals(PoolActivityStatus.AVAILABLE, snapshot.status());
     }
 
     @Test
@@ -104,17 +104,17 @@ class PoolActivityServiceRecentCoverageTest {
     }
 
     @Test
-    void usesTheRequestInstantForTheApiAndAStableHourForIndexCoverage() {
+    void usesCompletedHoursForTheActivityApiAndCoverage() {
         FakeRepository repository = new FakeRepository(List.of());
         PoolActivityService service = new PoolActivityService(repository, Optional.empty(),
                 Clock.fixed(NON_ALIGNED_NOW, ZoneOffset.UTC));
 
         PoolActivitySnapshot.Window snapshot = service.window(4663, firstToken(), "24h");
 
-        assertEquals(NON_ALIGNED_NOW.minusSeconds(24 * 3600L), Instant.parse(snapshot.startTime()));
-        assertEquals(NON_ALIGNED_NOW, Instant.parse(snapshot.endTime()));
-        assertEquals(NON_ALIGNED_NOW.minusSeconds(24 * 3600L), repository.lastSwapStart);
-        assertEquals(NON_ALIGNED_NOW, repository.lastSwapEnd);
+        assertEquals(NON_ALIGNED_NOW.truncatedTo(java.time.temporal.ChronoUnit.HOURS).minusSeconds(24 * 3600L), Instant.parse(snapshot.startTime()));
+        assertEquals(NON_ALIGNED_NOW.truncatedTo(java.time.temporal.ChronoUnit.HOURS), Instant.parse(snapshot.endTime()));
+        assertEquals(null, repository.lastSwapStart);
+        assertEquals(null, repository.lastSwapEnd);
         assertEquals(PoolActivityWindow.DAY.recentIndexWindowStart(NON_ALIGNED_NOW), repository.lastCoverageStart);
         assertEquals(PoolActivityWindow.DAY.recentIndexWindowEnd(NON_ALIGNED_NOW), repository.lastCoverageEnd);
     }
@@ -185,6 +185,12 @@ class PoolActivityServiceRecentCoverageTest {
                 Instant startTime, Instant endTime) {
             lastSwapStart = startTime;
             lastSwapEnd = endTime;
+            return List.of();
+        }
+
+        @Override
+        public List<PoolHourObservation> findHours(int chainId, String tokenAddress, List<String> poolIds,
+                Instant startTime, Instant endTime) {
             return List.of();
         }
 

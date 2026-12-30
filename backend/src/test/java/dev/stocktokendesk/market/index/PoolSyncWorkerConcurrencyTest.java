@@ -112,14 +112,16 @@ class PoolSyncWorkerConcurrencyTest {
             context.registerBean(PoolSyncJobRepository.class, () -> jobs);
             context.registerBean(PoolActivityRepository.class, () ->
                     new SqlSessionTemplate(MapperSessions.factory(new MysqlDataSource())).getMapper(PoolActivityRepository.class));
+            context.registerBean(PoolActivityAggregateRepository.class, () ->
+                    new SqlSessionTemplate(MapperSessions.factory(new MysqlDataSource())).getMapper(PoolActivityAggregateRepository.class));
             context.register(PoolIndexerConfiguration.class);
             context.refresh();
             assertTrue(jobs.polled.await(5, TimeUnit.SECONDS));
-            executor = context.getBean("poolIndexerExecutor", ThreadPoolTaskExecutor.class);
-            assertEquals(3, jobs.requestedLimit);
-            assertEquals(3, executor.getMaxPoolSize());
-            assertEquals(6, executor.getQueueCapacity());
-            assertEquals(1, context.getBeansOfType(PoolSyncWorker.class).size());
+            executor = context.getBean("recentPoolIndexerExecutor", ThreadPoolTaskExecutor.class);
+            assertEquals(4, jobs.requestedLimit);
+            assertEquals(4, executor.getMaxPoolSize());
+            assertEquals(8, executor.getQueueCapacity());
+            assertEquals(2, context.getBeansOfType(PoolSyncWorker.class).size());
         }
         assertTrue(executor.getThreadPoolExecutor().isShutdown());
     }
@@ -145,7 +147,7 @@ class PoolSyncWorkerConcurrencyTest {
         }
 
         @Override
-        public List<PoolSyncJob> findClaimable(Instant now, int limit) {
+        public List<PoolSyncJob> findClaimable(Instant now, int limit, List<PoolSyncJobType> jobTypes) {
             requestedLimit = limit;
             polled.countDown();
             return candidates;

@@ -16,6 +16,18 @@
         AND (status IN (#{pendingStatus}, #{retryWaitStatus}) OR (status = #{runningStatus} AND lease_until &lt; #{now}))
     </sql>
 
+    <update id="skipStaleRecent">
+        <bind name="recentJobType" value="@dev.stocktokendesk.market.index.PoolSyncJobType@RECENT.name()"/>
+        <bind name="pendingStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@PENDING.name()"/>
+        <bind name="retryWaitStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@RETRY_WAIT.name()"/>
+        <bind name="skippedStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@SKIPPED.name()"/>
+        UPDATE pool_activity_sync_job
+        SET status = #{skippedStatus}, updated_at = #{updatedAt}, last_error = 'Superseded by a newer recent window'
+        WHERE job_type = #{recentJobType}
+          AND window_end &lt; #{windowStart}
+          AND status IN (#{pendingStatus}, #{retryWaitStatus})
+    </update>
+
     <select id="findClaimable" resultType="dev.stocktokendesk.market.index.PoolSyncJob">
         <bind name="pendingStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@PENDING.name()"/>
         <bind name="retryWaitStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@RETRY_WAIT.name()"/>
@@ -31,6 +43,10 @@
         FROM pool_activity_sync_job
         <where>
             <include refid="claimableCondition"/>
+            AND job_type IN
+            <foreach collection="jobTypes" item="jobType" open="(" separator="," close=")">
+                #{jobType}
+            </foreach>
         </where>
         ORDER BY FIELD(job_type, #{recentJobType}, #{incrementalJobType}, #{backfillJobType}),
                  next_attempt_at, id

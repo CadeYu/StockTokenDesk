@@ -50,7 +50,12 @@ public record PoolActivityResult(String source, long lastIndexedBlock, Instant l
     }
 
     public record Swap(String id, String poolId, PoolProtocol protocol, Instant observedAt, long blockNumber,
+                String settlementAmountRaw, int swapCount) {
+        public Swap(String id, String poolId, PoolProtocol protocol, Instant observedAt, long blockNumber,
                 String settlementAmountRaw) {
+            this(id, poolId, protocol, observedAt, blockNumber, settlementAmountRaw, 1);
+        }
+
         public Swap {
             if (id == null || id.isBlank()) {
                 throw new IllegalArgumentException(PoolActivityValidationMessages.SWAP_ID_REQUIRED);
@@ -69,6 +74,9 @@ public record PoolActivityResult(String source, long lastIndexedBlock, Instant l
             }
             if (settlementAmountRaw == null || settlementAmountRaw.isBlank()) {
                 throw new IllegalArgumentException(PoolActivityValidationMessages.SWAP_SETTLEMENT_AMOUNT_REQUIRED);
+            }
+            if (swapCount < 1) {
+                throw new IllegalArgumentException(PoolActivityValidationMessages.SWAP_COUNT_REQUIRED);
             }
         }
     }

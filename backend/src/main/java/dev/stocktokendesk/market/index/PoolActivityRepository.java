@@ -11,6 +11,12 @@ public interface PoolActivityRepository {
             @Param("startTime") Instant startTime,
             @Param("endTime") Instant endTime);
 
+    List<PoolHourObservation> findHours(@Param("chainId") int chainId,
+            @Param("tokenAddress") String tokenAddress,
+            @Param("poolIds") List<String> poolIds,
+            @Param("startTime") Instant startTime,
+            @Param("endTime") Instant endTime);
+
     List<PoolCheckpointObservation> findCheckpoints(@Param("chainId") int chainId,
             @Param("poolIds") List<String> poolIds);
 
@@ -21,6 +27,10 @@ public interface PoolActivityRepository {
 
     record PoolSwapObservation(String id, String poolId, String protocol, Instant observedAt,
             long blockNumber, String settlementAmountRaw) {
+    }
+
+    record PoolHourObservation(String id, String poolId, String protocol, Instant hourStart,
+            String volumeRaw, int swapCount, Instant lastObservedAt) {
     }
 
     record PoolCheckpointObservation(String poolId, long lastScannedBlock, Instant lastScannedAt,

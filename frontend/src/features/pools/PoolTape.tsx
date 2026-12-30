@@ -66,8 +66,8 @@ export function PoolTape({ tape, selected, trade, action, onViewChange }: Props)
         {' '}{activity.freshnessBasis === 'LATEST_SWAP' ? 'Latest observed swap' : activity.freshnessBasis === 'STATIC_SNAPSHOT' ? 'Snapshot captured at' : 'Coverage indexed through'}: <time dateTime={activity.lastIndexedAt}>{activity.lastIndexedAt}</time>.
         {' '}Last sync: <time dateTime={activity.lastSyncedAt}>{activity.lastSyncedAt}</time>. Latest covered bucket ends: {activity.covered ? instant(activity.coverage.lastIndexOf(true) + 1) : 'unknown'}.{' '}Indexed through block: {activity.indexedThroughBlock === '0' ? 'unknown' : activity.indexedThroughBlock}.
         {activity.freshnessBasis === 'LATEST_SWAP' && <><br /><small className="tape-freshness-note">The index head timestamp is unavailable; freshness is anchored to the latest observed Swap.</small></>}
-        {activity.status === 'STALE' && <><br /><strong className="tape-stale">This data is stale. It is not the current rolling 24h window.</strong></>}
-        {activity.source === 'RPC_INDEXER' && <><br /><small className="tape-live-note">Live indexed source. The activity window refreshes automatically every 30 seconds while this page is open.</small></>}</>
+        {activity.status === 'STALE' && <><br /><strong className="tape-stale">This data is stale. It does not cover the latest completed UTC-hour window.</strong></>}
+        {activity.source === 'RPC_INDEXER' && <><br /><small className="tape-live-note">Live indexed source. Completed UTC-hour buckets refresh automatically every 30 seconds while this page is open.</small></>}</>
         : tape.query.isError ? `Activity unavailable. Coverage and freshness unknown. ${tape.query.error.message}` : 'Loading activity. Coverage and freshness unknown.'}
     </SystemNotice>
     {tape.inventory && <small>Pool inventory through block {tape.inventory.cutoffBlock} · <time dateTime={tape.inventory.cutoffTime}>{tape.inventory.cutoffTime}</time></small>}

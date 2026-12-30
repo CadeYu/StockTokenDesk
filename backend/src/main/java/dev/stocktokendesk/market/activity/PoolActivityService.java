@@ -5,15 +5,15 @@ import static dev.stocktokendesk.RobinhoodChain.MAINNET_ID;
 import dev.stocktokendesk.chain.BlockNumberFormat;
 import dev.stocktokendesk.market.MarketIdentity;
 import dev.stocktokendesk.market.index.PoolActivityRepository;
+import dev.stocktokendesk.market.index.PoolChainHeadCache;
 import dev.stocktokendesk.market.index.PoolProtocol;
-import dev.stocktokendesk.market.index.PoolSyncCoordinator;
 import dev.stocktokendesk.market.index.PoolSyncJobStatus;
 import dev.stocktokendesk.market.quote.VerifiedRoute;
 import dev.stocktokendesk.market.quote.VerifiedRoutes;
 import dev.stocktokendesk.market.rpc.MarketRpc;
-import java.io.IOException;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -32,25 +32,17 @@ final class PoolActivityService {
     private static final String INDEX_SOURCE = PoolActivitySource.RPC_INDEXER.key();
 
     private final PoolActivityRepository repository;
-    private final Optional<PoolSyncCoordinator> coordinator;
-    private final Optional<MarketRpc> rpc;
+    private final Optional<PoolChainHeadCache> chainHead;
     private final Clock clock;
 
     @Autowired
-    PoolActivityService(PoolActivityRepository repository, Optional<PoolSyncCoordinator> coordinator,
-            Optional<MarketRpc> rpc) {
-        this(repository, coordinator, rpc, Clock.systemUTC());
+    PoolActivityService(PoolActivityRepository repository, Optional<PoolChainHeadCache> chainHead) {
+        this(repository, chainHead, Clock.systemUTC());
     }
 
-    PoolActivityService(PoolActivityRepository repository, Optional<PoolSyncCoordinator> coordinator, Clock clock) {
-        this(repository, coordinator, Optional.empty(), clock);
-    }
-
-    PoolActivityService(PoolActivityRepository repository, Optional<PoolSyncCoordinator> coordinator,
-            Optional<MarketRpc> rpc, Clock clock) {
+    PoolActivityService(PoolActivityRepository repository, Optional<PoolChainHeadCache> chainHead, Clock clock) {
         this.repository = repository;
-        this.coordinator = coordinator;
-        this.rpc = rpc;
+        this.chainHead = chainHead;
         this.clock = clock;
     }
 
@@ -65,7 +57,7 @@ final class PoolActivityService {
         } catch (IllegalArgumentException failure) {
             throw PoolActivityFailures.invalidWindow(failure);
         }
-        Instant now = currentChainTime();
+        Instant now = currentChainTime().truncatedTo(ChronoUnit.HOURS);
         Instant start = now.minus(activityWindow.duration());
         List<String> poolIds = new ArrayList<>();
         for (VerifiedRoute route : VerifiedRoutes.REGISTRY.forStock(chainId, address)) {
@@ -76,28 +68,18 @@ final class PoolActivityService {
         Set<String> reviewedPoolIds = Set.copyOf(new HashSet<>(poolIds));
         try {
             PoolActivityResult result = readIndexedActivity(query);
-            PoolActivitySnapshot.Window snapshot = PoolActivityAdapter.adapt(query, result, now, reviewedPoolIds);
-            if (shouldEnsure(activityWindow, snapshot)) {
-                coordinator.ifPresent(value -> value.ensure(query, VerifiedRoutes.REGISTRY.forStock(chainId, address)));
-            }
-            return snapshot;
+            return PoolActivityAdapter.adapt(query, result, now, reviewedPoolIds);
         } catch (RuntimeException failure) {
             LOGGER.warn("Pool activity read failed for chain {} and token {}", chainId, address, failure);
             throw PoolActivityFailures.repositoryUnavailable(failure);
         }
     }
 
-    private static boolean shouldEnsure(PoolActivityWindow activityWindow, PoolActivitySnapshot.Window snapshot) {
-        return snapshot.status() == PoolActivityStatus.EMPTY
-                || snapshot.status() == PoolActivityStatus.SYNCING
-                || (activityWindow == PoolActivityWindow.RECENT_ACTIVITY && snapshot.status() == PoolActivityStatus.STALE);
-    }
-
     private PoolActivityResult readIndexedActivity(PoolActivityQuery query) {
         if (query.poolIds().isEmpty()) {
             return PoolActivityResult.empty(INDEX_SOURCE);
         }
-        List<PoolActivityRepository.PoolSwapObservation> observations = repository.findSwaps(query.chainId(),
+        List<PoolActivityRepository.PoolHourObservation> hourly = repository.findHours(query.chainId(),
                 query.tokenAddress(), query.poolIds(), query.startTime(), query.endTime());
         List<PoolActivityRepository.PoolCheckpointObservation> checkpoints = repository.findCheckpoints(query.chainId(),
                 query.poolIds());
@@ -145,10 +127,10 @@ final class PoolActivityService {
             }
         }
         List<PoolActivityResult.Swap> swaps = new ArrayList<>();
-        for (PoolActivityRepository.PoolSwapObservation observation : observations) {
+        for (PoolActivityRepository.PoolHourObservation observation : hourly) {
             swaps.add(new PoolActivityResult.Swap(observation.id(), observation.poolId(),
-                    PoolProtocol.parse(observation.protocol()), observation.observedAt(), observation.blockNumber(),
-                    observation.settlementAmountRaw()));
+                    PoolProtocol.parse(observation.protocol()), observation.hourStart(),
+                    PoolActivityDefaults.NO_INDEXED_BLOCK, observation.volumeRaw(), observation.swapCount()));
         }
         boolean recentWindowPending = PoolActivityWindow.RECENT_ACTIVITY.matches(query.duration())
                 && !recentWindowComplete;
@@ -199,13 +181,6 @@ final class PoolActivityService {
     }
 
     private Instant currentChainTime() {
-        if (rpc.isEmpty()) {
-            return clock.instant();
-        }
-        try {
-            return rpc.get().latestBlockTimestamp();
-        } catch (IOException failure) {
-            throw PoolActivityFailures.latestChainBlockTimeUnavailable(failure);
-        }
+        return chainHead.map(value -> value.timestampOr(clock.instant())).orElseGet(clock::instant);
     }
 }

@@ -20,6 +20,26 @@
         ORDER BY observed_at, block_number, log_index
     </select>
 
+    <select id="findHours" resultType="dev.stocktokendesk.market.index.PoolActivityRepository$PoolHourObservation">
+        SELECT CONCAT(protocol, ':', LOWER(pool_id), ':', DATE_FORMAT(hour_start, '%Y-%m-%dT%H:00:00Z')) AS id,
+               pool_id AS poolId,
+               protocol,
+               hour_start AS hourStart,
+               volume_raw AS volumeRaw,
+               swap_count AS swapCount,
+               last_observed_at AS lastObservedAt
+        FROM pool_activity_hour
+        WHERE chain_id = #{chainId}
+          AND token_address = #{tokenAddress}
+          AND pool_id IN
+          <foreach collection="poolIds" item="poolId" open="(" separator="," close=")">
+              #{poolId}
+          </foreach>
+          AND hour_start &gt;= #{startTime}
+          AND hour_start &lt; #{endTime}
+        ORDER BY hour_start, pool_id, protocol
+    </select>
+
     <select id="findCheckpoints" resultType="dev.stocktokendesk.market.index.PoolActivityRepository$PoolCheckpointObservation">
         SELECT pool_id AS poolId,
                last_scanned_block AS lastScannedBlock,

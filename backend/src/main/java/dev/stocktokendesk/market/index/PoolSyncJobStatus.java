@@ -5,7 +5,8 @@ public enum PoolSyncJobStatus {
     RUNNING,
     RETRY_WAIT,
     SUCCEEDED,
-    FAILED;
+    FAILED,
+    SKIPPED;
 
     public boolean isSuccessful() {
         return this == SUCCEEDED;

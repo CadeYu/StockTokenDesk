@@ -10,6 +10,9 @@ import java.io.IOException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Executor;
@@ -26,16 +29,33 @@ final class PoolSyncWorker {
     private final Executor executor;
     private final Clock clock;
     private final Semaphore permits;
+    private final PoolSyncLane lane;
+    private final BlockTimestampCache timestamps;
     private final String owner = UUID.randomUUID().toString();
 
     PoolSyncWorker(PoolSyncJobRepository jobs, PoolLogProvider logs, MarketRpc rpc,
             PoolSyncPersistenceService persistence, Executor executor, int workerCount, Clock clock) {
+        this(jobs, logs, rpc, persistence, executor, workerCount, clock, PoolSyncLane.BACKFILL,
+                new BlockTimestampCache(rpc));
+    }
+
+    PoolSyncWorker(PoolSyncJobRepository jobs, PoolLogProvider logs, MarketRpc rpc,
+            PoolSyncPersistenceService persistence, Executor executor, int workerCount, Clock clock,
+            PoolSyncLane lane) {
+        this(jobs, logs, rpc, persistence, executor, workerCount, clock, lane, new BlockTimestampCache(rpc));
+    }
+
+    PoolSyncWorker(PoolSyncJobRepository jobs, PoolLogProvider logs, MarketRpc rpc,
+            PoolSyncPersistenceService persistence, Executor executor, int workerCount, Clock clock,
+            PoolSyncLane lane, BlockTimestampCache timestamps) {
         this.jobs = jobs;
         this.logs = logs;
         this.rpc = rpc;
         this.persistence = persistence;
         this.executor = executor;
         this.clock = clock;
+        this.lane = lane;
+        this.timestamps = timestamps;
         this.permits = new Semaphore(PoolIndexerDefaults.requireWorkerCount(workerCount));
     }
 
@@ -46,7 +66,7 @@ final class PoolSyncWorker {
         if (available == PoolIndexerDefaults.NO_AVAILABLE_PERMITS) return;
 
         Instant now = clock.instant();
-        for (PoolSyncJob candidate : jobs.findClaimable(now, available)) {
+        for (PoolSyncJob candidate : jobs.findClaimable(now, available, lane.jobTypes())) {
             if (!permits.tryAcquire()) return;
 
             if (!claim(candidate, now)) continue;
@@ -76,10 +96,15 @@ final class PoolSyncWorker {
             PoolLogQuery query = new PoolLogQuery(job.chainId(), job.protocol(), job.poolId(), job.tokenAddress(),
                     job.settlementTokenIsToken0(), job.fromBlock(), job.toBlock());
             List<RawPoolLog> rawLogs = logs.logs(query);
+            Set<Long> blockNumbers = new LinkedHashSet<>();
+            for (RawPoolLog rawLog : rawLogs) {
+                blockNumbers.add(rawLog.blockNumber());
+            }
+            Map<Long, Instant> blockTimestamps = timestamps.resolveAll(new ArrayList<>(blockNumbers));
             List<PoolSwapEvent> events = new ArrayList<>();
             for (RawPoolLog rawLog : rawLogs) {
                 PoolSwapEvent decoded = rawLog.protocol().decoder().decode(rawLog);
-                events.add(withTimestamp(decoded));
+                events.add(withTimestamp(decoded, blockTimestamps));
             }
             BlockObservation endBlock = blockObservation(job.toBlock());
             PoolCheckpoint checkpoint = new PoolCheckpoint(job.chainId(), job.protocol(), job.poolId(), job.toBlock(),
@@ -100,15 +125,14 @@ final class PoolSyncWorker {
                 failure.getClass().getSimpleName() + ": " + safeMessage(failure), failedAt);
     }
 
-    private PoolSwapEvent withTimestamp(PoolSwapEvent event) throws IOException {
-        JsonNode block = rpc.call(MarketRpcMethods.ETH_GET_BLOCK_BY_NUMBER,
-                MarketRpc.blockByNumberParams(MarketRpc.quantity(event.blockNumber())));
-        MarketRpc.require(MarketRpc.quantity(block, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS) == event.blockNumber(),
-                MarketRpcValidationMessages.UNEXPECTED_BLOCK_NUMBER);
+    private PoolSwapEvent withTimestamp(PoolSwapEvent event, Map<Long, Instant> blockTimestamps) throws IOException {
+        Instant observedAt = blockTimestamps.get(event.blockNumber());
+        if (observedAt == null) {
+            throw new IOException(PoolSyncMessages.MISSING_BLOCK_TIMESTAMP);
+        }
         return new PoolSwapEvent(event.chainId(), event.protocol(), event.poolId(), event.tokenAddress(),
-                event.transactionHash(), event.logIndex(), event.blockNumber(), event.blockHash(),
-                Instant.ofEpochSecond(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS)), event.settlementAmountRaw(),
-                event.token0AmountRaw(), event.token1AmountRaw());
+                event.transactionHash(), event.logIndex(), event.blockNumber(), event.blockHash(), observedAt,
+                event.settlementAmountRaw(), event.token0AmountRaw(), event.token1AmountRaw());
     }
 
     private BlockObservation blockObservation(long blockNumber) throws IOException {
@@ -116,8 +140,10 @@ final class PoolSyncWorker {
                 MarketRpc.blockByNumberParams(MarketRpc.quantity(blockNumber)));
         MarketRpc.require(MarketRpc.quantity(block, MarketRpcFields.BLOCK_HEADER_NUMBER, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS) == blockNumber,
                 PoolSyncMessages.UNEXPECTED_CHECKPOINT_BLOCK);
-        return new BlockObservation(MarketRpc.hash(block, MarketRpcFields.BLOCK_HEADER_HASH),
-                Instant.ofEpochSecond(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP, MarketRpcLimits.BLOCK_NUMBER_MAX_BITS)));
+        Instant timestamp = Instant.ofEpochSecond(MarketRpc.quantity(block, MarketRpcFields.BLOCK_TIMESTAMP,
+                MarketRpcLimits.BLOCK_NUMBER_MAX_BITS));
+        timestamps.remember(blockNumber, timestamp);
+        return new BlockObservation(MarketRpc.hash(block, MarketRpcFields.BLOCK_HEADER_HASH), timestamp);
     }
 
     private record BlockObservation(String hash, Instant timestamp) {

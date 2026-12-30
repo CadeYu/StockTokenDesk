@@ -37,6 +37,12 @@ class PoolSyncCoordinatorTest {
                 public List<PoolSwapObservation> findSwaps(int chainId, String tokenAddress, List<String> poolIds,
                         Instant startTime, Instant endTime) { return List.of(); }
                 @Override
+                public List<PoolHourObservation> findHours(int chainId, String tokenAddress, List<String> poolIds,
+                        Instant startTime, Instant endTime) {
+                    return List.of();
+                }
+
+                @Override
                 public List<PoolCheckpointObservation> findCheckpoints(int chainId, List<String> poolIds) {
                     return List.of();
                 }
@@ -131,6 +137,12 @@ class PoolSyncCoordinatorTest {
             public List<PoolSwapObservation> findSwaps(int chainId, String tokenAddress, List<String> poolIds,
                     Instant startTime, Instant endTime) { return List.of(); }
             @Override
+            public List<PoolHourObservation> findHours(int chainId, String tokenAddress, List<String> poolIds,
+                    Instant startTime, Instant endTime) {
+                return List.of();
+            }
+
+            @Override
             public List<PoolCheckpointObservation> findCheckpoints(int chainId, List<String> poolIds) {
                 return List.of(new PoolCheckpointObservation(route.poolId(), lastScannedBlock,
                         NOW, NOW));
@@ -146,6 +158,12 @@ class PoolSyncCoordinatorTest {
             @Override
             public List<PoolSwapObservation> findSwaps(int chainId, String tokenAddress, List<String> poolIds,
                     Instant startTime, Instant endTime) { return List.of(); }
+            @Override
+            public List<PoolHourObservation> findHours(int chainId, String tokenAddress, List<String> poolIds,
+                    Instant startTime, Instant endTime) {
+                return List.of();
+            }
+
             @Override
             public List<PoolCheckpointObservation> findCheckpoints(int chainId, List<String> poolIds) {
                 return List.of();
@@ -196,7 +214,7 @@ class PoolSyncCoordinatorTest {
         private final List<PoolSyncJob> jobs = new ArrayList<>();
 
         @Override
-        public List<PoolSyncJob> findClaimable(Instant now, int limit) {
+        public List<PoolSyncJob> findClaimable(Instant now, int limit, List<PoolSyncJobType> jobTypes) {
             return List.of();
         }
 

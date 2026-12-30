@@ -6286,3 +6286,24 @@ bash scripts/verify/no-java-streams.sh
 mvn -f backend/pom.xml -Dtest=CliDiagnosticsTest,CatalogHashesTest test
 git diff --check
 ```
+
+## F18.8 · 常驻 Recent 索引与小时聚合读取（进行中，2026-12-30）
+
+本阶段将池活动索引从“用户打开页面后才创建主要任务”改为后台调度：
+
+- `PoolIndexerScheduler` 每 30 秒调度 Recent 窗口和下一段历史回填；页面请求不再触发全量索引任务。
+- Recent 与 Backfill 使用独立任务车道、独立线程池和独立并发额度，历史回填不会占用 Recent 的执行槽位。
+- Recent 扫描默认使用 20,000 区块分段，历史回填继续使用 2,000 区块分段；两个值均可通过环境变量覆盖。
+- `BlockTimestampCache` 在并发 Worker 之间共享，同一区块的时间只允许一个 RPC 请求实际执行；任务末端区块的时间直接复用同一次区块读取，不再为时间额外请求 RPC。
+- `PoolChainHeadCache` 由 Recent 常驻调度器刷新。活动 API 只读取最近链头时间快照，不再在每次页面请求中同步调用 RPC；缓存尚未建立或刷新失败时回退到服务时钟，并保留真实索引覆盖状态。
+- 新 Recent 窗口建立前会将更早窗口的 `PENDING/RETRY_WAIT` 任务标记为 `SKIPPED`，保留任务历史但不让过期窗口继续占用 Recent 并发。
+- 新增 `pool_activity_hour` 小时聚合表。原始 `pool_swap_event` 与小时聚合在同一事务中提交，重复事件不会重复累加。
+- 24h 和 7d 活动接口使用完整 UTC 小时窗口，并从小时聚合读取，避免每次 API 请求扫描完整 Swap 事件表。当前池状态仍由 RPC 单独读取。
+
+当前验证范围：
+
+```sh
+mvn -q -f backend/pom.xml -Dtest=PoolActivityAdapterTest,PoolActivityServiceRecentCoverageTest,PoolActivityServiceChainTimeTest,PoolActivityResultTest,PoolSyncCoordinatorTest,PoolSyncWorkerConcurrencyTest test
+```
+
+尚未完成：真实 MySQL 迁移后的端到端速度对比、Recent 任务在真实 RPC 限流下的持续运行验证，以及前端活动时间窗口文案更新。

@@ -80,6 +80,10 @@ public final class VerifiedRoutes {
 
     boolean contains(VerifiedRoute route) { return route.equals(pools.get(route.poolId())); }
 
+    public List<VerifiedRoute> allRoutes() {
+        return List.copyOf(pools.values());
+    }
+
     public List<VerifiedRoute> forStock(int chainId, String address) {
         return chainId == MAINNET_ID
                 ? stocks.getOrDefault(address.toLowerCase(Locale.ROOT), List.of()) : List.of();

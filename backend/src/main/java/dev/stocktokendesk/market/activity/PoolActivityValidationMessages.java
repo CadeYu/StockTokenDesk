@@ -21,6 +21,7 @@ final class PoolActivityValidationMessages {
     static final String SWAP_OBSERVED_AT_REQUIRED = "observedAt must not be null";
     static final String SWAP_BLOCK_NUMBER_REQUIRED = "blockNumber must not be negative";
     static final String SWAP_SETTLEMENT_AMOUNT_REQUIRED = "settlementAmountRaw must not be blank";
+    static final String SWAP_COUNT_REQUIRED = "swapCount must be positive";
     static final String INVALID_SNAPSHOT = "Invalid pool activity snapshot";
     static final String UNSUPPORTED_WINDOW_PREFIX = "Unsupported activity window: ";
     static final String INVALID_RESULT = "Invalid pool activity result";

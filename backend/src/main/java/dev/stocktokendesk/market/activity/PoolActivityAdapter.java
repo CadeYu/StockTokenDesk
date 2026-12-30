@@ -41,7 +41,7 @@ final class PoolActivityAdapter {
             // Keep those observations visible and let the coverage/status fields explain the limitation.
             MutablePool pool = pools.computeIfAbsent(poolId, ignored -> new MutablePool(bucketCount));
             pool.volumeRaw.set(bucket, pool.volumeRaw.get(bucket).add(new BigInteger(swap.settlementAmountRaw())));
-            pool.swapCount.set(bucket, pool.swapCount.get(bucket) + PoolActivityFormats.SWAP_COUNT_INCREMENT);
+            pool.swapCount.set(bucket, pool.swapCount.get(bucket) + swap.swapCount());
         }
 
         List<PoolActivitySnapshot.Pool> resultPools = new ArrayList<>();

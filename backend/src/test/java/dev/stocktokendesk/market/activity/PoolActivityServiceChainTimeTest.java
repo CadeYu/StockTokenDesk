@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.sun.net.httpserver.HttpServer;
 import dev.stocktokendesk.market.index.PoolActivityRepository;
+import dev.stocktokendesk.market.index.PoolChainHeadCache;
 import dev.stocktokendesk.market.rpc.MarketRpc;
 import java.net.InetSocketAddress;
 import java.net.URI;
@@ -35,14 +36,17 @@ class PoolActivityServiceChainTimeTest {
         server.start();
         try {
             MarketRpc rpc = new MarketRpc(URI.create("http://127.0.0.1:" + server.getAddress().getPort()));
-            PoolActivityService service = new PoolActivityService(new EmptyRepository(), Optional.empty(),
-                    Optional.of(rpc), Clock.fixed(Instant.EPOCH, ZoneOffset.UTC));
+            PoolChainHeadCache chainHead = new PoolChainHeadCache(rpc);
+            chainHead.refresh();
+            PoolActivityService service = new PoolActivityService(new EmptyRepository(), Optional.of(chainHead),
+                    Clock.fixed(Instant.EPOCH, ZoneOffset.UTC));
 
             PoolActivitySnapshot.Window snapshot = service.window(4663,
                     "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8", "24h");
 
-            assertEquals(CHAIN_TIME, Instant.parse(snapshot.endTime()));
-            assertEquals(CHAIN_TIME.minus(PoolActivityWindow.DAY.duration()), Instant.parse(snapshot.startTime()));
+            assertEquals(CHAIN_TIME.truncatedTo(java.time.temporal.ChronoUnit.HOURS), Instant.parse(snapshot.endTime()));
+            assertEquals(CHAIN_TIME.truncatedTo(java.time.temporal.ChronoUnit.HOURS)
+                    .minus(PoolActivityWindow.DAY.duration()), Instant.parse(snapshot.startTime()));
         } finally {
             server.stop(0);
         }
@@ -51,6 +55,12 @@ class PoolActivityServiceChainTimeTest {
     private static final class EmptyRepository implements PoolActivityRepository {
         @Override
         public List<PoolSwapObservation> findSwaps(int chainId, String tokenAddress, List<String> poolIds,
+                Instant startTime, Instant endTime) {
+            return List.of();
+        }
+
+        @Override
+        public List<PoolHourObservation> findHours(int chainId, String tokenAddress, List<String> poolIds,
                 Instant startTime, Instant endTime) {
             return List.of();
         }
