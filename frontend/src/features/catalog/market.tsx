@@ -7,6 +7,7 @@ import {Trade} from '../trade/Trade';
 import {HistoricalDiscovery} from './historical-discovery';
 import {AssetOverview} from './asset-overview';
 import {readCatalog} from './api';
+import { SystemNotice } from '../../components/system-notice';
 
 export function Market({chain, address}: { chain: string; address: string }) {
     const term = useSearchParams().get('q');
@@ -22,12 +23,10 @@ export function Market({chain, address}: { chain: string; address: string }) {
     const token = query.data?.candidates[0];
     return <>
         <Link href={term ? `/?q=${encodeURIComponent(term)}` : '/'}>← Stock directory</Link>
-        {query.isPending && <p role="status">Loading market…</p>}
-        {query.isError && <p role="alert">{query.error.message}
-            <button onClick={() => query.refetch()}>Retry</button>
-        </p>}
+        {query.isPending && <SystemNotice role="status" tone="loading" title="Loading market">Loading market…</SystemNotice>}
+        {query.isError && <SystemNotice role="alert" tone="error" title="Market unavailable" action={<button onClick={() => query.refetch()}>Retry</button>}>{query.error.message}</SystemNotice>}
         {query.data && !token &&
-            <p>{query.data.status === 'NO_SNAPSHOT' ? 'No published snapshot.' : 'Token not found in the current catalog.'}</p>}
+            <SystemNotice role="status" tone="empty" title={query.data.status === 'NO_SNAPSHOT' ? 'No published snapshot' : 'Asset not found'}>{query.data.status === 'NO_SNAPSHOT' ? 'No published snapshot.' : 'Token not found in the current catalog.'}</SystemNotice>}
         {token && <AssetOverview token={token} observedDate={query.data?.observedDate ?? null}>
             <section className="market-section" aria-labelledby="market-title">
                 <div className="market-workspace-head">

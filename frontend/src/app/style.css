@@ -180,3 +180,19 @@ kbd { padding: .15rem .4rem; border: 1px solid var(--ui-border-strong); border-b
 .asset-row-status span { font-size: .9rem; }
 @media (max-width: 700px) { .directory-hero { grid-template-columns: 1fr; min-height: 0; } .directory-orbit { width: 8.5rem; height: 8.5rem; justify-self: end; } .directory-orbit strong { font-size: 2.4rem; } .orbit-ring-large { width: 11rem; height: 3.4rem; } .orbit-ring-small { width: 3.4rem; height: 11rem; } .directory-panel-heading { align-items: flex-start; flex-direction: column; } }
 @media (max-width: 580px) { .directory-hero-actions { align-items: flex-start; flex-direction: column; } .asset-row { grid-template-columns: 4.5rem 1fr; } .asset-row-status { grid-column: 2; text-align: left; } }
+
+.system-notice { display: flex; align-items: center; gap: .8rem; margin: 1rem 0; padding: .9rem 1rem; border: 1px solid var(--ui-border); border-radius: 14px; background: rgba(16, 35, 31, .7); }
+.system-notice-icon { position: relative; display: block; flex: 0 0 1.25rem; width: 1.25rem; height: 1.25rem; border: 1px solid var(--ui-border-strong); border-radius: 50%; }
+.system-notice-icon::after { position: absolute; inset: .3rem; border-radius: 50%; background: var(--ui-muted); content: ''; }
+.system-notice-copy { display: grid; min-width: 0; gap: .15rem; }
+.system-notice-copy strong { color: var(--ui-text); font-size: .82rem; }
+.system-notice-copy span { color: var(--ui-muted); font-size: .82rem; overflow-wrap: anywhere; }
+.system-notice-action { margin-left: auto; flex: 0 0 auto; }
+.system-notice-action button { min-height: 2.2rem; padding: .45rem .7rem; }
+.system-notice-loading .system-notice-icon { border-color: var(--ui-accent-strong); }
+.system-notice-loading .system-notice-icon::after, .system-notice-syncing .system-notice-icon::after { background: var(--ui-accent); }
+.system-notice-error { border-color: rgba(255, 155, 155, .45); background: rgba(127, 29, 55, .16); }
+.system-notice-error .system-notice-icon { border-color: var(--ui-danger); }
+.system-notice-error .system-notice-icon::after { background: var(--ui-danger); }
+.system-notice-empty .system-notice-icon::after { background: var(--ui-warning); }
+@media (max-width: 580px) { .system-notice { align-items: flex-start; } .system-notice-action { margin-left: 0; } }

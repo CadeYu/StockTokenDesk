@@ -5,6 +5,7 @@ import {useSearchParams, useRouter} from 'next/navigation';
 import {useQuery} from '@tanstack/react-query';
 import {useEffect, useRef} from 'react';
 import {readCatalog} from './api';
+import { SystemNotice } from '../../components/system-notice';
 
 export function Directory() {
     const term = useSearchParams().get('q') ?? '';
@@ -58,10 +59,8 @@ export function Directory() {
             const value = event.target.value;
             window.history.replaceState(null, '', value ? `/?q=${encodeURIComponent(value)}` : '/');
         }} placeholder="RBLX, TTWO…"/></label>
-            {query.isPending && <p role="status">Loading directory…</p>}
-            {query.isError && <p role="alert">{query.error.message}
-                <button onClick={() => query.refetch()}>Retry</button>
-            </p>}
+            {query.isPending && <SystemNotice role="status" tone="loading" title="Loading directory">Loading directory…</SystemNotice>}
+            {query.isError && <SystemNotice role="alert" tone="error" title="Catalog unavailable" action={<button onClick={() => query.refetch()}>Retry</button>}>{query.error.message}</SystemNotice>}
             {query.data && <><p
                 role="status">{query.data.status === 'NO_SNAPSHOT' ? 'No published snapshot.' : query.data.status === 'NO_MATCH' ? 'No matches.' : `${candidateCount} candidates`} {query.data.observedDate && ` · Snapshot ${query.data.observedDate}`}</p>
                 <div ref={rows} className="directory-rows">{query.data.candidates.map(token => <Link className="row asset-row"

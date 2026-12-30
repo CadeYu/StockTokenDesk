@@ -32,3 +32,12 @@ test('admin workbenches share the global shell and neutral surface', async ({ pa
     expect(background).toBe('rgba(0, 0, 0, 0)');
   }
 });
+
+test('dependency errors use the shared workbench notice', async ({ page }) => {
+  await page.route('**/api/catalog?q=', route => route.fulfill({ status: 503, body: 'unavailable' }));
+  await page.goto('/');
+  const notice = page.locator('.system-notice-error');
+  await expect(notice).toContainText('Catalog unavailable');
+  await expect(notice).toContainText('503');
+  await expect(notice.getByRole('button', { name: 'Retry' })).toBeVisible();
+});
