@@ -111,10 +111,16 @@ public final class PoolSyncCoordinator {
             long head = headBlock();
             PoolActivityWindow recentWindow = PoolActivityWindow.RECENT_ACTIVITY;
             Instant windowStart = recentWindow.recentIndexWindowStart(windowEnd);
-            long start = Math.max(firstScannableBlock(), recentStartBlock(head, windowStart));
+            long initialStart = Math.max(firstScannableBlock(), recentStartBlock(head, windowStart));
             for (VerifiedRoute route : VerifiedRoutes.REGISTRY.allRoutes()) {
+                PoolProtocol protocol = PoolProtocol.from(route.protocol());
+                if (jobs.hasActiveRecent(route.chainId(), protocol, route.poolId())) continue;
+                Long checkpoint = jobs.findRecentCheckpoint(route.chainId(), protocol, route.poolId());
+                long start = checkpoint == null ? initialStart : BlockNumberFormat.after(checkpoint);
+                if (start > head) continue;
+                long end = scanRangeEnd(start, head, recentMaxBlockRange);
                 ScanContext context = new ScanContext(route.chainId(), route, windowEnd);
-                enqueueRecent(context, start, head, windowStart, windowEnd);
+                jobs.enqueue(context.pendingRecent(windowStart, windowEnd, start, end));
             }
         } catch (IOException | RuntimeException failure) {
             LOGGER.warn(PoolSyncMessages.ENQUEUE_FAILED, VerifiedRoutes.metadata().cutoffBlock(),

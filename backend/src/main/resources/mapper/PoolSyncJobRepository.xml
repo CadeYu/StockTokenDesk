@@ -28,6 +28,46 @@
           AND status IN (#{pendingStatus}, #{retryWaitStatus})
     </update>
 
+    <select id="hasActiveRecent" resultType="boolean">
+        <bind name="recentJobType" value="@dev.stocktokendesk.market.index.PoolSyncJobType@RECENT.name()"/>
+        <bind name="pendingStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@PENDING.name()"/>
+        <bind name="runningStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@RUNNING.name()"/>
+        <bind name="retryWaitStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@RETRY_WAIT.name()"/>
+        SELECT EXISTS (
+            SELECT 1
+            FROM pool_activity_sync_job
+            WHERE chain_id = #{chainId}
+              AND protocol = #{protocol}
+              AND pool_id = #{poolId}
+              AND job_type = #{recentJobType}
+              AND status IN (#{pendingStatus}, #{runningStatus}, #{retryWaitStatus})
+        )
+    </select>
+
+    <select id="findRecentCheckpoint" resultType="long">
+        SELECT last_scanned_block
+        FROM pool_activity_recent_checkpoint
+        WHERE chain_id = #{chainId}
+          AND protocol = #{protocol}
+          AND pool_id = #{poolId}
+    </select>
+
+    <insert id="upsertRecentCheckpoint">
+        INSERT INTO pool_activity_recent_checkpoint (
+            chain_id, protocol, pool_id, last_scanned_block, last_scanned_block_hash,
+            last_scanned_at, updated_at
+        ) VALUES (
+            #{checkpoint.chainId}, #{checkpoint.protocol}, #{checkpoint.poolId},
+            #{checkpoint.lastScannedBlock}, #{checkpoint.lastScannedBlockHash},
+            #{checkpoint.lastScannedAt}, #{updatedAt}
+        )
+        ON DUPLICATE KEY UPDATE
+            last_scanned_block = IF(last_scanned_block &lt;= VALUES(last_scanned_block), VALUES(last_scanned_block), last_scanned_block),
+            last_scanned_block_hash = IF(last_scanned_block &lt;= VALUES(last_scanned_block), VALUES(last_scanned_block_hash), last_scanned_block_hash),
+            last_scanned_at = IF(last_scanned_block &lt;= VALUES(last_scanned_block), VALUES(last_scanned_at), last_scanned_at),
+            updated_at = IF(last_scanned_block &lt;= VALUES(last_scanned_block), VALUES(updated_at), updated_at)
+    </insert>
+
     <select id="findClaimable" resultType="dev.stocktokendesk.market.index.PoolSyncJob">
         <bind name="pendingStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@PENDING.name()"/>
         <bind name="retryWaitStatus" value="@dev.stocktokendesk.market.index.PoolSyncJobStatus@RETRY_WAIT.name()"/>

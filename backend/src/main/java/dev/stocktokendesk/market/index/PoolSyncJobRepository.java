@@ -14,6 +14,18 @@ public interface PoolSyncJobRepository {
         return 0;
     }
 
+    default boolean hasActiveRecent(int chainId, PoolProtocol protocol, String poolId) {
+        return false;
+    }
+
+    default Long findRecentCheckpoint(int chainId, PoolProtocol protocol, String poolId) {
+        return null;
+    }
+
+    default int upsertRecentCheckpoint(PoolCheckpoint checkpoint, Instant updatedAt) {
+        return 0;
+    }
+
     int claim(@Param("id") long id, @Param("owner") String owner, @Param("now") Instant now,
             @Param("leaseUntil") Instant leaseUntil);
 

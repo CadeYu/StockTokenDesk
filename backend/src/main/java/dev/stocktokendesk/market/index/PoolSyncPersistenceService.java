@@ -21,7 +21,9 @@ public class PoolSyncPersistenceService {
                 aggregates.upsertHour(hour(event));
             }
         }
-        if (job.jobType().persistsCheckpoint()) {
+        if (job.jobType() == PoolSyncJobType.RECENT) {
+            repository.upsertRecentCheckpoint(checkpoint, now);
+        } else if (job.jobType().persistsCheckpoint()) {
             repository.upsertCheckpoint(checkpoint, now);
         }
         if (!PoolSyncPersistenceRules.isExpectedSingleRowUpdate(repository.complete(job.id(), owner, now, checkpoint.lastScannedAt()))) {
