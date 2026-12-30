@@ -22,7 +22,7 @@ export function Market({chain, address}: { chain: string; address: string }) {
     });
     const token = query.data?.candidates[0];
     return <>
-        <Link href={term ? `/?q=${encodeURIComponent(term)}` : '/'}>← Stock directory</Link>
+        <Link href={term ? `/markets?q=${encodeURIComponent(term)}` : '/markets'}>← Stock directory</Link>
         {query.isPending && <SystemNotice role="status" tone="loading" title="Loading market">Loading market…</SystemNotice>}
         {query.isError && <SystemNotice role="alert" tone="error" title="Market unavailable" action={<button onClick={() => query.refetch()}>Retry</button>}>{query.error.message}</SystemNotice>}
         {query.data && !token &&

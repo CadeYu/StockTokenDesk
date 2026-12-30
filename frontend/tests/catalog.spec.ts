@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 for (const symbol of ['RBLX', 'TTWO']) {
   test(`open ${symbol} from the directory and return`, async ({page}) => {
-    await page.goto('/');
+    await page.goto('/markets');
     await expect(page.getByRole('status')).toContainText('205 candidates');
     await page.keyboard.press('/');
     const input = page.getByRole('searchbox');
@@ -21,7 +21,7 @@ for (const symbol of ['RBLX', 'TTWO']) {
 test('recover after a dependency failure and show empty results', async ({page}) => {
   const dependency = '**/api/catalog?q=TTWO';
   await page.route(dependency, route => route.fulfill({status:503}));
-  await page.goto('/?q=TTWO');
+  await page.goto('/markets?q=TTWO');
   await expect(page.locator('main').getByRole('alert')).toContainText('503');
   await page.unroute(dependency);
   await page.getByRole('button', {name:'Retry'}).click();

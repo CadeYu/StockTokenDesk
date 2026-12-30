@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 const navigation = [
-  { href: '/', label: 'Markets', match: (pathname: string) => pathname === '/' || pathname.startsWith('/market/') },
+  { href: '/markets', label: 'Markets', match: (pathname: string) => pathname === '/markets' || pathname.startsWith('/market/') },
   { href: '/pools', label: 'Pools', match: (pathname: string) => pathname.startsWith('/pools') },
   { href: '/perps', label: 'Perps', match: (pathname: string) => pathname.startsWith('/perps') },
   { href: '/portfolio', label: 'Portfolio', match: (pathname: string) => pathname.startsWith('/portfolio') },

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const routes = ['/', '/pools', '/perps', '/portfolio', '/admin/reviews', '/admin/security-reviews', '/admin/financial-coverage'];
+const routes = ['/', '/markets', '/pools', '/perps', '/portfolio', '/admin/reviews', '/admin/security-reviews', '/admin/financial-coverage'];
 
 for (const route of routes) {
   test(`${route} stays readable at mobile width`, async ({ page }) => {

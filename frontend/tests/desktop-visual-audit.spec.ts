@@ -34,7 +34,7 @@ async function mockMarket(page: Page) {
 
 test('desktop visual audit captures protocol workbenches', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/');
+  await page.goto('/markets');
   await expect(page.getByRole('heading', { name: 'Markets' })).toBeVisible();
   await page.screenshot({ path: '/tmp/stocktokendesk-markets-desktop.png', fullPage: true });
   await page.goto('/pools');

@@ -57,7 +57,7 @@ export function Directory() {
             <label className="directory-search">Search ticker, company or token name<input autoComplete="off" type="search" ref={search} value={term}
                                                  maxLength={256} onChange={event => {
             const value = event.target.value;
-            window.history.replaceState(null, '', value ? `/?q=${encodeURIComponent(value)}` : '/');
+            window.history.replaceState(null, '', value ? `/markets?q=${encodeURIComponent(value)}` : '/markets');
         }} placeholder="RBLX, TTWO…"/></label>
             {query.isPending && <SystemNotice role="status" tone="loading" title="Loading directory">Loading directory…</SystemNotice>}
             {query.isError && <SystemNotice role="alert" tone="error" title="Catalog unavailable" action={<button onClick={() => query.refetch()}>Retry</button>}>{query.error.message}</SystemNotice>}

@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 test('top navigation exposes the read-only application mode', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/markets');
   await expect(page.getByLabel('Application status')).toContainText('Read-only');
   await expect(page.getByLabel('Connected network')).toContainText('Robinhood Chain');
 });
 
 test('top navigation switches between protocol surfaces', async ({ page }) => {
   const pages = [
-    { href: '/', heading: 'Markets', label: 'Markets' },
+    { href: '/markets', heading: 'Markets', label: 'Markets' },
     { href: '/pools', heading: 'Pool explorer', label: 'Pools' },
     { href: '/perps', heading: 'Perpetuals', label: 'Perps' },
     { href: '/portfolio', heading: 'Portfolio', label: 'Portfolio' },
@@ -41,7 +41,7 @@ test('admin workbenches share the global shell and neutral surface', async ({ pa
 
 test('dependency errors use the shared workbench notice', async ({ page }) => {
   await page.route('**/api/catalog?q=', route => route.fulfill({ status: 503, body: 'unavailable' }));
-  await page.goto('/');
+  await page.goto('/markets');
   const notice = page.locator('.system-notice-error');
   await expect(notice).toContainText('Catalog unavailable');
   await expect(notice).toContainText('503');
