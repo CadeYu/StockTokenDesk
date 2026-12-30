@@ -1,151 +1,92 @@
 .asset-overview {
+  --asset-primary: #f2f8f4;
+  --asset-accent: #a9f0d0;
+  --asset-background: #0c1a17;
+  --asset-panel: #10231f;
+  --asset-border: #29463d;
+  --asset-text: #f2f8f4;
+  --asset-muted: #9db5aa;
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  margin-top: 1rem;
+  margin-top: 1.5rem;
   border: 1px solid var(--asset-border);
-  border-radius: 26px;
+  border-radius: 24px;
   background: var(--asset-background);
   color: var(--asset-text);
-  box-shadow: 0 28px 90px rgba(0, 0, 0, .3);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .34);
 }
-.asset-overview-content { position: relative; z-index: 1; padding: clamp(1.25rem, 4vw, 3.5rem); }
+.asset-overview-content { position: relative; z-index: 1; padding: clamp(1rem, 4vw, 2.5rem); }
 .asset-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.asset-backdrop::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--asset-accent) 18%, transparent), transparent 34%), linear-gradient(135deg, transparent 45%, rgba(255,255,255,.025)); }
-.asset-backdrop-art { position: absolute; right: -8rem; bottom: -8rem; width: min(68vw, 760px); opacity: .16; transform: rotate(-4deg); }
-.asset-motif-shape { position: absolute; inset: auto -8% -18% 42%; height: 55%; opacity: .2; transform: skewX(-17deg) rotate(-6deg); background: repeating-linear-gradient(90deg, transparent 0 42px, var(--asset-accent) 43px 45px, transparent 46px 86px); mask-image: linear-gradient(to top, #000, transparent 80%); }
-.motif-roblox_worlds .asset-motif-shape { inset: 12% -8% auto 54%; height: 54%; transform: rotate(24deg); background: linear-gradient(135deg, transparent 0 32%, var(--asset-accent) 33% 39%, transparent 40% 55%, var(--asset-primary) 56% 62%, transparent 63%), repeating-linear-gradient(45deg, transparent 0 30px, var(--asset-accent) 31px 34px, transparent 35px 62px); mask-image: linear-gradient(135deg, #000, transparent 76%); }
-.motif-take_two_studios .asset-motif-shape { inset: auto -12% -16% 52%; height: 63%; transform: rotate(-15deg); background: radial-gradient(ellipse at center, transparent 0 35%, var(--asset-accent) 36% 38%, transparent 39%), linear-gradient(110deg, transparent 0 45%, var(--asset-accent) 46% 49%, transparent 50%); }
-.motif-applied_materials_semiconductor_equipment .asset-motif-shape {
-  inset: 1rem 2% auto auto;
-  width: clamp(6rem, 23vw, 17rem);
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 2px solid var(--asset-accent);
-  background:
-    repeating-linear-gradient(90deg, transparent 0 15px, var(--asset-accent) 15px 16px),
-    repeating-linear-gradient(0deg, transparent 0 15px, var(--asset-accent) 15px 16px);
-  transform: rotate(-18deg) scaleY(.8);
-  mask-image: linear-gradient(145deg, #000 36%, transparent 95%);
+.asset-backdrop::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: radial-gradient(circle at 85% 8%, rgba(169, 240, 208, .1), transparent 28rem), linear-gradient(135deg, transparent 45%, rgba(255, 255, 255, .018));
 }
-@media (max-width: 700px) {
-  .motif-applied_materials_semiconductor_equipment .asset-overview-content { padding-top: 5rem; }
-  .motif-applied_materials_semiconductor_equipment .asset-motif-shape { top: -.8rem; width: 5rem; }
-}
-.motif-generic_market .asset-motif-shape { opacity: .12; }
-.asset-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; padding-bottom: 2.4rem; border-bottom: 1px solid var(--asset-border); }
-.asset-identity { display: flex; align-items: flex-start; gap: 1.1rem; min-width: 0; }
-.asset-brand-mark { display: grid; flex: 0 0 58px; width: 58px; height: 58px; place-items: center; border: 1px solid var(--asset-border); border-radius: 16px; background: color-mix(in srgb, var(--asset-panel) 78%, transparent); color: var(--asset-accent); font: 700 1.5rem/1 system-ui; box-shadow: inset 0 0 22px color-mix(in srgb, var(--asset-accent) 10%, transparent); }
-.asset-brand-mark img { width: 32px; height: 38px; object-fit: contain; }
-.asset-eyebrow, .section-kicker { margin: 0 0 .65rem; color: var(--asset-accent); font: 700 .68rem/1.3 system-ui; letter-spacing: .16em; text-transform: uppercase; }
-.asset-identity h1 { margin: 0; color: var(--asset-primary); font: 700 clamp(2.3rem, 6vw, 5.2rem)/.9 Inter, system-ui, sans-serif; letter-spacing: -.06em; }
+.asset-backdrop-art { position: absolute; right: -8rem; bottom: -8rem; width: min(68vw, 760px); opacity: .12; filter: grayscale(1) brightness(1.3); transform: rotate(-4deg); }
+.asset-motif-shape { position: absolute; inset: auto -8% -18% 42%; height: 55%; opacity: .12; transform: skewX(-17deg) rotate(-6deg); background: repeating-linear-gradient(90deg, transparent 0 42px, #a9f0d0 43px 45px, transparent 46px 86px); mask-image: linear-gradient(to top, #000, transparent 80%); }
+.motif-roblox_worlds .asset-motif-shape, .motif-take_two_studios .asset-motif-shape, .motif-applied_materials_semiconductor_equipment .asset-motif-shape { inset: auto -8% -18% 42%; width: auto; height: 55%; border: 0; border-radius: 0; transform: skewX(-17deg) rotate(-6deg); background: repeating-linear-gradient(90deg, transparent 0 42px, #a9f0d0 43px 45px, transparent 46px 86px); mask-image: linear-gradient(to top, #000, transparent 80%); }
+.motif-generic_market .asset-motif-shape { opacity: .08; }
+
+.asset-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--asset-border); }
+.asset-identity { display: flex; align-items: flex-start; gap: 1rem; min-width: 0; }
+.asset-brand-mark { display: grid; flex: 0 0 58px; width: 58px; height: 58px; place-items: center; border: 1px solid var(--asset-border); border-radius: 16px; background: #091713; color: var(--asset-accent); font: 700 1.5rem/1 system-ui; box-shadow: inset 0 0 20px rgba(169, 240, 208, .06); }
+.asset-brand-mark img { width: 34px; height: 38px; object-fit: contain; filter: grayscale(.1); }
+.asset-eyebrow, .section-kicker { margin: 0 0 .65rem; color: var(--asset-accent); font: 700 .67rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; }
+.asset-identity h1 { margin: 0; color: var(--asset-primary); font: 800 clamp(2.35rem, 6vw, 5rem)/.9 Inter, system-ui, sans-serif; letter-spacing: -.07em; }
 .asset-identity h1 span { color: var(--asset-muted); font-size: .42em; letter-spacing: -.02em; }
-.asset-subtitle { margin: .8rem 0 0; color: var(--asset-muted); font-size: .96rem; }
+.asset-subtitle { margin: .75rem 0 0; color: var(--asset-muted); font-size: .92rem; }
 .asset-hero-aside { display: grid; justify-items: end; gap: .5rem; }
-.asset-editorial-scene { display: block; width: clamp(7rem, 15vw, 13rem); aspect-ratio: 2; object-fit: contain; opacity: .64; }
-.asset-editorial-scene[data-contrast="DARK"] { filter: brightness(0) invert(1); }
-@media (max-width: 700px) {
-  .asset-hero-aside { width: 100%; display: flex; align-items: center; flex-wrap: wrap-reverse; justify-content: space-between; }
-  .asset-editorial-scene { order: 1; width: 6rem; margin-left: auto; }
-}
+.asset-editorial-scene { display: block; width: clamp(7rem, 15vw, 13rem); aspect-ratio: 2; object-fit: contain; opacity: .52; filter: grayscale(1) brightness(1.35); }
 .asset-hero-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
-.asset-chip { padding: .45rem .7rem; border: 1px solid var(--asset-border); border-radius: 999px; color: var(--asset-accent); background: color-mix(in srgb, var(--asset-panel) 74%, transparent); font-size: .75rem; white-space: nowrap; }
+.asset-chip { padding: .4rem .65rem; border: 1px solid var(--asset-border); border-radius: 999px; color: var(--asset-accent); background: #0a1915; font: 700 .7rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
 .asset-chip-muted { color: var(--asset-muted); }
+
 .asset-overview-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, .65fr); gap: 1rem; margin-top: 1rem; }
-.asset-card { min-width: 0; padding: clamp(1.05rem, 2.5vw, 1.6rem); border: 1px solid var(--asset-border); border-radius: 18px; background: var(--asset-panel); backdrop-filter: blur(14px); }
-.asset-card h2 { margin: 0 0 .7rem; color: var(--asset-primary); font: 600 clamp(1.3rem, 2vw, 1.8rem)/1.15 Inter, system-ui, sans-serif; letter-spacing: -.035em; }
+.asset-card { min-width: 0; padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--asset-border); border-radius: var(--ui-radius, 18px); background: rgba(16, 35, 31, .88); box-shadow: 0 14px 32px rgba(0, 0, 0, .13); }
+.asset-card h2 { margin: 0 0 .7rem; color: var(--asset-primary); font: 700 clamp(1.3rem, 2vw, 1.8rem)/1.15 Inter, system-ui, sans-serif; }
 .asset-card p { color: var(--asset-muted); }
-.asset-facts dl, .market-bridge dl { margin: 1.3rem 0 0; }
-.asset-facts dl div, .market-bridge dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .72rem 0; border-top: 1px solid color-mix(in srgb, var(--asset-border) 70%, transparent); }
+.asset-facts dl, .market-bridge dl { margin: 1.2rem 0 0; }
+.asset-facts dl div, .market-bridge dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .68rem 0; border-top: 1px solid rgba(41, 70, 61, .75); }
 .asset-facts dt, .market-bridge dt { color: var(--asset-muted); }
-.asset-facts dd, .market-bridge dd { color: var(--asset-primary); font-weight: 600; text-align: right; }
-.filing-state { margin: 1.25rem 0; padding: .9rem; border: 1px dashed var(--asset-border); border-radius: 12px; font-size: .88rem; }
-.filing-error p { margin-top: 0; }
-.filing-details { display: flex; gap: .7rem; margin: 1.25rem 0; padding: .9rem; border: 1px solid var(--asset-border); border-radius: 12px; }
-.filing-details strong { color: var(--asset-primary); font-size: .9rem; }
-.filing-details p { margin: .35rem 0; font-size: .82rem; }
-.filing-details a { font-size: .82rem; }
-.status-dot { flex: 0 0 9px; width: 9px; height: 9px; margin-top: .35rem; border-radius: 50%; background: var(--asset-accent); box-shadow: 0 0 16px var(--asset-accent); }
+.asset-facts dd, .market-bridge dd { color: var(--asset-primary); font-weight: 650; text-align: right; }
+.filing-state, .fact-state { margin: 1.1rem 0; padding: .85rem .9rem; border: 1px dashed var(--asset-border); border-radius: 12px; font-size: .86rem; }
+.filing-details { display: flex; gap: .7rem; margin: 1.15rem 0; padding: .85rem; border: 1px solid var(--asset-border); border-radius: 12px; background: rgba(7, 17, 15, .45); }
+.filing-details strong { color: var(--asset-primary); font-size: .88rem; }
+.filing-details p, .filing-details a { font-size: .8rem; }
+.status-dot { flex: 0 0 9px; width: 9px; height: 9px; margin-top: .35rem; border-radius: 50%; background: var(--asset-accent); box-shadow: 0 0 16px rgba(169, 240, 208, .7); }
 .asset-card button { border-color: var(--asset-border); background: transparent; color: var(--asset-muted); }
 .market-bridge { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .8fr); gap: 2rem; margin-top: 1rem; }
-.asset-overview .market-section { margin-top: 1rem; }
-.asset-overview .market-section > h2 { color: var(--asset-primary); }
-.asset-overview nav[aria-label="Market sections"] { border-color: var(--asset-border); }
-.asset-overview a { color: var(--asset-accent); }
-@media (max-width: 700px) { .asset-hero, .market-bridge { align-items: flex-start; flex-direction: column; } .asset-hero-meta { justify-content: flex-start; } .asset-overview-grid { grid-template-columns: 1fr; } .market-bridge { display: block; } .market-bridge dl { margin-top: 1rem; } .asset-backdrop-art { right: -13rem; bottom: -9rem; width: 720px; } }
-.asset-presentation-state { margin: 1rem 0; color: var(--asset-muted); }
-.fact-state { margin: 1rem 0; padding: .8rem .9rem; border: 1px dashed var(--asset-border); border-radius: 12px; font-size: .84rem; }
-.fact-source { margin: 1.15rem 0 0; color: var(--asset-muted); font-size: .75rem; }
-.homepage-status-rail { display: grid; grid-template-columns: minmax(220px, .7fr) minmax(0, 1.3fr); gap: 1rem; align-items: stretch; margin-top: 1rem; padding: 1rem 1.2rem; border: 1px solid var(--asset-border); border-radius: 18px; background: color-mix(in srgb, var(--asset-panel) 78%, transparent); }
-.homepage-status-rail strong { display: block; color: var(--asset-primary); font-size: 1.15rem; }
-.homepage-status-rail p { margin: .35rem 0 0; font-size: .82rem; }
+.asset-presentation-state, .fact-source { color: var(--asset-muted); font-size: .78rem; }
+.homepage-status-rail { display: grid; grid-template-columns: minmax(220px, .7fr) minmax(0, 1.3fr); gap: 1rem; align-items: stretch; margin-top: 1rem; padding: 1rem 1.2rem; border: 1px solid var(--asset-border); border-radius: var(--ui-radius, 18px); background: rgba(16, 35, 31, .72); }
+.homepage-status-rail strong { display: block; color: var(--asset-primary); font-size: 1.05rem; }
+.homepage-status-rail p { margin: .35rem 0 0; font-size: .8rem; }
 .homepage-status-rail ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .55rem; margin: 0; padding: 0; list-style: none; }
-.homepage-status-rail li { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; gap: .45rem; padding: .7rem; border: 1px solid color-mix(in srgb, var(--asset-border) 70%, transparent); border-radius: 12px; }
-.homepage-status-rail li span { color: var(--asset-muted); font-size: .74rem; }
-.homepage-status-rail li strong { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+.homepage-status-rail li { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; gap: .45rem; padding: .65rem; border: 1px solid rgba(41, 70, 61, .8); border-radius: 12px; background: rgba(7, 17, 15, .35); }
+.homepage-status-rail li span { color: var(--asset-muted); font-size: .7rem; }
+.homepage-status-rail li strong { font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
 .status-verified, .status-available { color: #8df0c0 !important; }
 .status-curated { color: var(--asset-accent) !important; }
-.status-fallback, .status-review_required, .status-stale { color: #ffd38a !important; }
-.status-unavailable { color: #ff9d9d !important; }
-@media (max-width: 900px) { .homepage-status-rail { grid-template-columns: 1fr; } .homepage-status-rail ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .homepage-status-rail ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
+.status-fallback, .status-review_required, .status-stale { color: var(--ui-warning) !important; }
+.status-unavailable { color: var(--ui-danger) !important; }
 .fund-identity-card dl { display: grid; gap: .7rem; margin: 1rem 0 0; }
-.fund-identity-card dl div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid color-mix(in srgb, var(--asset-border) 55%, transparent); padding-bottom: .55rem; }
-.fund-identity-card dt { color: var(--asset-muted); }
+.fund-identity-card dl div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid rgba(41, 70, 61, .7); padding-bottom: .55rem; }
 .fund-identity-card dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
-.financial-empty { margin-top: 1.25rem; padding: 1.1rem; border: 1px dashed var(--asset-border); border-radius: 14px; background: color-mix(in srgb, var(--asset-panel) 68%, transparent); }
-.financial-empty-label { display: inline-flex; padding: .3rem .55rem; border: 1px solid var(--asset-border); border-radius: 999px; color: var(--asset-accent); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.financial-empty { margin-top: 1.25rem; padding: 1rem; border: 1px dashed var(--asset-border); border-radius: 14px; background: rgba(7, 17, 15, .35); }
+.financial-empty-label { display: inline-flex; padding: .3rem .55rem; border: 1px solid var(--asset-border); border-radius: 999px; color: var(--asset-accent); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .financial-empty p { max-width: 48rem; margin: .75rem 0 0; }
-.financial-empty .fact-source { margin-top: 1rem; }
-.financial-empty-fund_profile_review_required { border-color: color-mix(in srgb, #ffd38a 55%, var(--asset-border)); }
-.financial-empty-not_yet_available { border-color: color-mix(in srgb, var(--asset-accent) 55%, var(--asset-border)); }
-.financial-empty-source_unsupported { border-color: color-mix(in srgb, #ff9d9d 45%, var(--asset-border)); }
-.financial-empty-not_applicable_to_fund { border-color: color-mix(in srgb, #8df0c0 45%, var(--asset-border)); }
-.asset-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
-.asset-facts dt { flex: 0 0 34%; }
-.filing-card a { color: var(--asset-accent); }
-.filing-details > div { min-width: 0; overflow-wrap: anywhere; }
 
-/* The market workbench inherits the asset theme instead of switching to a separate product palette. */
-.asset-overview .market-section {
-  margin-inline: calc(clamp(1.25rem, 4vw, 3.5rem) * -1);
-  padding: clamp(1.25rem, 4vw, 2.25rem) clamp(1.25rem, 4vw, 3.5rem);
-  border-block: 1px solid color-mix(in srgb, var(--asset-border) 82%, transparent);
-  background: color-mix(in srgb, var(--asset-background) 68%, var(--asset-panel));
-  color: var(--asset-text);
-}
+.asset-overview .market-section { margin-inline: calc(clamp(1rem, 4vw, 2.5rem) * -1); padding: clamp(1.25rem, 4vw, 2.25rem) clamp(1rem, 4vw, 2.5rem); border-block: 1px solid var(--asset-border); background: rgba(7, 17, 15, .42); color: var(--asset-text); }
 .asset-overview .market-section > h2 { color: var(--asset-primary); }
 .asset-overview .market-section > p { color: var(--asset-muted); }
-.asset-overview .market-section .section-kicker { color: var(--asset-accent); }
-.asset-overview .market-section nav[aria-label="Market sections"] { border-color: var(--asset-border); }
+.asset-overview .market-section nav[aria-label="Market sections"] { gap: .5rem; margin-block: 1rem 1.5rem; padding: .75rem 0; border-block: 1px solid var(--asset-border); }
 .asset-overview .market-section nav[aria-label="Market sections"] a { color: var(--asset-accent); }
-.asset-overview .market-section .pool-tape { color: var(--asset-text); }
-.asset-overview .market-section .pool-tape h3 { color: var(--asset-primary); }
-.asset-overview .market-section .pool-tape small,
-.asset-overview .market-section .pool-tape .tape-note,
-.asset-overview .market-section .pool-tape .tape-series small { color: var(--asset-muted); }
-.asset-overview .market-section .pool-tape .tape-identity { color: var(--asset-muted); }
-.asset-overview .market-section .pool-tape .tape-axis { color: var(--asset-text); }
-@media (max-width: 700px) {
-  .asset-overview .market-section { margin-inline: -1.25rem; padding-inline: 1.25rem; }
-}
-
-.asset-overview .market-section button {
-  border-color: var(--asset-border);
-  background: var(--asset-panel);
-  color: var(--asset-text);
-}
-.asset-overview .market-section button:hover:not(:disabled) {
-  border-color: var(--asset-accent);
-  background: color-mix(in srgb, var(--asset-accent) 12%, var(--asset-panel));
-}
-.asset-overview .market-section .pool-tape button[aria-pressed="true"] {
-  border-color: var(--asset-accent);
-  background: color-mix(in srgb, var(--asset-accent) 30%, var(--asset-panel));
-  color: var(--asset-primary);
-}
+.asset-overview .market-section button { border-color: var(--asset-border); background: var(--asset-panel); color: var(--asset-text); }
+.asset-overview .market-section button:hover:not(:disabled) { border-color: var(--asset-accent); background: #18352d; }
+.asset-overview .market-section .pool-tape button[aria-pressed="true"] { border-color: var(--asset-accent); background: var(--asset-accent); color: #092019; }
 .asset-overview .market-section .tape-row strong { color: var(--asset-primary); }
-.asset-overview .market-section .tape-row { color: var(--asset-text); }
-.asset-overview .market-section .tape-chart { background: color-mix(in srgb, var(--asset-panel) 82%, var(--asset-background)); }
+
+@media (max-width: 900px) { .homepage-status-rail { grid-template-columns: 1fr; } .homepage-status-rail ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .asset-hero, .market-bridge { align-items: flex-start; flex-direction: column; } .asset-hero-aside { width: 100%; display: flex; align-items: center; flex-wrap: wrap-reverse; justify-content: space-between; } .asset-editorial-scene { order: 1; width: 6rem; margin-left: auto; } .asset-hero-meta { justify-content: flex-start; } .asset-overview-grid { grid-template-columns: 1fr; } .asset-overview .market-section { margin-inline: -1rem; padding-inline: 1rem; } }
+@media (max-width: 520px) { .homepage-status-rail ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .asset-identity { gap: .75rem; } .asset-brand-mark { flex-basis: 48px; width: 48px; height: 48px; } }

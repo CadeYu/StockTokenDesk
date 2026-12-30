@@ -1,11 +1,12 @@
-#trade-panel { margin-block: 2rem; overflow-wrap: anywhere; }
-#trade-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); align-items: end; gap: 1rem; }
-#trade-form label { display: grid; gap: .35rem; }
-#trade-form input, #trade-form select { margin: 0; width: 100%; padding: .7em; font: inherit; color: inherit; background: color-mix(in srgb, var(--asset-panel, #182827) 92%, var(--asset-background, #101b1c)); border: 1px solid var(--asset-border, #82998a); border-radius: 4px; }
+#trade-panel { margin-block: 1.75rem; overflow-wrap: anywhere; }
+#trade-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); align-items: end; gap: 1rem; }
+#trade-form label { display: grid; gap: .4rem; color: var(--asset-muted, #9db5aa); font-size: .82rem; font-weight: 650; }
+#trade-form input, #trade-form select { margin: 0; width: 100%; padding: .72rem .8rem; color: var(--asset-text, #f2f8f4); background: #081612; border: 1px solid var(--asset-border, #29463d); border-radius: 10px; }
 #trade-panel button:disabled { opacity: .55; cursor: default; }
 #trade-routes { min-width: 0; margin: 1rem 0; padding: 0; border: 0; }
-.trade-route, #trade-review { margin-block: .6rem; padding: .85rem 1rem; border: 1px solid var(--asset-border, #374b44); border-radius: 6px; }
-.trade-route:has(input:checked) { border-color: var(--asset-accent, #b3e7ce); }
+.trade-route, #trade-review { margin-block: .7rem; padding: 1rem; border: 1px solid var(--asset-border, #29463d); border-radius: 14px; background: rgba(16, 35, 31, .7); }
+.trade-route:has(input:checked) { border-color: var(--asset-accent, #a9f0d0); box-shadow: inset 3px 0 var(--asset-accent, #a9f0d0); }
 .trade-route label { display: flex; align-items: baseline; gap: .7rem; }
-.trade-route input { flex: none; margin: 0; width: auto; accent-color: var(--asset-accent, #b3e7ce); }
-.trade-route summary { width: fit-content; cursor: pointer; }
+.trade-route input { flex: none; width: auto; margin: 0; accent-color: var(--asset-accent, #a9f0d0); }
+.trade-route summary { width: fit-content; cursor: pointer; color: var(--asset-accent, #a9f0d0); }
+#trade-review { background: #091713; }

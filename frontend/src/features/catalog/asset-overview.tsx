@@ -8,15 +8,15 @@ import './asset-overview.css';
 
 type ThemeStyle = CSSProperties & Record<`--${string}`, string>;
 
-function themeStyle(visual: AssetVisual): ThemeStyle {
+function themeStyle(_visual: AssetVisual): ThemeStyle {
   return {
-    '--asset-primary': visual.theme.primaryColor,
-    '--asset-accent': visual.theme.accentColor,
-    '--asset-background': visual.theme.backgroundColor,
-    '--asset-panel': visual.theme.panelColor,
-    '--asset-border': visual.theme.borderColor,
-    '--asset-text': visual.theme.textColor,
-    '--asset-muted': visual.theme.mutedColor
+    '--asset-primary': '#f2f8f4',
+    '--asset-accent': '#a9f0d0',
+    '--asset-background': '#0c1a17',
+    '--asset-panel': '#10231f',
+    '--asset-border': '#29463d',
+    '--asset-text': '#f2f8f4',
+    '--asset-muted': '#9db5aa'
   };
 }
 

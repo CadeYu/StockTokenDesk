@@ -30,6 +30,19 @@ test('recover after a dependency failure and show empty results', async ({page})
   await expect(page.getByRole('status')).toContainText('No matches');
 });
 
+test('uses one neutral workbench theme for different assets', async ({page}) => {
+  const backgrounds: string[] = [];
+  for (const path of [
+    '/market/4663/0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8',
+    '/market/4663/0x5e81213613b6b86eab4c6c50d718d34359459786'
+  ]) {
+    await page.goto(path);
+    await expect(page.locator('.asset-overview')).toBeVisible();
+    backgrounds.push(await page.locator('.asset-overview').evaluate((element) => getComputedStyle(element).backgroundColor));
+  }
+  expect(backgrounds[0]).toBe(backgrounds[1]);
+});
+
 test('market research stays on the independent frontend', async ({page}) => {
   const path = '/market/4663/0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8';
   await page.goto(path);
