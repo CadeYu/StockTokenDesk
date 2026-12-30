@@ -99,3 +99,5 @@
 .market-workspace-nav a:hover { color: var(--asset-text); background: rgba(169, 240, 208, .1); text-decoration: none; }
 .market-workspace-nav a[href="#trade"] { color: #092019; background: var(--asset-accent); }
 @media (max-width: 760px) { .market-workspace-head { align-items: flex-start; flex-direction: column; } .market-workspace-nav { width: 100%; } .market-workspace-nav a { flex: 1; text-align: center; } }
+
+.asset-overview .market-section .market-workspace-nav a[href="#trade"] { color: #092019; }
