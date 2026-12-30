@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.Executor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,7 +32,8 @@ public final class PoolSyncCoordinator {
     private final long cutoffBlock;
     private final long maxBlockRange;
     private final long recentMaxBlockRange;
-    private final AtomicReference<Instant> scheduledRecentWindow = new AtomicReference<>();
+    private final AtomicBoolean recentEnqueueRunning = new AtomicBoolean();
+    private final AtomicBoolean backfillEnqueueRunning = new AtomicBoolean();
 
     private record ScanContext(int chainId, VerifiedRoute route, Instant createdAt) {
         private PoolSyncJob pendingWithoutActivityWindow(PoolSyncJobType jobType,
@@ -86,23 +87,26 @@ public final class PoolSyncCoordinator {
     }
 
     public void ensureRecent() {
-        Instant windowEnd = PoolActivityWindow.RECENT_ACTIVITY.recentIndexWindowEnd(clock.instant());
-        synchronized (scheduledRecentWindow) {
-            if (windowEnd.equals(scheduledRecentWindow.get())) return;
-            executor.execute(() -> {
-                try {
-                    enqueueRecentForAllRoutes(windowEnd);
-                } catch (RuntimeException failure) {
-                    scheduledRecentWindow.compareAndSet(windowEnd, null);
-                    throw failure;
-                }
-            });
-            scheduledRecentWindow.set(windowEnd);
-        }
+        if (!recentEnqueueRunning.compareAndSet(false, true)) return;
+        executor.execute(() -> {
+            try {
+                Instant windowEnd = PoolActivityWindow.RECENT_ACTIVITY.recentIndexWindowEnd(clock.instant());
+                enqueueRecentForAllRoutes(windowEnd);
+            } finally {
+                recentEnqueueRunning.set(false);
+            }
+        });
     }
 
     public void ensureBackfill() {
-        executor.execute(this::enqueueNextBackfillForAllRoutes);
+        if (!backfillEnqueueRunning.compareAndSet(false, true)) return;
+        executor.execute(() -> {
+            try {
+                enqueueNextBackfillForAllRoutes();
+            } finally {
+                backfillEnqueueRunning.set(false);
+            }
+        });
     }
 
     private void enqueueRecentForAllRoutes(Instant windowEnd) {
