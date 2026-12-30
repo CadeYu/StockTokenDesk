@@ -148,3 +148,35 @@ main section p { color: var(--ui-muted); }
   dl div { display: block; }
   dd { margin-top: .25rem; }
 }
+
+.directory-page { max-width: 70rem; margin: auto; }
+.directory-hero { display: grid; grid-template-columns: minmax(0, 1fr) 14rem; gap: 2rem; align-items: center; min-height: 22rem; padding: clamp(1.5rem, 5vw, 3rem); border: 1px solid var(--ui-border); border-radius: 24px; background: radial-gradient(circle at 20% 0%, rgba(169, 240, 208, .11), transparent 27rem), linear-gradient(145deg, rgba(16, 35, 31, .95), rgba(12, 26, 23, .78)); box-shadow: 0 26px 80px rgba(0, 0, 0, .2); }
+.directory-hero h1 { margin-bottom: .8rem; }
+.directory-hero p { max-width: 42rem; margin: 0; font-size: 1.05rem; }
+.directory-hero-actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+.keyboard-hint { color: var(--ui-muted); font-size: .78rem; }
+kbd { padding: .15rem .4rem; border: 1px solid var(--ui-border-strong); border-bottom-width: 2px; border-radius: 5px; color: var(--ui-text); background: var(--ui-surface); font: .72rem ui-monospace, SFMono-Regular, Menlo, monospace; }
+.directory-orbit { position: relative; display: grid; width: 12rem; height: 12rem; place-content: center; justify-items: center; border: 1px solid rgba(169, 240, 208, .28); border-radius: 50%; background: rgba(7, 17, 15, .5); box-shadow: inset 0 0 50px rgba(169, 240, 208, .07), 0 0 50px rgba(109, 225, 176, .06); }
+.directory-orbit strong { position: relative; z-index: 1; font-size: 3.3rem; letter-spacing: -.08em; }
+.directory-orbit small { position: relative; z-index: 1; color: var(--ui-muted); font: .67rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; }
+.orbit-ring { position: absolute; border: 1px solid rgba(169, 240, 208, .17); border-radius: 50%; transform: rotate(-25deg); }
+.orbit-ring-large { width: 16rem; height: 4.7rem; }
+.orbit-ring-small { width: 4.7rem; height: 16rem; transform: rotate(35deg); }
+.directory-panel { margin-top: 1rem; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--ui-border); border-radius: 20px; background: rgba(12, 26, 23, .76); }
+.directory-panel-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.2rem; }
+.directory-panel-heading h2 { margin: 0; }
+.directory-panel-meta { display: flex; align-items: center; gap: .45rem; color: var(--ui-muted); font: .7rem ui-monospace, SFMono-Regular, Menlo, monospace; }
+.live-dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--ui-accent-strong); box-shadow: 0 0 10px rgba(109, 225, 176, .7); }
+.directory-search { display: grid; gap: .5rem; margin-bottom: 1rem; color: var(--ui-muted); font-size: .78rem; font-weight: 700; }
+.directory-rows { overflow: hidden; border: 1px solid var(--ui-border); border-radius: 14px; }
+.asset-row { min-height: 4.3rem; padding: .85rem 1rem; border-top: 1px solid var(--ui-border); background: rgba(16, 35, 31, .42); transition: background .16s ease, box-shadow .16s ease; }
+.asset-row:first-child { border-top: 0; }
+.asset-row:hover { background: rgba(169, 240, 208, .09); box-shadow: inset 3px 0 var(--ui-accent); text-decoration: none; }
+.asset-row-symbol { color: var(--ui-accent); font: 800 .95rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; }
+.asset-row-name { display: grid; gap: .1rem; }
+.asset-row-name strong { color: var(--ui-text); font-size: .9rem; }
+.asset-row-name small { color: var(--ui-muted); font-size: .72rem; }
+.asset-row-status { color: var(--ui-warning); font-size: .7rem; text-align: right; }
+.asset-row-status span { font-size: .9rem; }
+@media (max-width: 700px) { .directory-hero { grid-template-columns: 1fr; min-height: 0; } .directory-orbit { width: 8.5rem; height: 8.5rem; justify-self: end; } .directory-orbit strong { font-size: 2.4rem; } .orbit-ring-large { width: 11rem; height: 3.4rem; } .orbit-ring-small { width: 3.4rem; height: 11rem; } .directory-panel-heading { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 580px) { .directory-hero-actions { align-items: flex-start; flex-direction: column; } .asset-row { grid-template-columns: 4.5rem 1fr; } .asset-row-status { grid-column: 2; text-align: left; } }

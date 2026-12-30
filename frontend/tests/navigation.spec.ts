@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('top navigation switches between protocol surfaces', async ({ page }) => {
   const pages = [
-    { href: '/', heading: 'Stock directory', label: 'Markets' },
+    { href: '/', heading: 'Markets', label: 'Markets' },
     { href: '/pools', heading: 'Pool explorer', label: 'Pools' },
     { href: '/perps', heading: 'Perpetuals', label: 'Perps' },
     { href: '/portfolio', heading: 'Portfolio', label: 'Portfolio' },
