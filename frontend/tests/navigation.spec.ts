@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
 
+test('top navigation exposes the read-only application mode', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByLabel('Application status')).toContainText('Read-only');
+  await expect(page.getByLabel('Connected network')).toContainText('Robinhood Chain');
+});
+
 test('top navigation switches between protocol surfaces', async ({ page }) => {
   const pages = [
     { href: '/', heading: 'Markets', label: 'Markets' },
