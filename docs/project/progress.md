@@ -6297,7 +6297,7 @@ git diff --check
 - `BlockTimestampCache` 在并发 Worker 之间共享，同一区块的时间只允许一个 RPC 请求实际执行；任务末端区块的时间直接复用同一次区块读取，不再为时间额外请求 RPC。
 - `PoolChainHeadCache` 由 Recent 常驻调度器刷新。活动 API 只读取最近链头时间快照，不再在每次页面请求中同步调用 RPC；缓存尚未建立或刷新失败时回退到服务时钟，并保留真实索引覆盖状态。
 - 新 Recent 窗口建立前会将更早窗口的 `PENDING/RETRY_WAIT` 任务标记为 `SKIPPED`，保留任务历史但不让过期窗口继续占用 Recent 并发。
-- `pool_activity_recent_checkpoint` 记录每个池 Recent 车道最后一次成功扫描到的区块。调度器每个周期都会尝试追到链头，同一池同时最多一个 Recent 任务；下一次调度只从该 checkpoint 的下一个区块继续到链头，不再每小时重扫整段 24h。
+- `pool_activity_recent_checkpoint` 记录每个池 Recent 车道最后一次成功扫描到的区块。调度器每个周期都会尝试追到链头，同一池同时最多一个 Recent 任务；下一次调度只从该 checkpoint 的下一个区块继续到链头，不再每小时重扫整段 24h。V55 会一次性退休旧实现遗留的 Recent PENDING/RETRY_WAIT 任务，避免旧队列阻塞新 cursor。
 - 新增 `pool_activity_hour` 小时聚合表。原始 `pool_swap_event` 与小时聚合在同一事务中提交，重复事件不会重复累加。
 - 24h 和 7d 活动接口使用完整 UTC 小时窗口，并从小时聚合读取，避免每次 API 请求扫描完整 Swap 事件表。当前池状态仍由 RPC 单独读取。
 
