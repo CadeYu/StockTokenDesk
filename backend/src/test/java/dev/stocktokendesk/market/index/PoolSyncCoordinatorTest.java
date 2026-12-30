@@ -1,6 +1,7 @@
 package dev.stocktokendesk.market.index;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sun.net.httpserver.HttpServer;
@@ -23,6 +24,42 @@ import org.junit.jupiter.api.Test;
 
 class PoolSyncCoordinatorTest {
     private static final Instant NOW = Instant.parse("2026-12-28T12:00:00Z");
+
+    @Test
+    void recentSchedulingUsesThePerPoolCursorAndDoesNotDuplicateActiveJobs() throws Exception {
+        long cutoff = VerifiedRoutes.metadata().cutoffBlock();
+        HttpServer server = rpcServer(cutoff, cutoff + 4_000);
+        try {
+            CapturingJobs jobs = new CapturingJobs();
+            jobs.recentCheckpoint = cutoff + 123;
+            PoolSyncCoordinator coordinator = new PoolSyncCoordinator(jobs, emptyActivityRepository(),
+                    new MarketRpc(URI.create("http://127.0.0.1:" + server.getAddress().getPort())),
+                    Runnable::run, 1_000, Clock.fixed(NOW, ZoneOffset.UTC));
+
+            coordinator.ensureRecent();
+            int firstCount = recentJobCount(jobs.jobs);
+            coordinator.ensureRecent();
+
+            assertTrue(firstCount > 0);
+            assertEquals(firstCount, recentJobCount(jobs.jobs));
+            for (PoolSyncJob job : jobs.jobs) {
+                if (job.jobType() == PoolSyncJobType.RECENT) {
+                    assertEquals(cutoff + 124, job.fromBlock());
+                    assertFalse(job.fromBlock() > job.toBlock());
+                }
+            }
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    private static int recentJobCount(List<PoolSyncJob> jobs) {
+        int count = 0;
+        for (PoolSyncJob job : jobs) {
+            if (job.jobType() == PoolSyncJobType.RECENT) count++;
+        }
+        return count;
+    }
 
     @Test
     void enqueuesRecentBeforeHistoricalBackfillWithStableHourlyWindow() throws Exception {
@@ -212,10 +249,28 @@ class PoolSyncCoordinatorTest {
 
     private static final class CapturingJobs implements PoolSyncJobRepository {
         private final List<PoolSyncJob> jobs = new ArrayList<>();
+        private Long recentCheckpoint;
 
         @Override
         public List<PoolSyncJob> findClaimable(Instant now, int limit, List<PoolSyncJobType> jobTypes) {
             return List.of();
+        }
+
+        @Override
+        public boolean hasActiveRecent(int chainId, PoolProtocol protocol, String poolId) {
+            for (PoolSyncJob job : jobs) {
+                if (job.jobType() == PoolSyncJobType.RECENT && job.chainId() == chainId
+                        && job.protocol() == protocol && job.poolId().equalsIgnoreCase(poolId)
+                        && job.status() != PoolSyncJobStatus.SUCCEEDED) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public Long findRecentCheckpoint(int chainId, PoolProtocol protocol, String poolId) {
+            return recentCheckpoint;
         }
 
         @Override
