@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 final class AssetHomepageService {
+    private static final Duration SEC_MAX_AGE = Duration.ofHours(48);
     private static final String ISSUER_CONFLICT_TOKEN_ADDRESS = "0x95052ddcd5dc25641657424a8cf04834997e1730";
     private static final String ISSUER_CONFLICT_CIK = "1920406";
     private static final Set<String> ISSUER_CONFLICT_LEGAL_NAMES = Set.of("STRIVE, INC.", "STRIVE");
@@ -20,6 +21,7 @@ final class AssetHomepageService {
     private static final String RHJ_CATALOG_URL = "/rhj/assets";
     private static final String MARKET_PAGE_SOURCE = "StockTokenDesk market page";
 
+    private final SecCompanyMapper snapshots;
     private final CatalogService catalog;
     private final AssetPresentationService presentationService;
     private final CompanyProfileService companyProfileService;
@@ -32,7 +34,9 @@ final class AssetHomepageService {
                          CompanyProfileService companyProfileService, FinancialMetricService financialMetricService,
                          SecurityMasterService securityMasterService,
                          SecurityFundIdentityMapper fundIdentityMapper,
-                         FinancialPresentationPolicyMapper financialPresentationPolicyMapper) {
+                         FinancialPresentationPolicyMapper financialPresentationPolicyMapper,
+                         SecCompanyMapper snapshots) {
+        this.snapshots = snapshots;
         this.catalog = catalog;
         this.presentationService = presentationService;
         this.companyProfileService = companyProfileService;
@@ -67,7 +71,7 @@ final class AssetHomepageService {
                     CompanyProfileService.unavailable(token), null, List.of(),
                     new AssetHomepageContext.FinancialPresentation(AssetHomepageContext.DisplayStatus.ISSUER_REVIEW_REQUIRED,
                             "Issuer identity under review", reason, RHJ_CATALOG_SOURCE, RHJ_CATALOG_URL, null),
-                    review, review, review, review, review, poolDiscoveryStatus, tradingCapabilityStatus,
+                    review, review, review, review, review, poolDiscoveryStatus, tradingCapabilityStatus, null,
                     new AssetHomepageContext.DataQualitySummary(review.status(), reason));
         }
         AssetPresentation presentation = presentationService.find(token);
@@ -84,10 +88,15 @@ final class AssetHomepageService {
         AssetHomepageContext.SectionStatus presentationStatus = presentationStatus(presentation);
         AssetHomepageContext.SectionStatus companyProfileStatus = companyProfileStatus(companyProfile);
         AssetHomepageContext.SectionStatus financialMetricsStatus = financialMetricsStatus(financialMetrics, fundIdentity);
-        AssetHomepageContext.SectionStatus filingStatus = filingStatus(financialMetrics, fundIdentity);
+        SecCompanySnapshot snapshot = securityMaster
+                .filter(master -> fundIdentity == null && master.qualityStatus() == SecurityMaster.QualityStatus.VERIFIED
+                        && token.mappingStatus() == CatalogSearch.MappingStatus.VERIFIED)
+                .map(master -> snapshots.find(master.cik(), token.ticker()))
+                .map(SecCompanySnapshot::from).orElse(null);
+        AssetHomepageContext.SectionStatus filingStatus = filingStatus(snapshot, fundIdentity, Instant.now());
         return new AssetHomepageContext(token, presentation, EditorialScenes.forToken(token), false, companyProfile, fundIdentity, financialMetrics,
                 financialPresentation, underlyingSecurity, presentationStatus, companyProfileStatus, financialMetricsStatus,
-                filingStatus, poolDiscoveryStatus, tradingCapabilityStatus,
+                filingStatus, poolDiscoveryStatus, tradingCapabilityStatus, snapshot,
                 overallQuality(token, underlyingSecurity, presentationStatus, companyProfileStatus, financialMetricsStatus, fundIdentity));
     }
 
@@ -149,18 +158,12 @@ final class AssetHomepageService {
         String companyName = firstNonBlank(profile.displayName(), profile.legalName(), presentation.companyName());
         String exchange = firstNonBlank(profile.exchange(), presentation.exchange());
         String sector = firstNonBlank(profile.sector(), presentation.sector());
-        boolean generatedMark = "STOCKTOKENDESK_GENERATED_MARK".equals(presentation.sourceName());
-        String summary = generatedMark
-                ? "Verified company identity is available from " + profile.source()
-                        + ". The page uses an internal ticker mark until an external Logo source is approved."
-                : "Verified company identity is available from " + profile.source()
-                        + ". Brand assets and descriptive profile are pending curation.";
-        String sourceName = generatedMark ? presentation.sourceName() : profile.source();
-        String sourceUrl = generatedMark ? presentation.sourceUrl() : profile.sourceUrl();
+        String summary = "Verified company identity is available from " + profile.source()
+                + ". Brand assets and descriptive profile are pending curation.";
         return new AssetPresentation(presentation.chainId(), presentation.contractAddress(), presentation.ticker(),
                 companyName, exchange, sector, summary, presentation.motif(), presentation.logoSrc(), presentation.theme(),
-                presentation.filingLabel(), profile.observedAt(), presentation.qualityStatus(), sourceName,
-                sourceUrl, presentation.reviewStatus(), presentation.reviewedAt(), presentation.reviewedBy());
+                presentation.filingLabel(), profile.observedAt(), presentation.qualityStatus(), profile.source(),
+                profile.sourceUrl(), presentation.reviewStatus(), presentation.reviewedAt(), presentation.reviewedBy());
     }
 
     private static String firstNonBlank(String first, String second) {
@@ -197,9 +200,7 @@ final class AssetHomepageService {
                 ? AssetHomepageContext.Status.VERIFIED : AssetHomepageContext.Status.FALLBACK;
         String reason = status == AssetHomepageContext.Status.VERIFIED
                 ? "The presentation passed the controlled review gate."
-                : "GENERATED_MARK".equals(presentation.motif())
-                        ? "The page uses an internal ticker mark. External brand evidence is not approved."
-                        : "Brand presentation is not approved. The page uses a generic theme and does not infer company branding.";
+                : "Brand presentation is not approved. The page uses a generic theme and does not infer company branding.";
         return new AssetHomepageContext.SectionStatus(status, presentation.sourceName(), presentation.sourceUrl(),
                 presentation.reviewedAt(), reason);
     }
@@ -277,20 +278,24 @@ final class AssetHomepageService {
     }
 
     static AssetHomepageContext.SectionStatus filingStatus(
-            List<FinancialMetricObservation> metrics, AssetHomepageContext.FundIdentityPresentation fundIdentity) {
+            SecCompanySnapshot snapshot, AssetHomepageContext.FundIdentityPresentation fundIdentity, Instant now) {
         if (fundIdentity != null) {
             return fundIdentity.qualityStatus() == SecurityFundIdentity.QualityStatus.VERIFIED
                     ? fundProfileAvailableStatus(fundIdentity)
                     : fundReviewRequiredStatus(fundIdentity);
         }
-        if (metrics.isEmpty()) {
+        if (snapshot == null) {
             return new AssetHomepageContext.SectionStatus(AssetHomepageContext.Status.UNAVAILABLE,
-                    "SEC Company Facts", null, null, "No filing-backed metric has been connected yet.");
+                    SecDataSource.SUBMISSIONS.key(), null, null, "No SEC submission snapshot available.");
         }
-        FinancialMetricObservation latest = metrics.getFirst();
-        return new AssetHomepageContext.SectionStatus(AssetHomepageContext.Status.VERIFIED,
-                latest.source(), latest.sourceUrl(), latest.observedAt(),
-                "The latest stored financial observations are linked to filing facts.");
+        if (!now.isBefore(snapshot.observedAt().plus(SEC_MAX_AGE))) {
+            return new AssetHomepageContext.SectionStatus(AssetHomepageContext.Status.STALE,
+                    SecDataSource.SUBMISSIONS.key(), snapshot.sourceUrl(), snapshot.observedAt(), "SEC snapshot needs refresh.");
+        }
+        boolean empty = snapshot.reports().isEmpty();
+        return new AssetHomepageContext.SectionStatus(empty ? AssetHomepageContext.Status.UNAVAILABLE
+                : AssetHomepageContext.Status.VERIFIED, SecDataSource.SUBMISSIONS.key(), snapshot.sourceUrl(), snapshot.observedAt(),
+                empty ? "No supported recent reports." : "Reports matched by CIK, ticker and exchange.");
     }
 
     private static boolean allMetricsVerified(List<FinancialMetricObservation> metrics) {

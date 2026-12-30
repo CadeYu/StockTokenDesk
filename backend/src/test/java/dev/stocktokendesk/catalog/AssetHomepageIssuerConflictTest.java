@@ -21,7 +21,7 @@ class AssetHomepageIssuerConflictTest {
 
     @Test
     void withholdsIssuerContentBeforeReadingIssuerBackedSources() throws SQLException {
-        AssetHomepageService homepage = new AssetHomepageService(null, null, null, null, null, null, null);
+        AssetHomepageService homepage = new AssetHomepageService(null, null, null, null, null, null, null, null);
         AssetHomepageContext result = homepage.homepage(token(4663, ADDRESS), master("0001920406", "Strive, Inc."));
         assertTrue(result.issuerIdentityConflict());
         assertEquals(CatalogSearch.MappingStatus.REVIEW_REQUIRED, result.token().mappingStatus());

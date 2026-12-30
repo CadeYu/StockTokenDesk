@@ -50,6 +50,17 @@ class CompanyProfilePersistenceTest {
                 assertEquals(CompanyProfileObservation.QualityStatus.UNAVAILABLE, unavailable.qualityStatus());
                 assertNull(unavailable.displayName());
                 assertNull(unavailable.source());
+
+                SecCompanyMapper snapshots = new SqlSessionTemplate(factory).getMapper(SecCompanyMapper.class);
+                assertEquals(List.of(new SecCompanyMapper.Target("0000320193", "AAPL")), snapshots.targets());
+                java.time.Instant now = java.time.Instant.parse("2026-12-24T00:00:00Z");
+                SecCompanyMapper.Row snapshot = new SecCompanyMapper.Row("0000320193", "AAPL", "Nasdaq",
+                        "3571", "Electronic Computers", null, "[]", now);
+                snapshots.save(snapshot);
+                snapshots.save(snapshot);
+                snapshots.save(new SecCompanyMapper.Row("0000320193", "AAPL", "Old", null, null, null, "[]", now.minusSeconds(1)));
+                assertEquals(snapshot, snapshots.find("0000320193", "AAPL"));
+                assertNull(snapshots.find("0000000001", "AAPL"));
             } finally {
                 ddl.execute("DROP DATABASE " + schema);
             }

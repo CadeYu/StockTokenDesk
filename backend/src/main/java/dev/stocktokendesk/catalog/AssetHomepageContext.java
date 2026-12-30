@@ -19,6 +19,7 @@ public record AssetHomepageContext(
         SectionStatus filingStatus,
         SectionStatus poolDiscoveryStatus,
         SectionStatus tradingCapabilityStatus,
+        SecCompanySnapshot secCompany,
         DataQualitySummary dataQuality) {
 
     public AssetHomepageContext {
