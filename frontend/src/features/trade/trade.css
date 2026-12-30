@@ -10,3 +10,8 @@
 .trade-route input { flex: none; width: auto; margin: 0; accent-color: var(--asset-accent, #a9f0d0); }
 .trade-route summary { width: fit-content; cursor: pointer; color: var(--asset-accent, #a9f0d0); }
 #trade-review { background: #091713; }
+
+.identifier-value { display: inline-block; max-width: 100%; vertical-align: top; }
+.identifier-value summary { max-width: 100%; cursor: pointer; color: var(--asset-accent, #a9f0d0); font: .78rem ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.identifier-value code { display: block; max-width: min(42rem, 100%); margin-top: .35rem; padding: .45rem .55rem; border: 1px solid var(--asset-border, #29463d); border-radius: 8px; color: var(--asset-text, #f2f8f4); background: rgba(7, 17, 15, .72); font: .72rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; word-break: break-all; }
+.trade-route code, #trade-review code { overflow-wrap: anywhere; word-break: break-all; }

@@ -27,3 +27,6 @@
 .pool-tape [data-activity-status="EMPTY"] { color: var(--asset-muted, #9db5aa); }
 .pool-tape [data-activity-source="RPC_INDEXER"] { color: var(--asset-text, #f2f8f4); }
 @media (max-width: 740px) { .tape-axis { display: none; } .tape-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .tape-row > :last-child { min-width: 0; } .tape-chart { height: 2.5rem; } }
+
+.tape-identity small { display: block; max-width: 100%; margin-top: .35rem; overflow-wrap: anywhere; word-break: break-all; }
+.tape-row strong, .trade-route strong { overflow-wrap: anywhere; }

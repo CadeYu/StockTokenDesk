@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { WalletHistory, WalletReview } from '../wallet/wallet';
 import { feeLabel, formatAmount, parseQuote, quoteTerms, type QuotePreview, type RouteBook, type Route, type Terms } from './quotes';
 import { useRouteBook, loadQuote } from './requests';
@@ -12,13 +12,21 @@ type Result = { quote: QuotePreview } | { error: string };
 type Batch = { scope: string; terms: Terms; results: Record<string, Result> };
 const errorText = (error: unknown) => error instanceof Error ? error.message : 'Request unavailable. Retry.';
 
+function shortIdentifier(value: string): string {
+  return value.length > 18 ? `${value.slice(0, 10)}…${value.slice(-8)}` : value;
+}
+
+function IdentifierValue({ value }: { value: string }) {
+  return <details className="identifier-value"><summary>{shortIdentifier(value)}</summary><code>{value}</code></details>;
+}
+
 function QuoteFacts({ route, quote: q }: { route: Route; quote: QuotePreview }) {
-  const facts = {
-    'Protocol / pool ID': `${route.protocol.toUpperCase()} / ${route.poolId}`, Chain: q.chainId,
+  const facts: Record<string, ReactNode> = {
+    'Protocol / pool ID': <><span>{route.protocol.toUpperCase()} / </span><IdentifierValue value={route.poolId} /></>, Chain: q.chainId,
     Pay: formatAmount(q.amountInRaw, q.tokenIn), 'Expected receive': formatAmount(q.expectedOutRaw, q.tokenOut),
     'Minimum receive': formatAmount(q.minimumOutRaw, q.tokenOut), Slippage: `${q.slippageBps} bps`,
     'Pool fee': feeLabel(route), 'Network fee': 'Unknown', 'Price impact': 'Unknown',
-    'Source / quoter': `Uniswap ${route.protocol} / ${route.quoter}`, Block: q.blockNumber, 'Block hash': q.blockHash,
+    'Source / quoter': <><span>Uniswap {route.protocol} / </span><IdentifierValue value={route.quoter} /></>, Block: q.blockNumber, 'Block hash': <IdentifierValue value={q.blockHash} />,
     'Observed at': q.observedAt, Expiry: 'Not supplied'
   };
   return <dl>{Object.entries(facts).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
