@@ -18,3 +18,23 @@
 .coverage-table-panel { overflow: hidden; }.coverage-toolbar { justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 18px; border-bottom: 1px solid rgba(184, 216, 255, .12); }.coverage-toolbar > span { margin-left: auto; color: #9eb1c8; font-size: 12px; }.coverage-table-wrap { overflow-x: auto; }
 .coverage-table-wrap table { width: 100%; min-width: 850px; border-collapse: collapse; }.coverage-table-wrap th, .coverage-table-wrap td { padding: 14px 18px; border-bottom: 1px solid rgba(184, 216, 255, .1); text-align: left; white-space: nowrap; }.coverage-table-wrap th { color: #9eb1c8; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }.coverage-table-wrap td:first-child { display: grid; gap: 4px; }.coverage-ticker-link, .coverage-homepage-link { color: #a9f0d0; text-decoration: none; font-weight: 800; }.coverage-ticker-link:hover, .coverage-homepage-link:hover { text-decoration: underline; }.coverage-table-wrap td small { color: #9eb1c8; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }.coverage-status { border: 1px solid currentColor; border-radius: 999px; padding: 5px 8px; font-size: 10px; font-weight: 700; letter-spacing: .04em; }.coverage-status-financial_ready { color: #a9f0d0; }.coverage-status-no_financial_observation { color: #fde68a; }.coverage-status-security_review_required { color: #fda4af; }.coverage-status-fund_review_required { color: #c4b5fd; }.coverage-empty { padding: 28px; color: #9eb1c8; }
 @media (max-width: 900px) { .coverage-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }.coverage-header { align-items: flex-start; flex-direction: column; } }
+
+/* Shared neutral workbench theme. */
+.coverage-console { min-height: auto; margin-inline: calc(clamp(1rem, 4vw, 2.5rem) * -1); padding: clamp(1rem, 4vw, 2.5rem); color: var(--ui-text); background: transparent; }
+.coverage-kicker { color: var(--ui-accent); }
+.coverage-header p:not(.coverage-kicker), .coverage-toolbar > span, .coverage-empty, .coverage-table td small { color: var(--ui-muted); }
+.coverage-badge { border-color: var(--ui-border); color: var(--ui-muted); background: var(--ui-surface); }
+.coverage-credentials, .coverage-summary article, .coverage-table-panel { border-color: var(--ui-border); background: rgba(12, 26, 23, .78); box-shadow: 0 18px 50px rgba(0, 0, 0, .12); }
+.coverage-credentials input, .coverage-credentials select, .coverage-toolbar input, .coverage-toolbar select { border-color: var(--ui-border-strong); background: #081612; color: var(--ui-text); }
+.coverage-credentials button { color: #092019; background: var(--ui-accent); }
+.coverage-summary article strong { color: var(--ui-text); }
+.coverage-summary article.is-ready strong { color: var(--ui-accent); }
+.coverage-summary article.is-missing strong, .coverage-summary article.is-review strong { color: var(--ui-warning); }
+.coverage-summary article.is-fund strong { color: #b9c4ff; }
+.coverage-toolbar { border-color: var(--ui-border); }
+.coverage-table-wrap { border-color: var(--ui-border); }
+.coverage-table th { color: var(--ui-muted); background: rgba(16, 35, 31, .82); }
+.coverage-table td { border-color: var(--ui-border); color: var(--ui-text); }
+.coverage-table tbody tr:hover { background: rgba(169, 240, 208, .07); }
+.coverage-table a { color: var(--ui-accent); }
+.coverage-error { border-color: rgba(255, 155, 155, .5); color: var(--ui-danger); background: rgba(127, 29, 55, .2); }

@@ -22,3 +22,13 @@ test('market detail keeps Markets selected in the global shell', async ({ page }
   await expect(page.getByRole('link', { name: 'Markets', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('link', { name: 'Pools', exact: true })).not.toHaveAttribute('aria-current', 'page');
 });
+
+test('admin workbenches share the global shell and neutral surface', async ({ page }) => {
+  for (const route of ['/admin/reviews', '/admin/security-reviews', '/admin/financial-coverage']) {
+    await page.goto(route);
+    await expect(page.getByRole('link', { name: 'Markets', exact: true })).toBeVisible();
+    await expect(page.locator('main.review-console, main.coverage-console')).toBeVisible();
+    const background = await page.locator('main.review-console, main.coverage-console').evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(background).toBe('rgba(0, 0, 0, 0)');
+  }
+});
