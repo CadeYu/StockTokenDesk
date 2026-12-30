@@ -3,6 +3,7 @@ import { useMemo, useState, type PointerEvent, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { feeLabel, type Route, type RouteBook } from '../trade/quotes';
 import { readActivity, usdg, type TapeWindow } from './activity';
+import { SystemNotice } from '../../components/system-notice';
 import './tape.css';
 
 const pageSize = 8;
@@ -55,7 +56,10 @@ export function PoolTape({ tape, selected, trade, action, onViewChange }: Props)
     <small>MARKET TAPE / OBSERVED SWAPS</small><h3>Where trading happened</h3>
     <div className="tape-tools"><div role="group" aria-label="Activity window">{(['24h', '7d'] as const).map(w => <button key={w} type="button" aria-pressed={tape.window === w} onClick={() => change(() => tape.setWindow(w))}>{w}</button>)}</div>
       <div role="group" aria-label="Protocol filter">{(['All', 'V3', 'V4'] as const).map(f => <button key={f} type="button" aria-pressed={tape.protocol === f} onClick={() => change(() => tape.setProtocol(f))}>{f}</button>)}</div></div>
-    <p role="status" data-activity-source={activity?.source ?? 'UNKNOWN'}>
+    <SystemNotice role="status" tone={tape.query.isError ? 'error' : activity?.status === 'STALE' ? 'syncing' : activity ? 'syncing' : 'loading'}
+      title={tape.query.isError ? 'Activity unavailable' : activity?.status === 'STALE' ? 'Activity is stale' : activity ? 'Activity indexed' : 'Loading activity'}
+      dataActivitySource={activity?.source ?? 'UNKNOWN'}
+      action={<button type="button" disabled={tape.query.isFetching} onClick={() => void tape.query.refetch()}>{tape.query.isError ? 'Retry activity' : activity?.source === 'RPC_INDEXER' ? 'Refresh activity' : 'Reload snapshot'}</button>}>
       {activity ? <>{activity.covered === size ? 'Complete coverage' : activity.covered ? 'Partial coverage' : 'Coverage unknown'} · {activity.covered}/{size} buckets covered.
         {' '}Source: <strong>{activity.source}</strong> · Status: <strong data-activity-status={activity.status}>{activity.status}</strong>.
         {' '}Indexed window: <time dateTime={activity.startTime}>{activity.startTime}</time> to <time dateTime={activity.endTime}>{activity.endTime}</time>.
@@ -65,8 +69,7 @@ export function PoolTape({ tape, selected, trade, action, onViewChange }: Props)
         {activity.status === 'STALE' && <><br /><strong className="tape-stale">This data is stale. It is not the current rolling 24h window.</strong></>}
         {activity.source === 'RPC_INDEXER' && <><br /><small className="tape-live-note">Live indexed source. The activity window refreshes automatically every 30 seconds while this page is open.</small></>}</>
         : tape.query.isError ? `Activity unavailable. Coverage and freshness unknown. ${tape.query.error.message}` : 'Loading activity. Coverage and freshness unknown.'}
-      {' '}<button type="button" disabled={tape.query.isFetching} onClick={() => void tape.query.refetch()}>{tape.query.isError ? 'Retry activity' : activity?.source === 'RPC_INDEXER' ? 'Refresh activity' : 'Reload snapshot'}</button>
-    </p>
+    </SystemNotice>
     {tape.inventory && <small>Pool inventory through block {tape.inventory.cutoffBlock} · <time dateTime={tape.inventory.cutoffTime}>{tape.inventory.cutoffTime}</time></small>}
     <div className="tape-axis"><b>Pool / fee</b><div>USDG volume · UTC{activity && <span className="tape-ticks" aria-hidden="true">{[0, Math.floor(size / 2), size].map(i => <time key={i} dateTime={instant(i)}>{instant(i).slice(tape.window === '24h' ? 11 : 5, tape.window === '24h' ? 16 : 10)}</time>)}</span>}</div><b>Observed volume</b><b>{trade ? 'Order preview' : 'Research pool'}</b></div>
     <fieldset id={trade ? 'trade-routes' : undefined}><legend>{trade ? 'Choose a pool' : 'Pools in this window'}</legend>

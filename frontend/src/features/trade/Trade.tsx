@@ -5,6 +5,7 @@ import { WalletHistory, WalletReview } from '../wallet/wallet';
 import { feeLabel, formatAmount, parseQuote, quoteTerms, type QuotePreview, type RouteBook, type Route, type Terms } from './quotes';
 import { useRouteBook, loadQuote } from './requests';
 import { PoolTape, usePoolTape } from '../pools/PoolTape';
+import { SystemNotice } from '../../components/system-notice';
 import './trade.css';
 
 type Result = { quote: QuotePreview } | { error: string };
@@ -105,7 +106,8 @@ function QuoteForm({ book }: { book: RouteBook }) {
         onChange={e => { invalidate(); setSlippage(e.target.value); }} /></label>
       <button id="trade-refresh" type="submit" disabled={!targets.length}>{request.current ? 'Refresh quotes' : 'Get quotes'}</button>
     </form>
-    <p id="trade-status" role="status">{status}</p><PoolTape trade tape={tape} selected={selected} onViewChange={invalidate} action={route => {
+    <div id="trade-status"><SystemNotice role="status" tone={error ? 'error' : currentBatch && !complete ? 'syncing' : currentBatch ? 'syncing' : 'loading'}
+      title={error ? 'Quote request needs attention' : currentBatch && !complete ? 'Requesting quotes' : currentBatch ? 'Quotes ready' : 'Awaiting quote'}>{status}</SystemNotice></div><PoolTape trade tape={tape} selected={selected} onViewChange={invalidate} action={route => {
       const result = currentBatch?.results[route.poolId];
       const quote = result && 'quote' in result ? result.quote : undefined;
       return <><label><input type="radio" id={`trade-pool-${route.protocol}-${route.poolId.toLowerCase()}`} name="trade-pool" value={route.poolId}
@@ -122,7 +124,7 @@ function QuoteForm({ book }: { book: RouteBook }) {
 export function Trade({ chainId, address, symbol }: {chainId: string; address: string; symbol: string}) {
   const query = useRouteBook(chainId, address);
   return <><section id="trade-panel" aria-label={`${symbol} pool quotes`}>
-    {query.isPending ? <p role="status">Loading quote routes...</p> : query.isError ? <p role="alert">{query.error.message} <button id="trade-retry" onClick={() => void query.refetch()}>Retry quote routes</button></p> :
-      query.data ? <QuoteForm key={`${chainId}/${address.toLowerCase()}/${query.dataUpdatedAt}`} book={query.data} /> : <p>No supported quote routes for this token.</p>}
+    {query.isPending ? <SystemNotice role="status" tone="loading" title="Loading quote routes">Loading quote routes...</SystemNotice> : query.isError ? <SystemNotice role="alert" tone="error" title="Quote routes unavailable" action={<button id="trade-retry" onClick={() => void query.refetch()}>Retry quote routes</button>}>{query.error.message}</SystemNotice> :
+      query.data ? <QuoteForm key={`${chainId}/${address.toLowerCase()}/${query.dataUpdatedAt}`} book={query.data} /> : <SystemNotice role="status" tone="empty" title="No supported routes">No supported quote routes for this token.</SystemNotice>}
   </section>{query.data && (query.data.localFork || query.data.mainnetExecution) && query.data.routes.some(route => route.executionReviewed) && <WalletHistory />}</>;
 }
