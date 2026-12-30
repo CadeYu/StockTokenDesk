@@ -15,3 +15,13 @@
 .identifier-value summary { max-width: 100%; cursor: pointer; color: var(--asset-accent, #a9f0d0); font: .78rem ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
 .identifier-value code { display: block; max-width: min(42rem, 100%); margin-top: .35rem; padding: .45rem .55rem; border: 1px solid var(--asset-border, #29463d); border-radius: 8px; color: var(--asset-text, #f2f8f4); background: rgba(7, 17, 15, .72); font: .72rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; word-break: break-all; }
 .trade-route code, #trade-review code { overflow-wrap: anywhere; word-break: break-all; }
+
+.quote-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+.quote-facts > section { min-width: 0; padding: .75rem; border: 1px solid var(--asset-border, #29463d); border-radius: 12px; background: rgba(16, 35, 31, .42); }
+.quote-facts h4 { margin: 0 0 .55rem; color: var(--asset-accent, #a9f0d0); font: 700 .68rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.quote-facts dl { display: grid; gap: .4rem; margin: 0; }
+.quote-facts dl div { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: .6rem; padding: .45rem 0; border-top: 1px solid rgba(41, 70, 61, .65); }
+.quote-facts dt, .quote-facts dd { min-width: 0; }
+.quote-facts dt { color: var(--asset-muted, #9db5aa); font-size: .72rem; }
+.quote-facts dd { margin: 0; color: var(--asset-text, #f2f8f4); font-size: .78rem; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .quote-facts { grid-template-columns: 1fr; } }

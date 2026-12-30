@@ -21,15 +21,32 @@ function IdentifierValue({ value }: { value: string }) {
 }
 
 function QuoteFacts({ route, quote: q }: { route: Route; quote: QuotePreview }) {
-  const facts: Record<string, ReactNode> = {
-    'Protocol / pool ID': <><span>{route.protocol.toUpperCase()} / </span><IdentifierValue value={route.poolId} /></>, Chain: q.chainId,
-    Pay: formatAmount(q.amountInRaw, q.tokenIn), 'Expected receive': formatAmount(q.expectedOutRaw, q.tokenOut),
-    'Minimum receive': formatAmount(q.minimumOutRaw, q.tokenOut), Slippage: `${q.slippageBps} bps`,
-    'Pool fee': feeLabel(route), 'Network fee': 'Unknown', 'Price impact': 'Unknown',
-    'Source / quoter': <><span>Uniswap {route.protocol} / </span><IdentifierValue value={route.quoter} /></>, Block: q.blockNumber, 'Block hash': <IdentifierValue value={q.blockHash} />,
-    'Observed at': q.observedAt, Expiry: 'Not supplied'
-  };
-  return <dl>{Object.entries(facts).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+  const groups: Array<{ title: string; facts: Array<[string, ReactNode]> }> = [
+    { title: 'Transaction parameters', facts: [
+      ['Pay', formatAmount(q.amountInRaw, q.tokenIn)],
+      ['Expected receive', formatAmount(q.expectedOutRaw, q.tokenOut)],
+      ['Minimum receive', formatAmount(q.minimumOutRaw, q.tokenOut)],
+      ['Slippage', `${q.slippageBps} bps`],
+    ] },
+    { title: 'Pool and fee', facts: [
+      ['Protocol / pool ID', <><span>{route.protocol.toUpperCase()} / </span><IdentifierValue value={route.poolId} /></>],
+      ['Pool fee', feeLabel(route)],
+      ['Network fee', 'Unknown'],
+      ['Price impact', 'Unknown'],
+      ['Source / quoter', <><span>Uniswap {route.protocol} / </span><IdentifierValue value={route.quoter} /></>],
+    ] },
+    { title: 'Chain observation', facts: [
+      ['Chain', q.chainId],
+      ['Block', q.blockNumber],
+      ['Block hash', <IdentifierValue value={q.blockHash} />],
+      ['Observed at', q.observedAt],
+      ['Expiry', 'Not supplied'],
+    ] },
+  ];
+  return <div className="quote-facts">{groups.map(group => <section key={group.title} aria-labelledby={`quote-facts-${group.title.toLowerCase().replaceAll(' ', '-')}`}>
+    <h4 id={`quote-facts-${group.title.toLowerCase().replaceAll(' ', '-')}`}>{group.title}</h4>
+    <dl>{group.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+  </section>)}</div>;
 }
 
 function Review({ book, route, quote, terms }: {book: RouteBook; route: Route; quote: QuotePreview; terms: Terms}) {
